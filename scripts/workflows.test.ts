@@ -533,13 +533,11 @@ const runsIn = (text: string): string[] => {
 /** A workflow's text without its comment lines, so a word in a comment is not taken for a key. */
 const uncommented = (text: string): string => text.replace(/^\s*#.*$/gm, '');
 
-/** Each `npx`, `npm exec` or `npm x` on a line that could fetch a package rather than run one installed. */
-const fetchingRuns = (line: string): string[] => [
-    ...[...line.matchAll(/\bnpx\b(?! --no-install\b)/g)].map(() => line),
-    ...[...line.matchAll(/\bnpm (?:exec|x)\b((?:\s+-\S+)*)/g)]
-        .filter((match) => !/\s--no(?![\w-])/.test(match[1] ?? ''))
-        .map(() => line),
-];
+/**
+ * A hook's line when an `npx`, `npm exec` or `npm x` on it could fetch a package rather than run one
+ * installed, read as the workflows' fetches are.
+ */
+const fetchingRuns = (line: string): string[] => fetchesToRun([line]);
 
 describe('the message workflow', () => {
     const message = workflows.get('.github/workflows/message.yml') ?? '';
@@ -649,6 +647,10 @@ describe('the git hooks', () => {
         expect(fetchingRuns('npm exec foo')).toHaveLength(1);
         expect(fetchingRuns('npm x --no foo')).toEqual([]);
         expect(fetchingRuns('npm exec --no -- foo')).toEqual([]);
+        expect(fetchingRuns('npx --no lint-staged')).toEqual([]);
+        // The last of the flags decides, as npm reads them.
+        expect(fetchingRuns('npm exec --no -y foo')).toHaveLength(1);
+        expect(fetchingRuns('npx --no-install -y tool')).toHaveLength(1);
         // npm exec ignores --no-install, which only npx reads.
         expect(fetchingRuns('npm exec --no-install -- foo')).toHaveLength(1);
     });

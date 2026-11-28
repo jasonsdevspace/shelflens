@@ -65,7 +65,10 @@ describe('the boundary between packages', () => {
         const [result] = await eslint.lintText(code, {
             filePath: fileURLToPath(new URL(`packages/search/src/${file}`, root)),
         });
-        return (result?.messages ?? []).map((message) => message.ruleId);
+        const messages = result?.messages ?? [];
+        // A module the parser cannot read reports no rule at all, so a pass there would prove nothing.
+        expect(messages.filter((message) => message.fatal === true)).toEqual([]);
+        return messages.map((message) => message.ruleId);
     };
 
     // The search package declares the catalog but not React. A TypeScript module is read as the
