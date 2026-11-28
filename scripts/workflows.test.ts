@@ -15,8 +15,7 @@ const workflows = repositoryFiles(import.meta.url, (path) =>
  * What the workflows promise that only reading them can hold: a name for
  * every job a reviewer sees in the checks, the screenshots taken in the
  * image of the Playwright the tests pin, a browser installed without the
- * system packages the runner already has and within a time of its own,
- * every install done without its packages' install scripts, an
+ * system packages the runner already has and within a time of its own, an
  * engine published only as the tarball the oldest Node check proved, and a
  * release on GitHub named for the part of the project it is.
  */
