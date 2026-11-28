@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { fileURLToPath } from 'node:url';
 
+import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
 import { lookup, lookupRecord, lookupText, readJson } from './json.js';
@@ -54,4 +55,43 @@ describe('the engine in the workspace', () => {
         expect(version).toMatch(/^\d+\.\d+\.\d+/);
         expect(lookupText(lock, 'packages', 'packages/engine', 'version')).toBe(version);
     });
+});
+
+describe('the boundary between packages', () => {
+    const eslint = new ESLint({ cwd: fileURLToPath(root) });
+
+    /** The rules that report on a module written at a path in the search package. */
+    const rulesOf = async (file: string, code: string) => {
+        const [result] = await eslint.lintText(code, {
+            filePath: fileURLToPath(new URL(`packages/search/src/${file}`, root)),
+        });
+        const messages = result?.messages ?? [];
+        // A module the parser cannot read, or one the lint ignores, reports a message with no rule, so
+        // a pass there would prove nothing.
+        expect(messages.filter((message) => message.ruleId === null)).toEqual([]);
+        return messages.map((message) => message.ruleId);
+    };
+
+    // The search package declares the catalog but not React. A TypeScript module is read as the
+    // package's own index, so the type-aware parser finds it in the package's project.
+    for (const file of ['boundary.mjs', 'index.ts']) {
+        it(
+            `fails the lint on an import a package does not declare, and passes one it does, in ${file}`,
+            { timeout: 30_000 },
+            async () => {
+                expect(
+                    await rulesOf(
+                        file,
+                        "import { useState } from 'react';\n\nexport const a = useState;\n"
+                    )
+                ).toContain('import-x/no-extraneous-dependencies');
+                expect(
+                    await rulesOf(
+                        file,
+                        "import * as catalog from '@shelflens/catalog';\n\nexport const a = catalog;\n"
+                    )
+                ).not.toContain('import-x/no-extraneous-dependencies');
+            }
+        );
+    }
 });

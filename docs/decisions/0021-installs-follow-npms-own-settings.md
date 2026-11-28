@@ -48,8 +48,9 @@ to run on an older npm.
 
 ## How it is tested
 
-- `check-installs` runs in `verify` and in CI's checks, and fails without the root `.npmrc`.
+- `check-installs` runs in `verify` and in CI's checks, fails without the root `.npmrc`, and
+  fails when the npm running it is older than 11.14.0.
 - `scripts/workflows.test.ts` holds every workflow line that installs with npm to
-  `--ignore-scripts`, wherever it runs, each command by its own flags, and every npx, `npm exec` and
-  `npm x` to its own options not fetching, and fails when the npm running it is older than 11.14.0.
+  `--ignore-scripts`, wherever it runs, each command by its own flags, and every npx to
+  `--no-install` and every `npm exec` and `npm x` to `--no`, since npm exec ignores `--no-install`.
 - The pack job lists the tarball and fails if it holds no `dist`.
