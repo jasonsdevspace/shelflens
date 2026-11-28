@@ -338,14 +338,15 @@ jobs:
                   node-version-file: engine-floor
 
             # Outside the repository, so the import cannot resolve through the
-            # workspace's own link to the engine.
+            # workspace's own link to the engine, with install scripts off and nothing fetched,
+            # since the engine has no dependencies.
             - name: Install the packed engine into an empty project
               run: |
                   mkdir "$RUNNER_TEMP/consumer"
                   cd "$RUNNER_TEMP/consumer"
                   npm init -y
                   npm pkg set type=module
-                  npm install --engine-strict --ignore-scripts "$RUNNER_TEMP"/jasonsdevspace-shelflens-*.tgz
+                  npm install --engine-strict --ignore-scripts --offline "$RUNNER_TEMP"/jasonsdevspace-shelflens-*.tgz
                   smoke="$GITHUB_WORKSPACE/packages/engine/smoke"
                   cp "$smoke"/consumer.mjs "$smoke"/exports.mjs "$smoke"/types.ts "$smoke"/tsconfig.nodenext.json "$smoke"/tsconfig.bundler.json .
 
