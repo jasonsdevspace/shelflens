@@ -58,22 +58,36 @@ describe('the engine in the workspace', () => {
 });
 
 describe('the boundary between packages', () => {
-    it('fails the lint on an import a package does not declare, and passes one it does', async () => {
-        const eslint = new ESLint({ cwd: fileURLToPath(root) });
-        const rulesOf = async (code: string) => {
-            const [result] = await eslint.lintText(code, {
-                filePath: fileURLToPath(new URL('packages/search/src/boundary.mjs', root)),
-            });
-            return (result?.messages ?? []).map((message) => message.ruleId);
-        };
-        // The search package declares the catalog but not React.
-        expect(
-            await rulesOf("import { useState } from 'react';\n\nexport const a = useState;\n")
-        ).toContain('import-x/no-extraneous-dependencies');
-        expect(
-            await rulesOf(
-                "import * as catalog from '@shelflens/catalog';\n\nexport const a = catalog;\n"
-            )
-        ).not.toContain('import-x/no-extraneous-dependencies');
-    });
+    const eslint = new ESLint({ cwd: fileURLToPath(root) });
+
+    /** The rules that report on a module written at a path in the search package. */
+    const rulesOf = async (file: string, code: string) => {
+        const [result] = await eslint.lintText(code, {
+            filePath: fileURLToPath(new URL(`packages/search/src/${file}`, root)),
+        });
+        return (result?.messages ?? []).map((message) => message.ruleId);
+    };
+
+    // The search package declares the catalog but not React. A TypeScript module is read as the
+    // package's own index, so the type-aware parser finds it in the package's project.
+    for (const file of ['boundary.mjs', 'index.ts']) {
+        it(
+            `fails the lint on an import a package does not declare, and passes one it does, in ${file}`,
+            { timeout: 30_000 },
+            async () => {
+                expect(
+                    await rulesOf(
+                        file,
+                        "import { useState } from 'react';\n\nexport const a = useState;\n"
+                    )
+                ).toContain('import-x/no-extraneous-dependencies');
+                expect(
+                    await rulesOf(
+                        file,
+                        "import * as catalog from '@shelflens/catalog';\n\nexport const a = catalog;\n"
+                    )
+                ).not.toContain('import-x/no-extraneous-dependencies');
+            }
+        );
+    }
 });

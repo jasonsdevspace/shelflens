@@ -1,4 +1,6 @@
 import { type ChildProcess, spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 
 /**
  * The production build, served the way the demo is served, for a
@@ -18,16 +20,19 @@ const answers = async (origin: string): Promise<boolean> => {
     }
 };
 
-/** The workspace's own Vite, never fetched, on one line so the install check reads it whole. */
-const PREVIEW = ['npx', '--no-install', 'vite', 'preview', '--strictPort'] as const;
+/** The workspace's own Vite, run by Node itself, so nothing is fetched to serve the build. */
+const VITE = join(
+    dirname(createRequire(import.meta.url).resolve('vite/package.json')),
+    'bin/vite.js'
+);
 
 export const startPreview = async (port: number): Promise<Preview> => {
     const origin = `http://localhost:${port}`;
-    const [command, ...args] = PREVIEW;
-    const child: ChildProcess = spawn(command, [...args, '--port', String(port)], {
-        cwd: 'apps/storefront',
-        stdio: ['ignore', 'ignore', 'inherit'],
-    });
+    const child: ChildProcess = spawn(
+        process.execPath,
+        [VITE, 'preview', '--port', String(port), '--strictPort'],
+        { cwd: 'apps/storefront', stdio: ['ignore', 'ignore', 'inherit'] }
+    );
     for (let waited = 0; !(await answers(origin)); waited += 1) {
         if (child.exitCode !== null || waited > 100) {
             throw new Error(`the preview did not answer at ${origin}`);
