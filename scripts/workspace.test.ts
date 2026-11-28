@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { fileURLToPath } from 'node:url';
 
+import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
 import { lookup, lookupRecord, lookupText, readJson } from './json.js';
@@ -53,5 +54,26 @@ describe('the engine in the workspace', () => {
         const version = lookupText(engine, 'version');
         expect(version).toMatch(/^\d+\.\d+\.\d+/);
         expect(lookupText(lock, 'packages', 'packages/engine', 'version')).toBe(version);
+    });
+});
+
+describe('the boundary between packages', () => {
+    it('fails the lint on an import a package does not declare, and passes one it does', async () => {
+        const eslint = new ESLint({ cwd: fileURLToPath(root) });
+        const rulesOf = async (code: string) => {
+            const [result] = await eslint.lintText(code, {
+                filePath: fileURLToPath(new URL('packages/search/src/boundary.mjs', root)),
+            });
+            return (result?.messages ?? []).map((message) => message.ruleId);
+        };
+        // The search package declares the catalog but not React.
+        expect(
+            await rulesOf("import { useState } from 'react';\n\nexport const a = useState;\n")
+        ).toContain('import-x/no-extraneous-dependencies');
+        expect(
+            await rulesOf(
+                "import * as catalog from '@shelflens/catalog';\n\nexport const a = catalog;\n"
+            )
+        ).not.toContain('import-x/no-extraneous-dependencies');
     });
 });

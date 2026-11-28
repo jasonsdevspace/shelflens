@@ -18,13 +18,16 @@ const answers = async (origin: string): Promise<boolean> => {
     }
 };
 
+/** The workspace's own Vite, never fetched, on one line so the install check reads it whole. */
+const PREVIEW = ['npx', '--no-install', 'vite', 'preview', '--strictPort'] as const;
+
 export const startPreview = async (port: number): Promise<Preview> => {
     const origin = `http://localhost:${port}`;
-    const child: ChildProcess = spawn(
-        'npx',
-        ['vite', 'preview', '--port', String(port), '--strictPort'],
-        { cwd: 'apps/storefront', stdio: ['ignore', 'ignore', 'inherit'] }
-    );
+    const [command, ...args] = PREVIEW;
+    const child: ChildProcess = spawn(command, [...args, '--port', String(port)], {
+        cwd: 'apps/storefront',
+        stdio: ['ignore', 'ignore', 'inherit'],
+    });
     for (let waited = 0; !(await answers(origin)); waited += 1) {
         if (child.exitCode !== null || waited > 100) {
             throw new Error(`the preview did not answer at ${origin}`);
