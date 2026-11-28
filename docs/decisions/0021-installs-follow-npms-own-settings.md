@@ -27,13 +27,14 @@ the repository's own `prepare` and `prepack`, so the hooks and the engine's buil
 **Set npm's own settings, and hold them with the shared check.** The root `.npmrc` sets the three
 settings, `npm run installs` runs `check-installs` in `verify` and in CI, and the engine is built by
 name before it is packed, with its `prepack` gone. The setup runs `npm run prepare` after `npm ci`
-to set up the commit hooks. The workflow test holds one rule wherever an install runs, each command
-judged by its own flags: every command that installs with npm carries `--ignore-scripts`, the last
-flag deciding, every npx, `npm exec` and `npm x` is held by its own options not to fetch, and `npm
-init` given an initializer and `npm create` are refused. A test fails when the npm running the
-checks is older than 11.14.0, the first npm that reads both `allow-git` and `allow-remote`. The
-floor is not named in `engines.npm`, since Dependabot's npm updater reads that field and may refuse
-to run on an older npm.
+to set up the commit hooks. The check reads each command as the shell runs it: an install inside
+the checkout is left to the root `.npmrc`, one outside it, after `cd`, under a `working-directory`
+or in a workflow job before it checks the repository out, carries `--ignore-scripts` with
+`--allow-git=none` and `--allow-remote=none`, or `--offline`, every npx, `npm exec` and `npm x` is
+held by its own options not to fetch, and `npm init` given an initializer and `npm create` are
+refused. The check fails when the npm running it is older than 11.14.0, the first npm that reads
+both `allow-git` and `allow-remote`. The floor is not named in `engines.npm`, since Dependabot's npm
+updater reads that field and may refuse to run on an older npm.
 
 ## Consequences
 
@@ -50,7 +51,7 @@ to run on an older npm.
 
 - `check-installs` runs in `verify` and in CI's checks, fails without the root `.npmrc`, and
   fails when the npm running it is older than 11.14.0.
-- `scripts/workflows.test.ts` holds every workflow line that installs with npm to
-  `--ignore-scripts`, wherever it runs, each command by its own flags, and every npx to
-  `--no-install` and every `npm exec` and `npm x` to `--no`, since npm exec ignores `--no-install`.
+- `check-installs` refuses an install outside the checkout without its flags, an npx without
+  `--no-install`, and an `npm exec` or `npm x` without `--no`, since npm exec ignores
+  `--no-install`.
 - The pack job lists the tarball and fails if it holds no `dist`.
