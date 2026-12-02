@@ -53,6 +53,8 @@ const SECOND = {
     '--dk-space-4': same('1.25rem', '20px'),
     '--dk-radius-small': same('0.125rem', '2px'),
     '--dk-radius-large': same('0.75rem', '12px'),
+    '--dk-field-inline': same('1rem', '16px'),
+    '--dk-field-height': same('2.75rem', '44px'),
 } as const satisfies Record<string, Second>;
 
 type Token = keyof typeof SECOND;
@@ -80,7 +82,8 @@ interface Read {
     readonly property: string;
     /** The part of the piece that draws it, where that is not the piece itself. */
     readonly part?: string;
-    readonly state?: 'hover' | 'focus';
+    /** At rest unless named: pointed at, focused, or open on a word typed into the search box. */
+    readonly state?: 'hover' | 'focus' | 'typed';
     /** Why the token stops short of the piece today, where the cause is in the kit. */
     readonly stops?: string;
 }
@@ -150,7 +153,19 @@ const PIECES: readonly { readonly name: string; readonly at: string; readonly re
             { token: '--dk-control', property: 'border-top-color' },
             { token: '--dk-font-sans', property: 'font-family', stops: BODY_TEXT },
             { token: '--dk-radius-large', property: 'border-top-left-radius' },
+            { token: '--dk-space-1', property: 'padding-top' },
+            { token: '--dk-field-inline', property: 'padding-left' },
+            { token: '--dk-field-height', property: 'min-height' },
             { token: '--dk-accent', property: 'outline-color', state: 'focus' },
+        ],
+    },
+    {
+        name: "the search box's list",
+        at: '.searchbox-popover',
+        reads: [
+            { token: '--dk-bg', property: 'background-color', state: 'typed' },
+            { token: '--dk-line', property: 'border-top-color', state: 'typed' },
+            { token: '--dk-radius-large', property: 'border-top-left-radius', state: 'typed' },
         ],
     },
 ];
@@ -230,14 +245,21 @@ for (const theme of ['light', 'dark'] as const) {
                 const target = part ? piece.locator(part).first() : piece;
                 if (state === 'hover') await target.hover();
                 if (state === 'focus') await target.focus();
+                if (state === 'typed') {
+                    await page.getByRole('combobox', { name: 'Search the store' }).fill('jack');
+                    await target.waitFor();
+                }
+                const drawnNow = () =>
+                    target.evaluate(
+                        (element, read) => getComputedStyle(element).getPropertyValue(read),
+                        property
+                    );
                 // The first design draws something else, so a piece that keeps it fails.
-                const first = await target.evaluate(
-                    (element, read) => getComputedStyle(element).getPropertyValue(read),
-                    property
-                );
-                expect(first, `the first design's ${property}`).not.toBe(drawn);
+                expect(await drawnNow(), `the first design's ${property}`).not.toBe(drawn);
                 await setSecond(page);
-                await expect(target).toHaveCSS(property, drawn);
+                // A check the kit stops is read once, so it fails at once rather than waiting.
+                if (stops === undefined) await expect(target).toHaveCSS(property, drawn);
+                else expect(await drawnNow()).toBe(drawn);
             });
         }
     }
@@ -258,10 +280,10 @@ for (const theme of ['light', 'dark'] as const) {
         );
         await setSecond(page);
         // The kit's step is 1rem, 16px at the default text size, and the second design's is 20px.
-        await expect(masthead).toHaveCSS(
-            'padding-left',
-            `${String(first + parseFloat(SECOND['--dk-space-4'].drawn[theme]) - 16)}px`
+        const side = await masthead.evaluate((element) =>
+            parseFloat(getComputedStyle(element).paddingLeft)
         );
+        expect(side).toBeCloseTo(first + parseFloat(SECOND['--dk-space-4'].drawn[theme]) - 16);
     });
 
     test(`the strip, the footer and the body keep the first design's values, in the ${theme} theme`, async ({

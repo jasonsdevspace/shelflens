@@ -108,11 +108,11 @@ const FRAME = rulesFor(FRAME_TOKENS.slice(0, AT_SUPPORTS), '.shelflens');
 const BY_SCHEME = rulesFor(FRAME_TOKENS.slice(AT_SUPPORTS), '.shelflens');
 
 /**
- * The kit's lengths the frame sets in em, at the kit's own number, rather than repeating the kit's
- * rem, since the search box's sizes follow its own text and a host's root size must never reach
- * them.
+ * The kit's lengths the search box reads, which the frame sets in em, at the kit's own number,
+ * rather than repeating the kit's rem, so in the widget the box's sizes follow its own text and a
+ * host's root size never reaches them.
  */
-const IN_EM = ['--dk-radius-large'];
+const IN_EM = ['--dk-radius-large', '--dk-space-1', '--dk-field-inline', '--dk-field-height'];
 
 /** The roles and names the store sets on its pages. */
 const PAGE = rulesFor(STORE_TOKENS, ':root');
@@ -271,7 +271,10 @@ describe('the design tokens', () => {
     });
 
     it("sets the kit's lengths the search box reads in em, each at the kit's own number", () => {
+        const searchBox = reads(sheet('search/searchbox.css'));
         for (const name of IN_EM) {
+            // The search box reads each, so one written back as a length of its own fails here.
+            expect(searchBox.has(name), name).toBe(true);
             const kit = PALETTE_KIT.get(name) ?? '';
             expect(kit, name).toMatch(/^[\d.]+rem$/);
             expect(FRAME.get(name), name).toBe(kit.replace(/rem$/, 'em'));

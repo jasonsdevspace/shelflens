@@ -3,13 +3,18 @@
  * styles.css, and the widget's, through its own sheet, so the box looks
  * the same wherever it is mounted. They refer only to the tokens.
  *
- * Its sizes are relative to its own text, in em, rather than the tokens'
- * rem, since on a host's page the root's size is the host's. The widget
- * sets its text at the reader's own default size, and the store's masthead
- * gives it the page's own size, so the box is the same height in both, and
- * grows in both with a visitor's larger text. Its field keeps the store's
- * 16px floor, below which a phone zooms a field it is tapped in, and above
- * that floor follows its own text, so a host's root size never reaches it.
+ * The field and its list take their corner, and the field its padding and
+ * least height, from the design kit's tokens, as the kit's own fields do,
+ * so a design that sets those tokens reaches the box. On the store's pages
+ * they are the kit's, in rem. On a host's page the root's size is the
+ * host's, so the widget's frame sets them in em, at the kit's numbers, and
+ * there they follow the box's own text. The box's other sizes are in em
+ * for the same reason. The widget sets its text at the reader's own
+ * default size, and the store's masthead gives it the page's own size, so
+ * the box is the same height in both at that size, and grows in both with
+ * a visitor's larger text. Its field keeps the store's 16px floor, below
+ * which a phone zooms a field it is tapped in, and above that floor
+ * follows its own text, so a host's root size never reaches it.
  */
 
 /*
@@ -47,9 +52,9 @@
     font-size: max(1em, 16px);
     /* Its own line height, so the box is the same height in the store and inside a host's page. */
     line-height: var(--dk-leading-tight);
-    padding: 0.6em 0.8em;
+    min-height: var(--dk-field-height);
+    padding: var(--dk-space-1) var(--dk-field-inline);
     border: 1px solid var(--dk-control);
-    /* The kit's corner, which the widget's frame sets in em, so a host's root size never reaches it. */
     border-radius: var(--dk-radius-large);
     background: var(--dk-bg);
     color: var(--dk-fg);
@@ -77,7 +82,7 @@
     background: var(--dk-bg);
     color: var(--dk-fg);
     border: 1px solid var(--dk-line);
-    border-radius: 0.5em;
+    border-radius: var(--dk-radius-large);
     box-shadow: var(--dk-shadow-raised);
     max-height: 70vh;
     overflow-y: auto;
