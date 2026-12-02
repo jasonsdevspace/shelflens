@@ -10,7 +10,8 @@ import { expect, type Page, test } from './support.js';
  *
  * Each test is tagged with the screens it is taken on: the cards, the
  * suggestions and the widget on the desktop, the filters drawer on the
- * phone, and the toolbar and the product on both.
+ * phone, and the masthead, the toolbar and the product on both. The
+ * masthead is taken in forced colors as well.
  *
  * These run only in CI's screenshot job, which sets VISUAL. A run with no
  * picture to compare with fails and keeps what it took, to look at and
@@ -35,6 +36,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
         test.beforeEach(async ({ page }) => {
             await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
         });
+
+        test(
+            'the masthead, with the chosen category on its rule',
+            { tag: ['@desktop', '@phone'] },
+            async ({ page }) => {
+                await page.goto('/?category=shoes');
+                await settle(page, page.getByRole('heading', { level: 1, name: /^Shoes, / }));
+                await expect(page.locator('.masthead')).toHaveScreenshot(
+                    `masthead-${colorScheme}.png`
+                );
+            }
+        );
 
         test('the results toolbar', { tag: ['@desktop', '@phone'] }, async ({ page }) => {
             await page.goto('/?q=jacket');
@@ -124,3 +137,23 @@ for (const colorScheme of ['light', 'dark'] as const) {
         });
     });
 }
+
+/*
+ * Forced colors paint every edge in a system color, so the masthead is taken there too: the chosen
+ * category in the selection's colors over the rule, and the resting ones on it.
+ */
+test.describe('in forced colors', () => {
+    test.beforeEach(async ({ page }) => {
+        await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+    });
+
+    test(
+        'the masthead, with the chosen category on its rule',
+        { tag: ['@desktop', '@phone'] },
+        async ({ page }) => {
+            await page.goto('/?category=shoes');
+            await settle(page, page.getByRole('heading', { level: 1, name: /^Shoes, / }));
+            await expect(page.locator('.masthead')).toHaveScreenshot('masthead-forced.png');
+        }
+    );
+});

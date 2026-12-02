@@ -133,8 +133,10 @@ holds its words in a span of its own, so a choice in the rules form whose words 
 beside the first line. Since 0.9.7 the strip puts its switches on a row of their own only under
 40rem, and a focused skip link sits in the strip's first row, which moves the way past the filters
 a step higher in its column. The theme script's hash and the browser floor did not change. The
-kit's React pieces bring none of its controls into the page, and every page stayed under its
-budget.
+kit's React pieces bring none of its controls into the page, but its button, fields, callout and
+chrome grew, so the page's budget rose from 104 KB to 105 KB. The bundle test measured the page at
+105,943 bytes before and 106,786 after, and the build at 101.8 KB before and 102.4 KB after. Every
+other budget held.
 
 ## Consequences
 
@@ -153,7 +155,7 @@ budget.
   the kit never reaches the store unseen.
 - Each workaround lasted until the kit took its gap. The last, the holder that took a waiting
   callout out of the flow, went with design kit 0.4.0, and the store keeps none.
-- The bundle budgets did not move, and every page stayed under its own.
+- The bundle budgets did not move as the kit came in, and every page stayed under its own.
 - The page build takes the kit's browser floor from `browserFloor()`, which is Chrome and Edge 123,
   Firefox 120 and Safari 17.5, for its script and its sheets alike. Each `light-dark()` reaches the browser as written and picks
   by the scheme of the element that draws it. Vite's default target rewrote each one into switches

@@ -79,5 +79,5 @@ widget's own file never starts the tracker. The demo's pages that host it are th
   a link from a search to find the next page handed the origin alone.
 - The bundle test finds the tracker in every page the app serves, a page not yet in git included,
   read from each page's own entry, and nowhere in the widget.
-- The bundle budget holds the store's page under 104 KB, and the page for a visitor's catalog under
-  its own, each with the tracker in it.
+- The bundle budgets hold the store's page and the page for a visitor's catalog each under
+  its own, with the tracker in it.
