@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { STOPS } from '../src/tour/stops.js';
-import { audit, expect, setTextSize, test } from './support.js';
+import { audit, expect, setTextSize, smallTargets, test } from './support.js';
 
 // The tour's own tests are the first visit the others are not.
 test.use({ tourSeen: false });
@@ -19,6 +19,7 @@ test('opens on a first visit, walks every stop, and stays closed once finished',
     await expect(tour).toBeVisible();
     await expect(tour).toContainText('Stop 1 of');
     await audit(page);
+    expect(await smallTargets(page, '.tour')).toEqual([]);
 
     // The cache key stop, the fifth, lands on the product only members may see.
     for (let next = 0; next < 4; next += 1) {
@@ -220,6 +221,8 @@ test('fits the bar and every stop across a phone-wide sheet with text at twice i
     await expect(tour).toContainText('Stop 1 of');
     for (let stop = 1; stop <= STOPS.length; stop += 1) {
         await expect(tour).toContainText(`Stop ${String(stop)} of`);
+        // The buttons change from stop to stop, so each stop's targets are measured.
+        expect(await smallTargets(page, '.tour'), `targets at stop ${String(stop)}`).toEqual([]);
         const sideways = await page.evaluate(() => {
             const sheet = document.querySelector('.tour');
             return sheet !== null && sheet.scrollWidth > sheet.clientWidth;
@@ -292,8 +295,20 @@ test('keeps Close quiet under the pointer, so Try it stays the strong action', a
     const tour = page.getByRole('complementary', { name: 'Tour' });
     const close = tour.getByRole('button', { name: 'Close' });
     await close.hover();
-    const edge = await close.evaluate((el) => getComputedStyle(el).borderTopColor);
-    expect(edge).toBe('rgba(0, 0, 0, 0)');
+    // No edge drawn on any side, not one drawn in a clear color, which forced colors would paint.
+    const look = await close.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return {
+            edges: (['Top', 'Right', 'Bottom', 'Left'] as const).filter(
+                (side) =>
+                    style.getPropertyValue(`border-${side.toLowerCase()}-style`) !== 'none' &&
+                    style.getPropertyValue(`border-${side.toLowerCase()}-width`) !== '0px'
+            ),
+            ground: style.backgroundColor,
+            shadow: style.boxShadow,
+        };
+    });
+    expect(look).toEqual({ edges: [], ground: 'rgba(0, 0, 0, 0)', shadow: 'none' });
 });
 
 test('keeps focus on Previous when it reaches the first stop', async ({ page }) => {
