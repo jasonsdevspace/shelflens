@@ -33,14 +33,6 @@
     margin-bottom: 0;
 }
 
-/*
- * A link takes the kit's accent, which is too close to the text to mark a
- * link by itself, so the underline stays.
- */
-.page-prose a:not(.dk-button) {
-    text-decoration: underline;
-}
-
 .page-where {
     margin: 0;
 }

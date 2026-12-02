@@ -18,7 +18,8 @@ export const CategoryNav = ({
     const current = state.product ? undefined : categories.get(state.category ?? '')?.path[0];
     return (
         <nav className="category-nav" aria-label="Categories">
-            <ul className="category-list dk-tabs dk-tabs-on-rule">
+            {/* Written out, since Safari drops a list's role where its markers are taken off. */}
+            <ul className="category-list dk-tabs dk-tabs-on-rule" role="list">
                 {roots.map((root) => {
                     const target: SearchState = { ...EMPTY_STATE, category: root.id };
                     return (

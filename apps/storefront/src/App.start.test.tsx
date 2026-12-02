@@ -34,6 +34,24 @@ describe('a store that starts', () => {
         expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     });
 
+    it('says the categories are a list of so many, with the role written out', async () => {
+        render(
+            <App
+                apiUrl="http://store.test/graphql"
+                eventsUrl="http://store.test/events"
+                rulesUrl="http://store.test/rules"
+                ready={Promise.resolve()}
+            />
+        );
+        const nav = await screen.findByRole('navigation', { name: 'Categories' });
+        const list = within(nav).getByRole('list');
+        // Safari with VoiceOver drops a list's role where its markers are taken off, unless written.
+        expect(list).toHaveAttribute('role', 'list');
+        expect(within(list).getAllByRole('listitem')).toHaveLength(
+            within(list).getAllByRole('link').length
+        );
+    });
+
     it('waits for the store to say what it holds, so the viewer switch arrives with the masthead', async () => {
         const STORE_OP = String(StoreDocument.__meta__?.['hash']);
         const answer = globalThis.fetch;
