@@ -291,7 +291,17 @@ for (const { name, colorScheme, forcedColors } of SCHEMES) {
                     rule: masthead.getBoundingClientRect().bottom,
                     feet: tabs.map((tab) => tab.getBoundingClientRect().bottom),
                     chosen: { left: box.left, right: box.right },
-                    opaque: !style.borderBottomColor.startsWith('rgba('),
+                    // The line's alpha, as a canvas paints its color over nothing.
+                    opaque: (() => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 1;
+                        canvas.height = 1;
+                        const drawing = canvas.getContext('2d');
+                        if (!drawing) throw new Error('no canvas to read the line color with');
+                        drawing.fillStyle = style.borderBottomColor;
+                        drawing.fillRect(0, 0, 1, 1);
+                        return drawing.getImageData(0, 0, 1, 1).data[3] === 255;
+                    })(),
                     lineWidth: parseFloat(style.borderBottomWidth),
                     ground: getComputedStyle(document.body).backgroundColor,
                 };
@@ -301,17 +311,18 @@ for (const { name, colorScheme, forcedColors } of SCHEMES) {
                 expect(Math.abs(foot - geometry.rule), `a tab's foot ${at}`).toBeLessThan(0.5);
             }
             expect(geometry.lineWidth, `the chosen line's width ${at}`).toBeGreaterThan(1);
-            // Three rows of pixels across the page: the chosen line's top, the masthead's rule and
-            // the row below it. Across the chosen tab, short of its ends, the rule is the line's
-            // color and the row below is the page's, while the rule beside the tabs keeps its own.
-            const top = Math.round(geometry.rule) - 2;
+            // Rows of pixels across the page around the masthead's foot. The rule is the one row
+            // drawn beside the tabs in something other than the page's ground, wherever the
+            // browser snaps a rule that ends part way through a pixel. Across the chosen tab,
+            // short of its ends, that row is the line's color and the row below is the page's.
+            const top = Math.floor(geometry.rule) - 4;
             const picture = await page.screenshot({
-                clip: { x: 0, y: top, width, height: 3 },
+                clip: { x: 0, y: top, width, height: 8 },
                 animations: 'disabled',
             });
             const scratch = await context.newPage();
             const rows = await scratch.evaluate(
-                async ({ png, from, to }) => {
+                async ({ png, from, to, ground }) => {
                     const image = new Image();
                     image.src = `data:image/png;base64,${png}`;
                     await image.decode();
@@ -329,15 +340,27 @@ for (const { name, colorScheme, forcedColors } of SCHEMES) {
                     const row = (y: number) => [
                         ...new Set(Array.from({ length: to - from }, (_, x) => pixel(from + x, y))),
                     ];
-                    return { line: row(0), rule: row(1), below: row(2), beside: pixel(1, 1) };
+                    const ruled = Array.from({ length: image.height }, (_, y) => y).filter(
+                        (y) => pixel(1, y) !== ground
+                    );
+                    const [rule = 0] = ruled;
+                    return {
+                        ruled: ruled.length,
+                        line: row(rule - 1),
+                        rule: row(rule),
+                        below: row(rule + 1),
+                        beside: pixel(1, rule),
+                    };
                 },
                 {
                     png: picture.toString('base64'),
                     from: Math.ceil(geometry.chosen.left) + 2,
                     to: Math.floor(geometry.chosen.right) - 2,
+                    ground: geometry.ground,
                 }
             );
             await scratch.close();
+            expect(rows.ruled, `the rows the masthead's rule takes beside the tabs ${at}`).toBe(1);
             expect(rows.line, `the chosen line ${at}`).toHaveLength(1);
             expect(rows.rule, `the masthead's rule under the chosen tab ${at}`).toHaveLength(1);
             // An opaque line is the same color over the rule as above it. A system's selection
@@ -367,6 +390,8 @@ test('the three root categories keep to one row at 375 wide', async ({ page }) =
  * The masthead's height is its row's, laid out at the masthead's width, whatever width a font gives
  * the search box on its own. A box sized by its font, as an input is before the page sizes it,
  * must not wrap the row while its height is measured and leave the masthead taller than its room.
+ * The page sizes the box to its row, so the width that changes is the one the box asks for on its
+ * own, read with the page's width taken off it for the moment.
  */
 test('the masthead keeps its height whatever width the font gives the search box', async ({
     page,
@@ -379,17 +404,27 @@ test('the masthead keeps its height whatever width the font gives the search box
             page
                 .locator('.masthead')
                 .evaluate((masthead) => masthead.getBoundingClientRect().height);
+        const box = page.getByRole('combobox', { name: 'Search the store' });
+        const asked = () =>
+            box.evaluate((input) => {
+                if (!(input instanceof HTMLElement)) throw new Error('the search box is not drawn');
+                input.style.width = 'auto';
+                const own = input.getBoundingClientRect().width;
+                input.style.width = '';
+                return own;
+            });
         const kept = await height();
+        const widths = [await asked()];
         for (const size of [2, 60]) {
-            await page
-                .getByRole('combobox', { name: 'Search the store' })
-                .evaluate((input, chars) => {
-                    if (input instanceof HTMLInputElement) input.size = chars;
-                }, size);
+            await box.evaluate((input, chars) => {
+                if (input instanceof HTMLInputElement) input.size = chars;
+            }, size);
+            widths.push(await asked());
             expect(
                 Math.abs((await height()) - kept),
                 `the masthead at ${String(width)} with a box ${String(size)} characters wide`
             ).toBeLessThan(1);
         }
+        expect(new Set(widths).size, `the widths the box asked for: ${widths.join(', ')}`).toBe(3);
     }
 });

@@ -157,7 +157,8 @@ before and 102.4 KB after. Every other budget held.
   the kit never reaches the store unseen.
 - Each workaround lasted until the kit took its gap. The last, the holder that took a waiting
   callout out of the flow, went with design kit 0.4.0, and the store keeps none.
-- The bundle budgets did not move as the kit came in, and every page stayed under its own.
+- The bundle budgets held through the kit's adoption, and every page stayed under its own. The
+  page's budget rose once, to 105 KB, with design kit 0.9.7.
 - The page build takes the kit's browser floor from `browserFloor()`, which is Chrome and Edge 123,
   Firefox 120 and Safari 17.5, for its script and its sheets alike. Each `light-dark()` reaches the browser as written and picks
   by the scheme of the element that draws it. Vite's default target rewrote each one into switches
