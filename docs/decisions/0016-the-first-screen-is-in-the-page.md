@@ -47,8 +47,9 @@ the same rules and the masthead is the height it will be at any width and text s
 below it moves when they arrive. The copies are out of sight and out of reach, and the field is
 off. The tabs are named for the root categories of the catalog the build ships, which the store's
 page always serves, and the build writes those names into the page as a constant from the
-generator call that writes the catalog. The page at `try/` has no search box in its masthead and
-keeps no room. The status
+generator call that writes the catalog. The store's own entry and its first screen hand the room
+to the masthead, so no other page carries it. The page at `try/` has no search box in its masthead
+and keeps no room. The status
 line in `main` is empty at first, says the store is being prepared after a moment, and says why a
 first visit is slow after a few seconds more, so a usual start never flickers a line.
 

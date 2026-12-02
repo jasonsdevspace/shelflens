@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { App } from './App.jsx';
 import { REVEAL_WITHIN_MS } from './app/useStore.js';
+import { WaitingRoom } from './app/WaitingRoom.jsx';
 import {
     CategoriesDocument,
     ProductDocument,
@@ -248,6 +249,7 @@ describe('a store that does not start', () => {
                 rulesUrl="http://store.test/rules"
                 ready={ready}
                 retry={retry}
+                room={<WaitingRoom />}
             />
         );
         return retry;
@@ -327,6 +329,7 @@ describe('a store that does not start', () => {
                 rulesUrl="http://store.test/rules"
                 ready={new Promise<void>(() => undefined)}
                 tour={false}
+                room={<WaitingRoom />}
             />
         );
         expect(document.querySelector('.masthead-room')).toBeNull();

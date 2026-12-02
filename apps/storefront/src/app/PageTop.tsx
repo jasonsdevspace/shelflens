@@ -1,23 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react';
 
-import { SearchBoxRoom } from '../search/SearchBox.jsx';
-import { CategoryRoom } from './CategoryNav.jsx';
 import { Strip } from './Portfolio.jsx';
-
-/**
- * The room the search box and the category links take, kept while the store is on its way: a box
- * and a row of tabs drawn as the ones that arrive, unseen and out of reach. The browser lays them
- * out by the same rules, so at any width and text size they wrap as the real ones do, the masthead
- * is the height it will be, and nothing below it moves when they arrive. The tabs are named for the
- * root categories of the catalog the build ships, which the store's page always serves, so the
- * room holds there whenever the categories answer. No other catalog's page keeps a room.
- */
-const MastheadRoom = () => (
-    <div className="masthead-room" aria-hidden="true">
-        <SearchBoxRoom />
-        <CategoryRoom names={__SHIPPED_ROOTS__} />
-    </div>
-);
 
 /**
  * The top of the store's pages: the portfolio strip, with the demo's own switches in a section of
@@ -31,6 +14,7 @@ export const PageTop = ({
     home,
     onHome,
     waiting = false,
+    room,
     tools,
     children,
 }: {
@@ -46,6 +30,8 @@ export const PageTop = ({
      * when they arrive.
      */
     readonly waiting?: boolean;
+    /** What the masthead holds while it waits, to keep the room of what arrives. */
+    readonly room?: ReactNode;
     readonly children?: ReactNode;
 }) => (
     <>
@@ -58,7 +44,7 @@ export const PageTop = ({
                 <a className="brand" href={home} onClick={onHome}>
                     ShelfLens
                 </a>
-                {waiting ? <MastheadRoom /> : children}
+                {waiting ? room : children}
             </div>
         </header>
     </>
