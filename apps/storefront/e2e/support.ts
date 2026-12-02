@@ -59,6 +59,20 @@ export const violationsOf = async (
 };
 
 /**
+ * What axe's target size rule finds in the part of the page `within` names, each target too small
+ * and too close to the next for WCAG's 24px. Axe leaves the rule off unless asked for it.
+ */
+export const smallTargets = async (page: Page, within: string): Promise<string[]> => {
+    const results = await new AxeBuilder({ page })
+        .include(within)
+        .withRules(['target-size'])
+        .analyze();
+    return results.violations.flatMap((violation) =>
+        violation.nodes.map((node) => node.target.join(' '))
+    );
+};
+
+/**
  * The events the worker keeps, read from the IndexedDB the page shares
  * with it, oldest first. Nothing when the worker has kept none yet.
  */
