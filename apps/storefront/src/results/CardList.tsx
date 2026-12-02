@@ -25,7 +25,8 @@ export const CardList = ({
     /** Why the product at this place ranked there, in explain mode. */
     readonly explainOf?: (index: number) => ProductCardProps['explain'];
 }) => (
-    <ul className="cards" aria-label={label}>
+    // Written out, since Safari drops a list's role where its markers are taken off.
+    <ul className="cards" aria-label={label} role="list">
         {products.map((product, index) => (
             <ProductCard
                 key={product.sku}

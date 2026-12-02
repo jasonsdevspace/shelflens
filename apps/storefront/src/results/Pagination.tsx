@@ -30,7 +30,8 @@ export const Pagination = ({ page, totalPages, onPage }: PaginationProps) => {
             <Button off={page <= 1} onClick={() => onPage(page - 1)}>
                 Previous
             </Button>
-            <ul className="pagination-list">
+            {/* Written out, since Safari drops a list's role where its markers are taken off. */}
+            <ul className="pagination-list" role="list">
                 {windowOf(page, totalPages).map((number) => (
                     <li key={number}>
                         <Button
