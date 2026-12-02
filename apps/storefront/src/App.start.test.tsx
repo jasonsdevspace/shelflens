@@ -10,7 +10,7 @@ import {
     SearchDocument,
     StoreDocument,
 } from './generated/operations.js';
-import { featured, open, shopAs } from './test/store.jsx';
+import { catalog, featured, open, shopAs } from './test/store.jsx';
 import { StoreDidNotStart, WorkerUnsupported } from './worker/register.js';
 
 /* How the store starts, what it says when something does not load or it cannot start, and whose work it is. */
@@ -48,7 +48,7 @@ describe('a store that starts', () => {
         // Safari with VoiceOver drops a list's role where its markers are taken off, unless written.
         expect(list).toHaveAttribute('role', 'list');
         expect(within(list).getAllByRole('listitem')).toHaveLength(
-            within(list).getAllByRole('link').length
+            catalog.categories.filter((category) => category.parentId === undefined).length
         );
     });
 
