@@ -130,7 +130,8 @@ const CategoryFacet = ({
                     </span>
                 </>
             )}
-            <ul className={current ? 'facet-links is-nested' : 'facet-links'}>
+            {/* Written out, since Safari drops a list's role where its markers are taken off. */}
+            <ul className={current ? 'facet-links is-nested' : 'facet-links'} role="list">
                 {next.map(({ category, n }) => (
                     <li key={category.id}>
                         <StateLink
