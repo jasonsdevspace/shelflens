@@ -1,4 +1,4 @@
-import { audit, expect, optionMarks, setTextSize, test } from './support.js';
+import { audit, expect, expectActiveOutlined, setTextSize, test } from './support.js';
 
 /*
  * The widget on a page that is not the store's: a React of its own, styles
@@ -196,11 +196,7 @@ test('marks the option the arrows reach with an outline in the system’s highli
     await search.fill('boot');
     await expect(page.getByRole('listbox', { name: 'Suggestions' })).toBeVisible();
     await search.press('ArrowDown');
-    const marks = await optionMarks(page);
-    expect(marks.active.style, JSON.stringify(marks)).toBe('solid');
-    expect(marks.active.width, JSON.stringify(marks)).toBeGreaterThanOrEqual(2);
-    expect(marks.active.color, JSON.stringify(marks)).toBe(marks.highlight);
-    expect(marks.resting, JSON.stringify(marks)).toEqual(['none']);
+    await expectActiveOutlined(page);
 });
 
 /*

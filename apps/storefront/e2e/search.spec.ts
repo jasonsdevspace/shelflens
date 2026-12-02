@@ -1,4 +1,4 @@
-import { audit, expect, optionMarks, test } from './support.js';
+import { audit, expect, expectActiveOutlined, test } from './support.js';
 
 /*
  * Finding things: a category, every sort, a search that finds nothing, what was searched before, and the named operations the browser may keep.
@@ -114,9 +114,5 @@ test('marks the suggestion the arrows reach with an outline in the system’s hi
     await search.fill('boot');
     await expect(page.getByRole('listbox', { name: 'Suggestions' })).toBeVisible();
     await search.press('ArrowDown');
-    const marks = await optionMarks(page);
-    expect(marks.active.style, JSON.stringify(marks)).toBe('solid');
-    expect(marks.active.width, JSON.stringify(marks)).toBeGreaterThanOrEqual(2);
-    expect(marks.active.color, JSON.stringify(marks)).toBe(marks.highlight);
-    expect(marks.resting, JSON.stringify(marks)).toEqual(['none']);
+    await expectActiveOutlined(page);
 });
