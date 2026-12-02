@@ -362,3 +362,34 @@ test('the three root categories keep to one row at 375 wide', async ({ page }) =
     );
     expect(new Set(tops).size, `the rows the categories take: ${tops.join(', ')}`).toBe(1);
 });
+
+/*
+ * The masthead's height is its row's, laid out at the masthead's width, whatever width a font gives
+ * the search box on its own. A box sized by its font, as an input is before the page sizes it,
+ * must not wrap the row while its height is measured and leave the masthead taller than its room.
+ */
+test('the masthead keeps its height whatever width the font gives the search box', async ({
+    page,
+}) => {
+    for (const width of [1280, 375]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto('/?category=shoes');
+        await expect(page.getByRole('heading', { level: 1, name: /^Shoes, / })).toBeVisible();
+        const height = () =>
+            page
+                .locator('.masthead')
+                .evaluate((masthead) => masthead.getBoundingClientRect().height);
+        const kept = await height();
+        for (const size of [2, 60]) {
+            await page
+                .getByRole('combobox', { name: 'Search the store' })
+                .evaluate((input, chars) => {
+                    if (input instanceof HTMLInputElement) input.size = chars;
+                }, size);
+            expect(
+                Math.abs((await height()) - kept),
+                `the masthead at ${String(width)} with a box ${String(size)} characters wide`
+            ).toBeLessThan(1);
+        }
+    }
+});

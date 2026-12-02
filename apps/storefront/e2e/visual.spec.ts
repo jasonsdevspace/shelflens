@@ -43,30 +43,6 @@ for (const colorScheme of ['light', 'dark'] as const) {
             async ({ page }) => {
                 await page.goto('/?category=shoes');
                 await settle(page, page.getByRole('heading', { level: 1, name: /^Shoes, / }));
-                console.log(
-                    'GEOMETRY',
-                    JSON.stringify(
-                        await page.evaluate(() =>
-                            [
-                                '.masthead',
-                                '.masthead-row',
-                                '.brand',
-                                '.searchbox',
-                                '.searchbox-input',
-                                '.category-nav',
-                                '.category-list',
-                                '.category-list li',
-                                '.dk-tab',
-                            ].map((s) => {
-                                const e = document.querySelector(s);
-                                if (!e) return [s];
-                                const r = e.getBoundingClientRect();
-                                const c = getComputedStyle(e);
-                                return [s, r.x, r.y, r.width, r.height, c.fontFamily, c.lineHeight, c.fontSize];
-                            })
-                        )
-                    )
-                );
                 await expect(page.locator('.masthead')).toHaveScreenshot(
                     `masthead-${colorScheme}.png`
                 );

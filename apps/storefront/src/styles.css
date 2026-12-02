@@ -131,7 +131,6 @@ select:not(:disabled),
  */
 .masthead {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: var(--dk-space-4);
     padding-block: var(--dk-space-3);
@@ -178,7 +177,11 @@ select:not(:disabled),
     min-height: 100dvh;
 }
 
-/* The masthead: the brand, the search box and the root categories, one row on a wide screen. */
+/*
+ * The masthead: the brand, the search box and the root categories, one row on a wide screen. It
+ * holds the row on one line of its own, so the row is measured at the masthead's width rather than
+ * at the width its contents would take, where the search box's width follows the font.
+ */
 
 .masthead {
     flex-direction: column;
