@@ -107,6 +107,13 @@ const AT_SUPPORTS = FRAME_TOKENS.indexOf('@supports (color: light-dark(');
 const FRAME = rulesFor(FRAME_TOKENS.slice(0, AT_SUPPORTS), '.shelflens');
 const BY_SCHEME = rulesFor(FRAME_TOKENS.slice(AT_SUPPORTS), '.shelflens');
 
+/**
+ * The kit's lengths the frame sets in em, at the kit's own number, rather than repeating the kit's
+ * rem, since the search box's sizes follow its own text and a host's root size must never reach
+ * them.
+ */
+const IN_EM = ['--dk-radius-large'];
+
 /** The roles and names the store sets on its pages. */
 const PAGE = rulesFor(STORE_TOKENS, ':root');
 
@@ -253,10 +260,23 @@ describe('the design tokens', () => {
             ...BY_SCHEME,
             ...[...FRAME].filter(([name]) => !BY_SCHEME.has(name)),
         ].filter(
-            ([name, value]) => !PAGE.has(name) && PALETTE_KIT.has(name) && !/^(#|rgb)/.test(value)
+            ([name, value]) =>
+                !PAGE.has(name) &&
+                PALETTE_KIT.has(name) &&
+                !IN_EM.includes(name) &&
+                !/^(#|rgb)/.test(value)
         );
         expect(repeated.length).toBeGreaterThan(0);
         for (const [name, value] of repeated) expect(value, name).toBe(PALETTE_KIT.get(name));
+    });
+
+    it("sets the kit's lengths the search box reads in em, each at the kit's own number", () => {
+        for (const name of IN_EM) {
+            const kit = PALETTE_KIT.get(name) ?? '';
+            expect(kit, name).toMatch(/^[\d.]+rem$/);
+            expect(FRAME.get(name), name).toBe(kit.replace(/rem$/, 'em'));
+            expect(BY_SCHEME.has(name), name).toBe(false);
+        }
     });
 
     for (const [theme, side] of [

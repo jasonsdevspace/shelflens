@@ -35,6 +35,11 @@
     --dk-weight-strong: 600;
     --dk-ring-width: 2px;
     --dk-ring-offset: 2px;
+    /*
+     * The search box's corner, the kit's number in em rather than rem, so it follows the box's own
+     * text, as every size of the box does, and a host's root size never reaches it.
+     */
+    --dk-radius-large: 0.5em;
     --dk-shadow-raised: 0 6px 24px rgb(0 0 0 / 0.18);
 }
 

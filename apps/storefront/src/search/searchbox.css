@@ -49,7 +49,8 @@
     line-height: var(--dk-leading-tight);
     padding: 0.6em 0.8em;
     border: 1px solid var(--dk-control);
-    border-radius: 0.5em;
+    /* The kit's corner, which the widget's frame sets in em, so a host's root size never reaches it. */
+    border-radius: var(--dk-radius-large);
     background: var(--dk-bg);
     color: var(--dk-fg);
 }
