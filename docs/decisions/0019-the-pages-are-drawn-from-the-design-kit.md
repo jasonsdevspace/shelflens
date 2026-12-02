@@ -123,20 +123,22 @@ of 0.1.0-next.6, so nothing the store draws changes with it.
 **Amended with design kit 0.9.7.** Since 0.8.1 each of the kit's tabs draws the rule along its own
 foot, so the category row wears the kit's `dk-tabs-on-rule` and stands on the masthead's rule, and
 the store's sheet no longer takes the row's own rule away. The categories reach down through the
-masthead's padding to its rule while the brand and the search box keep the padding below them, so
-on a phone, where the categories take the masthead's last row, the masthead is shorter by that
-padding, and the room it keeps while the store loads was measured again. The masthead's sides read
-the kit's `--dk-band-left` and `--dk-band-right`, as the strip and the footer do, so the store writes
-no column inset of its own. Since 0.9.4 every button keeps a little room above and below its words,
+masthead's padding to its rule while the brand and the search box keep the padding below them, so on
+a phone, where the categories take the masthead's last row, the masthead is shorter by that padding,
+and the room it keeps while the store loads was measured again. The masthead's sides read the kit's
+`--dk-band-left` and `--dk-band-right`, as the strip and the footer do, so the store writes no
+column inset of its own. Since 0.9.4 every button keeps a little room above and below its words,
 which shows only where a text button's words wrap or the text is enlarged. Since 0.9.6 a choice
 holds its words in a span of its own, so a choice in the rules form whose words wrap keeps its box
 beside the first line. Since 0.9.7 the strip puts its switches on a row of their own only under
-40rem, and a focused skip link sits in the strip's first row, which moves the way past the filters
-a step higher in its column. The theme script's hash and the browser floor did not change. The
-kit's React pieces bring none of its controls into the page, but its button, fields, callout and
-chrome grew, so the page's budget rose from 104 KB to 105 KB. The bundle test measured the page at
-105,943 bytes before and 106,786 after, and the build at 101.8 KB before and 102.4 KB after. Every
-other budget held.
+40rem, so on a narrow laptop they sit beside the links, where the strip's text is smaller than the
+switches' own. The store names their width in `--dk-strip-tools` in rem rather than in the strip's
+text size, which kept too little room there. A focused skip link sits in the strip's first row,
+which moves the way past the filters a step higher in its column. The theme script's hash and the
+browser floor did not change. The kit's React pieces bring none of its controls into the page, but
+its button, fields, callout and chrome grew, so the page's budget rose from 104 KB to 105 KB. The
+bundle test measured the page at 105,943 bytes before and 106,786 after, and the build at 101.8 KB
+before and 102.4 KB after. Every other budget held.
 
 ## Consequences
 

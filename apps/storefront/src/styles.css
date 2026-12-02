@@ -199,12 +199,12 @@ select:not(:disabled),
 }
 
 /*
- * The categories reach down through the masthead's padding to its rule, where the kit's row
- * stands on it, while the brand and the search box keep the padding below them.
+ * The categories stand at the foot of their row and reach down through the masthead's padding to
+ * its rule, where the kit's row stands on it, while the brand and the search box keep the padding
+ * below them.
  */
 .category-nav {
-    display: flex;
-    align-self: stretch;
+    align-self: flex-end;
     margin-bottom: calc(-1 * var(--dk-space-3));
     margin-left: auto;
 }
