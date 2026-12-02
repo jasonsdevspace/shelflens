@@ -52,6 +52,7 @@ const SECOND = {
     '--dk-space-3': same('0.625rem', '10px'),
     '--dk-space-4': same('1.25rem', '20px'),
     '--dk-radius-small': same('0.125rem', '2px'),
+    '--dk-radius': same('0.625rem', '10px'),
     '--dk-radius-large': same('0.75rem', '12px'),
     '--dk-field-inline': same('1rem', '16px'),
     '--dk-field-height': same('2.75rem', '44px'),
@@ -82,8 +83,11 @@ interface Read {
     readonly property: string;
     /** The part of the piece that draws it, where that is not the piece itself. */
     readonly part?: string;
-    /** At rest unless named: pointed at, focused, or open on a word typed into the search box. */
-    readonly state?: 'hover' | 'focus' | 'typed';
+    /**
+     * At rest unless named: pointed at, focused, open on a word typed into the search box, or open
+     * on the searches made before, which the results page's own search counts as.
+     */
+    readonly state?: 'hover' | 'focus' | 'typed' | 'recent';
     /** Why the token stops short of the piece today, where the cause is in the kit. */
     readonly stops?: string;
 }
@@ -166,6 +170,37 @@ const PIECES: readonly { readonly name: string; readonly at: string; readonly re
             { token: '--dk-bg', property: 'background-color', state: 'typed' },
             { token: '--dk-line', property: 'border-top-color', state: 'typed' },
             { token: '--dk-radius-large', property: 'border-top-left-radius', state: 'typed' },
+            { token: '--dk-space-1', property: 'padding-top', state: 'typed' },
+            {
+                token: '--dk-space-2',
+                property: 'padding-top',
+                part: '.searchbox-option',
+                state: 'typed',
+            },
+            {
+                token: '--dk-space-3',
+                property: 'column-gap',
+                part: '.searchbox-option',
+                state: 'typed',
+            },
+            {
+                token: '--dk-space-3',
+                property: 'column-gap',
+                part: '.searchbox-head',
+                state: 'recent',
+            },
+            {
+                token: '--dk-radius',
+                property: 'border-top-left-radius',
+                part: '.searchbox-clear',
+                state: 'recent',
+            },
+            {
+                token: '--dk-space-2',
+                property: 'padding-left',
+                part: '.searchbox-clear',
+                state: 'recent',
+            },
         ],
     },
 ];
@@ -245,10 +280,13 @@ for (const theme of ['light', 'dark'] as const) {
                 const target = part ? piece.locator(part).first() : piece;
                 if (state === 'hover') await target.hover();
                 if (state === 'focus') await target.focus();
-                if (state === 'typed') {
-                    await page.getByRole('combobox', { name: 'Search the store' }).fill('jack');
-                    await target.waitFor();
+                const search = page.getByRole('combobox', { name: 'Search the store' });
+                if (state === 'typed') await search.fill('jack');
+                if (state === 'recent') {
+                    await search.fill('');
+                    await search.click();
                 }
+                if (state === 'typed' || state === 'recent') await target.waitFor();
                 const drawnNow = () =>
                     target.evaluate(
                         (element, read) => getComputedStyle(element).getPropertyValue(read),

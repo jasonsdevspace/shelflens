@@ -112,7 +112,15 @@ const BY_SCHEME = rulesFor(FRAME_TOKENS.slice(AT_SUPPORTS), '.shelflens');
  * rather than repeating the kit's rem, so in the widget the box's sizes follow its own text and a
  * host's root size never reaches them.
  */
-const IN_EM = ['--dk-radius-large', '--dk-space-1', '--dk-field-inline', '--dk-field-height'];
+const IN_EM = [
+    '--dk-radius',
+    '--dk-radius-large',
+    '--dk-space-1',
+    '--dk-space-2',
+    '--dk-space-3',
+    '--dk-field-inline',
+    '--dk-field-height',
+];
 
 /** The roles and names the store sets on its pages. */
 const PAGE = rulesFor(STORE_TOKENS, ':root');
