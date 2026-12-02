@@ -219,9 +219,10 @@ test('fits the bar and every stop across a phone-wide sheet with text at twice i
     expect(barSideways, 'the bar').toBe(false);
     await tour.getByRole('button', { name: 'Start' }).click();
     await expect(tour).toContainText('Stop 1 of');
-    expect(await smallTargets(page, '.tour')).toEqual([]);
     for (let stop = 1; stop <= STOPS.length; stop += 1) {
         await expect(tour).toContainText(`Stop ${String(stop)} of`);
+        // The buttons change from stop to stop, so each stop's targets are measured.
+        expect(await smallTargets(page, '.tour'), `targets at stop ${String(stop)}`).toEqual([]);
         const sideways = await page.evaluate(() => {
             const sheet = document.querySelector('.tour');
             return sheet !== null && sheet.scrollWidth > sheet.clientWidth;
