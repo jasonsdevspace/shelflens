@@ -124,7 +124,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--dk-space-3);
-    padding: 0.35em 0.8em var(--dk-space-1);
+    padding: 0.35em var(--dk-space-3) var(--dk-space-1);
 }
 
 .searchbox-heading,
@@ -137,7 +137,7 @@
 }
 
 .searchbox-group-title {
-    padding: 0.35em 0.8em 0.15em;
+    padding: 0.35em var(--dk-space-3) 0.15em;
 }
 
 li[role='group'] + li[role='group'] {
@@ -167,7 +167,7 @@ li[role='group'] + li[role='group'] {
     display: flex;
     align-items: center;
     gap: var(--dk-space-3);
-    padding: var(--dk-space-2) 0.8em;
+    padding: var(--dk-space-2) var(--dk-space-3);
     cursor: pointer;
 }
 

@@ -185,6 +185,12 @@ const PIECES: readonly { readonly name: string; readonly at: string; readonly re
             },
             {
                 token: '--dk-space-3',
+                property: 'padding-left',
+                part: '.searchbox-option',
+                state: 'typed',
+            },
+            {
+                token: '--dk-space-3',
                 property: 'column-gap',
                 part: '.searchbox-head',
                 state: 'recent',
