@@ -253,3 +253,178 @@ test('the strip and the masthead keep the room what arrives takes, at every widt
         ).toBeLessThan(1);
     }
 });
+
+/*
+ * The category tabs stand on the masthead's rule: every tab's foot is the rule's, so a resting
+ * tab's own line lies on it, and the chosen tab's line covers the rule under it with nothing drawn
+ * below. Read from the pixels the browser paints, in both themes and in forced colors, where the
+ * chosen tab takes the system's selection color, on a wide screen and on a phone.
+ */
+const SCHEMES = [
+    { name: 'the light theme', colorScheme: 'light', forcedColors: 'none' },
+    { name: 'the dark theme', colorScheme: 'dark', forcedColors: 'none' },
+    { name: 'forced colors', colorScheme: 'light', forcedColors: 'active' },
+] as const;
+
+for (const { name, colorScheme, forcedColors } of SCHEMES) {
+    test(`the chosen category's line covers the masthead's rule in ${name}`, async ({
+        page,
+        context,
+    }) => {
+        await page.emulateMedia({ colorScheme, forcedColors, reducedMotion: 'reduce' });
+        for (const width of [1280, 375]) {
+            await page.setViewportSize({ width, height: 800 });
+            await page.goto('/?category=shoes');
+            await expect(page.getByRole('heading', { level: 1, name: /^Shoes, / })).toBeVisible();
+            await page.evaluate(() => document.fonts.ready);
+            const nav = page.getByRole('navigation', { name: 'Categories' });
+            const chosen = nav.locator('a[aria-current="page"]');
+            await expect(chosen).toHaveCount(1);
+            const geometry = await page.evaluate(() => {
+                const masthead = document.querySelector('.masthead');
+                const tabs = [...document.querySelectorAll('.category-nav .dk-tab')];
+                const current = document.querySelector('.category-nav [aria-current="page"]');
+                if (!masthead || !current) throw new Error('no masthead or no chosen category');
+                const style = getComputedStyle(current);
+                const box = current.getBoundingClientRect();
+                return {
+                    rule: masthead.getBoundingClientRect().bottom,
+                    feet: tabs.map((tab) => tab.getBoundingClientRect().bottom),
+                    chosen: { left: box.left, right: box.right },
+                    // The line's alpha, as a canvas paints its color over nothing.
+                    opaque: (() => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 1;
+                        canvas.height = 1;
+                        const drawing = canvas.getContext('2d');
+                        if (!drawing) throw new Error('no canvas to read the line color with');
+                        drawing.fillStyle = style.borderBottomColor;
+                        drawing.fillRect(0, 0, 1, 1);
+                        return drawing.getImageData(0, 0, 1, 1).data[3] === 255;
+                    })(),
+                    lineWidth: parseFloat(style.borderBottomWidth),
+                    ground: getComputedStyle(document.body).backgroundColor,
+                };
+            });
+            const at = `at ${String(width)} in ${name}`;
+            for (const foot of geometry.feet) {
+                expect(Math.abs(foot - geometry.rule), `a tab's foot ${at}`).toBeLessThan(0.5);
+            }
+            expect(geometry.lineWidth, `the chosen line's width ${at}`).toBeGreaterThan(1);
+            // Rows of pixels across the page around the masthead's foot. The rule is the one row
+            // drawn beside the tabs in something other than the page's ground, wherever the
+            // browser snaps a rule that ends part way through a pixel. Across the chosen tab,
+            // short of its ends, that row is the line's color and the row below is the page's.
+            const top = Math.floor(geometry.rule) - 4;
+            const picture = await page.screenshot({
+                clip: { x: 0, y: top, width, height: 8 },
+                animations: 'disabled',
+            });
+            const scratch = await context.newPage();
+            const rows = await scratch.evaluate(
+                async ({ png, from, to, ground }) => {
+                    const image = new Image();
+                    image.src = `data:image/png;base64,${png}`;
+                    await image.decode();
+                    const canvas = document.createElement('canvas');
+                    canvas.width = image.width;
+                    canvas.height = image.height;
+                    const drawing = canvas.getContext('2d');
+                    if (!drawing) throw new Error('no canvas to read the picture from');
+                    drawing.drawImage(image, 0, 0);
+                    const { data } = drawing.getImageData(0, 0, image.width, image.height);
+                    const pixel = (x: number, y: number) => {
+                        const at = (y * image.width + x) * 4;
+                        return `rgb(${[...data.slice(at, at + 3)].join(', ')})`;
+                    };
+                    const row = (y: number) => [
+                        ...new Set(Array.from({ length: to - from }, (_, x) => pixel(from + x, y))),
+                    ];
+                    const ruled = Array.from({ length: image.height }, (_, y) => y).filter(
+                        (y) => pixel(1, y) !== ground
+                    );
+                    const [rule = 0] = ruled;
+                    return {
+                        ruled: ruled.length,
+                        line: row(rule - 1),
+                        rule: row(rule),
+                        below: row(rule + 1),
+                        beside: pixel(1, rule),
+                    };
+                },
+                {
+                    png: picture.toString('base64'),
+                    from: Math.ceil(geometry.chosen.left) + 2,
+                    to: Math.floor(geometry.chosen.right) - 2,
+                    ground: geometry.ground,
+                }
+            );
+            await scratch.close();
+            expect(rows.ruled, `the rows the masthead's rule takes beside the tabs ${at}`).toBe(1);
+            expect(rows.line, `the chosen line ${at}`).toHaveLength(1);
+            expect(rows.rule, `the masthead's rule under the chosen tab ${at}`).toHaveLength(1);
+            // An opaque line is the same color over the rule as above it. A system's selection
+            // color can be translucent in forced colors, and lets the rule under it darken it.
+            if (geometry.opaque)
+                expect(rows.rule, `the line over the rule ${at}`).toEqual(rows.line);
+            expect(rows.beside, `the masthead's rule beside the tabs ${at}`).not.toBe(rows.line[0]);
+            expect(rows.below, `the row under the chosen tab ${at}`).toEqual([geometry.ground]);
+        }
+    });
+}
+
+test('the three root categories keep to one row at 375 wide', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/?category=shoes');
+    await expect(page.getByRole('heading', { level: 1, name: /^Shoes, / })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const tabs = page.getByRole('navigation', { name: 'Categories' }).getByRole('link');
+    await expect(tabs).toHaveCount(3);
+    const tops = await tabs.evaluateAll((links) =>
+        links.map((link) => Math.round(link.getBoundingClientRect().top))
+    );
+    expect(new Set(tops).size, `the rows the categories take: ${tops.join(', ')}`).toBe(1);
+});
+
+/*
+ * The masthead's height is its row's, laid out at the masthead's width, whatever width a font gives
+ * the search box on its own. A box sized by its font, as an input is before the page sizes it,
+ * must not wrap the row while its height is measured and leave the masthead taller than its room.
+ * The page sizes the box to its row, so the width that changes is the one the box asks for on its
+ * own, read with the page's width taken off it for the moment.
+ */
+test('the masthead keeps its height whatever width the font gives the search box', async ({
+    page,
+}) => {
+    for (const width of [1280, 375]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto('/?category=shoes');
+        await expect(page.getByRole('heading', { level: 1, name: /^Shoes, / })).toBeVisible();
+        const height = () =>
+            page
+                .locator('.masthead')
+                .evaluate((masthead) => masthead.getBoundingClientRect().height);
+        const box = page.getByRole('combobox', { name: 'Search the store' });
+        const asked = () =>
+            box.evaluate((input) => {
+                if (!(input instanceof HTMLElement)) throw new Error('the search box is not drawn');
+                input.style.width = 'auto';
+                const own = input.getBoundingClientRect().width;
+                input.style.width = '';
+                return own;
+            });
+        const kept = await height();
+        const widths = [await asked()];
+        for (const size of [2, 60]) {
+            await box.evaluate((input, chars) => {
+                if (input instanceof HTMLInputElement) input.size = chars;
+            }, size);
+            widths.push(await asked());
+            expect(
+                Math.abs((await height()) - kept),
+                `the masthead at ${String(width)} with a box ${String(size)} characters wide`
+            ).toBeLessThan(1);
+        }
+        expect(new Set(widths).size, `the widths the box asked for: ${widths.join(', ')}`).toBe(3);
+    }
+});

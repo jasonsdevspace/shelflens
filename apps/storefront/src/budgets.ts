@@ -8,8 +8,12 @@
  * hash of each one's text, so no parser, printer or query text is needed in
  * the browser. Raised from 100 KB to 104 KB for the visit counter, which adds
  * about 2 KB, when the bundle test measured the page at 99 KB without it.
+ * Raised to 105 KB for design kit 0.9.7, whose button, fields, callout and
+ * chrome grew from 0.7.0 with no new piece in the page: the bundle test
+ * measured the page at 105,943 bytes before and 106,786 after, and the build
+ * at 101.8 KB before and 102.4 KB after.
  */
-export const BUDGET_BYTES = 104 * 1024;
+export const BUDGET_BYTES = 105 * 1024;
 
 /**
  * The widget's budget. It carries the box, the client and a React of its

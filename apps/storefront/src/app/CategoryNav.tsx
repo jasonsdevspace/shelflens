@@ -18,7 +18,7 @@ export const CategoryNav = ({
     const current = state.product ? undefined : categories.get(state.category ?? '')?.path[0];
     return (
         <nav className="category-nav" aria-label="Categories">
-            <ul className="category-list dk-tabs">
+            <ul className="category-list dk-tabs dk-tabs-on-rule">
                 {roots.map((root) => {
                     const target: SearchState = { ...EMPTY_STATE, category: root.id };
                     return (
