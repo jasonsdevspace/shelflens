@@ -2,6 +2,8 @@ import { fileURLToPath } from 'node:url';
 
 import { type Plugin, runnerImport } from 'vite';
 
+import { shippedRootsDefine } from './shipped-roots.js';
+
 /**
  * Puts each page's first screen into the page at build time, from the same
  * components and copy the script uses. The store's pages get the portfolio
@@ -25,11 +27,15 @@ export const pageShell = (): Plugin => {
     let base = '/';
     let building = false;
     let built: Promise<Shell> | undefined;
-    // Loaded through Vite, so the components see the site's base as they do in the page.
+    // Loaded through Vite, so the components see the site's base and the build's constants as they
+    // do in the page.
     const load = () =>
-        runnerImport<Shell>(SHELL, { configFile: false, base, logLevel: 'silent' }).then(
-            ({ module }) => module
-        );
+        runnerImport<Shell>(SHELL, {
+            configFile: false,
+            base,
+            define: shippedRootsDefine(),
+            logLevel: 'silent',
+        }).then(({ module }) => module);
     // Once for a build. Afresh for each page the dev server sends, so an edit shows.
     const shell = () => (building ? (built ??= load()) : load());
     return {

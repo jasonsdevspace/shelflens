@@ -1,10 +1,8 @@
-import { generateCatalog } from '@shelflens/catalog';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { App } from '../App.jsx';
 import { TryPage } from '../try/TryPage.jsx';
-import { ROOT_CATEGORIES } from './PageTop.jsx';
 import { EXPLAIN_AFTER_MS, Preparing, SHOW_AFTER_MS } from './Preparing.jsx';
 import { firstScreen, NO_SCRIPT, shellFor } from './shell.jsx';
 
@@ -16,6 +14,17 @@ import { firstScreen, NO_SCRIPT, shellFor } from './shell.jsx';
 
 const waiting = new Promise<void>(() => undefined);
 
+/**
+ * A page's first screen as the browser holds it once it reads the page's HTML, written out as the
+ * script's drawing is. The two write a field differently, with and without a closing slash, though
+ * the browser builds the same field from both.
+ */
+const asRead = (html: string): string => {
+    const page = document.createElement('div');
+    page.innerHTML = html;
+    return page.innerHTML;
+};
+
 describe('the first screen in the page', () => {
     it('is what the store draws first', () => {
         const { container } = render(
@@ -26,24 +35,17 @@ describe('the first screen in the page', () => {
                 ready={waiting}
             />
         );
-        expect(container.innerHTML).toBe(firstScreen('/index.html'));
+        expect(container.innerHTML).toBe(asRead(firstScreen('/index.html')));
     });
 
     it("is what the page for a visitor's products draws first", () => {
         const { container } = render(<TryPage ready={waiting} base="/try/" />);
-        expect(container.innerHTML).toBe(firstScreen('/try/index.html'));
+        expect(container.innerHTML).toBe(asRead(firstScreen('/try/index.html')));
     });
 
     it('tells a browser with JavaScript turned off what to do', () => {
         expect(shellFor('/index.html')).toContain(NO_SCRIPT);
         expect(NO_SCRIPT).toContain('Turn it on in this browser and reload the page.');
-    });
-
-    it('keeps the room of the root categories of the catalog the store ships', () => {
-        const roots = generateCatalog({ products: 1 })
-            .categories.filter((category) => category.path.length === 1)
-            .map((category) => category.name);
-        expect(ROOT_CATEGORIES).toEqual(roots);
     });
 
     it('refuses a page it has no first screen for', () => {

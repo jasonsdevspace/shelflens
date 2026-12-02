@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test';
 
-import { audit, expect, setTextSize, test } from './support.js';
+import { audit, expect, setTextSize, shippedCatalog, test } from './support.js';
 
 /*
  * A first visit and the page around the store: the worker taking over, the frame drawn before the script, a catalog that does not download, the pointer, and the explainer beside it.
@@ -256,12 +256,33 @@ test('the strip and the masthead keep the room what arrives takes, at every widt
             lines,
         } = await heights(true);
         // The switches are held to one line, and the strip to its room, at the default text size.
+        // At larger text the demo's switches wrap past the room the design kit's strip keeps.
         if (scale === 1) {
             expect(lines, `the switches' lines at ${at}`).toBe(1);
             expect(Math.abs(readyStrip - waitingStrip), `the strip at ${at}`).toBeLessThan(1);
         }
         expect(Math.abs(readyMasthead - waitingMasthead), `the masthead at ${at}`).toBeLessThan(1);
     }
+});
+
+test.describe('before the script runs', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("the masthead keeps the room of the shipped catalog's root categories", async ({
+        page,
+        request,
+    }) => {
+        const { categories } = await shippedCatalog(request);
+        await page.goto('/');
+        const kept = await page
+            .locator('.masthead-room .dk-tab')
+            .evaluateAll((tabs) => tabs.map((tab) => tab.textContent));
+        expect(kept).toEqual(
+            categories
+                .filter((category) => category.path.length === 1)
+                .map((category) => category.name)
+        );
+    });
 });
 
 /*

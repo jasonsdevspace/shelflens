@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createClient, type GraphQLClient } from '../client/graphql.js';
 import type { SuggestQuery } from '../generated/operations.js';
 import { clearRecentSearches, rememberSearch } from './recent.js';
-import { SearchBox, SUGGESTIONS_FAILED } from './SearchBox.jsx';
+import { SearchBox, SearchBoxRoom, SUGGESTIONS_FAILED } from './SearchBox.jsx';
 import { DEBOUNCE_MS } from './useSuggestions.js';
 
 /*
@@ -574,5 +574,20 @@ describe('the box inside a shadow root', () => {
         fireEvent.keyDown(input, { key: 'Enter' });
         expect(onSearch).toHaveBeenCalledWith('trail jacket');
         host.remove();
+    });
+});
+
+describe('the room the box keeps', () => {
+    it('holds a field of the same kind as the box, so every browser lays it out alike', () => {
+        const fieldOf = (container: HTMLElement) => {
+            const field = container.querySelector('.searchbox-input');
+            if (!(field instanceof HTMLElement)) throw new Error('no field is drawn');
+            return { tag: field.tagName, type: field.getAttribute('type') };
+        };
+        const box = render(
+            <SearchBox client={createNetwork().client} onSearch={vi.fn()} onPick={vi.fn()} />
+        );
+        const room = render(<SearchBoxRoom />);
+        expect(fieldOf(room.container)).toEqual(fieldOf(box.container));
     });
 });

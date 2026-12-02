@@ -475,12 +475,13 @@ const RecentHead = ({
 );
 
 /**
- * The room the search box takes, for a page to keep while the box is on its way: the box and its
- * field in their own classes, so the browser sizes them as it sizes the box.
+ * The room the search box takes, for a page to keep while the box is on its way: the box and a
+ * field of the same kind in their own classes, so every browser sizes them as it sizes the box. The
+ * field is off, so it is never sent or reached, and its page keeps it out of sight.
  */
 export const SearchBoxRoom = () => (
     <div className="searchbox">
-        <div className="searchbox-input" />
+        <input className="searchbox-input" disabled type="search" />
     </div>
 );
 

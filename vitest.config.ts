@@ -1,6 +1,7 @@
 import { defaultClientConditions, defaultServerConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
+import { shippedRootsDefine } from './apps/storefront/src/dev/shipped-roots.js';
 import { SOURCE_CONDITION } from './source-condition.js';
 
 export default defineConfig({
@@ -29,6 +30,8 @@ export default defineConfig({
             },
             {
                 extends: true,
+                // The constants the page's build writes in, as it writes them.
+                define: shippedRootsDefine(),
                 test: {
                     name: 'storefront',
                     environment: 'jsdom',

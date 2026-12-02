@@ -149,11 +149,6 @@ select:not(:disabled),
     visibility: hidden;
 }
 
-/* The field holds a line of text, as the one that arrives does, with nothing to read in it. */
-.masthead-room .searchbox-input::before {
-    content: '\a0';
-}
-
 .brand {
     font-weight: var(--weight-mark);
     font-size: var(--dk-text-title);
