@@ -1,6 +1,24 @@
 import type { MouseEvent, ReactNode } from 'react';
 
+import { SearchBoxRoom } from '../search/SearchBox.jsx';
+import { CategoryRoom } from './CategoryNav.jsx';
 import { Strip } from './Portfolio.jsx';
+
+/** The root categories of the catalog the store ships, the links its masthead fills in with. */
+export const ROOT_CATEGORIES = ['Clothing', 'Shoes', 'Accessories'] as const;
+
+/**
+ * The room the search box and the category links take, kept while the store is on its way: a box
+ * and a row of tabs drawn as the ones that arrive, unseen and out of reach. The browser lays them
+ * out by the same rules, so at any width and text size they wrap as the real ones do, the masthead
+ * is the height it will be, and nothing below it moves when they arrive.
+ */
+const MastheadRoom = () => (
+    <div className="masthead-room" aria-hidden="true">
+        <SearchBoxRoom />
+        <CategoryRoom names={ROOT_CATEGORIES} />
+    </div>
+);
 
 /**
  * The top of the store's pages: the portfolio strip, with the demo's own switches in a section of
@@ -36,12 +54,12 @@ export const PageTop = ({
         reader finds them. While it only keeps their room, the section is unnamed, so no landmark
         is offered for it. */}
         <Strip tools={tools} toolsWaiting={waiting} />
-        <header className={waiting ? 'masthead is-waiting' : 'masthead'}>
+        <header className="masthead">
             <div className="masthead-row">
                 <a className="brand" href={home} onClick={onHome}>
                     ShelfLens
                 </a>
-                {children}
+                {waiting ? <MastheadRoom /> : children}
             </div>
         </header>
     </>

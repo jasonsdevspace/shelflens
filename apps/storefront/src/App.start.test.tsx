@@ -292,16 +292,16 @@ describe('a store that does not start', () => {
                 fail = reject;
             })
         );
-        const masthead = () => document.querySelector('.masthead');
+        const masthead = () => document.querySelector('.masthead .masthead-room');
         const room = () => document.querySelector('.dk-strip-tools .dk-strip-room');
-        expect(masthead()).toHaveClass('is-waiting');
+        expect(masthead()).toBeInTheDocument();
         expect(room()).toBeInTheDocument();
         // The room is kept, but nothing is there yet, so no landmark is offered for it.
         expect(screen.queryByRole('region', { name: 'Demo' })).toBeNull();
         fail(new StoreDidNotStart('the store took too long'));
         await screen.findByRole('alert');
         // The search box and the switches will never come, so the room for them goes.
-        expect(masthead()).not.toHaveClass('is-waiting');
+        expect(masthead()).toBeNull();
         expect(room()).toBeNull();
     });
 
@@ -329,7 +329,7 @@ describe('a store that does not start', () => {
                 tour={false}
             />
         );
-        expect(document.querySelector('.masthead')).not.toHaveClass('is-waiting');
+        expect(document.querySelector('.masthead-room')).toBeNull();
         expect(document.querySelector('.dk-strip-room')).toBeNull();
     });
 

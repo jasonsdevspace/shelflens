@@ -1,8 +1,10 @@
+import { generateCatalog } from '@shelflens/catalog';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { App } from '../App.jsx';
 import { TryPage } from '../try/TryPage.jsx';
+import { ROOT_CATEGORIES } from './PageTop.jsx';
 import { EXPLAIN_AFTER_MS, Preparing, SHOW_AFTER_MS } from './Preparing.jsx';
 import { firstScreen, NO_SCRIPT, shellFor } from './shell.jsx';
 
@@ -35,6 +37,13 @@ describe('the first screen in the page', () => {
     it('tells a browser with JavaScript turned off what to do', () => {
         expect(shellFor('/index.html')).toContain(NO_SCRIPT);
         expect(NO_SCRIPT).toContain('Turn it on in this browser and reload the page.');
+    });
+
+    it('keeps the room of the root categories of the catalog the store ships', () => {
+        const roots = generateCatalog({ products: 1 })
+            .categories.filter((category) => category.path.length === 1)
+            .map((category) => category.name);
+        expect(ROOT_CATEGORIES).toEqual(roots);
     });
 
     it('refuses a page it has no first screen for', () => {

@@ -474,6 +474,16 @@ const RecentHead = ({
     </div>
 );
 
+/**
+ * The room the search box takes, for a page to keep while the box is on its way: the box and its
+ * field in their own classes, so the browser sizes them as it sizes the box.
+ */
+export const SearchBoxRoom = () => (
+    <div className="searchbox">
+        <div className="searchbox-input" />
+    </div>
+);
+
 export const SearchBox = ({
     client,
     onSearch,

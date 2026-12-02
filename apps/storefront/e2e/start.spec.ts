@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test';
 
-import { audit, expect, test } from './support.js';
+import { audit, expect, setTextSize, test } from './support.js';
 
 /*
  * A first visit and the page around the store: the worker taking over, the frame drawn before the script, a catalog that does not download, the pointer, and the explainer beside it.
@@ -190,12 +190,23 @@ test('the store links to the explainer from its strip and its footer', async ({ 
     await expect(page).toHaveURL(/\/about\/$/);
 });
 
-test('the strip and the masthead keep the room what arrives takes, at every width', async ({
+/*
+ * A phone, the breakpoint either side, a laptop and a wide screen at the default text size, and a
+ * reader's text at twice that size on the narrowest phone, a wider one and a tablet. At that size
+ * all three take the phone's layout, and on a phone the search box drops below the brand and the
+ * categories wrap onto more rows.
+ */
+const ROOMS = [
+    ...[320, 412, 768, 769, 1024, 1440].map((width) => ({ width, scale: 1 })),
+    ...[320, 375, 768].map((width) => ({ width, scale: 2 })),
+];
+
+test('the strip and the masthead keep the room what arrives takes, at every width, and the masthead at larger text', async ({
     browser,
     baseURL,
 }) => {
-    // A phone, the breakpoint either side, a laptop and a wide screen.
-    for (const width of [320, 412, 768, 769, 1024, 1440]) {
+    for (const { width, scale } of ROOMS) {
+        const at = `${String(width)} at ${String(scale * 100)}%`;
         const heights = async (javaScriptEnabled: boolean) => {
             const context = await browser.newContext({
                 javaScriptEnabled,
@@ -204,6 +215,7 @@ test('the strip and the masthead keep the room what arrives takes, at every widt
             try {
                 const page = await context.newPage();
                 await page.goto(`${baseURL ?? ''}?q=jacket`);
+                await setTextSize(page, scale);
                 // The switches fit on one line in the width their section keeps for them, in this
                 // font, rather than wrapping inside it, which would make the strip taller.
                 const lines = javaScriptEnabled
@@ -243,14 +255,12 @@ test('the strip and the masthead keep the room what arrives takes, at every widt
             measured: [readyStrip = 0, readyMasthead = 0],
             lines,
         } = await heights(true);
-        expect(lines, `the switches' lines at ${String(width)}`).toBe(1);
-        expect(Math.abs(readyStrip - waitingStrip), `the strip at ${String(width)}`).toBeLessThan(
-            1
-        );
-        expect(
-            Math.abs(readyMasthead - waitingMasthead),
-            `the masthead at ${String(width)}`
-        ).toBeLessThan(1);
+        // The switches are held to one line, and the strip to its room, at the default text size.
+        if (scale === 1) {
+            expect(lines, `the switches' lines at ${at}`).toBe(1);
+            expect(Math.abs(readyStrip - waitingStrip), `the strip at ${at}`).toBeLessThan(1);
+        }
+        expect(Math.abs(readyMasthead - waitingMasthead), `the masthead at ${at}`).toBeLessThan(1);
     }
 });
 

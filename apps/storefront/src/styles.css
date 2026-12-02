@@ -140,18 +140,18 @@ select:not(:disabled),
 }
 
 /*
- * The room the search box and the category links take once the store is
- * ready, kept while the masthead holds the brand alone, so the page below
- * does not move when they arrive. One row on a wide screen, and two on a
- * phone, the brand and the search box, then the categories. The kit's
- * strip keeps the room of the demo's switches the same way. On a wide
- * screen the search box sets the row's height between the masthead's
- * padding, and the tab beside it reaches down to the rule. On a phone the
- * tabs take a row of their own at a thumb's target, standing on the rule
- * in place of the masthead's padding below.
+ * The search box and the category links the masthead keeps the room of while the store is on its
+ * way, never seen or reached. Their wrapper draws no box of its own, so they stand in the row as
+ * the ones that arrive will.
  */
-.masthead.is-waiting {
-    min-height: 4.1rem;
+.masthead-room {
+    display: contents;
+    visibility: hidden;
+}
+
+/* The field holds a line of text, as the one that arrives does, with nothing to read in it. */
+.masthead-room .searchbox-input::before {
+    content: '\a0';
 }
 
 .brand {
@@ -233,10 +233,6 @@ select:not(:disabled),
 }
 
 @media (max-width: 48rem) {
-    .masthead.is-waiting {
-        min-height: 6.525rem;
-    }
-
     /* The brand and the search box on one row, the categories below, as focus takes them. */
     .masthead-row {
         flex-wrap: wrap;
@@ -256,7 +252,7 @@ select:not(:disabled),
     /*
      * On its own row the tabs start at the column's edge, so the chosen one's line does too, and
      * each is padded by a smaller step, so the three root categories keep to one row on the
-     * narrowest screen in a wider font, which the waiting masthead's room counts on.
+     * narrowest screen in a wider font.
      */
     .category-list {
         margin-inline: 0;
