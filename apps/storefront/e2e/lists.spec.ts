@@ -14,12 +14,17 @@ import { audit, expect, type Page, rulesPanel, test } from './support.js';
  */
 const unmarkedWithoutRole = (page: Page): Promise<string[]> =>
     page.evaluate(() => {
+        // A marker with no content, no color or no size is as good as none.
+        const blank = new Set(['none', '""', "''"]);
         const marked = (item: Element): boolean => {
             const style = getComputedStyle(item);
+            const marker = getComputedStyle(item, '::marker');
             return (
                 style.display.includes('list-item') &&
                 (style.listStyleType !== 'none' || style.listStyleImage !== 'none') &&
-                getComputedStyle(item, '::marker').content !== 'none'
+                !blank.has(marker.content) &&
+                !/^rgba\(.*,\s*0\)$|^transparent$/.test(marker.color) &&
+                parseFloat(marker.fontSize) > 0
             );
         };
         const lists: Element[] = [];
@@ -59,7 +64,7 @@ const gather = () => {
 
 test('the start page writes the role on every list it draws without markers', async ({ page }) => {
     const lists = gather();
-    await page.goto('/');
+    await page.goto('./');
     await expect(page.getByRole('navigation', { name: 'Categories' })).toBeVisible();
     await lists.look(page);
     expect(lists.found()).toEqual([]);
@@ -70,7 +75,7 @@ test('the results write the role on every list they draw without markers, filter
     isMobile,
 }) => {
     const lists = gather();
-    await page.goto('/?q=jacket&explain=1&rules=1');
+    await page.goto('./?q=jacket&explain=1&rules=1');
     const layout = page.locator('.results-layout');
     await expect(layout).toHaveAttribute('aria-busy', 'false');
     await expect(
@@ -79,8 +84,9 @@ test('the results write the role on every list they draw without markers, filter
     // The pages stay a list inside the navigation that names them.
     const pages = page.getByRole('navigation', { name: 'Pages' }).getByRole('list');
     await expect(pages).toBeVisible();
-    await expect(pages.getByRole('listitem')).not.toHaveCount(1);
-    await expect.soft(pages).toHaveAttribute('role', 'list');
+    expect(await pages.getByRole('listitem').count()).toBeGreaterThan(1);
+    // Read now, while the pages are drawn, and judged once every list missed has been named.
+    const pagesRole = await pages.getAttribute('role');
     await lists.look(page);
 
     const rules = await rulesPanel(page, isMobile);
@@ -92,7 +98,7 @@ test('the results write the role on every list they draw without markers, filter
     await audit(page);
 
     // A category with its way up and the categories under it, and a filter on.
-    await page.goto('/?category=shoes');
+    await page.goto('./?category=shoes');
     await expect(layout).toHaveAttribute('aria-busy', 'false');
     if (isMobile) await page.getByRole('button', { name: 'Filters' }).click();
     const filters = isMobile
@@ -114,6 +120,7 @@ test('the results write the role on every list they draw without markers, filter
     await lists.look(page);
 
     expect(lists.found()).toEqual([]);
+    expect(pagesRole).toBe('list');
 
     // The breadcrumbs stay a list inside the navigation that names them.
     const crumbs = page.getByRole('navigation', { name: 'Category' });
@@ -124,7 +131,7 @@ test('the results write the role on every list they draw without markers, filter
 
 test('a product page writes the role on every list it draws without markers', async ({ page }) => {
     const lists = gather();
-    await page.goto('/?product=SL-00001');
+    await page.goto('./?product=SL-00001');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     // The rail under the product, a section named by its heading.
     await expect(
@@ -165,10 +172,10 @@ test('the about page and the widget’s page write the role on every list they d
     page,
 }) => {
     const lists = gather();
-    await page.goto('/about/');
+    await page.goto('about/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await lists.look(page);
-    await page.goto('/widget/');
+    await page.goto('widget/');
     await page.getByRole('combobox', { name: 'Search the store' }).fill('boot');
     await expect(page.getByRole('listbox', { name: 'Suggestions' })).toBeVisible();
     await lists.look(page);
