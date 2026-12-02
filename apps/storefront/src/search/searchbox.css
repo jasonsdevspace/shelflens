@@ -5,22 +5,27 @@
  *
  * Its sizes are relative to its own text, in em, rather than the tokens'
  * rem, since on a host's page the root's size is the host's. The widget
- * pins its text at 16px, and the store's masthead gives it the page's own
- * size, so at the browser's usual text size the box is the same height in
- * both, and in the store it grows with a visitor's larger text.
+ * sets its text at the reader's own default size, and the store's masthead
+ * gives it the page's own size, so the box is the same height in both, and
+ * grows in both with a visitor's larger text.
  */
 
-/* Read by a screen reader, taking no room on the screen. */
+/*
+ * Read by a screen reader, taking no room on the screen. The design kit's
+ * own rule, copied since the widget cannot load the kit's sheets into a
+ * host's page, and a test holds the copy to the kit's.
+ */
 .visually-hidden,
 .searchbox-label,
 .searchbox-status {
     position: absolute;
+    inset-inline-start: 0;
     width: 1px;
     height: 1px;
     margin: -1px;
     padding: 0;
     overflow: hidden;
-    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
 }
@@ -160,6 +165,18 @@ li[role='group'] + li[role='group'] {
 
 .searchbox-option.is-active {
     background: var(--dk-highlight);
+}
+
+/*
+ * Forced colors take the background away, so the option the arrow keys
+ * reached is outlined in the system's highlight, inside its own edge, where
+ * the list's scrolling cannot clip it.
+ */
+@media (forced-colors: active) {
+    .searchbox-option.is-active {
+        outline: var(--dk-ring-width) solid Highlight;
+        outline-offset: calc(-1 * var(--dk-ring-width));
+    }
 }
 
 .searchbox-option-query {

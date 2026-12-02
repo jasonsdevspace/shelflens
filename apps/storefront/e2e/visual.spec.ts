@@ -11,7 +11,7 @@ import { expect, type Page, test } from './support.js';
  * Each test is tagged with the screens it is taken on: the cards, the
  * suggestions and the widget on the desktop, the filters drawer on the
  * phone, and the masthead, the toolbar and the product on both. The
- * masthead is taken in forced colors as well.
+ * masthead and the suggestions are taken in forced colors as well.
  *
  * These run only in CI's screenshot job, which sets VISUAL. A run with no
  * picture to compare with fails and keeps what it took, to look at and
@@ -140,7 +140,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
 /*
  * Forced colors paint every edge in a system color, so the masthead is taken there too: the chosen
- * category in the selection's colors over the rule, and the resting ones on it.
+ * category in the selection's colors over the rule, and the resting ones on it. The suggestions are
+ * taken with the one the arrows reached outlined in the system's highlight.
  */
 test.describe('in forced colors', () => {
     test.beforeEach(async ({ page }) => {
@@ -154,6 +155,23 @@ test.describe('in forced colors', () => {
             await page.goto('/?category=shoes');
             await settle(page, page.getByRole('heading', { level: 1, name: /^Shoes, / }));
             await expect(page.locator('.masthead')).toHaveScreenshot('masthead-forced.png');
+        }
+    );
+
+    test(
+        'the suggestions, with the one the arrows reached',
+        { tag: '@desktop' },
+        async ({ page }) => {
+            await page.goto('/');
+            const search = page.getByRole('combobox', { name: 'Search the store' });
+            await search.fill('jack');
+            const popover = page.locator('.searchbox-popover');
+            await settle(page, popover.getByRole('option').first());
+            // The pointer is moved off the list, so only the arrows choose the option marked.
+            await page.mouse.move(0, 0);
+            await search.press('ArrowDown');
+            await expect(popover.locator('[aria-selected="true"]')).toHaveCount(1);
+            await expect(popover).toHaveScreenshot('suggestions-forced.png');
         }
     );
 });

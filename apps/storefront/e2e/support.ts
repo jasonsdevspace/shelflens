@@ -170,3 +170,43 @@ export const wheelScroll = async (page: Page, by: number, atLeast = 1): Promise<
     await page.mouse.wheel(0, by);
     await ended;
 };
+
+/**
+ * How the search box marks the option the arrow keys reached, and the others, beside the
+ * system's highlight color as the browser resolves it, read where the options are, so a widget's
+ * shadow root is read the same as the store's page.
+ */
+export const optionMarks = async (page: Page) =>
+    page
+        .getByRole('listbox', { name: 'Suggestions' })
+        .getByRole('option')
+        .evaluateAll((options) => {
+            const [first] = options;
+            if (!first) throw new Error('no options to read the marks of');
+            const probe = document.createElement('span');
+            probe.style.color = 'Highlight';
+            first.append(probe);
+            const highlight = getComputedStyle(probe).color;
+            probe.remove();
+            const markOf = (option: Element) => {
+                const style = getComputedStyle(option);
+                return {
+                    style: style.outlineStyle,
+                    width: parseFloat(style.outlineWidth),
+                    color: style.outlineColor,
+                };
+            };
+            const active = options.find(
+                (option) => option.getAttribute('aria-selected') === 'true'
+            );
+            if (!active) throw new Error('no option the arrows reached');
+            return {
+                highlight,
+                active: markOf(active),
+                resting: [
+                    ...new Set(
+                        options.filter((option) => option !== active).map((o) => markOf(o).style)
+                    ),
+                ],
+            };
+        });

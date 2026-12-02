@@ -1,4 +1,4 @@
-import { audit, expect, test } from './support.js';
+import { audit, expect, optionMarks, setTextSize, test } from './support.js';
 
 /*
  * The widget on a page that is not the store's: a React of its own, styles
@@ -184,4 +184,62 @@ test('says the search box is loading until it arrives', async ({ page }) => {
     release();
     await expect(page.getByRole('combobox')).toBeVisible();
     await expect(page.getByText('Loading the search box.')).toBeHidden();
+});
+
+test('marks the option the arrows reach with an outline in the system’s highlight in forced colors', async ({
+    page,
+}) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto('/widget/');
+    await page.mouse.move(0, 0);
+    const search = page.getByRole('combobox', { name: 'Search the store' });
+    await search.fill('boot');
+    await expect(page.getByRole('listbox', { name: 'Suggestions' })).toBeVisible();
+    await search.press('ArrowDown');
+    const marks = await optionMarks(page);
+    expect(marks.active.style, JSON.stringify(marks)).toBe('solid');
+    expect(marks.active.width, JSON.stringify(marks)).toBeGreaterThanOrEqual(2);
+    expect(marks.active.color, JSON.stringify(marks)).toBe(marks.highlight);
+    expect(marks.resting, JSON.stringify(marks)).toEqual(['none']);
+});
+
+/*
+ * The widget's text is the reader's own default size, as a browser's settings set it, and not the
+ * host page's, whose root may be any size. Its controls are sized from that text, so on a host
+ * with a small root each stays big enough to take a finger or a pointer.
+ */
+test('follows the reader’s own text size, and keeps its controls a target’s size on a host with a small root', async ({
+    page,
+}) => {
+    await page.addInitScript(() => {
+        localStorage.setItem('shelflens.recent', JSON.stringify(['boots', 'rain jacket']));
+    });
+    await page.goto('/widget/');
+    const search = page.getByRole('combobox', { name: 'Search the store' });
+    await expect(search).toBeVisible();
+    const textOf = () => search.evaluate((el) => getComputedStyle(el).fontSize);
+    await setTextSize(page, 1.25);
+    await expect.poll(textOf).toBe('20px');
+
+    await setTextSize(page, 1);
+    await page.evaluate(() => {
+        document.documentElement.style.fontSize = '10px';
+    });
+    await expect.poll(textOf).toBe('16px');
+    // The box, the recent searches it offers before anything is typed, and the way to clear them.
+    await page.mouse.move(0, 0);
+    await search.focus();
+    const listbox = page.getByRole('listbox', { name: 'Recent searches' });
+    await expect(listbox.getByRole('option')).toHaveCount(2);
+    const controls = [
+        search,
+        page.getByRole('button', { name: 'Clear recent searches' }),
+        ...(await listbox.getByRole('option').all()),
+    ];
+    for (const control of controls) {
+        const box = await control.boundingBox();
+        const said = `${await control.evaluate((el) => el.outerHTML.slice(0, 80))}: ${JSON.stringify(box)}`;
+        expect(box?.width ?? 0, said).toBeGreaterThanOrEqual(24);
+        expect(box?.height ?? 0, said).toBeGreaterThanOrEqual(24);
+    }
 });

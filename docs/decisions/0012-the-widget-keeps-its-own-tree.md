@@ -34,8 +34,9 @@ reset on every element and to a rule on `ul li`, which beats a class on specific
 host page carries both to show it. An iframe isolates more than this and demonstrates less: the
 popover cannot extend past the frame's box, a pick has to reach the top window by a message, and the
 questions this record exists to answer stop being questions. What a shadow root does not stop is
-inheritance, so the widget's container pins the font at 16px, the color, the line height, the letter
-spacing, the text transform and the cursor. It takes its colors from the one standard property a
+inheritance, so the widget's container pins the font at the reader's own default size, `medium`,
+which a host's root size cannot scale, the color, the line height, the letter spacing, the text
+transform and the cursor. It takes its colors from the one standard property a
 host sets to theme it, `color-scheme`, through `light-dark()`, with the same colors the store's
 pages draw, set on the frame in `apps/storefront/src/widget/frame-tokens.css`, and the light values
 alone for a browser that does not know it. Those values sit behind a feature check for
