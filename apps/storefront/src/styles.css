@@ -125,8 +125,9 @@ select:not(:disabled),
 
 /*
  * The masthead keeps its rule across the whole viewport and lines its
- * content up with the column below, as the kit's strip and footer do, so
- * the page reads as one column from the first line to the footer.
+ * content up with the column below by the kit's band sides, as the kit's
+ * strip and footer do, so the page reads as one column from the first line
+ * to the footer.
  */
 .masthead {
     display: flex;
@@ -134,7 +135,8 @@ select:not(:disabled),
     align-items: center;
     gap: var(--dk-space-4);
     padding-block: var(--dk-space-3);
-    padding-inline: calc(max(0px, (100% - var(--dk-column)) / 2) + var(--dk-space-4));
+    padding-right: var(--dk-band-right);
+    padding-left: var(--dk-band-left);
     border-bottom: 1px solid var(--dk-line);
 }
 
@@ -144,9 +146,10 @@ select:not(:disabled),
  * does not move when they arrive. One row on a wide screen, and two on a
  * phone, the brand and the search box, then the categories. The kit's
  * strip keeps the room of the demo's switches the same way. On a wide
- * screen the search box sets the row's height, a little over the kit's
- * tab beside it, between the masthead's padding and over its rule, and on
- * a phone the tabs take a row of their own at a thumb's target.
+ * screen the search box sets the row's height between the masthead's
+ * padding, and the tab beside it reaches down to the rule. On a phone the
+ * tabs take a row of their own at a thumb's target, standing on the rule
+ * in place of the masthead's padding below.
  */
 .masthead.is-waiting {
     min-height: 4.1rem;
@@ -195,7 +198,14 @@ select:not(:disabled),
     flex-basis: 12em;
 }
 
+/*
+ * The categories reach down through the masthead's padding to its rule, where the kit's row
+ * stands on it, while the brand and the search box keep the padding below them.
+ */
 .category-nav {
+    display: flex;
+    align-self: stretch;
+    margin-bottom: calc(-1 * var(--dk-space-3));
     margin-left: auto;
 }
 
@@ -211,18 +221,17 @@ select:not(:disabled),
 
 /*
  * The kit's tabs, a row of links among pages with the chosen one over the
- * accent line, drawn over the masthead's own rule rather than one of their
- * own. The row is pulled out by a tab's padding, so the words rather than
- * the padding meet the row's edges and the last one ends at the column's.
+ * accent line, standing on the masthead's rule by the kit's modifier. The
+ * row is pulled out by a tab's padding, so the words rather than the
+ * padding meet the row's edges and the last one ends at the column's.
  */
 .category-list {
     margin-inline: calc(-1 * var(--dk-space-3));
-    border-bottom: 0;
 }
 
 @media (max-width: 48rem) {
     .masthead.is-waiting {
-        min-height: 7.35rem;
+        min-height: 6.525rem;
     }
 
     /* The brand and the search box on one row, the categories below, as focus takes them. */

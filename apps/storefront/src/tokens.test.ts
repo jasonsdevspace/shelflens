@@ -320,8 +320,6 @@ const PIXEL_ALLOWED = [
         at === 'widget/widget.css' && property === 'font' && value.startsWith('16px/'),
     ({ property, value }: { property: string; value: string }) =>
         ['width', 'height', 'margin'].includes(property) && /^-?1px$/.test(value),
-    // The column's inset, which is never less than nothing.
-    ({ value }: { value: string }) => value.startsWith('calc(max(0px,'),
 ];
 
 /** The breakpoints the tokens name, as a media query writes them. */

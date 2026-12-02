@@ -120,6 +120,22 @@ of 0.1.0-next.6, so nothing the store draws changes with it.
 
 **Amended with the kit's 0.4.0 pieces.** The store's large button, text button and the rules form's choice of what a rule does are the kit's now, as the kit's `Button` with `large` or `text`, or its `dk-button-large` and `dk-button-text` on a link or a label, and its `ChoiceField`, and the store's sheet draws none of them, keeping only where its columns put them. The kit's text button keeps a button's height, so it sits beside a block rather than in running text, and the four places the store had one inside a sentence are a sentence followed by a row of actions: the three questions, before rules are discarded, before the products are removed and before a file replaces them, which the rules panel and the page for a visitor's catalog draw from one component, and the sample line on that page. The category navigation wears the kit's tabs, a row of links among pages with the chosen one over the accent line, with the masthead's own rule standing in for the row's. The kit keeps every tab at the body's weight, the chosen one too, since a heavier word is a wider one and the tabs after it would shift as the choice moves, so the resting words are no longer medium and the chosen one no longer strong. In the filters and the rules the text buttons take the kit's height and the column sets the small size they inherit. The search box's popover headings keep their own rule, since the widget inlines only its own sheets into its shadow root, and read the kit's caps tracking, which the frame carries. Of the pieces the kit did not have, the tour's quiet Close and the muted line the store calls a notice stay the store's, and so does the option button, a choice in a list with a count or a summary beside it, which the kit's choice field does not draw.
 
+**Amended with design kit 0.9.7.** Since 0.8.1 each of the kit's tabs draws the rule along its own
+foot, so the category row wears the kit's `dk-tabs-on-rule` and stands on the masthead's rule, and
+the store's sheet no longer takes the row's own rule away. The categories reach down through the
+masthead's padding to its rule while the brand and the search box keep the padding below them, so
+on a phone, where the categories take the masthead's last row, the masthead is shorter by that
+padding, and the room it keeps while the store loads was measured again. The masthead's sides read
+the kit's `--dk-band-left` and `--dk-band-right`, as the strip and the footer do, so the store writes
+no column inset of its own. Since 0.9.4 every button keeps a little room above and below its words,
+which shows only where a text button's words wrap or the text is enlarged. Since 0.9.6 a choice
+holds its words in a span of its own, so a choice in the rules form whose words wrap keeps its box
+beside the first line. Since 0.9.7 the strip puts its switches on a row of their own only under
+40rem, and a focused skip link sits in the strip's first row, which moves the way past the filters
+a step higher in its column. The theme script's hash and the browser floor did not change. The
+kit's React pieces bring none of its controls into the page, and every page stayed under its
+budget.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the

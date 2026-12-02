@@ -253,3 +253,112 @@ test('the strip and the masthead keep the room what arrives takes, at every widt
         ).toBeLessThan(1);
     }
 });
+
+/*
+ * The category tabs stand on the masthead's rule: every tab's foot is the rule's, so a resting
+ * tab's own line lies on it, and the chosen tab's line covers the rule under it with nothing drawn
+ * below. Read from the pixels the browser paints, in both themes and in forced colors, where the
+ * chosen tab takes the system's selection color, on a wide screen and on a phone.
+ */
+const SCHEMES = [
+    { name: 'the light theme', colorScheme: 'light', forcedColors: 'none' },
+    { name: 'the dark theme', colorScheme: 'dark', forcedColors: 'none' },
+    { name: 'forced colors', colorScheme: 'light', forcedColors: 'active' },
+] as const;
+
+for (const { name, colorScheme, forcedColors } of SCHEMES) {
+    test(`the chosen category's line covers the masthead's rule in ${name}`, async ({
+        page,
+        context,
+    }) => {
+        await page.emulateMedia({ colorScheme, forcedColors, reducedMotion: 'reduce' });
+        for (const width of [1280, 375]) {
+            await page.setViewportSize({ width, height: 800 });
+            await page.goto('/?category=shoes');
+            await expect(page.getByRole('heading', { level: 1, name: /^Shoes, / })).toBeVisible();
+            await page.evaluate(() => document.fonts.ready);
+            const nav = page.getByRole('navigation', { name: 'Categories' });
+            const chosen = nav.locator('a[aria-current="page"]');
+            await expect(chosen).toHaveCount(1);
+            const geometry = await page.evaluate(() => {
+                const masthead = document.querySelector('.masthead');
+                const tabs = [...document.querySelectorAll('.category-nav .dk-tab')];
+                const current = document.querySelector('.category-nav [aria-current="page"]');
+                if (!masthead || !current) throw new Error('no masthead or no chosen category');
+                const style = getComputedStyle(current);
+                const box = current.getBoundingClientRect();
+                return {
+                    rule: masthead.getBoundingClientRect().bottom,
+                    feet: tabs.map((tab) => tab.getBoundingClientRect().bottom),
+                    chosen: { left: box.left, right: box.right },
+                    opaque: !style.borderBottomColor.startsWith('rgba('),
+                    lineWidth: parseFloat(style.borderBottomWidth),
+                    ground: getComputedStyle(document.body).backgroundColor,
+                };
+            });
+            const at = `at ${String(width)} in ${name}`;
+            for (const foot of geometry.feet) {
+                expect(Math.abs(foot - geometry.rule), `a tab's foot ${at}`).toBeLessThan(0.5);
+            }
+            expect(geometry.lineWidth, `the chosen line's width ${at}`).toBeGreaterThan(1);
+            // Three rows of pixels across the page: the chosen line's top, the masthead's rule and
+            // the row below it. Across the chosen tab, short of its ends, the rule is the line's
+            // color and the row below is the page's, while the rule beside the tabs keeps its own.
+            const top = Math.round(geometry.rule) - 2;
+            const picture = await page.screenshot({
+                clip: { x: 0, y: top, width, height: 3 },
+                animations: 'disabled',
+            });
+            const scratch = await context.newPage();
+            const rows = await scratch.evaluate(
+                async ({ png, from, to }) => {
+                    const image = new Image();
+                    image.src = `data:image/png;base64,${png}`;
+                    await image.decode();
+                    const canvas = document.createElement('canvas');
+                    canvas.width = image.width;
+                    canvas.height = image.height;
+                    const drawing = canvas.getContext('2d');
+                    if (!drawing) throw new Error('no canvas to read the picture from');
+                    drawing.drawImage(image, 0, 0);
+                    const { data } = drawing.getImageData(0, 0, image.width, image.height);
+                    const pixel = (x: number, y: number) => {
+                        const at = (y * image.width + x) * 4;
+                        return `rgb(${[...data.slice(at, at + 3)].join(', ')})`;
+                    };
+                    const row = (y: number) => [
+                        ...new Set(Array.from({ length: to - from }, (_, x) => pixel(from + x, y))),
+                    ];
+                    return { line: row(0), rule: row(1), below: row(2), beside: pixel(1, 1) };
+                },
+                {
+                    png: picture.toString('base64'),
+                    from: Math.ceil(geometry.chosen.left) + 2,
+                    to: Math.floor(geometry.chosen.right) - 2,
+                }
+            );
+            await scratch.close();
+            expect(rows.line, `the chosen line ${at}`).toHaveLength(1);
+            expect(rows.rule, `the masthead's rule under the chosen tab ${at}`).toHaveLength(1);
+            // An opaque line is the same color over the rule as above it. A system's selection
+            // color can be translucent in forced colors, and lets the rule under it darken it.
+            if (geometry.opaque)
+                expect(rows.rule, `the line over the rule ${at}`).toEqual(rows.line);
+            expect(rows.beside, `the masthead's rule beside the tabs ${at}`).not.toBe(rows.line[0]);
+            expect(rows.below, `the row under the chosen tab ${at}`).toEqual([geometry.ground]);
+        }
+    });
+}
+
+test('the three root categories keep to one row at 375 wide', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto('/?category=shoes');
+    await expect(page.getByRole('heading', { level: 1, name: /^Shoes, / })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const tabs = page.getByRole('navigation', { name: 'Categories' }).getByRole('link');
+    await expect(tabs).toHaveCount(3);
+    const tops = await tabs.evaluateAll((links) =>
+        links.map((link) => Math.round(link.getBoundingClientRect().top))
+    );
+    expect(new Set(tops).size, `the rows the categories take: ${tops.join(', ')}`).toBe(1);
+});
