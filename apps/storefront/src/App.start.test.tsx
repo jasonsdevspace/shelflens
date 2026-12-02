@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { App } from './App.jsx';
 import { REVEAL_WITHIN_MS } from './app/useStore.js';
+import { WaitingRoom } from './app/WaitingRoom.jsx';
 import {
     CategoriesDocument,
     ProductDocument,
@@ -248,6 +249,7 @@ describe('a store that does not start', () => {
                 rulesUrl="http://store.test/rules"
                 ready={ready}
                 retry={retry}
+                room={<WaitingRoom />}
             />
         );
         return retry;
@@ -292,16 +294,16 @@ describe('a store that does not start', () => {
                 fail = reject;
             })
         );
-        const masthead = () => document.querySelector('.masthead');
+        const masthead = () => document.querySelector('.masthead .masthead-room');
         const room = () => document.querySelector('.dk-strip-tools .dk-strip-room');
-        expect(masthead()).toHaveClass('is-waiting');
+        expect(masthead()).toBeInTheDocument();
         expect(room()).toBeInTheDocument();
         // The room is kept, but nothing is there yet, so no landmark is offered for it.
         expect(screen.queryByRole('region', { name: 'Demo' })).toBeNull();
         fail(new StoreDidNotStart('the store took too long'));
         await screen.findByRole('alert');
         // The search box and the switches will never come, so the room for them goes.
-        expect(masthead()).not.toHaveClass('is-waiting');
+        expect(masthead()).toBeNull();
         expect(room()).toBeNull();
     });
 
@@ -327,9 +329,10 @@ describe('a store that does not start', () => {
                 rulesUrl="http://store.test/rules"
                 ready={new Promise<void>(() => undefined)}
                 tour={false}
+                room={<WaitingRoom />}
             />
         );
-        expect(document.querySelector('.masthead')).not.toHaveClass('is-waiting');
+        expect(document.querySelector('.masthead-room')).toBeNull();
         expect(document.querySelector('.dk-strip-room')).toBeNull();
     });
 

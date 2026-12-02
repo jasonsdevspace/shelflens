@@ -47,6 +47,11 @@ export interface AppProps {
      * products, so a store over a visitor's catalog leaves it out.
      */
     readonly tour?: boolean;
+    /**
+     * What the masthead holds while the store is on its way, to keep the room of the search box and
+     * the categories. Only the store's own page brings one.
+     */
+    readonly room?: ReactNode;
     /** Shown above the results, such as what a visitor's catalog is and the way to change it. */
     readonly banner?: ReactNode;
     /** Starts the store again after it did not start. A fresh load of the page unless a test passes its own. */
@@ -249,6 +254,7 @@ export const App = ({
     rulesUrl,
     ready,
     tour = true,
+    room,
     banner,
     retry,
     arrival,
@@ -307,6 +313,7 @@ export const App = ({
                 <PageTop
                     home="./"
                     waiting={keepsRoom(tour, readiness)}
+                    room={room}
                     tools={
                         isReady &&
                         demoTools({

@@ -18,6 +18,7 @@ import {
     WIDGET_BUDGET_BYTES,
     WORKER_BUDGET_BYTES,
 } from './budgets.js';
+import { shippedRootsDefine } from './dev/shipped-roots.js';
 
 /*
  * Each download's budget, as esbuild bundles each entry on its own, and the
@@ -56,6 +57,7 @@ const bundled = async (entry: string) => {
             'import.meta.env.BASE_URL': '"/"',
             'import.meta.env.DEV': 'false',
             'process.env.NODE_ENV': '"production"',
+            ...shippedRootsDefine(),
         },
         // Each workspace package's source, by the condition its exports name.
         conditions: [SOURCE_CONDITION],

@@ -5,6 +5,7 @@ import { App } from '../App.jsx';
 import { TryPage } from '../try/TryPage.jsx';
 import { EXPLAIN_AFTER_MS, Preparing, SHOW_AFTER_MS } from './Preparing.jsx';
 import { firstScreen, NO_SCRIPT, shellFor } from './shell.jsx';
+import { WaitingRoom } from './WaitingRoom.jsx';
 
 /*
  * The build puts each page's first screen into its HTML. The script then
@@ -14,6 +15,17 @@ import { firstScreen, NO_SCRIPT, shellFor } from './shell.jsx';
 
 const waiting = new Promise<void>(() => undefined);
 
+/**
+ * A page's first screen as the browser holds it once it reads the page's HTML, written out as the
+ * script's drawing is. The two write a field differently, with and without a closing slash, though
+ * the browser builds the same field from both.
+ */
+const asRead = (html: string): string => {
+    const page = document.createElement('div');
+    page.innerHTML = html;
+    return page.innerHTML;
+};
+
 describe('the first screen in the page', () => {
     it('is what the store draws first', () => {
         const { container } = render(
@@ -22,14 +34,15 @@ describe('the first screen in the page', () => {
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
                 ready={waiting}
+                room={<WaitingRoom />}
             />
         );
-        expect(container.innerHTML).toBe(firstScreen('/index.html'));
+        expect(container.innerHTML).toBe(asRead(firstScreen('/index.html')));
     });
 
     it("is what the page for a visitor's products draws first", () => {
         const { container } = render(<TryPage ready={waiting} base="/try/" />);
-        expect(container.innerHTML).toBe(firstScreen('/try/index.html'));
+        expect(container.innerHTML).toBe(asRead(firstScreen('/try/index.html')));
     });
 
     it('tells a browser with JavaScript turned off what to do', () => {

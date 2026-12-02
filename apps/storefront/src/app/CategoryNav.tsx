@@ -3,6 +3,22 @@ import { StateLink } from './StateLink.jsx';
 import { EMPTY_STATE, type SearchState } from './url.js';
 import type { Navigate } from './useUrlState.js';
 
+/**
+ * The room the root categories take, for a page to keep while they are on their way: a row of tabs
+ * by their names, laid out as the links are and leading nowhere.
+ */
+export const CategoryRoom = ({ names }: { readonly names: readonly string[] }) => (
+    <div className="category-nav">
+        <ul className="category-list dk-tabs dk-tabs-on-rule">
+            {names.map((name) => (
+                <li key={name}>
+                    <span className="dk-tab">{name}</span>
+                </li>
+            ))}
+        </ul>
+    </div>
+);
+
 /** The root categories, as the store's main navigation. */
 export const CategoryNav = ({
     categories,

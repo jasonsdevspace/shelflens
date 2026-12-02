@@ -14,6 +14,7 @@ export const PageTop = ({
     home,
     onHome,
     waiting = false,
+    room,
     tools,
     children,
 }: {
@@ -29,6 +30,8 @@ export const PageTop = ({
      * when they arrive.
      */
     readonly waiting?: boolean;
+    /** What the masthead holds while it waits, to keep the room of what arrives. */
+    readonly room?: ReactNode;
     readonly children?: ReactNode;
 }) => (
     <>
@@ -36,12 +39,12 @@ export const PageTop = ({
         reader finds them. While it only keeps their room, the section is unnamed, so no landmark
         is offered for it. */}
         <Strip tools={tools} toolsWaiting={waiting} />
-        <header className={waiting ? 'masthead is-waiting' : 'masthead'}>
+        <header className="masthead">
             <div className="masthead-row">
                 <a className="brand" href={home} onClick={onHome}>
                     ShelfLens
                 </a>
-                {children}
+                {waiting ? room : children}
             </div>
         </header>
     </>
