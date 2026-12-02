@@ -66,7 +66,12 @@ const RuleList = ({
                 <p className="notice">No rule applies to &ldquo;{phrase}&rdquo;.</p>
             )}
             {listed.length > 0 && (
-                <ul className="rules-list" aria-label={showAll ? 'Every rule' : 'Rules that apply'}>
+                // Written out, since Safari drops a list's role where its markers are taken off.
+                <ul
+                    className="rules-list"
+                    aria-label={showAll ? 'Every rule' : 'Rules that apply'}
+                    role="list"
+                >
                     {listed.map((rule) => (
                         <li key={rule.id}>
                             <button

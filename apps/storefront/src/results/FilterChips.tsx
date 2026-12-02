@@ -87,7 +87,8 @@ export const FilterChips = ({
     }, [heading, state]);
     if (applied.length === 0) return null;
     return (
-        <ul ref={list} className="chips" aria-label="Filters on">
+        // Written out, since Safari drops a list's role where its markers are taken off.
+        <ul ref={list} className="chips" aria-label="Filters on" role="list">
             {applied.map((filter, index) => (
                 <li key={filter.key}>
                     <button

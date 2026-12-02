@@ -198,7 +198,8 @@ const Crumbs = ({
     const { category: _category, ...allProducts } = { ...state, page: 1 };
     return (
         <nav className="crumbs" aria-label="Category">
-            <ol className="crumb-list">
+            {/* Written out, since Safari drops a list's role where its markers are taken off. */}
+            <ol className="crumb-list" role="list">
                 <li>
                     <StateLink to={allProducts} navigate={navigate}>
                         All products

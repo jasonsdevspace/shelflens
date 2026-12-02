@@ -338,7 +338,8 @@ export const Preview = ({
             {/* Made anew for each new preview, so the same words for a new preview are said again. */}
             <LiveStatus key={shows} text={said} />
             <h2>{`${shown.length === 1 ? 'The first product' : `The first ${WORDS[shown.length] ?? shown.length} products`}, as the store will show them`}</h2>
-            <ul className="try-preview" aria-label="Preview">
+            {/* Written out, since Safari drops a list's role where its markers are taken off. */}
+            <ul className="try-preview" aria-label="Preview" role="list">
                 {shown.map((product) => (
                     <PreviewCard
                         key={product.sku}

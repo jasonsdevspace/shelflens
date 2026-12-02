@@ -65,7 +65,8 @@ const Explanation = ({ rank, hit, phrase }: ExplainProps) => {
     if (!hit.explanation) return null;
     const { matches, rules, popularity } = hit.explanation;
     return (
-        <ul className="card-explain" aria-label={`Why this is result ${rank}`}>
+        // Written out, since Safari drops a list's role where its markers are taken off.
+        <ul className="card-explain" aria-label={`Why this is result ${rank}`} role="list">
             <li>
                 Result {rank}
                 {hit.score !== undefined && `, score ${hit.score.toFixed(2)}`}
