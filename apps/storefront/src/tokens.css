@@ -19,8 +19,9 @@
  *   sizes follow its own text and a host's root size cannot reach it.
  * - px for what must not scale: a border, the focus ring, the shadow the
  *   search box's list wears on other pages, the 16px below which a phone
- *   zooms a field it is tapped in, the widget's pinned text, and the one
- *   pixel a visually hidden element keeps.
+ *   zooms a field it is tapped in, which the search box writes as
+ *   max(1em, 16px) so it follows the reader's text rather than the host's,
+ *   and the one pixel a visually hidden element keeps.
  *
  * A test holds every sheet to these.
  *

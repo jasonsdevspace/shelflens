@@ -281,12 +281,13 @@ describe('the design tokens', () => {
             ...loose(
                 'font-size',
                 /^(var\(--dk-text-[a-z]+\)|max\(var\(--dk-text-body\), 16px\)|inherit)$/,
-                /^[\d.]+em$/
+                // The store's 16px field floor, written in em so it follows the reader rather than the host.
+                /^([\d.]+em|max\(1em, 16px\))$/
             ),
             ...loose('font-weight', /^var\(--(dk-weight-[a-z]+|weight-mark)\)$/),
             ...loose('line-height', /^var\(--dk-(leading-[a-z]+|space-\d)\)$/),
-            // The widget's frame pins its text, at a size no host's root can scale.
-            ...loose('font', /^(inherit|16px\/var\(--dk-leading-[a-z]+\) system-ui, .*)$/),
+            // The widget's frame sets its text at the reader's own size, which no host's root can scale.
+            ...loose('font', /^(inherit|medium\/var\(--dk-leading-[a-z]+\) system-ui, .*)$/),
         ]).toEqual([]);
     });
 
@@ -310,14 +311,15 @@ const everyDeclaration = () =>
 
 /**
  * Where a pixel belongs, as the tokens say: a border or a ring, which must
- * not scale, the floor below which a phone zooms a field, the widget's
- * pinned text, and the one pixel a visually hidden element keeps.
+ * not scale, the floor below which a phone zooms a field, and the one
+ * pixel a visually hidden element keeps.
  */
 const PIXEL_ALLOWED = [
     ({ property }: { property: string }) => /^(border|outline)(-[a-z]+)*$/.test(property),
     ({ value }: { value: string }) => value === 'max(var(--dk-text-body), 16px)',
+    // The store's 16px field floor, written in em so it follows the reader rather than the host.
     ({ at, property, value }: { at: string; property: string; value: string }) =>
-        at === 'widget/widget.css' && property === 'font' && value.startsWith('16px/'),
+        at === RELATIVE && property === 'font-size' && value === 'max(1em, 16px)',
     ({ property, value }: { property: string; value: string }) =>
         ['width', 'height', 'margin'].includes(property) && /^-?1px$/.test(value),
 ];

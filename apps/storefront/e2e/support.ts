@@ -188,3 +188,62 @@ export const wheelScroll = async (page: Page, by: number, atLeast = 1): Promise<
     await page.mouse.wheel(0, by);
     await ended;
 };
+
+/**
+ * Checks the search box marks the option the arrow keys reached with an outline in the system's
+ * highlight color, as the browser resolves it, and leaves every other option without one. The
+ * active option is the one the sheet styles, by its class, and the one the screen reader hears, by
+ * aria-selected, and the two must agree. It reads where the options are, so a widget's shadow root
+ * is read the same as the store's page, and needs more than one option, so there is a resting one
+ * to compare.
+ */
+export const expectActiveOutlined = async (page: Page): Promise<void> => {
+    const marks = await page
+        .getByRole('listbox', { name: 'Suggestions' })
+        .getByRole('option')
+        .evaluateAll((options) => {
+            const [first] = options;
+            if (!first) throw new Error('no options to read the marks of');
+            const probe = document.createElement('span');
+            probe.style.color = 'Highlight';
+            first.append(probe);
+            const highlight = getComputedStyle(probe).color;
+            probe.remove();
+            const indexes = (keep: (option: Element) => boolean) =>
+                options.flatMap((option, index) => (keep(option) ? [index] : []));
+            const classed = indexes((option) => option.classList.contains('is-active'));
+            return {
+                highlight,
+                count: options.length,
+                classed,
+                selected: indexes((option) => option.getAttribute('aria-selected') === 'true'),
+                outlines: options.map((option, index) => {
+                    const style = getComputedStyle(option);
+                    return {
+                        index,
+                        style: style.outlineStyle,
+                        width: parseFloat(style.outlineWidth),
+                        color: style.outlineColor,
+                    };
+                }),
+            };
+        });
+    const said = JSON.stringify(marks);
+    expect(
+        marks.count,
+        `more than one option, so a resting one is compared: ${said}`
+    ).toBeGreaterThan(1);
+    expect(marks.classed, `one option the sheet marks active: ${said}`).toHaveLength(1);
+    expect(marks.selected, `the option the sheet marks is the one selected: ${said}`).toEqual(
+        marks.classed
+    );
+    const [activeIndex] = marks.classed;
+    const active = marks.outlines.find(({ index }) => index === activeIndex);
+    expect(active?.style, said).toBe('solid');
+    expect(active?.width ?? 0, said).toBeGreaterThanOrEqual(2);
+    expect(active?.color, said).toBe(marks.highlight);
+    expect(
+        marks.outlines.filter(({ index, style }) => index !== activeIndex && style !== 'none'),
+        `resting options with an outline: ${said}`
+    ).toEqual([]);
+};

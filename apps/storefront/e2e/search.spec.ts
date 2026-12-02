@@ -1,4 +1,4 @@
-import { audit, expect, test } from './support.js';
+import { audit, expect, expectActiveOutlined, test } from './support.js';
 
 /*
  * Finding things: a category, every sort, a search that finds nothing, what was searched before, and the named operations the browser may keep.
@@ -102,4 +102,17 @@ test('answers travel as named operations the browser may keep', async ({ page })
     const response = await answered;
     expect(response.request().method()).toBe('GET');
     expect(response.headers()['cache-control']).toBe('public, max-age=300');
+});
+
+test('marks the suggestion the arrows reach with an outline in the system’s highlight in forced colors', async ({
+    page,
+}) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto('/');
+    await page.mouse.move(0, 0);
+    const search = page.getByRole('combobox', { name: 'Search the store' });
+    await search.fill('boot');
+    await expect(page.getByRole('listbox', { name: 'Suggestions' })).toBeVisible();
+    await search.press('ArrowDown');
+    await expectActiveOutlined(page);
 });
