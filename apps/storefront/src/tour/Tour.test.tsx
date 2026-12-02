@@ -66,7 +66,9 @@ describe('the tour panel', () => {
         // The bar repeats the count, which is said with the stop already.
         expect(document.querySelector('.tour-progress')).toHaveAttribute('aria-hidden', 'true');
         expect(screen.getByRole('link', { name: 'Try it' })).toHaveClass('dk-button-accent');
-        expect(screen.getByRole('button', { name: 'Close' })).toHaveClass('tour-close');
+        const close = screen.getByRole('button', { name: 'Close' });
+        expect(close).toHaveClass('dk-button', 'dk-button-text', 'dk-button-quiet');
+        expect(close).not.toHaveClass('tour-close');
     });
 
     it('starts a finished tour over at its first stop', async () => {
