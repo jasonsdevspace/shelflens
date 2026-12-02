@@ -281,7 +281,8 @@ describe('the design tokens', () => {
             ...loose(
                 'font-size',
                 /^(var\(--dk-text-[a-z]+\)|max\(var\(--dk-text-body\), 16px\)|inherit)$/,
-                /^[\d.]+em$/
+                // The store's 16px field floor, written in em so it follows the reader rather than the host.
+                /^([\d.]+em|max\(1em, 16px\))$/
             ),
             ...loose('font-weight', /^var\(--(dk-weight-[a-z]+|weight-mark)\)$/),
             ...loose('line-height', /^var\(--dk-(leading-[a-z]+|space-\d)\)$/),
@@ -316,6 +317,9 @@ const everyDeclaration = () =>
 const PIXEL_ALLOWED = [
     ({ property }: { property: string }) => /^(border|outline)(-[a-z]+)*$/.test(property),
     ({ value }: { value: string }) => value === 'max(var(--dk-text-body), 16px)',
+    // The store's 16px field floor, written in em so it follows the reader rather than the host.
+    ({ at, property, value }: { at: string; property: string; value: string }) =>
+        at === RELATIVE && property === 'font-size' && value === 'max(1em, 16px)',
     ({ property, value }: { property: string; value: string }) =>
         ['width', 'height', 'margin'].includes(property) && /^-?1px$/.test(value),
 ];

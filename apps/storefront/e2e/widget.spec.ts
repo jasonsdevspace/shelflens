@@ -239,3 +239,15 @@ test('follows the reader’s own text size, and keeps its controls a target’s 
         expect(box?.height ?? 0, said).toBeGreaterThanOrEqual(24);
     }
 });
+
+/*
+ * A reader whose default text is smaller than usual still gets a field at 16px, the size below
+ * which a phone zooms a field it is tapped in, as every field in the store keeps.
+ */
+test('keeps its field at 16px for a reader whose default text is smaller', async ({ page }) => {
+    await page.goto('/widget/');
+    const search = page.getByRole('combobox', { name: 'Search the store' });
+    await expect(search).toBeVisible();
+    await setTextSize(page, 13 / 16);
+    await expect.poll(() => search.evaluate((el) => getComputedStyle(el).fontSize)).toBe('16px');
+});

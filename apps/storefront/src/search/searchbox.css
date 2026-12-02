@@ -7,7 +7,9 @@
  * rem, since on a host's page the root's size is the host's. The widget
  * sets its text at the reader's own default size, and the store's masthead
  * gives it the page's own size, so the box is the same height in both, and
- * grows in both with a visitor's larger text.
+ * grows in both with a visitor's larger text. Its field keeps the store's
+ * 16px floor, below which a phone zooms a field it is tapped in, and above
+ * that floor follows its own text, so a host's root size never reaches it.
  */
 
 /*
@@ -42,7 +44,7 @@
     width: 100%;
     appearance: none;
     font: inherit;
-    font-size: 1em;
+    font-size: max(1em, 16px);
     /* Its own line height, so the box is the same height in the store and inside a host's page. */
     line-height: var(--dk-leading-tight);
     padding: 0.6em 0.8em;
