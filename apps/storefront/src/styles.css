@@ -996,19 +996,6 @@ select:not(:disabled),
     font-variant-numeric: tabular-nums;
 }
 
-/* Close is there when wanted and quiet otherwise, so Try it is the panel's one strong action. */
-.tour-close {
-    margin-right: calc(var(--dk-space-2) * -1);
-    padding-inline: var(--dk-space-2);
-    color: var(--dk-muted);
-    background: none;
-    border-color: transparent;
-}
-
-.tour-close:hover {
-    color: var(--dk-fg);
-}
-
 /* How far through the tour the visitor is, drawn under the count it repeats. */
 .tour-progress {
     height: var(--dk-space-1);

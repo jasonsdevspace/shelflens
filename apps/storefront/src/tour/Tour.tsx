@@ -156,9 +156,7 @@ export const Tour = ({ index, onIndex, navigate, onClose, takeFocus }: TourProps
                 <p className="tour-count" aria-hidden="true">
                     {position}
                 </p>
-                <Button ref={closer} className="tour-close" onClick={onClose}>
-                    Close
-                </Button>
+                <Button ref={closer} text quiet onClick={onClose} />
             </div>
             <div className="tour-progress" aria-hidden="true">
                 <span

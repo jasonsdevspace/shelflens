@@ -10,8 +10,8 @@ import { expect, type Page, test } from './support.js';
  *
  * Each test is tagged with the screens it is taken on: the cards, the
  * suggestions and the widget on the desktop, the filters drawer on the
- * phone, and the masthead, the toolbar and the product on both. The
- * masthead and the suggestions are taken in forced colors as well.
+ * phone, and the masthead, the toolbar, the product and the tour on both.
+ * The masthead and the suggestions are taken in forced colors as well.
  *
  * These run only in CI's screenshot job, which sets VISUAL. A run with no
  * picture to compare with fails and keeps what it took, to look at and
@@ -122,6 +122,28 @@ for (const colorScheme of ['light', 'dark'] as const) {
             await settle(page, page.getByRole('option').first());
             // The page around the box, since its list opens past the box's own edges.
             await expect(page.locator('main')).toHaveScreenshot(`widget-${colorScheme}.png`);
+        });
+
+        test.describe('on a first visit', () => {
+            test.use({ tourSeen: false });
+
+            test(
+                'the tour at its first stop',
+                { tag: ['@desktop', '@phone'] },
+                async ({ page }) => {
+                    await page.goto('/');
+                    const tour = page.getByRole('complementary', { name: 'Tour' });
+                    // A phone offers the tour in a short bar first, and opens it on Start.
+                    const start = tour.getByRole('button', { name: 'Start' });
+                    const title = tour.getByRole('heading', { level: 2 });
+                    await expect(start.or(title)).toBeVisible();
+                    if (await start.isVisible()) await start.click();
+                    // A tap leaves the pointer over the sheet, so it is moved off before the picture.
+                    await page.mouse.move(0, 0);
+                    await settle(page, title);
+                    await expect(tour).toHaveScreenshot(`tour-${colorScheme}.png`);
+                }
+            );
         });
 
         test('the filters drawer', { tag: '@phone' }, async ({ page }) => {
