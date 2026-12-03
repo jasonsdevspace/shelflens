@@ -92,26 +92,16 @@ const Relaxed = ({
     );
 };
 
-/** The line that says nothing was found, and what to try when nothing nearer was offered. */
-const Empty = ({ state, offered }: Pick<NoResultsProps, 'state' | 'offered'>) => {
-    const sentence = lead(state);
-    // With a phrase and nothing nearer to offer, the shopper is told what to try.
-    const next = state.phrase !== undefined && nothingNearer(offered) ? tryNext(state.phrase) : '';
-    if (!sentence && !next) return null;
-    return (
-        <div className="dk-empty">
-            {sentence && <p>{sentence}</p>}
-            {next && <p>{next}</p>}
-        </div>
-    );
-};
-
 export const NoResults = ({ state, navigate, offered }: NoResultsProps) => {
     const { locale } = useStoreInfo();
     const relaxed = offered?.relaxed;
+    const sentence = lead(state);
+    // With a phrase and nothing nearer to offer, the shopper is told what to try.
+    const stuck = state.phrase !== undefined && nothingNearer(offered);
     return (
         <section className="no-results">
-            <Empty state={state} offered={offered} />
+            {sentence && <p className="notice">{sentence}</p>}
+            {stuck && <p className="notice">{tryNext(state.phrase ?? '')}</p>}
             {offered?.suggestion && (
                 <p className="no-results-offer">
                     Did you mean{' '}
