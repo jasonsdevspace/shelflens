@@ -69,7 +69,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
                     .soft(page.locator('.product-head'))
                     .toHaveScreenshot(`product-head-${colorScheme}.png`);
                 await expect
-                    .soft(page.locator('table.variants'))
+                    .soft(page.getByRole('table', { name: 'Sizes and colors' }))
                     .toHaveScreenshot(`variants-${colorScheme}.png`);
             }
         );

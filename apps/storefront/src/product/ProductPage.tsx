@@ -202,37 +202,42 @@ type Product = NonNullable<ProductQuery['product']>;
 type Recommended = NonNullable<RecommendationsQuery['recommendations']>;
 
 /**
- * Where the screen is too narrow for the table of sizes and colors, it
- * scrolls inside this frame rather than the page. Only while it scrolls is
- * the frame a region of its own, named by the table's heading and reachable
- * from the keyboard so it can be scrolled without a pointer. Where the table
- * fits, the frame is nothing to a keyboard or a screen reader.
+ * The table of sizes and colors, in the kit's frame, which scrolls it where
+ * the screen is too narrow for it rather than the page. The frame is a region
+ * at every width, named by the table's heading and reachable from the keyboard.
  */
-const VariantsFrame = ({
+const Variants = ({
+    product,
     labelledBy,
-    children,
 }: {
+    readonly product: Product;
     readonly labelledBy: string;
-    readonly children: ReactNode;
 }) => {
-    const frame = useRef<HTMLDivElement>(null);
-    const [scrolls, setScrolls] = useState(false);
-    useEffect(() => {
-        const at = frame.current;
-        if (!at || typeof ResizeObserver !== 'function') return;
-        // Told once as it starts watching, then each time the frame or the table changes size.
-        const watch = new ResizeObserver(() => setScrolls(at.scrollWidth > at.clientWidth));
-        watch.observe(at);
-        if (at.firstElementChild) watch.observe(at.firstElementChild);
-        return () => watch.disconnect();
-    }, []);
+    const { locale } = useStoreInfo();
     return (
-        <div
-            ref={frame}
-            className="variants-frame"
-            {...(scrolls && { role: 'region', 'aria-labelledby': labelledBy, tabIndex: 0 })}
-        >
-            {children}
+        <div className="dk-table-scroll" role="region" aria-labelledby={labelledBy} tabIndex={0}>
+            <table className="dk-table" aria-labelledby={labelledBy}>
+                <thead>
+                    <tr>
+                        <th scope="col">Color</th>
+                        <th scope="col">Sizes</th>
+                        <th scope="col" className="dk-table-number">
+                            Price
+                        </th>
+                        <th scope="col">Stock</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {variantRows(product.variants).map((row) => (
+                        <tr key={row.key}>
+                            <th scope="row">{row.color}</th>
+                            <td>{row.sizes}</td>
+                            <td className="dk-table-number">{formatMoney(row.price, locale)}</td>
+                            <td>{row.stock}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
         </div>
     );
 };
@@ -282,28 +287,7 @@ const Details = ({
             <h2 id="product-variants" className="product-subheading">
                 Sizes and colors
             </h2>
-            <VariantsFrame labelledBy="product-variants">
-                <table className="variants" aria-labelledby="product-variants">
-                    <thead>
-                        <tr>
-                            <th scope="col">Color</th>
-                            <th scope="col">Sizes</th>
-                            <th scope="col">Price</th>
-                            <th scope="col">Stock</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {variantRows(product.variants).map((row) => (
-                            <tr key={row.key}>
-                                <td>{row.color}</td>
-                                <td>{row.sizes}</td>
-                                <td>{formatMoney(row.price, locale)}</td>
-                                <td>{row.stock}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </VariantsFrame>
+            <Variants product={product} labelledBy="product-variants" />
             {rail && <Rail rail={rail} state={state} navigate={navigate} />}
         </article>
     );
