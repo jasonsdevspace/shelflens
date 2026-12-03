@@ -1,3 +1,4 @@
+import { ChoiceField, SelectField } from '@jasonsdevspace/design-kit/react';
 import { keysOf, paysLess } from '@shelflens/api';
 import { type Catalog, categoryNames, type Product } from '@shelflens/catalog';
 import { useId, useMemo, useState } from 'react';
@@ -143,13 +144,16 @@ export const MappingEditor = ({
                 : undefined
         );
     };
-    const describedBy = (field: MappedField) =>
+    // What the field says under its label: that the store needs it, and where its column went.
+    const hintOf = (field: MappedField) =>
         [
-            REQUIRED.has(field) ? `${id}-${field}-needed` : '',
-            moved?.from === field ? `${id}-${field}-moved` : '',
+            REQUIRED.has(field) ? 'Needed' : '',
+            moved?.from === field
+                ? `Its column, ${moved.header}, went to ${FIELD_LABELS[moved.to]}.`
+                : '',
         ]
             .filter((part) => part !== '')
-            .join(' ') || undefined;
+            .join('. ') || undefined;
     const fed = new Set(
         FIELDS.map((field) => mapping[field]).filter((header) => header !== undefined)
     );
@@ -164,25 +168,16 @@ export const MappingEditor = ({
                 category &ldquo;{DEFAULT_CATEGORY}&rdquo;, in stock, and members pay the guest
                 price.
             </p>
-            <div className="try-mapping">
-                {FIELDS.map((field) => (
-                    <div
-                        key={field}
-                        className={REQUIRED.has(field) ? 'try-field is-needed' : 'try-field'}
-                    >
-                        <span className="try-field-label">
-                            <label htmlFor={`${id}-${field}`}>{FIELD_LABELS[field]}</label>
-                            {REQUIRED.has(field) && (
-                                <span id={`${id}-${field}-needed`} className="hint">
-                                    Needed
-                                </span>
-                            )}
-                        </span>
-                        <select
-                            className="dk-select"
+            {/* A plain form, so the kit sets the step between the row of fields and the columns to search. */}
+            <form>
+                <div className="dk-fields try-mapping">
+                    {FIELDS.map((field) => (
+                        <SelectField
+                            key={field}
                             id={`${id}-${field}`}
+                            label={FIELD_LABELS[field]}
+                            hint={hintOf(field)}
                             aria-required={REQUIRED.has(field) ? true : undefined}
-                            aria-describedby={describedBy(field)}
                             value={mapping[field] ?? ''}
                             onChange={(event) => choose(field, event.target.value)}
                         >
@@ -198,35 +193,27 @@ export const MappingEditor = ({
                                     )}
                                 </option>
                             ))}
-                        </select>
-                        {moved?.from === field && (
-                            <span id={`${id}-${field}-moved`} className="hint">
-                                Its column, {moved.header}, went to {FIELD_LABELS[moved.to]}.
-                            </span>
-                        )}
-                    </div>
-                ))}
-            </div>
-            {others.length > 0 && (
-                <fieldset className="try-search-only">
-                    <legend>Also search these columns</legend>
-                    <p className="hint try-search-only-hint">
-                        Words in a ticked column find a product but are not shown on it.
-                    </p>
-                    {others.map((header) => (
-                        <label key={header}>
-                            <input
-                                type="checkbox"
-                                checked={(mapping.searchOnly ?? []).includes(header)}
-                                onChange={(event) =>
-                                    onChange(withSearchOnly(mapping, header, event.target.checked))
-                                }
-                            />{' '}
-                            {header}
-                        </label>
+                        </SelectField>
                     ))}
-                </fieldset>
-            )}
+                </div>
+                {others.length > 0 && (
+                    <ChoiceField
+                        className="try-search-only"
+                        label="Also search these columns"
+                        hint="Words in a ticked column find a product but are not shown on it."
+                        name={`${id}-search-only`}
+                        type="checkbox"
+                        row
+                        choices={others.map((header) => ({
+                            value: header,
+                            label: header,
+                            checked: (mapping.searchOnly ?? []).includes(header),
+                            onChange: (event) =>
+                                onChange(withSearchOnly(mapping, header, event.target.checked)),
+                        }))}
+                    />
+                )}
+            </form>
         </>
     );
 };
