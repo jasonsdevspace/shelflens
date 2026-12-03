@@ -168,49 +168,52 @@ export const MappingEditor = ({
                 category &ldquo;{DEFAULT_CATEGORY}&rdquo;, in stock, and members pay the guest
                 price.
             </p>
-            <div className="try-mapping">
-                {FIELDS.map((field) => (
-                    <SelectField
-                        key={field}
-                        id={`${id}-${field}`}
-                        label={FIELD_LABELS[field]}
-                        hint={hintOf(field)}
-                        aria-required={REQUIRED.has(field) ? true : undefined}
-                        value={mapping[field] ?? ''}
-                        onChange={(event) => choose(field, event.target.value)}
-                    >
-                        <option value="">
-                            {REQUIRED.has(field) ? 'Choose a column' : 'Not used'}
-                        </option>
-                        {table.headers.map((header) => (
-                            <option key={header} value={header}>
-                                {optionText(
-                                    header,
-                                    usedFor(header, field),
-                                    samples.get(header) ?? ''
-                                )}
+            {/* A plain form, so the kit sets the step between the row of fields and the columns to search. */}
+            <form>
+                <div className="dk-fields try-mapping">
+                    {FIELDS.map((field) => (
+                        <SelectField
+                            key={field}
+                            id={`${id}-${field}`}
+                            label={FIELD_LABELS[field]}
+                            hint={hintOf(field)}
+                            aria-required={REQUIRED.has(field) ? true : undefined}
+                            value={mapping[field] ?? ''}
+                            onChange={(event) => choose(field, event.target.value)}
+                        >
+                            <option value="">
+                                {REQUIRED.has(field) ? 'Choose a column' : 'Not used'}
                             </option>
-                        ))}
-                    </SelectField>
-                ))}
-            </div>
-            {others.length > 0 && (
-                <ChoiceField
-                    className="try-search-only"
-                    label="Also search these columns"
-                    hint="Words in a ticked column find a product but are not shown on it."
-                    name={`${id}-search-only`}
-                    type="checkbox"
-                    row
-                    choices={others.map((header) => ({
-                        value: header,
-                        label: header,
-                        checked: (mapping.searchOnly ?? []).includes(header),
-                        onChange: (event) =>
-                            onChange(withSearchOnly(mapping, header, event.target.checked)),
-                    }))}
-                />
-            )}
+                            {table.headers.map((header) => (
+                                <option key={header} value={header}>
+                                    {optionText(
+                                        header,
+                                        usedFor(header, field),
+                                        samples.get(header) ?? ''
+                                    )}
+                                </option>
+                            ))}
+                        </SelectField>
+                    ))}
+                </div>
+                {others.length > 0 && (
+                    <ChoiceField
+                        className="try-search-only"
+                        label="Also search these columns"
+                        hint="Words in a ticked column find a product but are not shown on it."
+                        name={`${id}-search-only`}
+                        type="checkbox"
+                        row
+                        choices={others.map((header) => ({
+                            value: header,
+                            label: header,
+                            checked: (mapping.searchOnly ?? []).includes(header),
+                            onChange: (event) =>
+                                onChange(withSearchOnly(mapping, header, event.target.checked)),
+                        }))}
+                    />
+                )}
+            </form>
         </>
     );
 };

@@ -71,16 +71,9 @@
     outline-offset: var(--dk-ring-offset);
 }
 
-/*
- * The parts of a product, each a field of the design kit's, standing level along their foot as the
- * kit's row of fields does, so a hint over one control leaves the controls beside it in line.
- */
+/* Each part starts at a width that shows a column's name and what it holds, before the samples are cut. */
 .try-mapping {
-    display: grid;
-    align-items: end;
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    gap: var(--dk-space-3) var(--dk-space-5);
-    margin-block-end: var(--dk-space-4);
+    --dk-fields-least: 15rem;
 }
 
 .try-preview {
