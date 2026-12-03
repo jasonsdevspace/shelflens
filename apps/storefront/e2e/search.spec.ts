@@ -83,9 +83,11 @@ test('what this browser searched before is offered on the next visit, filtered a
     await search.fill('');
     await page.getByRole('button', { name: 'Clear recent searches' }).click();
     await expect(search).toBeFocused();
+    // Said rather than shown: the role leaves out what a screen reader cannot reach, and hidden
+    // text has no width, which Playwright counts as not visible.
     await expect(
         page.getByRole('status').filter({ hasText: 'Recent searches cleared' })
-    ).toBeVisible();
+    ).toBeAttached();
     await expect(recent).toBeHidden();
     await page.reload();
     await search.click();

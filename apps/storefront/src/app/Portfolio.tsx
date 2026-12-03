@@ -19,10 +19,13 @@ const TRY_URL = `${import.meta.env.BASE_URL}try/`;
 export const Strip = ({
     tools,
     toolsWaiting = false,
+    toolsRoom,
 }: {
     readonly tools?: ReactNode;
     /** Whether the demo's switches are on their way, so the strip keeps their room. */
     readonly toolsWaiting?: boolean;
+    /** The switches as they will be drawn, held unseen in the room while they are on their way. */
+    readonly toolsRoom?: ReactNode;
 }) => (
     // The switches' landmark is named Demo, the name the kit gave it before it asked each page for
     // one, so a screen reader finds them where it did. The store's page already tells a visitor
@@ -34,6 +37,7 @@ export const Strip = ({
         tools={tools}
         toolsLabel="Demo"
         toolsWaiting={toolsWaiting}
+        toolsRoom={toolsRoom}
         toolsNoscript=""
     />
 );

@@ -5,8 +5,8 @@ import { expect, type Page, settle, test } from './support.js';
  * so every token it sets has to reach the pieces inside that container and nothing outside it. A
  * value worked out once at the root, or one the store's sheet writes out rather than reading from a
  * token, would leave a piece half restyled. Here the masthead and the page's main column each take
- * a second set of tokens, and each piece is measured against them in both themes, while the strip,
- * the footer and the body around them keep the first design's.
+ * a second set of tokens and wear the design kit's look, and each piece is measured against them in
+ * both themes, while the strip, the footer and the body around them keep the first design's.
  */
 
 type Theme = 'light' | 'dark';
@@ -60,23 +60,6 @@ const SECOND = {
 
 type Token = keyof typeof SECOND;
 
-/*
- * Why a token stops short of a piece today, where the cause is in the kit, so each check marked
- * with one turns red once the kit lets the token through and the mark can come off.
- */
-
-/**
- * The kit's base works out the text a piece inherits, its color and its face, once on the body, so
- * a piece that inherits them keeps the body's whatever its container sets.
- */
-const BODY_TEXT = "the kit's base works out inherited text once on the body";
-
-/**
- * The kit works out a band's sides once on the root, from the root's side step, so a container
- * that sets the step leaves them where they were.
- */
-const ROOT_SIDES = "the kit works out a band's sides once on the root";
-
 /** What a piece reads a token into, and the state it is drawn in, where that is not at rest. */
 interface Read {
     readonly token: Token;
@@ -88,8 +71,6 @@ interface Read {
      * on the searches made before, which the results page's own search counts as.
      */
     readonly state?: 'hover' | 'focus' | 'typed' | 'recent';
-    /** Why the token stops short of the piece today, where the cause is in the kit. */
-    readonly stops?: string;
 }
 
 /** The pieces inside the containers, each the first of its kind, and what each reads. */
@@ -98,8 +79,8 @@ const PIECES: readonly { readonly name: string; readonly at: string; readonly re
         name: 'the result card',
         at: '.card-link',
         reads: [
-            { token: '--dk-fg', property: 'color', stops: BODY_TEXT },
-            { token: '--dk-font-sans', property: 'font-family', stops: BODY_TEXT },
+            { token: '--dk-fg', property: 'color' },
+            { token: '--dk-font-sans', property: 'font-family' },
             { token: '--dk-line', property: 'border-top-color' },
             { token: '--dk-radius-large', property: 'border-top-left-radius' },
             { token: '--dk-space-3', property: 'padding-top' },
@@ -122,13 +103,8 @@ const PIECES: readonly { readonly name: string; readonly at: string; readonly re
             { token: '--dk-space-1', property: 'row-gap' },
             { token: '--dk-text-small', property: 'font-size', part: '.facet-title' },
             { token: '--dk-weight-strong', property: 'font-weight', part: '.facet-title' },
-            { token: '--dk-fg', property: 'color', part: '.facet-option', stops: BODY_TEXT },
-            {
-                token: '--dk-font-sans',
-                property: 'font-family',
-                part: '.facet-option',
-                stops: BODY_TEXT,
-            },
+            { token: '--dk-fg', property: 'color', part: '.facet-option' },
+            { token: '--dk-font-sans', property: 'font-family', part: '.facet-option' },
             { token: '--dk-text-small', property: 'font-size', part: '.facet-option' },
             { token: '--dk-space-2', property: 'padding-left', part: '.facet-option' },
             { token: '--dk-space-2', property: 'column-gap', part: '.facet-option' },
@@ -155,7 +131,7 @@ const PIECES: readonly { readonly name: string; readonly at: string; readonly re
             { token: '--dk-bg', property: 'background-color' },
             { token: '--dk-fg', property: 'color' },
             { token: '--dk-control', property: 'border-top-color' },
-            { token: '--dk-font-sans', property: 'font-family', stops: BODY_TEXT },
+            { token: '--dk-font-sans', property: 'font-family' },
             { token: '--dk-radius-large', property: 'border-top-left-radius' },
             { token: '--dk-space-1', property: 'padding-top' },
             { token: '--dk-field-inline', property: 'padding-left' },
@@ -239,8 +215,10 @@ const openResults = async (page: Page, theme: Theme) => {
 };
 
 /**
- * Sets the second design's tokens on each container, each color in both themes at once. Set on the
- * element rather than in a sheet, since the page's policy refuses a style sheet written into it.
+ * Sets the second design's tokens on each container, each color in both themes at once, and puts
+ * the kit's look on it, so the text it holds and the values the kit works out from the tokens
+ * follow them, as the body's follow the page's. Set on the element rather than in a sheet, since
+ * the page's policy refuses a style sheet written into it.
  */
 const setSecond = (page: Page) =>
     page.evaluate(
@@ -249,6 +227,7 @@ const setSecond = (page: Page) =>
                 const container = document.querySelector<HTMLElement>(selector);
                 if (!container) throw new Error(`expected ${selector}`);
                 for (const [name, value] of tokens) container.style.setProperty(name, value);
+                container.classList.add('dk-look');
             }
         },
         {
@@ -274,13 +253,12 @@ const outside = (page: Page) =>
 
 for (const theme of ['light', 'dark'] as const) {
     for (const { name, at, reads } of PIECES) {
-        for (const { token, property, part, state, stops } of reads) {
+        for (const { token, property, part, state } of reads) {
             const where = part ? `${name}'s ${part}` : name;
             const drawn = SECOND[token].drawn[theme];
             test(`${where} takes ${token} in its ${property} from a container, in the ${theme} theme`, async ({
                 page,
             }) => {
-                test.fail(stops !== undefined, stops);
                 await openResults(page, theme);
                 const piece = page.locator(at).first();
                 const target = part ? piece.locator(part).first() : piece;
@@ -301,9 +279,7 @@ for (const theme of ['light', 'dark'] as const) {
                 // The first design draws something else, so a piece that keeps it fails.
                 expect(await drawnNow(), `the first design's ${property}`).not.toBe(drawn);
                 await setSecond(page);
-                // A check the kit stops is read once, so it fails at once rather than waiting.
-                if (stops === undefined) await expect(target).toHaveCSS(property, drawn);
-                else expect(await drawnNow()).toBe(drawn);
+                await expect(target).toHaveCSS(property, drawn);
             });
         }
     }
@@ -316,7 +292,6 @@ for (const theme of ['light', 'dark'] as const) {
     test(`the masthead that holds the search box takes --dk-space-4 in its sides from a container, in the ${theme} theme`, async ({
         page,
     }) => {
-        test.fail(true, ROOT_SIDES);
         await openResults(page, theme);
         const masthead = page.locator('.masthead');
         const first = await masthead.evaluate((element) =>
