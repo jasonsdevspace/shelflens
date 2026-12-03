@@ -1,3 +1,5 @@
+import { Button } from '@jasonsdevspace/design-kit/react';
+
 import { SearchBoxRoom } from '../search/SearchBox.jsx';
 import { CategoryRoom } from './CategoryNav.jsx';
 
@@ -15,4 +17,29 @@ export const WaitingRoom = () => (
         <SearchBoxRoom />
         <CategoryRoom names={__SHIPPED_ROOTS__.split('\n')} />
     </div>
+);
+
+/** Who the visitor shops as, drawn as the store's switch is, with no state or handlers. */
+const ViewerRoom = () => (
+    <label className="viewer">
+        Shopping as
+        <select className="dk-select" defaultValue="guest">
+            <option value="guest">Guest</option>
+            <option value="member">Member</option>
+        </select>
+    </label>
+);
+
+/**
+ * The demo's switches as the store's page draws them once it is ready, who the visitor shops as and
+ * the tour, for the strip to hold unseen while they are on their way. The browser lays them out as
+ * the ones that come, so the room wraps as they will at any width and text size, and nothing below
+ * the strip moves when they arrive. Only the store's page keeps the room, and its catalog offers
+ * both switches. Plain markup, since the strip never lets them be reached.
+ */
+export const SwitchesRoom = () => (
+    <>
+        <ViewerRoom />
+        <Button>Tour</Button>
+    </>
 );

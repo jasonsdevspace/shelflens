@@ -16,6 +16,7 @@ export const PageTop = ({
     waiting = false,
     room,
     tools,
+    toolsRoom,
     children,
 }: {
     /** The demo's own switches, in the strip's own section, once the store is ready. */
@@ -32,13 +33,15 @@ export const PageTop = ({
     readonly waiting?: boolean;
     /** What the masthead holds while it waits, to keep the room of what arrives. */
     readonly room?: ReactNode;
+    /** What the strip holds unseen while it waits, to keep the room of the switches. */
+    readonly toolsRoom?: ReactNode;
     readonly children?: ReactNode;
 }) => (
     <>
         {/* The strip draws the switches in a landmark of their own, named for them, so a screen
         reader finds them. While it only keeps their room, the section is unnamed, so no landmark
         is offered for it. */}
-        <Strip tools={tools} toolsWaiting={waiting} />
+        <Strip tools={tools} toolsWaiting={waiting} toolsRoom={toolsRoom} />
         <header className="masthead">
             <div className="masthead-row">
                 <a className="brand" href={home} onClick={onHome}>

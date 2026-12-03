@@ -5,7 +5,7 @@ import { App } from '../App.jsx';
 import { TryPage } from '../try/TryPage.jsx';
 import { EXPLAIN_AFTER_MS, Preparing, SHOW_AFTER_MS } from './Preparing.jsx';
 import { firstScreen, NO_SCRIPT, shellFor } from './shell.jsx';
-import { WaitingRoom } from './WaitingRoom.jsx';
+import { SwitchesRoom, WaitingRoom } from './WaitingRoom.jsx';
 
 /*
  * The build puts each page's first screen into its HTML. The script then
@@ -35,6 +35,7 @@ describe('the first screen in the page', () => {
                 rulesUrl="http://store.test/rules"
                 ready={waiting}
                 room={<WaitingRoom />}
+                toolsRoom={<SwitchesRoom />}
             />
         );
         expect(container.innerHTML).toBe(asRead(firstScreen('/index.html')));

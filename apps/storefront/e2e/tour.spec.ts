@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { STOPS } from '../src/tour/stops.js';
-import { audit, expect, setTextSize, smallTargets, test } from './support.js';
+import { audit, expect, setTextSize, settle, smallTargets, test } from './support.js';
 
 // The tour's own tests are the first visit the others are not.
 test.use({ tourSeen: false });
@@ -310,6 +310,49 @@ test('keeps Close quiet under the pointer, so Try it stays the strong action', a
     });
     expect(look).toEqual({ edges: [], ground: 'rgba(0, 0, 0, 0)', shadow: 'none' });
 });
+
+/*
+ * The Close ends the tour's head row with its × on the content edge, in line with the stop's words
+ * below it, and its target reaches into the sheet's padding without leaving the sheet.
+ */
+for (const width of [1280, 375]) {
+    for (const scale of [1, 2]) {
+        test(`sets Close's × on the tour's content edge, ${String(width)} wide at ${String(scale)} times the text`, async ({
+            page,
+        }) => {
+            await page.setViewportSize({ width, height: 800 });
+            await page.goto('/');
+            const tour = page.getByRole('complementary', { name: 'Tour' });
+            // A phone offers the tour before it opens a stop.
+            if (width < 769) await tour.getByRole('button', { name: 'Start' }).click();
+            await expect(tour).toContainText('Stop 1 of');
+            await setTextSize(page, scale);
+            await settle(page);
+            const drawn = await tour.getByRole('button', { name: 'Close' }).evaluate((button) => {
+                const sheet = button.closest('.tour');
+                const mark = button.querySelector('[aria-hidden="true"]');
+                if (!sheet || !mark) throw new Error('no sheet or no mark');
+                const box = sheet.getBoundingClientRect();
+                const inner = box.left + sheet.clientLeft + sheet.clientWidth;
+                const range = document.createRange();
+                range.selectNodeContents(mark);
+                return {
+                    edge: inner - parseFloat(getComputedStyle(sheet).paddingRight),
+                    mark: range.getBoundingClientRect().right,
+                    inner,
+                    target: button.getBoundingClientRect().right,
+                };
+            });
+            expect(
+                Math.abs(drawn.edge - drawn.mark),
+                'the × on the content edge'
+            ).toBeLessThanOrEqual(0.5);
+            expect(drawn.target, 'the target inside the sheet').toBeLessThanOrEqual(
+                drawn.inner + 0.5
+            );
+        });
+    }
+}
 
 test('keeps focus on Previous when it reaches the first stop', async ({ page }) => {
     await page.goto('/');

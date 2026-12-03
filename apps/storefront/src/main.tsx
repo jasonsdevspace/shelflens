@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 
 import { startAnalytics } from './analytics.js';
 import { App } from './App.jsx';
-import { WaitingRoom } from './app/WaitingRoom.jsx';
+import { SwitchesRoom, WaitingRoom } from './app/WaitingRoom.jsx';
 import { controlledByWorker } from './worker/register.js';
 
 startAnalytics();
@@ -23,6 +23,7 @@ const render = (ready: Promise<void>) => {
                 rulesUrl={`${base}rules`}
                 ready={ready}
                 room={<WaitingRoom />}
+                toolsRoom={<SwitchesRoom />}
             />
         </StrictMode>
     );

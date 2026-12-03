@@ -52,6 +52,11 @@ export interface AppProps {
      * the categories. Only the store's own page brings one.
      */
     readonly room?: ReactNode;
+    /**
+     * What the strip holds unseen while the store is on its way, to keep the room of the demo's
+     * switches. Only the store's own page brings one.
+     */
+    readonly toolsRoom?: ReactNode;
     /** Shown above the results, such as what a visitor's catalog is and the way to change it. */
     readonly banner?: ReactNode;
     /** Starts the store again after it did not start. A fresh load of the page unless a test passes its own. */
@@ -255,6 +260,7 @@ export const App = ({
     ready,
     tour = true,
     room,
+    toolsRoom,
     banner,
     retry,
     arrival,
@@ -314,6 +320,7 @@ export const App = ({
                     home="./"
                     waiting={keepsRoom(tour, readiness)}
                     room={room}
+                    toolsRoom={toolsRoom}
                     tools={
                         isReady &&
                         demoTools({
