@@ -476,7 +476,11 @@ export const ResultsPage = ({
         return (
             <>
                 {status}
-                {alert ?? <p className="notice">Loading products.</p>}
+                {alert ?? (
+                    <div aria-busy="true">
+                        <p className="dk-loading">Loading products.</p>
+                    </div>
+                )}
             </>
         );
     }

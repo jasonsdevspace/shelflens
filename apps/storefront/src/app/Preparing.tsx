@@ -8,7 +8,9 @@ export const EXPLAIN_AFTER_MS = 5000;
 /**
  * What a page says while its store starts. Nothing at first, then that the
  * store is being prepared, then why it is taking a while. The status is
- * mounted empty, so each line is read as it arrives.
+ * mounted empty, so each line is read as it arrives. The first line is the
+ * kit's loading line with no busy mark around it, since the mark would hold
+ * it out of what a screen reader reads, and this wait is said as it happens.
  */
 export const Preparing = () => {
     const [waited, setWaited] = useState<'briefly' | 'a moment' | 'long'>('briefly');
@@ -22,7 +24,7 @@ export const Preparing = () => {
     }, []);
     return (
         <div className="notice" role="status">
-            {waited !== 'briefly' && <p>Preparing the store.</p>}
+            {waited !== 'briefly' && <p className="dk-loading">Preparing the store.</p>}
             {waited === 'long' && (
                 <p>A first visit takes longer, while the store is set up in this browser.</p>
             )}

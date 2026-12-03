@@ -146,7 +146,7 @@
 }
 
 /* A row of actions on the stage keeps the stage's rhythm. */
-.try-stage > .actions {
+.try-stage > .dk-actions {
     margin-block: var(--dk-space-5);
 }
 

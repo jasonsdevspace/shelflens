@@ -146,6 +146,35 @@ describe('a store that starts', () => {
         expect(screen.getByRole('combobox', { name: 'Search the store' })).toBeInTheDocument();
         expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     });
+
+    it('says the products are on their way in the kit’s loading line, in a part marked busy', async () => {
+        const op = `op=${String(SearchDocument.__meta__?.['hash'])}`;
+        const served = globalThis.fetch;
+        let release: () => void = () => undefined;
+        const held = new Promise<void>((resolve) => {
+            release = resolve;
+        });
+        vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+            if (new Request(input, init).url.includes(op)) await held;
+            return served(input, init);
+        });
+        render(
+            <App
+                apiUrl="http://store.test/graphql"
+                eventsUrl="http://store.test/events"
+                rulesUrl="http://store.test/rules"
+                ready="started"
+            />
+        );
+        // The kit holds the line out of sight until the wait outlasts its own, inside the mark.
+        const line = await screen.findByText('Loading products.');
+        expect(line).toHaveClass('dk-loading');
+        expect(line.closest('[aria-busy="true"]')).not.toBeNull();
+        release();
+        expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('All products');
+        expect(screen.queryByText('Loading products.')).toBeNull();
+        vi.restoreAllMocks();
+    });
 });
 
 describe('what did not load', () => {

@@ -602,7 +602,15 @@ describe('the rules panel', () => {
         await user.click(screen.getByRole('button', { name: 'Try again' }));
         // The button goes while the rules are read, so focus waits on the panel's title.
         expect(screen.getByRole('heading', { name: 'Rules for \u201cjacket\u201d' })).toHaveFocus();
-        expect(screen.getByText('Reading the rules.')).toBeInTheDocument();
+        // The kit's loading line, in a part marked busy, with the title outside it.
+        const reading = screen.getByText('Reading the rules.');
+        expect(reading).toHaveClass('dk-loading');
+        expect(reading.closest('[aria-busy="true"]')).not.toBeNull();
+        expect(
+            screen
+                .getByRole('heading', { name: 'Rules for \u201cjacket\u201d' })
+                .closest('[aria-busy]')
+        ).toBeNull();
         land?.();
         expect(await screen.findByRole('button', { name: 'Add a rule' })).toBeInTheDocument();
         expect(screen.queryByText('Reading the rules.')).toBeNull();

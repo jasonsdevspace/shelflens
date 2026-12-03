@@ -7,7 +7,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 
 /** The region itself, saying what it holds. */
 export const StatusRegion = ({ children }: { readonly children: ReactNode }) => (
-    <p className="visually-hidden" role="status">
+    <p className="dk-visually-hidden" role="status">
         {children}
     </p>
 );

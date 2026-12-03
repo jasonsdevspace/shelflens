@@ -65,7 +65,7 @@ const FacetCount = ({ n }: { readonly n: number }) => {
     return (
         <span className="hint">
             <span aria-hidden="true">{formatCount(n, locale)}</span>
-            <span className="visually-hidden">{`, ${count(n, 'result', 'results', locale)}`}</span>
+            <span className="dk-visually-hidden">{`, ${count(n, 'result', 'results', locale)}`}</span>
         </span>
     );
 };
@@ -311,7 +311,7 @@ const RatingFacet = ({ facet, state, onChange }: FacetsProps & { readonly facet:
                     <span className="facet-label facet-rating">
                         <Stars average={bucket.from} />
                         <span>
-                            <span className="visually-hidden">
+                            <span className="dk-visually-hidden">
                                 {count(bucket.from, 'star', 'stars', locale)}
                             </span>
                             {/* The space is outside the hidden words, so the name keeps it. */}

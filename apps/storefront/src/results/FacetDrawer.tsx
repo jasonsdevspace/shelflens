@@ -31,7 +31,7 @@ export const FacetDrawer = ({ active, total, children }: FacetDrawerProps) => {
                                 {' '}
                                 {active}
                             </span>
-                            <span className="visually-hidden">, {active} on</span>
+                            <span className="dk-visually-hidden">, {active} on</span>
                         </>
                     )}
                 </>
