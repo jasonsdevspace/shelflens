@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import { PageTop } from './PageTop.jsx';
 import { Preparing } from './Preparing.jsx';
-import { WaitingRoom } from './WaitingRoom.jsx';
+import { SwitchesRoom, WaitingRoom } from './WaitingRoom.jsx';
 
 /**
  * The first screen of each page the store's script draws, as the script
@@ -43,6 +43,7 @@ export const firstScreen = (page: string): string => {
                 home={shell.home}
                 waiting={shell.waiting}
                 room={shell.waiting && <WaitingRoom />}
+                toolsRoom={shell.waiting && <SwitchesRoom />}
             />
             <main className={shell.main}>
                 <Preparing />

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { App } from './App.jsx';
 import { REVEAL_WITHIN_MS } from './app/useStore.js';
-import { WaitingRoom } from './app/WaitingRoom.jsx';
+import { SwitchesRoom, WaitingRoom } from './app/WaitingRoom.jsx';
 import {
     CategoriesDocument,
     ProductDocument,
@@ -250,6 +250,7 @@ describe('a store that does not start', () => {
                 ready={ready}
                 retry={retry}
                 room={<WaitingRoom />}
+                toolsRoom={<SwitchesRoom />}
             />
         );
         return retry;
@@ -307,6 +308,20 @@ describe('a store that does not start', () => {
         expect(room()).toBeNull();
     });
 
+    it('holds the demo’s switches unseen in the strip’s room while the store is on its way', () => {
+        startWith(new Promise<void>(() => undefined));
+        const room = document.querySelector('.dk-strip-tools .dk-strip-room-copy');
+        expect(room).toBeInTheDocument();
+        expect(room).toHaveAttribute('aria-hidden', 'true');
+        expect(room).toHaveAttribute('inert');
+        // Drawn as the switches are, so the browser wraps them as it will wrap the ones that come.
+        expect(room?.querySelector('label.viewer select.dk-select')).toBeInTheDocument();
+        expect(room?.querySelector('button.dk-button')).toHaveTextContent('Tour');
+        // Neither is offered to a screen reader until the real ones come.
+        expect(screen.queryByRole('combobox', { name: 'Shopping as' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Tour' })).toBeNull();
+    });
+
     it('puts the demo’s switches in the strip, in a landmark of their own, and keeps the masthead for the shopper', async () => {
         await open();
         const demo = await screen.findByRole('region', { name: 'Demo' });
@@ -330,6 +345,7 @@ describe('a store that does not start', () => {
                 ready={new Promise<void>(() => undefined)}
                 tour={false}
                 room={<WaitingRoom />}
+                toolsRoom={<SwitchesRoom />}
             />
         );
         expect(document.querySelector('.masthead-room')).toBeNull();

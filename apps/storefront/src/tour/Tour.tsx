@@ -156,7 +156,7 @@ export const Tour = ({ index, onIndex, navigate, onClose, takeFocus }: TourProps
                 <p className="tour-count" aria-hidden="true">
                     {position}
                 </p>
-                <Button ref={closer} text quiet onClick={onClose} />
+                <Button ref={closer} className="dk-button-end" text quiet onClick={onClose} />
             </div>
             <div className="tour-progress" aria-hidden="true">
                 <span

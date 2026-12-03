@@ -140,6 +140,20 @@ its button, fields, callout and chrome grew, so the page's budget rose from 104 
 bundle test measured the page at 105,943 bytes before and 106,786 after, and the build at 101.8 KB
 before and 102.4 KB after. Every other budget held.
 
+**Amended with design kit 0.9.8.** The strip holds the store's switches in the room it keeps while
+the store loads, unseen and out of reach, drawn as they are once the store is ready, so the room
+wraps as they will at any width and text size. Only the store's page brings them, so the page for a
+visitor's own catalog carries none of it. The store no longer names their width in
+`--dk-strip-tools`, since on a wide screen they sit beside the links at every text size, and the
+kit's reference asks for a width only where they would make the strip wrap. The tour's Close wears
+the kit's `dk-button-end`, which sets its × on the content edge, in line with the stop's words
+below it, with no rule of the store's. The kit's hidden text keeps no width, a pixel of height and
+no margin, so it scrolls nothing whichever way a page is written, and the widget's copy of the rule
+follows it. A container that wears the kit's `dk-look` takes its text and the values the kit works
+out from the tokens set on it, so the test of a second design puts the look on the containers it
+restyles, and every piece inside them follows its tokens. The theme script's hash and the browser
+floor did not change, and every budget held.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the
