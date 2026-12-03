@@ -1,3 +1,4 @@
+import { ChoiceField, SelectField } from '@jasonsdevspace/design-kit/react';
 import { keysOf, paysLess } from '@shelflens/api';
 import { type Catalog, categoryNames, type Product } from '@shelflens/catalog';
 import { useId, useMemo, useState } from 'react';
@@ -143,13 +144,16 @@ export const MappingEditor = ({
                 : undefined
         );
     };
-    const describedBy = (field: MappedField) =>
+    // What the field says under its label: that the store needs it, and where its column went.
+    const hintOf = (field: MappedField) =>
         [
-            REQUIRED.has(field) ? `${id}-${field}-needed` : '',
-            moved?.from === field ? `${id}-${field}-moved` : '',
+            REQUIRED.has(field) ? 'Needed' : '',
+            moved?.from === field
+                ? `Its column, ${moved.header}, went to ${FIELD_LABELS[moved.to]}.`
+                : '',
         ]
             .filter((part) => part !== '')
-            .join(' ') || undefined;
+            .join('. ') || undefined;
     const fed = new Set(
         FIELDS.map((field) => mapping[field]).filter((header) => header !== undefined)
     );
@@ -166,66 +170,46 @@ export const MappingEditor = ({
             </p>
             <div className="try-mapping">
                 {FIELDS.map((field) => (
-                    <div
+                    <SelectField
                         key={field}
-                        className={REQUIRED.has(field) ? 'try-field is-needed' : 'try-field'}
+                        id={`${id}-${field}`}
+                        label={FIELD_LABELS[field]}
+                        hint={hintOf(field)}
+                        aria-required={REQUIRED.has(field) ? true : undefined}
+                        value={mapping[field] ?? ''}
+                        onChange={(event) => choose(field, event.target.value)}
                     >
-                        <span className="try-field-label">
-                            <label htmlFor={`${id}-${field}`}>{FIELD_LABELS[field]}</label>
-                            {REQUIRED.has(field) && (
-                                <span id={`${id}-${field}-needed`} className="hint">
-                                    Needed
-                                </span>
-                            )}
-                        </span>
-                        <select
-                            className="dk-select"
-                            id={`${id}-${field}`}
-                            aria-required={REQUIRED.has(field) ? true : undefined}
-                            aria-describedby={describedBy(field)}
-                            value={mapping[field] ?? ''}
-                            onChange={(event) => choose(field, event.target.value)}
-                        >
-                            <option value="">
-                                {REQUIRED.has(field) ? 'Choose a column' : 'Not used'}
+                        <option value="">
+                            {REQUIRED.has(field) ? 'Choose a column' : 'Not used'}
+                        </option>
+                        {table.headers.map((header) => (
+                            <option key={header} value={header}>
+                                {optionText(
+                                    header,
+                                    usedFor(header, field),
+                                    samples.get(header) ?? ''
+                                )}
                             </option>
-                            {table.headers.map((header) => (
-                                <option key={header} value={header}>
-                                    {optionText(
-                                        header,
-                                        usedFor(header, field),
-                                        samples.get(header) ?? ''
-                                    )}
-                                </option>
-                            ))}
-                        </select>
-                        {moved?.from === field && (
-                            <span id={`${id}-${field}-moved`} className="hint">
-                                Its column, {moved.header}, went to {FIELD_LABELS[moved.to]}.
-                            </span>
-                        )}
-                    </div>
+                        ))}
+                    </SelectField>
                 ))}
             </div>
             {others.length > 0 && (
-                <fieldset className="try-search-only">
-                    <legend>Also search these columns</legend>
-                    <p className="hint try-search-only-hint">
-                        Words in a ticked column find a product but are not shown on it.
-                    </p>
-                    {others.map((header) => (
-                        <label key={header}>
-                            <input
-                                type="checkbox"
-                                checked={(mapping.searchOnly ?? []).includes(header)}
-                                onChange={(event) =>
-                                    onChange(withSearchOnly(mapping, header, event.target.checked))
-                                }
-                            />{' '}
-                            {header}
-                        </label>
-                    ))}
-                </fieldset>
+                <ChoiceField
+                    className="try-search-only"
+                    label="Also search these columns"
+                    hint="Words in a ticked column find a product but are not shown on it."
+                    name={`${id}-search-only`}
+                    type="checkbox"
+                    row
+                    choices={others.map((header) => ({
+                        value: header,
+                        label: header,
+                        checked: (mapping.searchOnly ?? []).includes(header),
+                        onChange: (event) =>
+                            onChange(withSearchOnly(mapping, header, event.target.checked)),
+                    }))}
+                />
             )}
         </>
     );
