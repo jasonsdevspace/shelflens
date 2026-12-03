@@ -5,8 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { useArrivalFocus, useKeptFocus, useReturnFocus } from './useReturnFocus.js';
 
 /*
- * The heading is found by the id the page gives it, whatever it is styled
- * as, so these give it an id and no class at all.
+ * The heading is found by the id the page gives it, and a card by the
+ * product its link names in data-sku, whatever either is styled as, so
+ * these give them no class at all.
  */
 
 const Arrival = ({
@@ -43,7 +44,7 @@ const Return = ({
             <h1 id="page-heading" tabIndex={-1}>
                 Jackets
             </h1>
-            <a className="card-link" href="?product=SL-1" data-sku="SL-1">
+            <a href="?product=SL-1" data-sku="SL-1">
                 Ridge Jacket
             </a>
             <input type="checkbox" aria-label="Ridgeback" />

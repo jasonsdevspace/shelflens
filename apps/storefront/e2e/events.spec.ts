@@ -1,4 +1,4 @@
-import { audit, expect, keptEvents, test } from './support.js';
+import { audit, cardOf, expect, keptEvents, reasonsOf, test } from './support.js';
 
 /*
  * What the shopper does reaches the worker, outlives the page, and lifts what was clicked on the next visit.
@@ -52,9 +52,7 @@ test('what the shopper clicked rises on the next visit, says so in explain mode,
     );
     const pinned = before[0] ?? '';
     const last = before[before.length - 1] ?? '';
-    await expect(page.locator(`.card:has([data-sku="${pinned}"]) .card-explain`)).toContainText(
-        'Pinned to the top'
-    );
+    await expect(reasonsOf(page, pinned)).toContainText('Pinned to the top');
 
     // Open the last result from three visits. A visit is the tab's id, so a new
     // one is given before each open, as three shoppers would have.
@@ -63,7 +61,7 @@ test('what the shopper clicked rises on the next visit, says so in explain mode,
             (visit) => sessionStorage.setItem('shelflens.session', visit),
             `visit-${i}`
         );
-        await page.locator(`.card-link[data-sku="${last}"]`).click();
+        await cardOf(page, last).getByRole('link').click();
         await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
         await page.goBack();
         await expect(page.locator('.results-layout')).toHaveAttribute('aria-busy', 'false');
@@ -90,10 +88,9 @@ test('what the shopper clicked rises on the next visit, says so in explain mode,
             .map((event) => [event.sku, event.session]),
         ...asked,
     };
-    await expect(
-        page.locator(`.card:has([data-sku="${last}"]) .card-explain`),
-        JSON.stringify(held)
-    ).toContainText('Opened from the results in 3 earlier visits');
+    await expect(reasonsOf(page, last), JSON.stringify(held)).toContainText(
+        'Opened from the results in 3 earlier visits'
+    );
     const after = await cards.evaluateAll((links) =>
         links.map((link) => link.getAttribute('data-sku'))
     );

@@ -118,7 +118,7 @@ const LANDINGS: Readonly<Record<string, Landing>> = {
         await expect(page.locator('.results-layout')).toHaveAttribute('aria-busy', 'false');
         await expect(
             main
-                .locator('.card-explain')
+                .getByRole('list', { name: /^Why this is result \d+$/ })
                 .filter({ hasText: 'Opened from the results in 1 earlier visit' })
         ).toHaveCount(1);
     },
@@ -402,7 +402,7 @@ test('lands every stop on the page its body describes', async ({ page }) => {
 });
 
 /** The links Tab walks through the cards, and how many presses the walk takes. */
-const CARD_LINKS = '.cards > .card a';
+const CARD_LINKS = '[role="list"][aria-label="Products"] > li > a';
 const TAB_STEPS = 12;
 
 test('the tour never covers a card that focus reaches', async ({ page }) => {

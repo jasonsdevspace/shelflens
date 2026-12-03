@@ -7,7 +7,8 @@ const headingOf = (id: string) => document.getElementById(id);
 
 /**
  * Puts focus back where the visitor was when a product closes: on the card
- * for the product just closed, or on the results heading when that card is
+ * for the product just closed, found by the sku its link carries, whatever
+ * the card is styled as, or on the results heading when that card is
  * no longer on the page. Runs once the request has settled, whether it
  * succeeded or not, and steps aside if the visitor has already put focus
  * somewhere, so a facet ticked while the results were loading keeps it.
@@ -32,7 +33,7 @@ export const useReturnFocus = ({
     useEffect(() => {
         if (sku === undefined || !settled) return;
         if (focusIsFree()) {
-            const links = container.current?.querySelectorAll<HTMLElement>('.card-link') ?? [];
+            const links = container.current?.querySelectorAll<HTMLElement>('a[data-sku]') ?? [];
             const card = [...links].find((link) => link.dataset['sku'] === sku);
             (card ?? headingOf(headingId))?.focus({ preventScroll: !card });
         }

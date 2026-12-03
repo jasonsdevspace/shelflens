@@ -7,11 +7,11 @@ import { describe, expect, it } from 'vitest';
  * Each component wears classes of its own, named for it, and the few that
  * every component may wear are the shared look: the design kit's, under
  * its dk- prefix, the store's option button and a question, a notice and a
- * callout, a hint, a grid of cards, and the page's own frame. A component that wore another's class
+ * callout, a hint, and the page's own frame. A component that wore another's class
  * would change when that one did.
  */
 
-const SHARED = new Set(['option-button', 'ask', 'notice', 'callout', 'hint', 'cards', 'content']);
+const SHARED = new Set(['option-button', 'ask', 'notice', 'callout', 'hint', 'content']);
 
 /** Folders that hold nothing a page is written from: what is built, installed or generated. */
 const SKIPPED = new Set(['node_modules', 'dist', 'generated', 'e2e', 'test-results']);
@@ -128,9 +128,8 @@ describe('the components', () => {
         expect(wearing('dk-actions').length).toBeGreaterThan(0);
         expect(wearing('actions')).toEqual([]);
         expect(sheets).toEqual([]);
-        // The result cards are the one part of the store's pages still on the widget's copy.
         expect(wearing('dk-visually-hidden').length).toBeGreaterThan(0);
-        expect(wearing('visually-hidden')).toEqual(['results/ProductCard.tsx']);
+        expect(wearing('visually-hidden')).toEqual([]);
     });
 
     it('are all a style sheet defines, so no sheet keeps a class nothing wears', () => {

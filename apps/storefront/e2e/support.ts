@@ -76,6 +76,21 @@ export const smallTargets = async (page: Page, within: string): Promise<string[]
     ];
 };
 
+/** The cards in the results' list of products, each the item that holds a product's link. */
+export const cards = (page: Page) =>
+    page
+        .getByRole('list', { name: 'Products' })
+        .getByRole('listitem')
+        .filter({ has: page.locator('a[data-sku]') });
+
+/** The card in the results for one product, by the sku its link carries. */
+export const cardOf = (page: Page, sku: string) =>
+    cards(page).filter({ has: page.locator(`a[data-sku="${sku}"]`) });
+
+/** The reasons a card ranked where it did, the list under it in explain mode. */
+export const reasonsOf = (page: Page, sku: string) =>
+    cardOf(page, sku).getByRole('list', { name: /^Why this is result \d+$/ });
+
 /**
  * The events the worker keeps, read from the IndexedDB the page shares
  * with it, oldest first. Nothing when the worker has kept none yet.

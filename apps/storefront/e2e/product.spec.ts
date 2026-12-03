@@ -1,4 +1,4 @@
-import { audit, expect, shippedCatalog, test } from './support.js';
+import { audit, cardOf, expect, shippedCatalog, test } from './support.js';
 
 /*
  * A product over its results: focus, the way back, the rail, and the shape of the page.
@@ -22,7 +22,7 @@ test('keeps its place: a search is announced, a product takes focus, and back la
     await first.click();
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
     await page.getByRole('button', { name: 'Back to results' }).click();
-    await expect(page.locator(`.card-link[data-sku="${sku ?? ''}"]`)).toBeFocused();
+    await expect(cardOf(page, sku ?? '').getByRole('link')).toBeFocused();
     await audit(page);
 });
 
@@ -59,7 +59,7 @@ test('browser Back along the rail shows each product from its heading', async ({
     for (let step = 0; step < 2; step += 1) {
         // The shopper reads down to the rail before choosing from it.
         const next = rail.getByRole('link').nth(1);
-        const name = (await next.locator('.card-name').textContent()) ?? '';
+        const name = (await next.locator('.dk-row-title').textContent()) ?? '';
         await next.scrollIntoViewIfNeeded();
         await next.click();
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
@@ -94,7 +94,7 @@ test('a second product shows the first beside it, and the first shows its catego
     const firstName = await first.textContent();
     const rail = page.getByRole('region', { name: /Most rated in|Viewed with/ });
     await expect(rail.getByRole('heading', { level: 2 })).toHaveText(/^Most rated in /);
-    await expect(rail.locator('.card-link[data-sku="SL-00001"]')).toHaveCount(0);
+    await expect(rail.getByRole('link').and(page.locator('[data-sku="SL-00001"]'))).toHaveCount(0);
     await audit(page);
 
     await page.goto('/?product=SL-00002');

@@ -539,68 +539,12 @@ select:not(:disabled),
     font-size: var(--dk-text-small);
 }
 
-.cards {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    /* A card is never wider than the screen, where larger text makes its usual width too wide. */
-    grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
-    gap: var(--dk-space-4);
-}
-
-/*
- * A card is a column: the link fills it and the explanation, when there is
- * one, sits below the link inside the same card. The link used to be sized
- * to the card's full height, which pushed the explanation out of the card
- * and over the row below.
- */
-.card {
-    display: flex;
-    flex-direction: column;
-}
-
-.card-link {
-    display: flex;
-    gap: var(--dk-space-3);
-    flex: 1 1 auto;
-    padding: var(--dk-space-3);
-    color: inherit;
-    text-decoration: none;
-    border: 1px solid var(--dk-line);
-    border-radius: var(--dk-radius-large);
-}
-
-.card-link:hover,
-.card-link:focus-visible {
-    background: var(--dk-highlight);
-    border-color: var(--dk-accent);
-}
-
-.card-text {
-    display: flex;
-    flex-direction: column;
-    gap: var(--dk-space-1);
-    min-width: 0;
-}
-
-.card-name {
-    font-weight: var(--dk-weight-medium);
-}
-
-.card-meta {
-    font-size: var(--dk-text-caption);
-    color: var(--dk-muted);
-}
-
 /* One line where it fits, wrapping on a narrow card rather than spilling past it. */
 .card-rating {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--dk-space-1);
-    font-size: var(--dk-text-small);
-    color: var(--dk-muted);
 }
 
 .card-rating-seen {
@@ -670,26 +614,13 @@ select:not(:disabled),
     margin: var(--dk-space-1) 0 0;
 }
 
-/*
- * In explain mode a card and its reasons are one box. The reasons take the
- * rest of the card's height, so every box in a row ends on the same line.
- */
-.card.is-explained .card-link {
-    flex: 0 0 auto;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-}
-
+/* In explain mode the reasons a card ranked where it did, listed under it. */
 .card-explain {
-    flex: 1 1 auto;
     margin: 0;
-    padding: var(--dk-space-2) var(--dk-space-3) var(--dk-space-3);
+    padding: var(--dk-space-2) var(--dk-card-inset) 0;
     list-style: none;
     font-size: var(--dk-text-caption);
     color: var(--dk-muted);
-    border: 1px solid var(--dk-line);
-    border-top: 0;
-    border-radius: 0 0 var(--dk-radius-large) var(--dk-radius-large);
 }
 
 /* What a rule did is the line a merchandiser looks for, so it reads in the foreground. */

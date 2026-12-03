@@ -22,7 +22,6 @@
  * own rule, copied since the widget cannot load the kit's sheets into a
  * host's page, and a test holds the copy to the kit's.
  */
-.visually-hidden,
 .searchbox-label,
 .searchbox-status {
     position: absolute;

@@ -48,7 +48,7 @@ describe('the explanation on a card', () => {
         );
         expect(screen.getByText('Boosted 1.5× by rule summer-promo')).toBeInTheDocument();
         expect(screen.getByText('Did not match the search')).toBeInTheDocument();
-        expect(document.querySelector('.card-rating .visually-hidden')).toHaveTextContent(
+        expect(document.querySelector('.card-rating .dk-visually-hidden')).toHaveTextContent(
             '5.0 out of 5, from 544 ratings'
         );
     });
@@ -68,7 +68,7 @@ describe('the explanation on a card', () => {
         ).toBeInTheDocument();
     });
 
-    it('makes the card and its reasons one box, with the rule line set apart', () => {
+    it('lists the reasons under the tile, in the same item, with the rule line set apart', () => {
         card(
             hitWith({
                 matches: [{ typed: 'jacket', matched: 'jacket', field: 'name', route: 'EXACT' }],
@@ -76,7 +76,10 @@ describe('the explanation on a card', () => {
                 popularity: null,
             })
         );
-        expect(document.querySelector('.card')).toHaveClass('is-explained');
+        const reasons = screen.getByRole('list', { name: 'Why this is result 1' });
+        const tile = screen.getByRole('link');
+        expect(tile.nextElementSibling).toBe(reasons);
+        expect(tile.parentElement).toBe(reasons.parentElement);
         expect(screen.getByText('Pinned to the top by rule featured-jackets')).toHaveClass(
             'card-explain-rule'
         );
@@ -168,7 +171,7 @@ describe('the rating on a card', () => {
         expect(seen?.querySelector('.card-rating-average')).toHaveTextContent('3.7');
         expect(seen).toHaveTextContent('(1,993)');
         // Heard: the sentence, once.
-        expect(line?.querySelector('.visually-hidden')).toHaveTextContent(
+        expect(line?.querySelector('.dk-visually-hidden')).toHaveTextContent(
             '3.7 out of 5, from 1,993 ratings'
         );
         expect(screen.getByRole('link')).toHaveAccessibleName(/3\.7 out of 5, from 1,993 ratings/);
@@ -185,6 +188,46 @@ describe('the rating on a card', () => {
         plain(null);
         expect(document.querySelector('.card-rating')).toHaveTextContent('No ratings yet');
         expect(document.querySelector('.stars')).toBeNull();
+    });
+});
+
+describe('a card', () => {
+    const plain = () =>
+        render(
+            <ul>
+                <ProductCard product={product} href="/?product=SL-00001" onOpen={() => undefined} />
+            </ul>
+        );
+
+    it('is a kit tile, its swatch the picture at its start and a sign at its end', () => {
+        plain();
+        const tile = screen.getByRole('link');
+        expect(tile).toHaveClass('dk-row');
+        expect(tile).toHaveAttribute('data-sku', 'SL-00001');
+        expect(tile.firstElementChild).toHaveClass('dk-row-picture');
+        expect(tile.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+        expect(tile.lastElementChild).toHaveClass('dk-row-sign');
+        expect(tile.lastElementChild).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('is named by the product first, with the kit’s pause after it', () => {
+        plain();
+        const title = document.querySelector('.dk-row-title');
+        expect(title).toHaveTextContent('Ridgeback Relaxed Puffer Jacket');
+        expect(title?.nextElementSibling).toHaveClass('dk-visually-hidden');
+        expect(title?.nextElementSibling?.textContent).toBe(', ');
+        // The DOM here draws no boxes, so the pause is the one mark between the name and the rest.
+        expect(screen.getByRole('link')).toHaveAccessibleName(
+            /^Ridgeback Relaxed Puffer Jacket,Ridgeback/
+        );
+    });
+
+    it('says its brand and its rating as the kit’s detail, and its price as the store’s line', () => {
+        plain();
+        expect(screen.getByText('Ridgeback', { selector: '.dk-row-detail' })).toBeInTheDocument();
+        expect(document.querySelector('.card-rating')).toHaveClass('dk-row-detail');
+        expect(document.querySelector('.card-price')).not.toHaveClass('dk-row-detail');
+        expect(document.querySelector('.card-price')).not.toHaveClass('dk-row-figure');
     });
 });
 

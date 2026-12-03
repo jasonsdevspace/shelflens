@@ -8,9 +8,9 @@ import { expect, type Page, test } from './support.js';
  * the light and the dark theme. A part, not the page, so a change to the
  * catalog or the copy elsewhere does not move every picture.
  *
- * Each test is tagged with the screens it is taken on: the cards, the
- * suggestions and the widget on the desktop, the filters drawer on the
- * phone, and the masthead, the toolbar, the product and the tour on both.
+ * Each test is tagged with the screens it is taken on: the suggestions and
+ * the widget on the desktop, the filters drawer on the phone, and the
+ * masthead, the toolbar, the cards, the product and the tour on both.
  * The masthead and the suggestions are taken in forced colors as well.
  *
  * These run only in CI's screenshot job, which sets VISUAL. A run with no
@@ -76,7 +76,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
         test(
             'the first card in explain mode, and a card with focus',
-            { tag: '@desktop' },
+            { tag: ['@desktop', '@phone'] },
             async ({ page }) => {
                 await page.goto('/?q=jacket&explain=1');
                 await settle(

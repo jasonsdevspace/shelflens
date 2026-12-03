@@ -91,12 +91,18 @@ const Explanation = ({ rank, hit, phrase }: ExplainProps) => {
     );
 };
 
+/**
+ * A product as one of the design kit's tiles: one link, its swatch the picture at its start, named
+ * by the product's name first with a pause after it, then its brand, its price and its rating, and
+ * the reasons it ranked there listed under it in explain mode. The link carries the product's sku,
+ * which is how focus finds the card again when the product closes.
+ */
 export const ProductCard = ({ product, href, onOpen, explain }: ProductCardProps) => {
     const { locale } = useStoreInfo();
     return (
-        <li className={explain?.hit.explanation ? 'card is-explained' : 'card'}>
+        <li>
             <a
-                className="card-link"
+                className="dk-row"
                 href={href}
                 data-sku={product.sku}
                 onClick={(event) => {
@@ -105,17 +111,22 @@ export const ProductCard = ({ product, href, onOpen, explain }: ProductCardProps
                     onOpen();
                 }}
             >
-                <Swatch color={product.colors[0]} brand={product.brand.name} size={64} />
-                <span className="card-text">
-                    <span className="card-name">{product.name}</span>
-                    <span className="card-meta">{product.brand.name}</span>
+                <Swatch
+                    className="dk-row-picture"
+                    color={product.colors[0]}
+                    brand={product.brand.name}
+                />
+                <span className="dk-row-text">
+                    <span className="dk-row-title">{product.name}</span>
+                    <span className="dk-visually-hidden">, </span>
+                    <span className="dk-row-detail">{product.brand.name}</span>
                     <span className="card-price">
                         {formatPriceRange(product.price.min, product.price.max, locale)}
                     </span>
                     {product.price.memberPrice && <span className="card-member">Member price</span>}
                     {/* Every card has a rating line, so one with none reads as none rather than as missing. */}
                     {product.rating && product.rating.count > 0 ? (
-                        <span className="card-rating">
+                        <span className="dk-row-detail card-rating">
                             {/* What is seen, hidden from a screen reader in one place. */}
                             <span className="card-rating-seen" aria-hidden="true">
                                 <Stars average={product.rating.average} />
@@ -125,14 +136,17 @@ export const ProductCard = ({ product, href, onOpen, explain }: ProductCardProps
                                 <span>({formatCount(product.rating.count, locale)})</span>
                             </span>
                             {/* The rating in words, said once in place of the stars and the figures. */}
-                            <span className="visually-hidden">
+                            <span className="dk-visually-hidden">
                                 {ratingText(product.rating.average, product.rating.count, locale)}
                             </span>
                         </span>
                     ) : (
-                        <span className="card-rating">No ratings yet</span>
+                        <span className="dk-row-detail card-rating">No ratings yet</span>
                     )}
                     {!product.inStock && <span className="card-stock">Out of stock</span>}
+                </span>
+                <span className="dk-row-sign" aria-hidden="true">
+                    ›
                 </span>
             </a>
             {explain && <Explanation {...explain} />}
