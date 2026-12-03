@@ -78,7 +78,7 @@ const pastTheEdge = (page: Page, onPurpose: readonly string[]) =>
         const scrollsSideways = (element: Element, overflowX: string) =>
             (overflowX === 'auto' || overflowX === 'scroll') &&
             overflowing(element) &&
-            !element.matches('.variants-frame, pre');
+            !element.matches('.dk-table-scroll, pre');
         // A text field scrolls its own text, as a visitor types past its end.
         const cutsOff = (element: Element, overflowX: string, opacity: string) =>
             (overflowX === 'hidden' || overflowX === 'clip') &&
@@ -164,7 +164,7 @@ test.describe('with the tour showing', () => {
     });
 });
 
-test('the only sideways scrolling is the table of sizes and colors, in a frame that can be reached', async ({
+test('the only sideways scrolling is the table of sizes and colors, in a frame the keyboard scrolls', async ({
     page,
 }) => {
     await page.setViewportSize({ width: 320, height: 640 });
@@ -185,17 +185,26 @@ test('the only sideways scrolling is the table of sizes and colors, in a frame t
             })
             .map((element) => element.className)
     );
-    expect(scrollers).toEqual(['variants-frame']);
+    expect(scrollers).toEqual(['dk-table-scroll']);
     await frame.focus();
     await expect(frame).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => frame.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
 });
 
-test('the table of sizes and colors is no stop of its own where it fits', async ({ page }) => {
+test('the table of sizes and colors is a region the keyboard reaches where it fits too', async ({
+    page,
+}) => {
     await page.goto('/?product=SL-00001');
     await expect(page.getByRole('heading', { name: 'Sizes and colors' })).toBeVisible();
     await settle(page);
-    await expect(page.getByRole('region', { name: 'Sizes and colors' })).toHaveCount(0);
-    await expect(page.locator('.variants-frame')).not.toHaveAttribute('tabindex');
+    const frame = page.getByRole('region', { name: 'Sizes and colors' });
+    await expect(frame).toBeVisible();
+    expect(await frame.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(
+        false
+    );
+    await expect(frame).toHaveAttribute('tabindex', '0');
+    await expect(frame.getByRole('table', { name: 'Sizes and colors' })).toBeVisible();
 });
 
 test('audits clean at a phone width with text at twice its size', async ({ page }) => {

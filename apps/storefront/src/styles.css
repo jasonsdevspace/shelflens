@@ -920,23 +920,6 @@ select:not(:disabled),
     margin: var(--dk-space-5) 0 var(--dk-space-2);
 }
 
-/* The table scrolls inside its own frame where the screen is too narrow for it, never the page. */
-.variants-frame {
-    max-width: 100%;
-    overflow-x: auto;
-}
-
-.variants {
-    font-size: var(--dk-text-small);
-}
-
-.variants th,
-.variants td {
-    text-align: left;
-    padding: var(--dk-space-2) var(--dk-space-4) var(--dk-space-2) 0;
-    border-bottom: 1px solid var(--dk-line);
-}
-
 @media (max-width: 48rem) {
     /* The swatch above the product's name, so the name has the width of the page. */
     .product-head {
