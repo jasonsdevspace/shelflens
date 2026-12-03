@@ -154,6 +154,17 @@ out from the tokens set on it, so the test of a second design puts the look on t
 restyles, and every piece inside them follows its tokens. The theme script's hash and the browser
 floor did not change, and every budget held.
 
+**Amended with the kit's tiles.** The result cards are the kit's tiles in columns, each with its
+swatch as the picture beside the words at the kit's size, which `dk-rows-pictures-beside` draws
+since 0.9.8, so the cards left the store's own components. The store's sheet draws none of their
+edge, ground, pointer highlight or grid. A pointer underlines a card's name, as it does on every kit
+link, where the store drew a highlight and an accent edge that looked the same as the focus ring. In
+explain mode the tiles stand in one column with each card's reasons in the store's list under it,
+since the kit joins no box under a tile. The price stays the store's line under the brand, in the
+body face, and the member price and the stock line keep the store's colors. The cards were the last
+of the store's pages to wear the widget's copy of the hidden text rule, so only the search box
+keeps it now, and the focus that returns to a card when a product closes finds it by its sku.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the

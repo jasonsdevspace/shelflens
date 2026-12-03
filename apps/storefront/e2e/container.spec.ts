@@ -77,7 +77,7 @@ interface Read {
 const PIECES: readonly { readonly name: string; readonly at: string; readonly reads: Read[] }[] = [
     {
         name: 'the result card',
-        at: '.card-link',
+        at: 'role=list[name="Products"] >> role=link',
         reads: [
             { token: '--dk-fg', property: 'color' },
             { token: '--dk-font-sans', property: 'font-family' },
@@ -85,12 +85,10 @@ const PIECES: readonly { readonly name: string; readonly at: string; readonly re
             { token: '--dk-radius-large', property: 'border-top-left-radius' },
             { token: '--dk-space-3', property: 'padding-top' },
             { token: '--dk-space-3', property: 'column-gap' },
-            { token: '--dk-space-1', property: 'row-gap', part: '.card-text' },
-            { token: '--dk-weight-medium', property: 'font-weight', part: '.card-name' },
-            { token: '--dk-text-caption', property: 'font-size', part: '.card-meta' },
-            { token: '--dk-muted', property: 'color', part: '.card-meta' },
-            { token: '--dk-highlight', property: 'background-color', state: 'hover' },
-            { token: '--dk-accent', property: 'border-top-color', state: 'hover' },
+            { token: '--dk-weight-medium', property: 'font-weight', part: '.dk-row-title' },
+            { token: '--dk-text-small', property: 'font-size', part: '.dk-row-detail' },
+            { token: '--dk-muted', property: 'color', part: '.dk-row-detail' },
+            { token: '--dk-accent', property: 'outline-color', state: 'focus' },
         ],
     },
     {

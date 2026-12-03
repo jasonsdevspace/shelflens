@@ -252,9 +252,7 @@ const Cards = ({
     const rankOf = (index: number) => (result.page - 1) * result.pageSize + index + 1;
     const explainOf = (index: number) => {
         const hit = result.items[index];
-        return state.explain && hit
-            ? { rank: rankOf(index), hit, phrase: state.phrase !== undefined }
-            : undefined;
+        return hit ? { rank: rankOf(index), hit, phrase: state.phrase !== undefined } : undefined;
     };
     return (
         <CardList
@@ -265,7 +263,7 @@ const Cards = ({
             onOpened={(sku, index) => {
                 record({ kind: 'click', phrase: state.phrase, sku, position: rankOf(index) });
             }}
-            explainOf={explainOf}
+            explainOf={state.explain ? explainOf : undefined}
         />
     );
 };

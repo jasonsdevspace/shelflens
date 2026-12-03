@@ -4,8 +4,11 @@ import type { CardFragment } from '../generated/operations.js';
 import { ProductCard, type ProductCardProps } from './ProductCard.jsx';
 
 /**
- * Products as cards, each a link to its own page over the state the list
- * is shown in, so closing the product comes back to the same list.
+ * Products as the design kit's tiles, each a link to its own page over the
+ * state the list is shown in, so closing the product comes back to the same
+ * list. The tiles flow into columns, each swatch small beside the words, and
+ * in explain mode stand in one column, so a ranking reads top to bottom with
+ * each card's reasons under it.
  */
 export const CardList = ({
     products,
@@ -22,11 +25,19 @@ export const CardList = ({
     readonly label?: string;
     /** Told which card was opened and at what place, before the page moves to it. */
     readonly onOpened?: (sku: string, index: number) => void;
-    /** Why the product at this place ranked there, in explain mode. */
-    readonly explainOf?: (index: number) => ProductCardProps['explain'];
+    /** Why the product at this place ranked there, given only in explain mode. */
+    readonly explainOf?: ((index: number) => ProductCardProps['explain']) | undefined;
 }) => (
     // Written out, since Safari drops a list's role where its markers are taken off.
-    <ul className="cards" aria-label={label} role="list">
+    <ul
+        className={
+            explainOf
+                ? 'dk-rows dk-rows-tiles'
+                : 'dk-rows dk-rows-tiles dk-rows-columns dk-rows-pictures-beside'
+        }
+        aria-label={label}
+        role="list"
+    >
         {products.map((product, index) => (
             <ProductCard
                 key={product.sku}

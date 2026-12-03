@@ -41,6 +41,6 @@ describe('the hidden text', () => {
             '.dk-visually-hidden'
         );
         expect(kit?.length).toBeGreaterThan(0);
-        expect(declarationsFor(join(__dirname, 'searchbox.css'), '.visually-hidden')).toEqual(kit);
+        expect(declarationsFor(join(__dirname, 'searchbox.css'), '.searchbox-label')).toEqual(kit);
     });
 });

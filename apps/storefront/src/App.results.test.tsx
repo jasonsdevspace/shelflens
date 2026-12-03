@@ -376,7 +376,7 @@ describe('searching and looking', () => {
         const user = await open(`?${new URLSearchParams({ brand })}`);
         const [first] = cards();
         if (!first) throw new Error('expected a product');
-        const name = first.querySelector('.card-name')?.textContent ?? '';
+        const name = first.querySelector('.dk-row-title')?.textContent ?? '';
         await user.click(first);
         await screen.findByRole('heading', { level: 1, name });
         expect(window.location.search).toContain('product=');

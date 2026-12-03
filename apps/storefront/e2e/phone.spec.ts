@@ -161,13 +161,16 @@ test.describe('on a first visit', () => {
 
     /** Tabs through the cards, checking focus stays on them and above whatever the tour draws. */
     const tabClearOfTour = async (page: Page) => {
-        const cards = page.locator('.cards > .card a');
-        await expect(cards.first()).toBeVisible();
-        await cards.first().focus();
+        const links = page.getByRole('list', { name: 'Products' }).getByRole('link');
+        await expect(links.first()).toBeVisible();
+        await links.first().focus();
         for (let step = 0; step < 6; step += 1) {
             await page.keyboard.press('Tab');
             const where = await page.evaluate(() => ({
-                onCard: document.activeElement?.matches('.cards > .card a') ?? false,
+                onCard:
+                    document.activeElement?.matches(
+                        '[role="list"][aria-label="Products"] > li > a'
+                    ) ?? false,
                 bottom: document.activeElement?.getBoundingClientRect().bottom ?? Infinity,
                 tour: document.querySelector('.tour')?.getBoundingClientRect().top ?? 0,
             }));

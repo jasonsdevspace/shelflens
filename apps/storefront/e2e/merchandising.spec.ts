@@ -1,4 +1,4 @@
-import { audit, expect, rulesPanel, test } from './support.js';
+import { audit, cards, expect, reasonsOf, rulesPanel, test } from './support.js';
 
 /*
  * Why each result ranked where it did, and a rule previewed, saved and given back.
@@ -8,15 +8,15 @@ test('explain mode says why the featured jacket is first, and a price sort sets 
     page,
 }) => {
     await page.goto('/?q=jacket&explain=1');
-    // The explanation is a list inside each card, so the cards are the direct children.
-    const cards = page.locator('.cards > .card');
-    await expect(cards.first()).toContainText('Ridgeback Relaxed Puffer Jacket');
-    await expect(cards.first().getByRole('list', { name: 'Why this is result 1' })).toContainText(
-        'Pinned to the top by rule featured-jackets'
-    );
-    await expect(cards.nth(2).getByRole('list', { name: 'Why this is result 3' })).toContainText(
-        '"jacket" matched "jacket" in the name'
-    );
+    // The explanation is a list inside each card, so the cards are the items that hold a link.
+    const explained = cards(page);
+    await expect(explained.first()).toContainText('Ridgeback Relaxed Puffer Jacket');
+    await expect(
+        explained.first().getByRole('list', { name: 'Why this is result 1' })
+    ).toContainText('Pinned to the top by rule featured-jackets');
+    await expect(
+        explained.nth(2).getByRole('list', { name: 'Why this is result 3' })
+    ).toContainText('"jacket" matched "jacket" in the name');
     await audit(page);
 
     await page.getByRole('combobox', { name: 'Sort by' }).selectOption('price-asc');
@@ -78,9 +78,7 @@ test('a merchandiser previews a rule on the page, saves it as a new version, and
             return previewed.length === before.length && moved >= 0 && moved < before.indexOf(last);
         })
         .toBe(true);
-    await expect(page.locator(`.card:has([data-sku="${last}"]) .card-explain`)).toContainText(
-        'Pinned to the top by rule'
-    );
+    await expect(reasonsOf(page, last)).toContainText('Pinned to the top by rule');
     await audit(page);
 
     await panel.getByRole('button', { name: 'Save rule' }).click();

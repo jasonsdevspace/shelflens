@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test';
 
-import { audit, expect, setTextSize, shippedCatalog, test } from './support.js';
+import { audit, cards, expect, setTextSize, shippedCatalog, test } from './support.js';
 
 /*
  * A first visit and the page around the store: the worker taking over, the frame drawn before the script, a catalog that does not download, the pointer, and the explainer beside it.
@@ -33,7 +33,7 @@ test('a first visit reaches suggestions, results and a product, with no audit fi
     await expect(page.getByRole('combobox', { name: 'Sort by' })).toHaveValue('relevance');
 
     const first = page.getByRole('list', { name: 'Products' }).getByRole('link').first();
-    const name = (await first.locator('.card-name').textContent()) ?? '';
+    const name = (await first.locator('.dk-row-title').textContent()) ?? '';
     await first.click();
     await expect(page).toHaveURL(/product=/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
@@ -231,8 +231,7 @@ for (const { width, scale } of ROOMS) {
                 // font, rather than wrapping inside it, which would make the strip taller.
                 const lines =
                     stage === 'ready'
-                        ? await page
-                              .locator('.cards > .card')
+                        ? await cards(page)
                               .first()
                               .waitFor()
                               .then(() =>

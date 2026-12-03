@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import type { Locator, Request } from '@playwright/test';
 
-import { audit, expect, type Page, test } from './support.js';
+import { audit, expect, type Page, reasonsOf, test } from './support.js';
 
 /*
  * A visitor's own catalog, through the worker registered for try/.
@@ -79,7 +79,7 @@ test('searches a visitor’s file with everything the demo has, without it leavi
     await page.getByRole('button', { name: 'Explain ranking' }).click();
     await expect(page).toHaveURL(/explain/);
     const first = page.getByRole('list', { name: 'Products' }).getByRole('link').first();
-    const name = (await first.locator('.card-name').textContent()) ?? '';
+    const name = (await first.locator('.dk-row-title').textContent()) ?? '';
     await first.click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
 
@@ -258,9 +258,7 @@ test('a visitor pins their own product, sees why it ranked, keeps it across a vi
     await panel.getByRole('textbox', { name: 'Name', exact: true }).fill('My bench first');
     await panel.getByRole('combobox', { name: 'Product', exact: true }).fill(last);
     await expect(page.getByText('Previewing a draft')).toBeVisible();
-    await expect(page.locator(`.card:has([data-sku="${last}"]) .card-explain`)).toContainText(
-        'Pinned to the top by rule'
-    );
+    await expect(reasonsOf(page, last)).toContainText('Pinned to the top by rule');
     await audit(page);
 
     await panel.getByRole('button', { name: 'Save rule' }).click();

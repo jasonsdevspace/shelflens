@@ -21,6 +21,8 @@ export interface SwatchProps {
     readonly color: string | undefined;
     readonly brand: string;
     readonly size?: number;
+    /** A class of the place it is drawn in, as the kit's picture at a row's start. */
+    readonly className?: string;
 }
 
 /**
@@ -30,13 +32,13 @@ export interface SwatchProps {
  * product's first color with the brand's initial on it. It carries no text
  * for a screen reader, since the name beside it already says what it is.
  */
-export const Swatch = ({ color, brand, size = 40 }: SwatchProps) => {
+export const Swatch = ({ color, brand, size = 40, className }: SwatchProps) => {
     const name = color ?? 'Charcoal';
     const fill = COLOR_VALUES[name] ?? '#777777';
     const ink = LIGHT.has(name) ? '#1a1a1a' : '#ffffff';
     return (
         <svg
-            className="swatch"
+            className={className ? `swatch ${className}` : 'swatch'}
             width={size}
             height={size}
             viewBox="0 0 40 40"

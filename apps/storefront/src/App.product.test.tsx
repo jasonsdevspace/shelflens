@@ -69,7 +69,7 @@ describe('a product over its results', () => {
         const user = await open();
         const [first] = cards();
         if (!first) throw new Error('expected a product');
-        const name = first.querySelector('.card-name')?.textContent ?? '';
+        const name = first.querySelector('.dk-row-title')?.textContent ?? '';
         await user.click(first);
         await screen.findByRole('heading', { level: 1, name });
         expect(document.title).toBe(`${name}, ShelfLens`);
@@ -86,7 +86,7 @@ describe('a product over its results', () => {
         const [first] = cards();
         if (!first) throw new Error('expected a product');
         const sku = first.getAttribute('data-sku');
-        const name = first.querySelector('.card-name')?.textContent ?? '';
+        const name = first.querySelector('.dk-row-title')?.textContent ?? '';
         await user.click(first);
         expect(await screen.findByRole('heading', { level: 1, name })).toHaveFocus();
 
@@ -121,7 +121,7 @@ describe('beside a product', () => {
             await waitFor(() => expect(rail()).not.toBeNull());
             const next = within(rail() ?? document.body).getAllByRole('link')[0];
             if (!next) throw new Error('expected a product beside this one');
-            const name = next.querySelector('.card-name')?.textContent ?? '';
+            const name = next.querySelector('.dk-row-title')?.textContent ?? '';
             await user.click(next);
             await screen.findByRole('heading', { level: 1, name });
         }
