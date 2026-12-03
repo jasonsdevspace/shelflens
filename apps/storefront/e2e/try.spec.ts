@@ -164,6 +164,33 @@ test('puts a wrong guess right before searching, and the store shows what was ch
     await expect(page.getByRole('list', { name: 'Products' })).toContainText('$95');
 });
 
+test('a column name longer than the screen stops at the edge of each field that offers it', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('try/');
+    const long = 'Warehouse_reference_for_the_supplier_who_sends_this_product_each_season';
+    await page.getByLabel('Choose a file').setInputFiles({
+        name: 'long.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from(`Title,Price,${long}\nCedar Bench,$95.00,A-1\n`),
+    });
+    await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Title');
+    // Every part offers every column, so each of its fields holds the long name.
+    const fields = page.locator('select');
+    await expect(fields).toHaveCount(13);
+    const past = await fields.evaluateAll((selects: HTMLSelectElement[]) =>
+        selects
+            .filter((select) => {
+                const own = select.getBoundingClientRect();
+                const field = select.parentElement?.getBoundingClientRect();
+                return !field || own.right > field.right + 0.5 || field.right > window.innerWidth;
+            })
+            .map((select) => select.labels[0]?.textContent ?? select.id)
+    );
+    expect(past).toEqual([]);
+});
+
 /** Four products of a made-up file, which the demo's catalog does not have, so the store searched can only be the visitor's. */
 const BENCHES = {
     name: 'benches.csv',
