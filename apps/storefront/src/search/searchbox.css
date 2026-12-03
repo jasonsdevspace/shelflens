@@ -26,10 +26,9 @@
 .searchbox-label,
 .searchbox-status {
     position: absolute;
-    inset-inline-start: 0;
-    width: 1px;
+    width: 0;
     height: 1px;
-    margin: -1px;
+    margin: 0;
     padding: 0;
     overflow: hidden;
     clip-path: inset(50%);

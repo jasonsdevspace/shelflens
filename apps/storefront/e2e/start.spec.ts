@@ -192,50 +192,62 @@ test('the store links to the explainer from its strip and its footer', async ({ 
 
 /*
  * A phone, the breakpoint either side, a laptop and a wide screen at the default text size, and a
- * reader's text at twice that size on the narrowest phone, a wider one and a tablet. At that size
- * all three take the phone's layout, and on a phone the search box drops below the brand and the
- * categories wrap onto more rows.
+ * reader's text at twice that size on the narrowest phone, a wider one, a tablet and a wide screen.
+ * At that size the first three take the phone's layout, and on a phone the search box drops below
+ * the brand and the categories wrap onto more rows. The wide screen keeps the switches beside the
+ * strip's links.
  */
 const ROOMS = [
     ...[320, 412, 768, 769, 1024, 1440].map((width) => ({ width, scale: 1 })),
-    ...[320, 375, 768].map((width) => ({ width, scale: 2 })),
+    ...[320, 375, 768, 1920].map((width) => ({ width, scale: 2 })),
 ];
 
-test('the strip and the masthead keep the room what arrives takes, at every width, and the masthead at larger text', async ({
-    browser,
-    baseURL,
-}) => {
-    for (const { width, scale } of ROOMS) {
-        const at = `${String(width)} at ${String(scale * 100)}%`;
-        const heights = async (javaScriptEnabled: boolean) => {
+for (const { width, scale } of ROOMS) {
+    const at = `${String(width)} at ${String(scale * 100)}%`;
+    test(`the strip and the masthead keep the room what arrives takes, ${at}`, async ({
+        browser,
+        baseURL,
+    }) => {
+        /*
+         * The page without script, the page with script while the store is on its way, held there
+         * by a catalog that never answers, and the page once the store is ready.
+         */
+        const heights = async (stage: 'unscripted' | 'waiting' | 'ready') => {
             const context = await browser.newContext({
-                javaScriptEnabled,
+                javaScriptEnabled: stage !== 'unscripted',
                 viewport: { width, height: 900 },
             });
             try {
+                // The worker fetches the catalog while it installs, so the store waits on it.
+                if (stage === 'waiting') await context.route('**/catalog.json', () => undefined);
                 const page = await context.newPage();
                 await page.goto(`${baseURL ?? ''}?q=jacket`);
                 await setTextSize(page, scale);
+                if (stage === 'waiting') {
+                    await expect(page.getByText('Preparing the store.')).toBeVisible();
+                    await expect(page.locator('.dk-strip-room')).toBeAttached();
+                }
                 // The switches fit on one line in the width their section keeps for them, in this
                 // font, rather than wrapping inside it, which would make the strip taller.
-                const lines = javaScriptEnabled
-                    ? await page
-                          .locator('.cards > .card')
-                          .first()
-                          .waitFor()
-                          .then(() =>
-                              page
-                                  .locator('.dk-strip-tools')
-                                  .evaluate(
-                                      (tools) =>
-                                          new Set(
-                                              [...tools.children].map((child) =>
-                                                  Math.round(child.getBoundingClientRect().top)
-                                              )
-                                          ).size
-                                  )
-                          )
-                    : 1;
+                const lines =
+                    stage === 'ready'
+                        ? await page
+                              .locator('.cards > .card')
+                              .first()
+                              .waitFor()
+                              .then(() =>
+                                  page
+                                      .locator('.dk-strip-tools')
+                                      .evaluate(
+                                          (tools) =>
+                                              new Set(
+                                                  [...tools.children].map((child) =>
+                                                      Math.round(child.getBoundingClientRect().top)
+                                                  )
+                                              ).size
+                                      )
+                              )
+                        : 1;
                 const measured = await page.evaluate(() =>
                     ['.dk-strip', '.masthead'].map(
                         (selector) =>
@@ -244,26 +256,31 @@ test('the strip and the masthead keep the room what arrives takes, at every widt
                 );
                 return { measured, lines };
             } finally {
+                // The held catalog is let go, so the context closes.
+                await context.unrouteAll({ behavior: 'ignoreErrors' });
                 await context.close();
             }
         };
-        // Before the script runs, the room is kept. Once the store is ready, what fills it is the same height.
+        // Before the script runs the masthead's room is kept, and while the store is on its way
+        // the strip's. Once the store is ready, what fills each is the same height.
         const {
-            measured: [waitingStrip = 0, waitingMasthead = 0],
-        } = await heights(false);
+            measured: [, unscriptedMasthead = 0],
+        } = await heights('unscripted');
+        const {
+            measured: [waitingStrip = 0],
+        } = await heights('waiting');
         const {
             measured: [readyStrip = 0, readyMasthead = 0],
             lines,
-        } = await heights(true);
-        // The switches are held to one line, and the strip to its room, at the default text size.
-        // At larger text the demo's switches wrap past the room the design kit's strip keeps.
-        if (scale === 1) {
-            expect(lines, `the switches' lines at ${at}`).toBe(1);
-            expect(Math.abs(readyStrip - waitingStrip), `the strip at ${at}`).toBeLessThan(1);
-        }
-        expect(Math.abs(readyMasthead - waitingMasthead), `the masthead at ${at}`).toBeLessThan(1);
-    }
-});
+        } = await heights('ready');
+        // The switches are held to one line at the default text size.
+        if (scale === 1) expect(lines, `the switches' lines at ${at}`).toBe(1);
+        expect(Math.abs(readyStrip - waitingStrip), `the strip at ${at}`).toBeLessThan(1);
+        expect(Math.abs(readyMasthead - unscriptedMasthead), `the masthead at ${at}`).toBeLessThan(
+            1
+        );
+    });
+}
 
 test.describe('before the script runs', () => {
     test.use({ javaScriptEnabled: false });
