@@ -51,14 +51,6 @@ select:not(:disabled),
     font-size: var(--dk-text-caption);
 }
 
-/* A row of actions after a block, text buttons for the most part, wrapping as the column allows. */
-.actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--dk-space-2) var(--dk-space-4);
-    align-items: center;
-}
-
 /* A question that asks for an answer, in the text's own color rather than muted, with its answers in a row under it. */
 .ask {
     display: grid;

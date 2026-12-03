@@ -168,7 +168,7 @@ const Chooser = ({
                 </label>
             </div>
             <p>No file of your own? The sample shows what a file looks like.</p>
-            <div className="actions">
+            <div className="dk-actions">
                 <Button text onClick={onSample}>
                     {SAMPLE_BUTTON}
                 </Button>
@@ -288,7 +288,7 @@ const Review = ({
                             onNo={onKeepProducts}
                         />
                     ) : (
-                        <div className="actions">
+                        <div className="dk-actions">
                             <Button accent large onClick={onSearch}>
                                 {partial
                                     ? 'Search these products'
@@ -299,7 +299,7 @@ const Review = ({
                     )}
                 </>
             ) : (
-                <div className="actions">
+                <div className="dk-actions">
                     <OtherWays back={back} onAnother={onAnother} onBack={onKeepProducts} />
                 </div>
             )}

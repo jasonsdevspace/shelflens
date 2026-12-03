@@ -27,7 +27,7 @@ export const Ask = ({
     return (
         <div className="ask" role="group" aria-labelledby={id}>
             <p id={id}>{question}</p>
-            <div className="actions">
+            <div className="dk-actions">
                 <Button text onClick={onYes}>
                     {yes}
                 </Button>

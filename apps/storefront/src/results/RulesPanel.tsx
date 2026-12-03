@@ -107,7 +107,7 @@ export const DiscardRules = ({ held }: { readonly held: Discard }) => {
                 callout of its own, since it can sit in the banner's callout. */}
                 {held.failure !== undefined && (
                     <span className="dk-field-error" role="alert">
-                        <span className="visually-hidden">Error: </span>
+                        <span className="dk-visually-hidden">Error: </span>
                         {held.failure}{' '}
                     </span>
                 )}
@@ -194,7 +194,12 @@ export const RulesPanel = ({
                     }}
                 />
             )}
-            {!failed && !editable && !form && <p className="notice">Reading the rules.</p>}
+            {!failed && !editable && !form && (
+                // The part that waits is marked busy, apart from the title and the failure.
+                <div aria-busy="true">
+                    <p className="dk-loading">Reading the rules.</p>
+                </div>
+            )}
             {form ? (
                 <RuleForm
                     form={form}
@@ -219,7 +224,7 @@ export const RulesPanel = ({
                             phrase={phrase}
                             onPick={(rule) => edit(formOf(rule))}
                         />
-                        <div className="actions">
+                        <div className="dk-actions">
                             <Button text onClick={() => edit(fresh(phrase))}>
                                 Add a rule
                             </Button>

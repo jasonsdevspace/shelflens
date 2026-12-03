@@ -165,7 +165,7 @@ export const Tour = ({ index, onIndex, navigate, onClose, takeFocus }: TourProps
                 />
             </div>
             <div aria-live="polite">
-                <p className="visually-hidden">{position}</p>
+                <p className="dk-visually-hidden">{position}</p>
                 <h2 className="tour-title">{stop.title}</h2>
                 <p className="tour-body">{stop.body}</p>
             </div>

@@ -74,6 +74,9 @@ describe('the wait for the store', () => {
             vi.advanceTimersByTime(1);
         });
         expect(status).toHaveTextContent('Preparing the store.');
+        // The kit's loading line, kept in what a screen reader reads, since no busy mark holds it.
+        expect(screen.getByText('Preparing the store.')).toHaveClass('dk-loading');
+        expect(status.closest('[aria-busy]')).toBeNull();
         act(() => {
             vi.advanceTimersByTime(EXPLAIN_AFTER_MS - SHOW_AFTER_MS);
         });

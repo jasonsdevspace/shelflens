@@ -22,7 +22,7 @@ const listen = async (page: Page) => {
         .poll(() =>
             page.evaluate(
                 (start) =>
-                    [...document.querySelectorAll('p.visually-hidden[role="status"]')].some(
+                    [...document.querySelectorAll('p.dk-visually-hidden[role="status"]')].some(
                         (region) => region.textContent.startsWith(start)
                     ),
                 said
@@ -30,7 +30,7 @@ const listen = async (page: Page) => {
         )
         .toBe(true);
     await page.evaluate((start) => {
-        const region = [...document.querySelectorAll('p.visually-hidden[role="status"]')].find(
+        const region = [...document.querySelectorAll('p.dk-visually-hidden[role="status"]')].find(
             (candidate) => candidate.textContent.startsWith(start)
         );
         if (!region) throw new Error('expected the results status region');
