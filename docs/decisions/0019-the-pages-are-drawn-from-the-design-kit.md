@@ -217,8 +217,35 @@ KB. Every other budget held.
   motion, so the line waits its moment for every visitor.
 - A new version of the kit is a pull request of its own, held to the same checks, so a change in
   the kit never reaches the store unseen.
-- Each workaround lasted until the kit took its gap. The last, the holder that took a waiting
-  callout out of the flow, went with design kit 0.4.0, and the store keeps none.
+- Each workaround for a gap the kit took went with it. The last, the holder that took a waiting
+  callout out of the flow, went with design kit 0.4.0. The store still keeps a few where the kit has
+  no piece, since only the store's page needs them. The kit's batch that removed its pages'
+  workarounds, [design-kit#1013](https://github.com/jasonsdevspace/design-kit/issues/1013), names
+  each under its Out of scope as a gap only one page meets, left until a second page needs it.
+    - **The tab row's edges.** `.category-list` pulls the row out by a tab's padding, so the words
+      meet the column's edges. On a phone, where the categories take a row of their own, it starts
+      the row at the column's edge and pads each tab by a smaller step, so the root categories keep
+      to one row. `.category-nav` reaches down through the masthead's padding, so
+      `dk-tabs-on-rule` stands on its rule. The kit's tabs offer no row that meets the edges, no
+      compact row and no reach past a padded holder.
+    - **The chips.** `FilterChips` draws each filter that is on as a chip that removes itself, in
+      the store's `.chip` rules, since the kit has no chip a visitor can remove.
+    - **The file field.** The step that takes a file, in `try/stages.tsx`, puts the kit's large
+      accent button on a label with a file input laid over it unseen, and `.try-pick` in `try.css`
+      gives it the pointer and the focus ring, since the kit has no file field.
+    - **The small text button.** `.facets .dk-button-text` and `.rules .dk-button-text` set a text
+      button under a list at the list's small size and the column's edge, and each facet insets
+      its own with its rows, since the kit's text button has no small size.
+    - **The masthead's room.** `.masthead-room`, drawn by `WaitingRoom.tsx`, holds a copy of the
+      search box and the categories unseen while the store loads, so nothing below the masthead
+      moves when they arrive. The kit keeps such room only in its strip, as `dk-strip-room-copy`,
+      with no form for room outside it.
+- One workaround is the store's alone rather than a gap in the kit. The page numbers' button for
+  the open page keeps the arrow with `cursor: default`, since the store's base gives every button
+  that is not off the pointer, and the kit sets none.
+- The filter drawer is the store's own until
+  [#327](https://github.com/jasonsdevspace/shelflens/issues/327) draws it as the kit's side dialog,
+  which now does its job, so it is not listed with the gaps above.
 - The bundle budgets held through the kit's adoption, and every page stayed under its own. The
   page's budget rose to 105 KB with design kit 0.9.7, and to 106 KB, with the budget of the page
   for a visitor's own catalog rising to 116 KB, with design kit 0.9.10. They rose to 111 KB and
