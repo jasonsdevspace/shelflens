@@ -2,6 +2,7 @@ import { act, screen, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { regionSaying } from './test/dom.js';
 import { cards, open, settled } from './test/store.jsx';
 
 /* The store on a phone: the facets and the rules in drawers. */
@@ -108,7 +109,7 @@ describe('on a phone', () => {
         await user.click(within(drawer).getByRole('button', { name: 'Show the results' }));
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         await settled();
-        expect(screen.getByText(/Previewing a draft/)).toBeVisible();
+        expect(await screen.findByText(/Previewing a draft/)).toBeVisible();
         await user.click(screen.getByRole('button', { name: 'Edit rules' }));
         expect(
             within(screen.getByRole('dialog', { name: 'Rules' })).getByRole('textbox', {
@@ -167,16 +168,16 @@ describe('on a phone', () => {
         await user.clear(product);
         await user.type(product, last);
         await settled();
-        expect(screen.getByText(/Previewing a draft/)).toBeVisible();
+        expect(await screen.findByText(/Previewing a draft/)).toBeVisible();
         turn(false);
         await settled();
-        expect(screen.getByText(/Previewing a draft/)).toBeVisible();
+        expect(await screen.findByText(/Previewing a draft/)).toBeVisible();
 
         // The message after a save is still there on a phone.
         await user.click(within(panel()).getByRole('button', { name: 'Save rule' }));
-        expect(await within(panel()).findByRole('status')).toHaveTextContent(/Rule saved\./);
+        await regionSaying('status', /Rule saved\./, panel());
         turn(true);
-        expect(within(await drawer()).getByRole('status')).toHaveTextContent(/Rule saved\./);
+        await regionSaying('status', /Rule saved\./, await drawer());
     });
 
     it('keeps a discard’s step and the host’s refusal across the breakpoint, until a rule is taken up', async () => {

@@ -1,17 +1,12 @@
-import { useSaidLater } from './LiveStatus.jsx';
 import { SetApart } from './SetApart.jsx';
 
 /**
- * A problem, said in an alert that is in the page before it is filled, so it
- * is heard though what it belongs to has just been shown. An alert
- * created with its words already in it is not reliably read. It is the kit's
- * callout for something that went wrong, out of the flow while it waits.
+ * A problem, said in the kit's callout for something that went wrong. A live callout mounted with
+ * its words holds them back a moment, so it is heard though what it belongs to has just been
+ * shown, and one mounted empty is out of the flow while it waits.
  */
-export const ProblemAlert = ({ problem }: { readonly problem: string | undefined }) => {
-    const shown = useSaidLater(problem ?? '');
-    return (
-        <SetApart tone="danger" live="alert">
-            {shown}
-        </SetApart>
-    );
-};
+export const ProblemAlert = ({ problem }: { readonly problem: string | undefined }) => (
+    <SetApart tone="danger" live="alert">
+        {problem}
+    </SetApart>
+);

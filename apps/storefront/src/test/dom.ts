@@ -1,4 +1,5 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
+import { expect } from 'vitest';
 
 /*
  * Reaching into what a test found. Each helper hands back the item with the
@@ -44,4 +45,20 @@ export const alertSaying = (text: string | RegExp): Promise<HTMLElement> =>
             );
         if (!said) throw new Error(`expected an alert saying ${String(text)}`);
         return said;
+    });
+
+/**
+ * The one region with this role, in the container or the page, once it says this. The kit's live
+ * callout, mounted with its words, holds them back a moment so a screen reader hears them, so
+ * finding the region is not finding its words.
+ */
+export const regionSaying = (
+    role: 'alert' | 'status',
+    text: string | RegExp,
+    container?: HTMLElement
+): Promise<HTMLElement> =>
+    waitFor(() => {
+        const region = (container ? within(container) : screen).getByRole(role);
+        expect(region).toHaveTextContent(text);
+        return region;
     });

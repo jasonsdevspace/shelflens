@@ -11,6 +11,7 @@ import {
     SearchDocument,
     StoreDocument,
 } from './generated/operations.js';
+import { regionSaying } from './test/dom.js';
 import { catalog, featured, open, shopAs } from './test/store.jsx';
 import { StoreDidNotStart, WorkerUnsupported } from './worker/register.js';
 
@@ -226,8 +227,8 @@ describe('what did not load', () => {
                 ready={Promise.resolve()}
             />
         );
-        const alert = await screen.findByRole('alert');
-        expect(alert).toHaveTextContent(
+        await regionSaying(
+            'alert',
             'The products could not be loaded. Try again, and if it keeps happening, reload the page.'
         );
         await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }));

@@ -11,9 +11,12 @@
  * Raised to 105 KB for design kit 0.9.7, whose button, fields, callout and
  * chrome grew from 0.7.0 with no new piece in the page: the bundle test
  * measured the page at 105,943 bytes before and 106,786 after, and the build
- * at 101.8 KB before and 102.4 KB after.
+ * at 101.8 KB before and 102.4 KB after. Raised to 106 KB for design kit
+ * 0.9.10, whose live callout holds its words back 100 ms after it mounts so a
+ * screen reader hears them: the bundle test measured the page at 107,083
+ * bytes on 0.9.8 and 107,405 on 0.9.10, 115 bytes under the old limit.
  */
-export const BUDGET_BYTES = 105 * 1024;
+export const BUDGET_BYTES = 106 * 1024;
 
 /**
  * The widget's budget. It carries the box, the client and a React of its
@@ -25,9 +28,12 @@ export const WIDGET_BUDGET_BYTES = 85 * 1024;
 /**
  * The page for a visitor's own catalog: the store's page, with the file
  * readers, the guessed mapping and the converter beside it, which no other
- * page loads. Measured at 99 KB compressed when the budget was set.
+ * page loads. Measured at 99 KB compressed when the budget was set. Raised
+ * from 115 KB to 116 KB for design kit 0.9.10, whose live callout holds its
+ * words back 100 ms after it mounts so a screen reader hears them: the bundle
+ * test measured the page at 117,622 bytes on 0.9.8 and 117,967 on 0.9.10.
  */
-export const TRY_BUDGET_BYTES = 115 * 1024;
+export const TRY_BUDGET_BYTES = 116 * 1024;
 
 /**
  * The service worker, which a visit downloads once and keeps. It carries

@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { useEffect, useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
-import { alertSaying, nth } from '../test/dom.js';
+import { alertSaying, nth, regionSaying } from '../test/dom.js';
 import { RulesPanel, type RulesPanelProps } from './RulesPanel.jsx';
 import { onlyUnderRelevance } from './setAside.js';
 import { useRulesEditor } from './useRulesEditor.js';
@@ -292,8 +292,10 @@ describe('the rules panel', () => {
         await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Trail first');
         await user.type(screen.getByRole('combobox', { name: 'Product' }), 'SL-2');
         await user.click(screen.getByRole('button', { name: 'Save rule' }));
-        const saved = await screen.findByRole('status');
-        expect(saved).toHaveTextContent(/^Rule saved\. The store is now version rules\.abcd\.$/);
+        const saved = await regionSaying(
+            'status',
+            /^Rule saved\. The store is now version rules\.abcd\.$/
+        );
         // News, said politely in the kit's callout for it.
         expect(saved.closest('.dk-callout')).not.toHaveClass('dk-callout-danger');
         expect(onStoreChanged).toHaveBeenCalledTimes(1);
@@ -335,9 +337,7 @@ describe('the rules panel', () => {
         expect(draft[1]?.pin).toEqual(['SL-1', 'SL-3']);
 
         await user.click(screen.getByRole('button', { name: 'Remove rule' }));
-        expect(await screen.findByRole('status')).toHaveTextContent(
-            'Rule removed. The store is now version'
-        );
+        await regionSaying('status', 'Rule removed. The store is now version');
         expect((await store.current())?.map((rule) => rule.id)).toEqual(['all-boots']);
         expect(onStoreChanged).toHaveBeenCalledTimes(1);
         expect(screen.getByText('No rule applies to “jacket”.')).toBeInTheDocument();
@@ -415,7 +415,7 @@ describe('the rules panel', () => {
         // The preview answers without SL-2, so the page no longer shows it.
         rerender(products.filter((product) => product.sku !== 'SL-2'));
         await user.click(screen.getByRole('button', { name: 'Save rule' }));
-        expect(await screen.findByRole('status')).toHaveTextContent('Rule saved.');
+        await regionSaying('status', 'Rule saved.');
         expect((await store.current())?.map((rule) => rule.hide)).toContainEqual(['SL-2']);
     });
 
@@ -480,9 +480,7 @@ describe('the rules panel', () => {
     it('edits nothing until the rules are read, and says when they cannot be', async () => {
         vi.stubGlobal('fetch', () => Promise.resolve(new Response('down', { status: 503 })));
         open();
-        expect(await screen.findByRole('alert')).toHaveTextContent(
-            'The rules could not be loaded.'
-        );
+        await regionSaying('alert', 'The rules could not be loaded.');
         expect(screen.queryByRole('button', { name: 'Add a rule' })).toBeNull();
     });
 
@@ -522,7 +520,7 @@ describe('the rules panel', () => {
             init?.method === 'POST' ? live(input, init) : Promise.reject(new TypeError('offline'))
         );
         await user.click(screen.getByRole('button', { name: 'Save rule' }));
-        expect(await screen.findByRole('status')).toHaveTextContent('Rule saved.');
+        await regionSaying('status', 'Rule saved.');
         expect(screen.queryByRole('alert')).toBeNull();
         await user.click(screen.getByRole('button', { name: 'Show every rule' }));
         expect(screen.getByRole('list', { name: 'Every rule' })).toHaveTextContent('Trail first');
@@ -588,9 +586,7 @@ describe('the rules panel', () => {
         const live = fetch;
         vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
         const { user } = open();
-        expect(await screen.findByRole('alert')).toHaveTextContent(
-            'The rules could not be loaded.'
-        );
+        await regionSaying('alert', 'The rules could not be loaded.');
         let land: (() => void) | undefined;
         vi.stubGlobal(
             'fetch',
@@ -632,9 +628,7 @@ describe('the rules panel', () => {
     it('treats a 200 that is not the rules as a failed read', async () => {
         vi.stubGlobal('fetch', () => Promise.resolve(Response.json({ error: 'nope' })));
         open();
-        expect(await screen.findByRole('alert')).toHaveTextContent(
-            'The rules could not be loaded.'
-        );
+        await regionSaying('alert', 'The rules could not be loaded.');
         expect(screen.queryByRole('button', { name: 'Add a rule' })).toBeNull();
     });
 
@@ -669,9 +663,7 @@ describe('the rules panel', () => {
         const live = fetch;
         vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
         const { user, closePanel, reopenPanel } = open();
-        expect(await screen.findByRole('alert')).toHaveTextContent(
-            'The rules could not be loaded.'
-        );
+        await regionSaying('alert', 'The rules could not be loaded.');
         vi.stubGlobal('fetch', live);
         closePanel();
         reopenPanel();
@@ -792,7 +784,7 @@ describe('the rules panel', () => {
         await user.click(screen.getByRole('button', { name: 'Add a rule' }));
         await user.type(screen.getByRole('combobox', { name: 'Product' }), 'SL-2');
         await user.click(screen.getByRole('button', { name: 'Save rule' }));
-        expect(await screen.findByRole('status')).toHaveTextContent('Rule saved.');
+        await regionSaying('status', 'Rule saved.');
         closePanel();
         reopenPanel();
         await screen.findByRole('list', { name: 'Rules that apply' });
@@ -812,7 +804,7 @@ describe('the rules panel', () => {
         await user.click(screen.getByRole('button', { name: 'Yes, discard' }));
         await waitFor(() => expect(onStoreChanged).toHaveBeenCalledTimes(1));
         expect(await store.current()).toBeUndefined();
-        expect(screen.getByRole('status')).toHaveTextContent('The store’s own rules are back.');
+        await regionSaying('status', 'The store’s own rules are back.');
         expect(screen.getByRole('list', { name: 'Rules that apply' })).toHaveTextContent(
             'Featured jackets'
         );

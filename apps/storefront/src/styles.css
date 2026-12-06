@@ -664,11 +664,9 @@ select:not(:disabled),
     padding: 0;
 }
 
+/* The kit draws the page the visitor is on. It is not a link to anywhere, so it keeps the arrow. */
 .pagination-number[aria-current='page'] {
     cursor: default;
-    background: var(--dk-accent);
-    border-color: var(--dk-accent);
-    color: var(--dk-on-accent);
 }
 
 .pagination-status {

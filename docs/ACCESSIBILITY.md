@@ -43,7 +43,7 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
 ## Where it works
 
 The store's build takes its target from the design kit's `browserFloor()`, which is Chrome and Edge
-123, Firefox 120 and Safari 17.5. A test checks that floor against the one
+125, Firefox 126 and Safari 17.5. A test checks that floor against the one
 [decision record 19](decisions/0019-the-pages-are-drawn-from-the-design-kit.md) states, so a
 version of the kit that raises it fails until the record is updated. Each color reaches the browser
 as written with `light-dark()`, and a part of a page set to the other scheme draws that scheme's

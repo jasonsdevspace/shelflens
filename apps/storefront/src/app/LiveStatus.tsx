@@ -22,7 +22,7 @@ export const StatusRegion = ({ children }: { readonly children: ReactNode }) => 
  * region, and an emptied region is what lets an answer that comes back in the
  * same words be heard again.
  */
-export const useSaidLater = (text: string, settleMs = 0): string => {
+const useSaidLater = (text: string, settleMs = 0): string => {
     const [said, setSaid] = useState('');
     useEffect(() => {
         const timer = setTimeout(() => setSaid(text), text === '' ? 0 : settleMs);
