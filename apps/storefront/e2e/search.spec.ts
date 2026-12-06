@@ -1,7 +1,7 @@
 import { audit, expect, expectActiveOutlined, test } from './support.js';
 
 /*
- * Finding things: a category, every sort, a search that finds nothing, what was searched before, and the named operations the browser may keep.
+ * Finding things: a category, every sort, a search that finds nothing and the line that says so, what was searched before, and the named operations the browser may keep.
  */
 
 test('browsing a category sorts by position, and a facet narrows the results in the URL', async ({
@@ -59,6 +59,26 @@ test('nothing matched still shows a page: a shorter phrase with results, or a sp
     await page.getByRole('link', { name: 'jacket', exact: true }).click();
     await expect(page).toHaveURL(/\?q=jacket$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('results for "jacket"');
+});
+
+test('the line that says what to try is the kit empty state, its words on the heading line', async ({
+    page,
+}) => {
+    for (const width of [320, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/?q=zzqx');
+        const line = page.locator('.dk-empty').getByText('Try another spelling');
+        await expect(line).toBeVisible();
+        const heading = await page.getByRole('heading', { level: 1 }).boundingBox();
+        const words = await line.boundingBox();
+        if (heading === null || words === null)
+            throw new Error('The heading or the line has no box');
+        expect(words.x).toBe(heading.x);
+        expect(
+            await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+        ).toBe(true);
+        await audit(page);
+    }
 });
 
 test('what this browser searched before is offered on the next visit, filtered as you type, and cleared from the box', async ({

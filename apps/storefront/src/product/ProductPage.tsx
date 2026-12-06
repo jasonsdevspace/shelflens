@@ -90,6 +90,11 @@ const backLabel = (state: SearchState, direct: boolean): string => {
  * the line is heard once, as focus arrives, rather than also as an alert
  * or a status. A view that is the page's answer, not a moment on the way
  * to one, has a heading too.
+ *
+ * While the product is on its way the view is an article named by the
+ * kit's loading line, which the name still reaches while the line waits
+ * out of sight, so no region called Loading comes and goes. The view that
+ * replaces it is keyed apart and named anew, and focus moves to it.
  */
 const Bare = ({
     view,
@@ -110,8 +115,9 @@ const Bare = ({
     readonly children: ReactNode;
 }) => {
     const id = useId();
+    const View = busy ? 'article' : 'section';
     return (
-        <section
+        <View
             className="product"
             ref={view}
             tabIndex={-1}
@@ -121,7 +127,12 @@ const Bare = ({
         >
             {title !== undefined && <h1 className="product-name">{title}</h1>}
             {line !== undefined && (
-                <p className={title === undefined ? 'notice' : 'notice is-answer'} id={id}>
+                <p
+                    className={
+                        busy ? 'dk-loading' : title === undefined ? 'notice' : 'notice is-answer'
+                    }
+                    id={id}
+                >
                     {line}
                 </p>
             )}
@@ -131,7 +142,7 @@ const Bare = ({
                 </p>
             )}
             {children}
-        </section>
+        </View>
     );
 };
 

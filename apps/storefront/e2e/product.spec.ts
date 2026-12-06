@@ -160,6 +160,17 @@ test('the product page holds its shape: a name without a ring, the stock with th
         locator.evaluate((el) => getComputedStyle(el).color);
     const text = await color(page.locator('body'));
     expect(await color(loading)).not.toBe(text);
+    // The loading line keeps a step between it and what follows, as the page's message does.
+    const step = (from: ReturnType<typeof page.locator>) =>
+        from.evaluate((el) => {
+            const next = el.nextElementSibling;
+            return next === null
+                ? null
+                : next.getBoundingClientRect().top - el.getBoundingClientRect().bottom;
+        });
+    const below = await step(loading);
+    if (below === null) throw new Error('Nothing follows the loading line');
+    expect(below).toBeGreaterThan(0);
     await page.evaluate(() => window.dispatchEvent(new Event('release-product')));
 
     // With no product to show, the page has a heading and says so in the text's own color.
