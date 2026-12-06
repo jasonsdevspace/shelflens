@@ -65,7 +65,9 @@ its own pull request, and each screenshot it moved was taken again for a reason 
   and the mapping of a visitor's columns are what the store exists to show, and no other demo draws
   them.
 - **A few pieces the kit does not have.** The large button that ends a step, the button that
-  reads as text, the tour's quiet Close and the muted line the store calls a notice.
+  reads as text, the tour's quiet Close and the muted line the store calls a notice. Since design
+  kit 0.9.8 the tour's Close is the kit's quiet text button with `dk-button-end`, as that amendment
+  says, so only the notice of these is still the store's.
 - **The prose on the widget's demo pages,** in a sheet beside those pages, since the explainer no
   longer shares it.
 
@@ -218,16 +220,19 @@ KB. Every other budget held.
 - A new version of the kit is a pull request of its own, held to the same checks, so a change in
   the kit never reaches the store unseen.
 - Each workaround for a gap the kit took went with it. The last, the holder that took a waiting
-  callout out of the flow, went with design kit 0.4.0. The store still keeps a few where the kit has
-  no piece, since only the store's page needs them. The kit's batch that removed its pages'
-  workarounds, [design-kit#1013](https://github.com/jasonsdevspace/design-kit/issues/1013), names
-  each under its Out of scope as a gap only one page meets, left until a second page needs it.
+  callout out of the flow, went with design kit 0.4.0. The store still keeps a few over the kit's
+  pieces where the kit falls short, since only the store's page needs them. Pieces that are the
+  store's own, such as the option button, are named in the amendment for the kit's 0.4.0 pieces
+  and are not workarounds. The kit's batch that removed its pages' workarounds,
+  [design-kit#1013](https://github.com/jasonsdevspace/design-kit/issues/1013), names the first five
+  below under its Out of scope as gaps only one page meets, left until a second page needs them.
     - **The tab row's edges.** `.category-list` pulls the row out by a tab's padding, so the words
-      meet the column's edges. On a phone, where the categories take a row of their own, it starts
-      the row at the column's edge and pads each tab by a smaller step, so the root categories keep
-      to one row. `.category-nav` reaches down through the masthead's padding, so
-      `dk-tabs-on-rule` stands on its rule. The kit's tabs offer no row that meets the edges, no
-      compact row and no reach past a padded holder.
+      rather than the padding meet the row's edges and the last one ends at the column's, with the
+      row at the masthead's right on a wide screen. On a phone, where the categories take a row of
+      their own, it starts the row at the column's edge and pads each tab by a smaller step, so the
+      root categories keep to one row. `.category-nav` reaches down through the masthead's
+      padding, so `dk-tabs-on-rule` stands on its rule. The kit's tabs offer no row that meets the
+      edges, no compact row and no reach past a padded holder.
     - **The chips.** `FilterChips` draws each filter that is on as a chip that removes itself, in
       the store's `.chip` rules, since the kit has no chip a visitor can remove.
     - **The file field.** The step that takes a file, in `try/stages.tsx`, puts the kit's large
@@ -240,9 +245,11 @@ KB. Every other budget held.
       search box and the categories unseen while the store loads, so nothing below the masthead
       moves when they arrive. The kit keeps such room only in its strip, as `dk-strip-room-copy`,
       with no form for room outside it.
-- One workaround is the store's alone rather than a gap in the kit. The page numbers' button for
-  the open page keeps the arrow with `cursor: default`, since the store's base gives every button
-  that is not off the pointer, and the kit sets none.
+    - **The current page's pointer.** The page numbers' button for the open page keeps the arrow
+      with `cursor: default`, since the kit's button shows the pointer and its `current` leaves it
+      there, though the button leads nowhere.
+      [design-kit#1110](https://github.com/jasonsdevspace/design-kit/issues/1110) asks the kit to
+      show the arrow on a current button, which would retire the store's rule.
 - The filter drawer is the store's own until
   [#327](https://github.com/jasonsdevspace/shelflens/issues/327) draws it as the kit's side dialog,
   which now does its job, so it is not listed with the gaps above.
