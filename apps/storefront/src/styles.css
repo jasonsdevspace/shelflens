@@ -148,6 +148,10 @@ select:not(:disabled),
     text-decoration: none;
 }
 
+/*
+ * The page's column. The store's marks it dk-padded, so the kit's rows and empty state in it start on
+ * its line, and its padding is at least the room their focus ring takes on each side at every width.
+ */
 .content {
     padding: var(--dk-space-4);
     max-width: var(--dk-column);
@@ -824,6 +828,12 @@ select:not(:disabled),
 .product > .notice.is-answer {
     color: var(--dk-fg);
     margin: 0 0 var(--dk-space-3);
+}
+
+/* The loading line keeps the step below it that the page's message has, so what follows stays put
+   when the answer replaces it. */
+.product > .dk-loading {
+    margin-block-end: var(--dk-space-3);
 }
 
 .product-price {

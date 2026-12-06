@@ -212,7 +212,7 @@ describe('what did not load', () => {
         await openProduct();
         await userEvent.setup().click(await screen.findByRole('button', { name: 'Try again' }));
         // Try again has gone, so focus is on the loading view rather than the body.
-        const loading = screen.getByRole('region', { name: 'Loading the product.' });
+        const loading = screen.getByRole('article', { name: 'Loading the product.' });
         await waitFor(() => expect(loading).toHaveFocus());
         release();
         const heading = await screen.findByRole('heading', { level: 1 });

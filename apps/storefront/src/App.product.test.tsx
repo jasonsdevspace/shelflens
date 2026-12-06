@@ -24,11 +24,12 @@ describe('a product over its results', () => {
         if (!first) throw new Error('expected a product');
         await user.click(first);
         // The view is named by its line, so focus landing on it says it once.
-        const loading = await screen.findByRole('region', { name: 'Loading the product.' });
+        const loading = await screen.findByRole('article', { name: 'Loading the product.' });
         expect(screen.queryByRole('status', { name: 'Loading the product.' })).toBeNull();
         expect(screen.getByRole('button', { name: 'Back to results' })).toBeVisible();
         await waitFor(() => expect(loading).toHaveFocus());
         expect(loading).toHaveAttribute('aria-busy', 'true');
+        expect(within(loading).getByText('Loading the product.')).toHaveClass('dk-loading');
         release();
         const heading = await screen.findByRole('heading', { level: 1 });
         await waitFor(() => expect(heading).toHaveFocus());

@@ -356,7 +356,7 @@ export const App = ({
                             takeFocus={tourAsked}
                         />
                     )}
-                    <main className={`content${tourShown ? ' has-tour' : ''}`}>
+                    <main className={`content dk-padded${tourShown ? ' has-tour' : ''}`}>
                         <Notices
                             readiness={readiness}
                             retry={retry}
