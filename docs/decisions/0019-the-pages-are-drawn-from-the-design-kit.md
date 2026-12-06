@@ -165,6 +165,19 @@ body face, and the member price and the stock line keep the store's colors. The 
 of the store's pages to wear the widget's copy of the hidden text rule, so only the search box
 keeps it now, and the focus that returns to a card when a product closes finds it by its sku.
 
+**Amended with design kit 0.9.10.** The page numbers mark the open page with the kit's `current`,
+which draws it as the current place, the highlight over an accent line at its foot, so the store's
+sheet no longer draws it in the accent and keeps only the arrow over it, since it is not a link to
+anywhere. A live callout mounted on the client with its words holds them back 100 ms, so a screen
+reader hears them, and the store's alert for a problem no longer mounts empty and fills itself a
+moment later. The unit tests that read a live callout's words just after it mounts wait for them.
+The browser floor rose with the kit's to Chrome and Edge 125, Firefox 126 and Safari 17.5. The
+explainer's steps sit in its sections, which space what they hold, so they keep their step without
+the browser's margins. The theme script's hash did not change. The callout's hold took both
+budgets near or past their limits. The page measured 107,083 bytes on 0.9.8 and 107,405 on 0.9.10,
+115 bytes under 105 KB, and the page for a visitor's own catalog 117,622 and 117,967, past 115 KB,
+so the page's budget rose to 106 KB and that page's to 116 KB. Every other budget held.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the
@@ -183,9 +196,10 @@ keeps it now, and the focus that returns to a card when a product closes finds i
 - Each workaround lasted until the kit took its gap. The last, the holder that took a waiting
   callout out of the flow, went with design kit 0.4.0, and the store keeps none.
 - The bundle budgets held through the kit's adoption, and every page stayed under its own. The
-  page's budget rose once, to 105 KB, with design kit 0.9.7.
-- The page build takes the kit's browser floor from `browserFloor()`, which is Chrome and Edge 123,
-  Firefox 120 and Safari 17.5, for its script and its sheets alike. Each `light-dark()` reaches the browser as written and picks
+  page's budget rose to 105 KB with design kit 0.9.7, and to 106 KB, with the budget of the page
+  for a visitor's own catalog rising to 116 KB, with design kit 0.9.10.
+- The page build takes the kit's browser floor from `browserFloor()`, which is Chrome and Edge 125,
+  Firefox 126 and Safari 17.5, for its script and its sheets alike. Each `light-dark()` reaches the browser as written and picks
   by the scheme of the element that draws it. Vite's default target rewrote each one into switches
   set once on the root, which drew the same page but left any part set to the other scheme in the
   page's colors. A browser under the floor no longer gets the store's script without its colors.

@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { setAsideBySort } from './results/setAside.js';
-import { enclosing, nth } from './test/dom.js';
+import { enclosing, nth, regionSaying } from './test/dom.js';
 import { cards, featured, open, settled } from './test/store.jsx';
 
 /* Why each result ranked where it did, and the rules a merchandiser previews and saves. */
@@ -76,7 +76,7 @@ describe('the rules a sort set aside', () => {
             );
         }
         expect(screen.queryAllByRole('heading', { name: /^Rules for/ })).toHaveLength(on ? 1 : 0);
-        expect(screen.getByText(/sets aside the pin/)).toHaveTextContent(
+        expect(await screen.findByText(/sets aside the pin/)).toHaveTextContent(
             setAsideBySort('price-asc', [
                 { ruleId: 'featured-jacket', name: null, pins: 1, boosts: 0, buries: 0 },
             ]) ?? ''
@@ -108,7 +108,7 @@ describe('as a merchandiser', () => {
         await user.type(within(panel).getByRole('textbox', { name: 'Name' }), 'Last first');
         await user.type(within(panel).getByRole('combobox', { name: 'Product' }), last);
         await settled();
-        expect(screen.getByText(/Previewing a draft/)).toBeVisible();
+        expect(await screen.findByText(/Previewing a draft/)).toBeVisible();
         // Pinned in rule order: the store's pin first, then the draft's.
         const previewed = cards();
         expect(previewed.slice(0, 2).map(sku)).toEqual([featured.sku, last]);
@@ -120,8 +120,10 @@ describe('as a merchandiser', () => {
         expect(stored).toMatchObject({ edited: false });
 
         await user.click(within(panel).getByRole('button', { name: 'Save rule' }));
-        expect(await within(panel).findByRole('status')).toHaveTextContent(
-            /Rule saved\. The store is now version rules\.[0-9a-f]+\./
+        await regionSaying(
+            'status',
+            /Rule saved\. The store is now version rules\.[0-9a-f]+\./,
+            panel
         );
         await settled();
         expect(screen.queryByText(/Previewing a draft/)).toBeNull();
@@ -203,7 +205,7 @@ describe('as a merchandiser', () => {
         await settled();
         expect(cards().map(sku)).not.toContain(last);
         await user.click(within(panel).getByRole('button', { name: 'Save rule' }));
-        expect(await within(panel).findByRole('status')).toHaveTextContent(/Rule saved\./);
+        await regionSaying('status', /Rule saved\./, panel);
         await settled();
         expect(cards().map(sku)).not.toContain(last);
     });
@@ -217,7 +219,7 @@ describe('as a merchandiser', () => {
         await user.click(within(panel).getByRole('radio', { name: /^Hide/ }));
         await user.type(within(panel).getByRole('combobox', { name: 'Product' }), last);
         await settled();
-        expect(screen.getByText(/Previewing a draft/)).toBeVisible();
+        expect(await screen.findByText(/Previewing a draft/)).toBeVisible();
         const box = screen.getByRole('combobox', { name: 'Search the store' });
         await user.clear(box);
         await user.type(box, 'boot{Enter}');

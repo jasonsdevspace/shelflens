@@ -492,7 +492,10 @@ describe('the page for a visitor’s own catalog', () => {
         await screen.findByRole('heading', { level: 1, name: 'What is in first.csv' });
         const drop = new Event('drop', { bubbles: true, cancelable: true });
         Object.defineProperty(drop, 'dataTransfer', {
-            value: { files: [new File(['name,price\nStool,40\n'], 'second.csv')] },
+            value: {
+                files: [new File(['name,price\nStool,40\n'], 'second.csv')],
+                types: ['Files'],
+            },
         });
         act(() => {
             document.body.dispatchEvent(drop);
@@ -506,7 +509,7 @@ describe('the page for a visitor’s own catalog', () => {
         await chooser();
         const file = new File(['name,price\nBench,120\n'], 'dropped.csv');
         const drop = new Event('drop', { bubbles: true, cancelable: true });
-        Object.defineProperty(drop, 'dataTransfer', { value: { files: [file] } });
+        Object.defineProperty(drop, 'dataTransfer', { value: { files: [file], types: ['Files'] } });
         act(() => {
             document.body.dispatchEvent(drop);
         });
@@ -636,7 +639,10 @@ describe('the page for a visitor’s own catalog', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Search 1 product' }));
         const drop = new Event('drop', { bubbles: true, cancelable: true });
         Object.defineProperty(drop, 'dataTransfer', {
-            value: { files: [new File(['name,price\nStool,40\nLamp,30\n'], 'second.csv')] },
+            value: {
+                files: [new File(['name,price\nStool,40\nLamp,30\n'], 'second.csv')],
+                types: ['Files'],
+            },
         });
         act(() => {
             document.body.dispatchEvent(drop);

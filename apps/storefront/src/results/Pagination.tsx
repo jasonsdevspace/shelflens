@@ -36,7 +36,7 @@ export const Pagination = ({ page, totalPages, onPage }: PaginationProps) => {
                     <li key={number}>
                         <Button
                             className="pagination-number"
-                            aria-current={number === page ? 'page' : undefined}
+                            current={number === page ? 'page' : undefined}
                             aria-label={`Page ${number}`}
                             onClick={() => onPage(number)}
                         >

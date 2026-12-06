@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { regionSaying } from '../test/dom.js';
 import { LoadFailure } from './LoadFailure.jsx';
 
 /*
@@ -9,11 +10,11 @@ import { LoadFailure } from './LoadFailure.jsx';
  */
 
 describe('a failure to load', () => {
-    it('says what failed as an alert that holds the message alone, with the way on below it', () => {
+    it('says what failed as an alert that holds the message alone, with the way on below it', async () => {
         render(<LoadFailure what="The products" reason="a 500" onRetry={() => undefined} />);
-        const alert = screen.getByRole('alert');
         // The tone is said in words too, so it is not told by its color alone.
-        expect(alert).toHaveTextContent(
+        const alert = await regionSaying(
+            'alert',
             /^Error: ?The products could not be loaded\. Try again, and if it keeps happening, reload the page\.$/
         );
         expect(within(alert).queryByRole('button')).toBeNull();
