@@ -1,4 +1,4 @@
-import { Button, StatusProvider, useArrivalFocus } from '@jasonsdevspace/design-kit/react';
+import { Button, useArrivalFocus } from '@jasonsdevspace/design-kit/react';
 import { type ChangeEvent, useState } from 'react';
 
 import { Ask } from '../app/Ask.jsx';
@@ -329,7 +329,7 @@ export const BeforeStore = ({
     readonly onReplace: () => void;
     readonly onKeepProducts: () => void;
 }) => (
-    <StatusProvider>
+    <>
         <PageTop home="../" />
         <main className="content try">
             {stage.kind === 'starting' && <Preparing />}
@@ -373,5 +373,5 @@ export const BeforeStore = ({
             )}
         </main>
         {stage.kind !== 'starting' && <Footer />}
-    </StatusProvider>
+    </>
 );

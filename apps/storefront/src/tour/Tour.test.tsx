@@ -1,11 +1,11 @@
 import { StatusProvider } from '@jasonsdevspace/design-kit/react';
 import { render as draw, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { serializeSearchState } from '../app/url.js';
-import { heard, toHaveHeardOnly, toHear } from '../test/heard.js';
+import { toHaveHeardOnly, toHear } from '../test/heard.js';
 import { STOPS } from './stops.js';
 import { Tour } from './Tour.jsx';
 
@@ -93,27 +93,45 @@ describe('the tour panel', () => {
         expect(onIndex).toHaveBeenCalledWith(0);
     });
 
-    it('says where the stop is with the stop, and leaves the test files out of what is heard', async () => {
-        const second = STOPS[1];
-        if (!second) throw new Error('expected a second stop');
-        render(<Tour index={1} onIndex={vi.fn()} navigate={vi.fn()} onClose={vi.fn()} takeFocus />);
-        await toHear(`Stop 2 of ${String(STOPS.length)}. ${second.title}. ${second.body}`);
-        for (const test of second.tests) expect(heard().join(' ')).not.toContain(test);
+    it('says nothing as it opens, unasked or from its button', async () => {
+        render(
+            <Tour
+                index={0}
+                onIndex={vi.fn()}
+                navigate={vi.fn()}
+                onClose={vi.fn()}
+                takeFocus={false}
+            />
+        );
+        await toHaveHeardOnly([]);
     });
 
-    it('says each stop it moves to once, as it is drawn', async () => {
+    it('says each stop the visitor moves to, with where it is and without its test files', async () => {
         const [first, second] = STOPS;
         if (!first || !second) throw new Error('expected two stops');
-        const { rerender } = render(
-            <Tour index={0} onIndex={vi.fn()} navigate={vi.fn()} onClose={vi.fn()} takeFocus />
-        );
+        const user = userEvent.setup();
+        const Walk = () => {
+            const [index, setIndex] = useState(0);
+            return (
+                <Tour
+                    index={index}
+                    onIndex={setIndex}
+                    navigate={vi.fn()}
+                    onClose={vi.fn()}
+                    takeFocus
+                />
+            );
+        };
+        render(<Walk />);
+        await user.click(screen.getByRole('button', { name: 'Next' }));
+        const atSecond = `Stop 2 of ${String(STOPS.length)}. ${second.title}. ${second.body}`;
+        await toHear(atSecond);
+        for (const test of second.tests) expect(atSecond).not.toContain(test);
+        await user.click(screen.getByRole('button', { name: 'Previous' }));
         await toHear(`Stop 1 of ${String(STOPS.length)}. ${first.title}. ${first.body}`);
-        rerender(
-            <Tour index={1} onIndex={vi.fn()} navigate={vi.fn()} onClose={vi.fn()} takeFocus />
-        );
         await toHaveHeardOnly([
+            atSecond,
             `Stop 1 of ${String(STOPS.length)}. ${first.title}. ${first.body}`,
-            `Stop 2 of ${String(STOPS.length)}. ${second.title}. ${second.body}`,
         ]);
     });
 

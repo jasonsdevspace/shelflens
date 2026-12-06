@@ -93,9 +93,16 @@ test('a merchandiser previews a rule on the page, saves it as a new version, and
     await expect.poll(order).toEqual(previewed);
     await audit(page);
 
+    // Each answer takes its buttons away, so focus goes on to the results heading rather than
+    // falling to the page's body.
+    const heading = page.getByRole('heading', { level: 1 });
+    await notice.getByRole('button', { name: 'Discard your rules' }).click();
+    await notice.getByRole('button', { name: 'Keep them' }).click();
+    await expect(heading).toBeFocused();
     await notice.getByRole('button', { name: 'Discard your rules' }).click();
     await notice.getByRole('button', { name: 'Yes, discard' }).click();
     await expect(notice).toBeHidden();
+    await expect(heading).toBeFocused();
     await expect.poll(order).toEqual(before);
 });
 

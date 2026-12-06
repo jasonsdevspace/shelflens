@@ -26,7 +26,7 @@ const Said = ({
     readonly text: string;
     readonly settle?: number | undefined;
 }) => {
-    useSaid(text, settle);
+    useSaid(text, { settle });
     return null;
 };
 
@@ -71,6 +71,23 @@ describe('a status line', () => {
         const { rerender } = render(line('7 results', 750));
         await wait(300);
         rerender(line('', 750));
+        await wait(750 + PUT_IN);
+        expect(heard()).toEqual([]);
+    });
+
+    it('says nothing late when the part that said it goes before the words are put in', async () => {
+        // The results go as a product opens, and the reading line as the review is drawn, so words
+        // they said a moment before belong to a view no longer on the page.
+        const { rerender } = render(line('7 results'));
+        rerender(<StatusProvider>{null}</StatusProvider>);
+        await wait(PUT_IN * 3);
+        expect(heard()).toEqual([]);
+    });
+
+    it('says nothing late when the part goes while its words settle', async () => {
+        const { rerender } = render(line('7 results', 750));
+        await wait(300);
+        rerender(<StatusProvider>{null}</StatusProvider>);
         await wait(750 + PUT_IN);
         expect(heard()).toEqual([]);
     });

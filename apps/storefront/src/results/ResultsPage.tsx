@@ -396,14 +396,15 @@ const layoutClass = (dimmed: boolean, empty: boolean) =>
  * The kit's arrival for the results heading. A new page comes under the button pressed, and Try
  * again takes its own button away, so each is a turn, and the heading takes focus once the answer
  * for the turn lands. Results drawn as the visitor comes back from a product keep the heading off
- * the arrival until the first turn, so the press that closed the product leaves focus on its card.
+ * the arrival until the answer for the first turn lands, so the press that closed the product
+ * leaves focus on its card, and the first turn takes focus no sooner than any other.
  */
 const useTurnArrival = (answered: boolean, cameBack: boolean) => {
     const [turns, setTurns] = useState(0);
     const [landed, setLanded] = useState(turns);
     if (answered && landed !== turns) setLanded(turns);
     return {
-        arrival: cameBack && turns === 0 ? undefined : landed,
+        arrival: cameBack && landed === 0 ? undefined : landed,
         turn: () => setTurns((count) => count + 1),
     };
 };
@@ -460,7 +461,9 @@ export const ResultsPage = ({
         turn();
         navigate({ ...state, page });
     };
-    useSaid(announcement({ state, categories, locale }, result, loading), ANNOUNCE_SETTLE_MS);
+    useSaid(announcement({ state, categories, locale }, result, loading), {
+        settle: ANNOUNCE_SETTLE_MS,
+    });
 
     // An error is the page, except with the panel open: the answer before it stays
     // shown, the error takes the place of the cards, and the panel stays with whatever

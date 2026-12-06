@@ -1,4 +1,4 @@
-import { StatusProvider } from '@jasonsdevspace/design-kit/react';
+import { useFocusAfterDraw } from '@jasonsdevspace/design-kit/react';
 import { type ReactNode, type RefObject, useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { CategoryTree } from './app/categories.js';
@@ -84,16 +84,28 @@ const Standby = ({
 const EditedRulesNotice = ({
     rulesUrl,
     onReset,
+    onAnswered,
 }: {
     readonly rulesUrl: string;
     readonly onReset: () => void;
+    /** Each answer takes its buttons away, and the page moves focus on from them. */
+    readonly onAnswered: () => void;
 }) => {
     // Drawn once above the page, so it holds its own discard.
     const discarding = useDiscard(rulesUrl, onReset, 0);
+    const held = {
+        ...discarding,
+        ask: (asking: boolean) => {
+            discarding.ask(asking);
+            if (!asking) onAnswered();
+        },
+        discard: async () => {
+            await discarding.discard();
+            onAnswered();
+        },
+    };
     return (
-        <SetApart actions={<DiscardRules held={discarding} />}>
-            Your edited rules are in effect.
-        </SetApart>
+        <SetApart actions={<DiscardRules held={held} />}>Your edited rules are in effect.</SetApart>
     );
 };
 
@@ -112,15 +124,24 @@ const Notices = ({
     readonly rulesEdited: boolean;
     readonly rulesUrl: string;
     readonly onReset: () => void;
-}) => (
-    <>
-        <Standby readiness={readiness} retry={retry} />
-        {readiness === 'ready' && banner}
-        {readiness === 'ready' && rulesEdited && (
-            <EditedRulesNotice rulesUrl={rulesUrl} onReset={onReset} />
-        )}
-    </>
-);
+}) => {
+    // Asked from here, which stays as the notice goes, and on to the page's heading, as the notice
+    // sits above the page rather than in the results.
+    const focusAfterDraw = useFocusAfterDraw();
+    return (
+        <>
+            <Standby readiness={readiness} retry={retry} />
+            {readiness === 'ready' && banner}
+            {readiness === 'ready' && rulesEdited && (
+                <EditedRulesNotice
+                    rulesUrl={rulesUrl}
+                    onReset={onReset}
+                    onAnswered={() => focusAfterDraw(() => document.querySelector('main h1'))}
+                />
+            )}
+        </>
+    );
+};
 
 /** Who the reviewer is shopping as. A real store would take this from the session. */
 const ViewerSwitch = ({
@@ -311,93 +332,91 @@ export const App = ({
     return (
         <EventsProvider value={collector.record}>
             <StoreProvider value={info}>
-                <StatusProvider>
-                    <PageTop
-                        home="./"
-                        waiting={keepsRoom(tour, readiness)}
-                        room={room}
-                        toolsRoom={toolsRoom}
-                        tools={
-                            isReady &&
-                            demoTools({
-                                viewerSwitch: switchesViewer(info),
-                                group,
-                                onGroup: switchGroup,
-                                tour,
-                                touring: sheetOpen,
-                                onTour: sheetOpen ? closeTour : openTour,
-                                tourButton,
-                            })
-                        }
-                        onHome={(event) => {
-                            event.preventDefault();
-                            navigate(fresh);
-                        }}
-                    >
-                        {isReady && (
-                            <Masthead
-                                client={client}
-                                state={state}
-                                fresh={fresh}
-                                onSearched={() => setSearched((n) => n + 1)}
-                                navigate={navigate}
-                                categories={tree}
-                            />
-                        )}
-                    </PageTop>
-                    {tourShown && (
-                        <TourPlace
-                            offering={offering}
-                            index={tourStop}
-                            onIndex={setTourStop}
+                <PageTop
+                    home="./"
+                    waiting={keepsRoom(tour, readiness)}
+                    room={room}
+                    toolsRoom={toolsRoom}
+                    tools={
+                        isReady &&
+                        demoTools({
+                            viewerSwitch: switchesViewer(info),
+                            group,
+                            onGroup: switchGroup,
+                            tour,
+                            touring: sheetOpen,
+                            onTour: sheetOpen ? closeTour : openTour,
+                            tourButton,
+                        })
+                    }
+                    onHome={(event) => {
+                        event.preventDefault();
+                        navigate(fresh);
+                    }}
+                >
+                    {isReady && (
+                        <Masthead
+                            client={client}
+                            state={state}
+                            fresh={fresh}
+                            onSearched={() => setSearched((n) => n + 1)}
                             navigate={navigate}
-                            onStart={openTour}
-                            onClose={closeTour}
-                            takeFocus={tourAsked}
+                            categories={tree}
                         />
                     )}
-                    <main className={`content dk-padded${tourShown ? ' has-tour' : ''}`}>
-                        <Notices
-                            readiness={readiness}
-                            retry={retry}
-                            banner={banner}
-                            rulesEdited={store.data?.store.rulesEdited ?? false}
-                            rulesUrl={rulesUrl}
-                            onReset={storeChanged}
+                </PageTop>
+                {tourShown && (
+                    <TourPlace
+                        offering={offering}
+                        index={tourStop}
+                        onIndex={setTourStop}
+                        navigate={navigate}
+                        onStart={openTour}
+                        onClose={closeTour}
+                        takeFocus={tourAsked}
+                    />
+                )}
+                <main className={`content dk-padded${tourShown ? ' has-tour' : ''}`}>
+                    <Notices
+                        readiness={readiness}
+                        retry={retry}
+                        banner={banner}
+                        rulesEdited={store.data?.store.rulesEdited ?? false}
+                        rulesUrl={rulesUrl}
+                        onReset={storeChanged}
+                    />
+                    {isReady && state.product !== undefined && (
+                        <ProductPage
+                            client={client}
+                            sku={state.product}
+                            state={state}
+                            navigate={navigate}
+                            direct={direct}
+                            group={group}
+                            switchable={switchesViewer(info)}
+                            membersOnly={info.membersOnlyProducts}
                         />
-                        {isReady && state.product !== undefined && (
-                            <ProductPage
-                                client={client}
-                                sku={state.product}
-                                state={state}
-                                navigate={navigate}
-                                direct={direct}
-                                group={group}
-                                switchable={switchesViewer(info)}
-                                membersOnly={info.membersOnlyProducts}
-                            />
-                        )}
-                        {isReady && state.product === undefined && (
-                            <ResultsPage
-                                client={client}
-                                state={state}
-                                navigate={navigate}
-                                categories={tree}
-                                focusSku={closedSku}
-                                onFocused={focused}
-                                group={group}
-                                switchedOn={switchedOn}
-                                switchHeard={switchHeard}
-                                onSwitchHeard={() => setSwitchHeard(true)}
-                                rulesUrl={rulesUrl}
-                                onStoreChanged={storeChanged}
-                                storeRevision={revision}
-                                searched={searched}
-                            />
-                        )}
-                    </main>
-                    {readiness !== 'waiting' && <Footer />}
-                </StatusProvider>
+                    )}
+                    {isReady && state.product === undefined && (
+                        <ResultsPage
+                            client={client}
+                            state={state}
+                            navigate={navigate}
+                            categories={tree}
+                            focusSku={closedSku}
+                            onFocused={focused}
+                            group={group}
+                            switchedOn={switchedOn}
+                            switchHeard={switchHeard}
+                            onSwitchHeard={() => setSwitchHeard(true)}
+                            rulesUrl={rulesUrl}
+                            onStoreChanged={storeChanged}
+                            storeRevision={revision}
+                            searched={searched}
+                        />
+                    )}
+                </main>
+                {readiness !== 'waiting' && <Footer />}
             </StoreProvider>
         </EventsProvider>
     );

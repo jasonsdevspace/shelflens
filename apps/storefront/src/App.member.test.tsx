@@ -1,3 +1,4 @@
+import { StatusProvider } from '@jasonsdevspace/design-kit/react';
 import { isRecord } from '@shelflens/api';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -114,7 +115,8 @@ describe('as a member', () => {
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
                 ready={Promise.resolve()}
-            />
+            />,
+            { wrapper: StatusProvider }
         );
         const user = userEvent.setup();
         // Focus moves to the notice, which reads it once, so it is not an alert as well.
@@ -163,7 +165,8 @@ describe('as a member', () => {
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
                 ready={Promise.resolve()}
-            />
+            />,
+            { wrapper: StatusProvider }
         );
         const notice = await screen.findByRole('region', { name: /^There is no product NOPE-1/ });
         expect(notice).not.toHaveAccessibleDescription();

@@ -1,5 +1,12 @@
 import { Button } from '@jasonsdevspace/design-kit/react';
-import { type KeyboardEvent, type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
+import {
+    type KeyboardEvent,
+    type RefObject,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
 
 import { REPO_URL } from '../app/Portfolio.jsx';
 import { StateLink } from '../app/StateLink.jsx';
@@ -136,9 +143,16 @@ export const Tour = ({ index, onIndex, navigate, onClose, takeFocus }: TourProps
 
     const stop = STOPS[index] ?? STOPS[0];
     const position = `Stop ${String(index + 1)} of ${String(STOPS.length)}`;
-    // Said on the kit's status line as each stop is drawn, with where it is, and without the
-    // test files under it.
-    useSaid(stop ? `${position}. ${stop.title}. ${stop.body}` : '');
+    // Said on the kit's status line as the visitor moves to another stop, with where it is and
+    // without the test files under it. Not as the tour opens: on a first visit it opens unasked,
+    // and opened from its button it takes focus, which reads the panel already.
+    const [shown, setShown] = useState(index);
+    const [moved, setMoved] = useState(false);
+    if (shown !== index) {
+        setShown(index);
+        setMoved(true);
+    }
+    useSaid(moved && stop ? `${position}. ${stop.title}. ${stop.body}` : '');
     if (!stop) return null;
     const first = index === 0;
     const last = index === STOPS.length - 1;

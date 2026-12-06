@@ -18,7 +18,7 @@
  * Raised to 111 KB when the store's own status lines and moves of focus gave
  * way to the design kit's StatusProvider and useStatus, its focus hooks and
  * its arrival: the bundle test measured the page at 107,464 bytes before,
- * with the kit's empty state and loading line already in, and 113,391 after.
+ * with the kit's empty state and loading line already in, and 113,597 after.
  */
 export const BUDGET_BYTES = 111 * 1024;
 
@@ -40,7 +40,7 @@ export const WIDGET_BUDGET_BYTES = 85 * 1024;
  * way to the design kit's StatusProvider and useStatus, its focus hooks and
  * its arrival, landing after the kit's empty state and loading line: the
  * bundle test measured the page at 117,967 bytes before both, 118,034 with
- * the empty state and loading line, and 123,950 with the hooks as well.
+ * the empty state and loading line, and 124,088 with the hooks as well.
  */
 export const TRY_BUDGET_BYTES = 122 * 1024;
 

@@ -365,6 +365,21 @@ describe('the page for a visitor’s own catalog', () => {
         expect(screen.queryByRole('button', { name: /^Back to your/ })).toBeNull();
     });
 
+    it('keeps one status line through the swap from the store to the chooser, which says the removal', async () => {
+        page();
+        await loadSample();
+        const lines = () => document.querySelectorAll('[role="log"]');
+        expect(lines()).toHaveLength(1);
+        const line = lines()[0];
+        await userEvent.click(screen.getByRole('button', { name: 'Remove your products' }));
+        await chooser();
+        await waitFor(() =>
+            expect(line?.textContent).toContain('Your products were removed from this browser.')
+        );
+        expect(lines()).toHaveLength(1);
+        expect(lines()[0]).toBe(line);
+    });
+
     it('says the rules went too when the visitor agreed to remove them with the products', async () => {
         const { rules } = page();
         await loadSample();

@@ -183,24 +183,24 @@ so the page's budget rose to 106 KB and that page's to 116 KB. Every other budge
 widget's inside its own root. The results' count, the switch of viewer, the preview of a visitor's
 mapping, the lines of the page for a visitor's catalog and the search box's counts are all said
 there, and the store's own regions for them are gone, as is the tour's, whose stop is said there as
-it is drawn. Only the line that says the store is being prepared keeps a status of its own, since it
-is drawn with the page's first screen, before any script loads, and the line where the search box
-goes on another site's page is shown rather than said. The results' count settles, so a quick run of
-changes is said once, as it ends up. Focus moves through the kit too: `useFocusAfterDraw` after a
-removed chip, the return to a card when a product closes, the product view, Sort by relevance and
-the bar's Remove, and the kit's `useArrivalFocus` on the line that says the results are loading, on
-the results heading as the results a press brings first draw and after a page turned or Try again,
-and on the headings of the page for a visitor's catalog. Each moves focus a frame after the change
-is drawn, not in the same commit. Two pieces of the store's stay over the kit's. A hook puts focus
-on the drawer's title or the results heading when an answer takes away the control that had focus,
-since the kit moves focus for a change a handler names or a view a press brings, and an answer that
-lands later names neither, and it asks the kit's `moveFocus` to do it. A small hook says a line
-drawn from the page's state each time it changes, through `useStatus`. The kit's hooks took both
-budgets past their limits, on top of the kit's empty state and loading line, which landed just
-before. The page measured 107,464 bytes before and 113,391 after, so its budget rose to 111 KB. The
-page for a visitor's own catalog measured 117,967 bytes before both, 118,034 with the empty state
-and loading line, and 123,950 with the hooks as well, so its budget rose to 122 KB. Every other
-budget held.
+the visitor moves to it. The line that says the store is being prepared and the line where the
+search box goes on another site's page keep a status of their own, since each is drawn with the
+page's first HTML, before any script loads, so no kit status line exists yet. The results' count
+settles, so a quick run of changes is said once, as it ends up. Focus moves through the kit too:
+`useFocusAfterDraw` after a removed chip, the return to a card when a product closes, the product
+view, Sort by relevance and the bar's Remove, and the kit's `useArrivalFocus` on the line that says
+the results are loading, on the results heading as the results a press brings first draw and after a
+page turned or Try again, and on the headings of the page for a visitor's catalog. Each moves focus
+a frame after the change is drawn, not in the same commit. Two pieces of the store's stay over the
+kit's. A hook puts focus on the drawer's title or the results heading when an answer takes away the
+control that had focus, since the kit moves focus for a change a handler names or a view a press
+brings, and an answer that lands later names neither, and it asks the kit's `moveFocus` to do it. A
+small hook says a line drawn from the page's state each time it changes, through `useStatus`. The
+kit's hooks took both budgets past their limits, on top of the kit's empty state and loading line,
+which landed just before. The page measured 107,464 bytes before and 113,597 after, so its budget
+rose to 111 KB. The page for a visitor's own catalog measured 117,967 bytes before both, 118,034
+with the empty state and loading line, and 124,088 with the hooks as well, so its budget rose to 122
+KB. Every other budget held.
 
 ## Consequences
 

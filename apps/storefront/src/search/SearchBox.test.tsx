@@ -203,6 +203,12 @@ describe('the popover as a combobox', () => {
         return { ...box, user, network };
     };
 
+    it('says only the count typing ends on, not one for each keystroke on the way', async () => {
+        await openWith('trail');
+        await toHear('4 suggestions');
+        await toHaveHeardOnly(['4 suggestions']);
+    });
+
     it('is a combobox controlling a listbox of options, and passes an accessibility audit', async () => {
         const { input } = await openWith('trail');
         const listbox = screen.getByRole('listbox', { name: 'Suggestions' });

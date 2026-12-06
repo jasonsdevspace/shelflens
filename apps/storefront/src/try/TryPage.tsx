@@ -1,3 +1,4 @@
+import { StatusProvider } from '@jasonsdevspace/design-kit/react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
@@ -413,46 +414,48 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
         );
     }, []);
 
-    if (stage.kind === 'searching') {
-        return (
-            <App
-                key={stage.loaded.version}
-                apiUrl={`${base}graphql`}
-                eventsUrl={`${base}events`}
-                rulesUrl={`${base}rules`}
-                ready="started"
-                tour={false}
-                banner={
-                    <CatalogBar
-                        loaded={stage.loaded}
-                        problem={stage.problem}
-                        problemAt={stage.problemAt}
-                        notice={stage.notice}
-                        confirm={stage.confirm}
-                        focusRemove={stage.focusRemove}
-                        onAnother={onAnother}
-                        onRemove={() => void onRemove(false)}
-                        onConfirm={() => void onRemove(true)}
-                        onKeep={keepRules}
-                        onFocused={focused}
-                        widgetUrl={`${base}widget/`}
-                    />
-                }
-            />
-        );
-    }
-
+    // One status line for the page, whichever stage is drawn, so words said as the store gives way
+    // to the chooser, or the chooser to the store, are said on the line already in the page.
     return (
-        <BeforeStore
-            stage={stage}
-            onFile={(file) => void onFile(file)}
-            onSample={() => void onSample()}
-            onSearch={() => void load(false)}
-            onAnother={onAnother}
-            onMapping={onMapping}
-            onReplace={() => void load(true)}
-            onKeepProducts={() => void keepProducts()}
-            back={back}
-        />
+        <StatusProvider>
+            {stage.kind === 'searching' ? (
+                <App
+                    key={stage.loaded.version}
+                    apiUrl={`${base}graphql`}
+                    eventsUrl={`${base}events`}
+                    rulesUrl={`${base}rules`}
+                    ready="started"
+                    tour={false}
+                    banner={
+                        <CatalogBar
+                            loaded={stage.loaded}
+                            problem={stage.problem}
+                            problemAt={stage.problemAt}
+                            notice={stage.notice}
+                            confirm={stage.confirm}
+                            focusRemove={stage.focusRemove}
+                            onAnother={onAnother}
+                            onRemove={() => void onRemove(false)}
+                            onConfirm={() => void onRemove(true)}
+                            onKeep={keepRules}
+                            onFocused={focused}
+                            widgetUrl={`${base}widget/`}
+                        />
+                    }
+                />
+            ) : (
+                <BeforeStore
+                    stage={stage}
+                    onFile={(file) => void onFile(file)}
+                    onSample={() => void onSample()}
+                    onSearch={() => void load(false)}
+                    onAnother={onAnother}
+                    onMapping={onMapping}
+                    onReplace={() => void load(true)}
+                    onKeepProducts={() => void keepProducts()}
+                    back={back}
+                />
+            )}
+        </StatusProvider>
     );
 };
