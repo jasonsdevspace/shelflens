@@ -32,8 +32,10 @@ export const NO_SCRIPT = noScript('ShelfLens');
  * covers it. The loading line shows only after a moment, as the store's
  * does, and a browser with JavaScript turned off sees the other line
  * instead, since the host's sheet hides the first when scripts are off.
+ * It is shown rather than said: the box says what it has to on the kit's
+ * status line inside its own root, which is there once its script runs.
  */
-export const WIDGET_WAITING = `<p class="notice widget-waiting" role="status">Loading the search box.</p>${noScript('The search box')}`;
+export const WIDGET_WAITING = `<p class="notice widget-waiting">Loading the search box.</p>${noScript('The search box')}`;
 
 /** The page's first screen, without the line for a browser with JavaScript turned off. */
 export const firstScreen = (page: string): string => {

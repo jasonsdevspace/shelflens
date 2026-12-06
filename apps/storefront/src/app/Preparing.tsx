@@ -23,6 +23,8 @@ export const Preparing = () => {
         };
     }, []);
     return (
+        // Its own status rather than the kit's status line: it is drawn with the page's first
+        // screen, before any script loads, and says that the store is still on its way.
         <div className="notice" role="status">
             {waited !== 'briefly' && <p className="dk-loading">Preparing the store.</p>}
             {waited === 'long' && (

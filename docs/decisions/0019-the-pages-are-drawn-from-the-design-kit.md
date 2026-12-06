@@ -182,7 +182,10 @@ so the page's budget rose to 106 KB and that page's to 116 KB. Every other budge
 `StatusProvider` and `useStatus`, on one status line drawn with each page's first screen, the
 widget's inside its own root. The results' count, the switch of viewer, the preview of a visitor's
 mapping, the lines of the page for a visitor's catalog and the search box's counts are all said
-there, and the store's own regions for them are gone. The results' count settles, so a quick run of
+there, and the store's own regions for them are gone, as is the tour's, whose stop is said there as
+it is drawn. Only the line that says the store is being prepared keeps a status of its own, since it
+is drawn with the page's first screen, before any script loads, and the line where the search box
+goes on another site's page is shown rather than said. The results' count settles, so a quick run of
 changes is said once, as it ends up. Focus moves through the kit too: `useFocusAfterDraw` after a
 removed chip, the return to a card when a product closes, the product view, Sort by relevance and
 the bar's Remove, and the kit's `useArrivalFocus` on the line that says the results are loading, on
@@ -193,9 +196,11 @@ on the drawer's title or the results heading when an answer takes away the contr
 since the kit moves focus for a change a handler names or a view a press brings, and an answer that
 lands later names neither, and it asks the kit's `moveFocus` to do it. A small hook says a line
 drawn from the page's state each time it changes, through `useStatus`. The kit's hooks took both
-budgets past their limits. The page measured 107,405 bytes before and 113,332 after, and the page
-for a visitor's own catalog 117,967 and 123,884, so the page's budget rose to 111 KB and that page's
-to 121 KB. Every other budget held.
+budgets past their limits, on top of the kit's empty state and loading line, which landed just
+before. The page measured 107,464 bytes before and 113,391 after, so its budget rose to 111 KB. The
+page for a visitor's own catalog measured 117,967 bytes before both, 118,034 with the empty state
+and loading line, and 123,950 with the hooks as well, so its budget rose to 122 KB. Every other
+budget held.
 
 ## Consequences
 
@@ -217,7 +222,7 @@ to 121 KB. Every other budget held.
 - The bundle budgets held through the kit's adoption, and every page stayed under its own. The
   page's budget rose to 105 KB with design kit 0.9.7, and to 106 KB, with the budget of the page
   for a visitor's own catalog rising to 116 KB, with design kit 0.9.10. They rose to 111 KB and
-  121 KB when the store took the kit's status and focus hooks.
+  122 KB when the store took the kit's status and focus hooks.
 - The page build takes the kit's browser floor from `browserFloor()`, which is Chrome and Edge 125,
   Firefox 126 and Safari 17.5, for its script and its sheets alike. Each `light-dark()` reaches the browser as written and picks
   by the scheme of the element that draws it. Vite's default target rewrote each one into switches

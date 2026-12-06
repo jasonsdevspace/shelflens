@@ -17,8 +17,8 @@
  * bytes on 0.9.8 and 107,405 on 0.9.10, 115 bytes under the old limit.
  * Raised to 111 KB when the store's own status lines and moves of focus gave
  * way to the design kit's StatusProvider and useStatus, its focus hooks and
- * its arrival: the bundle test measured the page at 107,405 bytes before and
- * 113,332 after.
+ * its arrival: the bundle test measured the page at 107,464 bytes before,
+ * with the kit's empty state and loading line already in, and 113,391 after.
  */
 export const BUDGET_BYTES = 111 * 1024;
 
@@ -36,12 +36,13 @@ export const WIDGET_BUDGET_BYTES = 85 * 1024;
  * from 115 KB to 116 KB for design kit 0.9.10, whose live callout holds its
  * words back 100 ms after it mounts so a screen reader hears them: the bundle
  * test measured the page at 117,622 bytes on 0.9.8 and 117,967 on 0.9.10.
- * Raised to 121 KB when the store's own status lines and moves of focus gave
+ * Raised to 122 KB when the store's own status lines and moves of focus gave
  * way to the design kit's StatusProvider and useStatus, its focus hooks and
- * its arrival: the bundle test measured the page at 117,967 bytes before and
- * 123,884 after.
+ * its arrival, landing after the kit's empty state and loading line: the
+ * bundle test measured the page at 117,967 bytes before both, 118,034 with
+ * the empty state and loading line, and 123,950 with the hooks as well.
  */
-export const TRY_BUDGET_BYTES = 121 * 1024;
+export const TRY_BUDGET_BYTES = 122 * 1024;
 
 /**
  * The service worker, which a visit downloads once and keeps. It carries

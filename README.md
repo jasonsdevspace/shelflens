@@ -167,7 +167,7 @@ Four product additions carry the rest of the story.
 | The catalog                          | 400 KB              |
 | The API, bundled for a browser       | 90 KB               |
 | The page                             | 111 KB              |
-| The page for a visitor's own catalog | 121 KB              |
+| The page for a visitor's own catalog | 122 KB              |
 | The widget                           | 85 KB               |
 | The service worker                   | 85 KB               |
 
