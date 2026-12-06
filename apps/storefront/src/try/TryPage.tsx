@@ -94,8 +94,6 @@ const messageOf = (error: unknown) => (error instanceof Error ? error.message : 
 
 export const TryPage = ({ ready, base }: TryPageProps) => {
     const [stage, setStage] = useState<Stage>({ kind: 'starting' });
-    // Set once the visitor does something, so stages after that take focus.
-    const [acted, setActed] = useState(false);
     // Counts the files asked for, so one read slowly never replaces one picked after it.
     const choice = useRef(0);
     // Set while a load or a removal is with the worker, so a second press waits.
@@ -145,7 +143,6 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
     }, [ready, catalogUrl]);
 
     const onFile = useCallback(async (file: FileLike) => {
-        setActed(true);
         choice.current += 1;
         const mine = choice.current;
         setStage({ kind: 'reading', name: file.name });
@@ -201,7 +198,6 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
     }, [takesFile, onFile]);
 
     const onSample = async () => {
-        setActed(true);
         try {
             const response = await fetch(`${base}${SAMPLE_FILE}`);
             if (!response.ok) throw new Error(`error ${response.status}`);
@@ -270,7 +266,7 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
             const loaded = await readLoaded(catalogUrl);
             clearSearch(base);
             next = loaded
-                ? { kind: 'searching', loaded, arrival: performance.now() }
+                ? { kind: 'searching', loaded }
                 : {
                       ...review,
                       problem: `The store did not keep your products. Press \u201c${retry}\u201d to try again.`,
@@ -333,7 +329,6 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
         if (stage.kind !== 'searching' || pending.current) return;
         const { loaded } = stage;
         pending.current = true;
-        setActed(true);
         let next: Stage | undefined;
         try {
             const response = await changeCatalog(catalogUrl, { method: 'DELETE' }, discardRules);
@@ -392,7 +387,6 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
     const onAnother = () => {
         // Nothing moves while a change is with the worker, so its answer lands where it was asked.
         if (pending.current) return;
-        setActed(true);
         // Kept, so a visitor who keeps their products is taken back to their search.
         if (stage.kind === 'searching') {
             lastSearch.current = window.location.search;
@@ -428,7 +422,6 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
                 rulesUrl={`${base}rules`}
                 ready="started"
                 tour={false}
-                arrival={stage.arrival}
                 banner={
                     <CatalogBar
                         loaded={stage.loaded}
@@ -452,7 +445,6 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
     return (
         <BeforeStore
             stage={stage}
-            announce={acted}
             onFile={(file) => void onFile(file)}
             onSample={() => void onSample()}
             onSearch={() => void load(false)}

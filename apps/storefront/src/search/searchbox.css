@@ -18,12 +18,13 @@
  */
 
 /*
- * Read by a screen reader, taking no room on the screen. The design kit's
- * own rule, copied since the widget cannot load the kit's sheets into a
- * host's page, and a test holds the copy to the kit's.
+ * Read by a screen reader, taking no room on the screen: the box's label, and
+ * the kit's status line, which the widget draws inside its own root. The
+ * design kit's own rule, copied since the widget cannot load the kit's sheets
+ * into a host's page, and a test holds the copy to the kit's.
  */
 .searchbox-label,
-.searchbox-status {
+.dk-visually-hidden {
     position: absolute;
     width: 0;
     height: 1px;

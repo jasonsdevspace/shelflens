@@ -1,9 +1,8 @@
-import { ChoiceField, SelectField } from '@jasonsdevspace/design-kit/react';
+import { ChoiceField, SelectField, useStatus } from '@jasonsdevspace/design-kit/react';
 import { keysOf, paysLess } from '@shelflens/api';
 import { type Catalog, categoryNames, type Product } from '@shelflens/catalog';
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 
-import { LiveStatus } from '../app/LiveStatus.jsx';
 import { formatMoney, formatPriceRange } from '../format/money.js';
 import { ratingText } from '../format/rating.js';
 import type { Table } from './csv.js';
@@ -320,10 +319,13 @@ export const Preview = ({
               ]
                   .filter((line) => line !== undefined)
                   .join(' ');
+    const say = useStatus();
+    // Said for each new preview, so the same words for a new preview are said again.
+    useEffect(() => {
+        if (said !== '') say(said);
+    }, [say, shows, said]);
     return (
         <>
-            {/* Made anew for each new preview, so the same words for a new preview are said again. */}
-            <LiveStatus key={shows} text={said} />
             <h2>{`${shown.length === 1 ? 'The first product' : `The first ${WORDS[shown.length] ?? shown.length} products`}, as the store will show them`}</h2>
             {/* Written out, since Safari drops a list's role where its markers are taken off. */}
             <ul className="try-preview" aria-label="Preview" role="list">

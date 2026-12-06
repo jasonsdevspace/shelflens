@@ -1,4 +1,4 @@
-import { Button } from '@jasonsdevspace/design-kit/react';
+import { Button, useArrivalFocus } from '@jasonsdevspace/design-kit/react';
 import type { ReactNode } from 'react';
 
 import { ancestry, type CategoryTree } from '../app/categories.js';
@@ -37,12 +37,30 @@ export const headingFor = (
     };
 };
 
-const ResultsHeading = ({ id, heading }: { readonly id: string; readonly heading: Heading }) => (
-    <h1 id={id} className="results-heading" tabIndex={-1}>
-        {heading.text}
-        {heading.note !== undefined && <span className="results-note">{heading.note}</span>}
-    </h1>
-);
+const ResultsHeading = ({
+    id,
+    heading,
+    arrival,
+}: {
+    readonly id: string;
+    readonly heading: Heading;
+    readonly arrival: number | undefined;
+}) => {
+    // Held here, where the heading is drawn, so the results a press brings draw it for the first
+    // time with the kit's arrival on it, rather than after a loading line drawn in its place.
+    const arrived = useArrivalFocus<HTMLHeadingElement>(arrival ?? -1);
+    return (
+        <h1
+            ref={arrival === undefined ? undefined : arrived}
+            id={id}
+            className="results-heading"
+            tabIndex={-1}
+        >
+            {heading.text}
+            {heading.note !== undefined && <span className="results-note">{heading.note}</span>}
+        </h1>
+    );
+};
 
 /** The Sort by control's id, beside the results heading it belongs to. */
 export const sortIdOf = (heading: string) => `${heading}-sort`;
@@ -82,6 +100,7 @@ const SortField = ({
 
 export const Toolbar = ({
     id,
+    arrival,
     state,
     navigate,
     categories,
@@ -91,6 +110,8 @@ export const Toolbar = ({
     drawer,
 }: {
     readonly id: string;
+    /** The key of the kit's arrival on the results heading, or none to leave the heading off it. */
+    readonly arrival: number | undefined;
     readonly state: SearchState;
     readonly navigate: Navigate;
     readonly categories: CategoryTree;
@@ -103,7 +124,11 @@ export const Toolbar = ({
     const { locale } = useStoreInfo();
     return (
         <div className="results-toolbar">
-            <ResultsHeading id={id} heading={headingFor(state, categories, result, locale)} />
+            <ResultsHeading
+                id={id}
+                arrival={arrival}
+                heading={headingFor(state, categories, result, locale)}
+            />
             {drawer}
             {/* With nothing found there is nothing to explain or sort, so both step aside,
             unless explain mode is on, which keeps its switch so it can be turned off. */}

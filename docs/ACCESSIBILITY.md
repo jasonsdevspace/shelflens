@@ -22,8 +22,9 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
   control draws the same focus ring, in the accent color. The suggestion list is a combobox, worked
   with the arrow keys and Escape. Opening a product moves focus to its name, going back returns
   focus to the card it was opened from, and Escape closes the filters drawer on a phone.
-- **Announcements.** The results' status region announces each new answer once the visitor pauses,
-  so stepping through a filter's options with the arrow keys does not bury the one they stop on.
+- **Announcements.** Each page says what changed on the design kit's status line, which is in the
+  page from its first screen. The results' count is said once the visitor pauses, so stepping
+  through a filter's options with the arrow keys does not bury the one they stop on.
 - **Targets.** On a phone, every select is at least 44 pixels tall, with text at 16 pixels so a tap
   does not zoom. At 320 pixels wide with text at twice its size, every control of the top bar and
   the tour can be tapped with nothing over it, and the page is never zoomed out.
@@ -55,7 +56,7 @@ colors. The search box on another site's page draws its light colors in a browse
 - The browser tests run only in Chromium, on a desktop and a phone profile, so the other browsers at
   the floor are held to it by what they document rather than by a test here.
 - No test runs a screen reader. What one would announce is checked through the names, roles and
-  states the browser gives it, and through what the status regions hold.
+  states the browser gives it, and through each message the status line is given.
 - No test here runs the pages in forced colors, where the system draws its own colors.
 - The wider text spacing WCAG asks a page to allow is measured on the filters column alone.
 - Where the search box on another site's page sits low, its list of suggestions can scroll, and

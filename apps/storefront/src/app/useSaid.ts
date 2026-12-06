@@ -1,0 +1,18 @@
+import { useStatus } from '@jasonsdevspace/design-kit/react';
+import { useEffect, useRef } from 'react';
+
+/**
+ * Says a line on the page's status line each time it changes to words, through the design kit's
+ * `useStatus`. Given a time to settle, words that change again before that time are said only as
+ * they end up. The words are read again as the kit puts them in, so a line emptied in the meantime,
+ * as the results' line is while the next answer loads, says nothing late.
+ */
+export const useSaid = (text: string, settle = 0): void => {
+    const say = useStatus();
+    const latest = useRef(text);
+    useEffect(() => {
+        latest.current = text;
+        if (text === '') return;
+        say(() => latest.current || null, { settle });
+    }, [say, text, settle]);
+};

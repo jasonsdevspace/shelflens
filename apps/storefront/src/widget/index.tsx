@@ -1,3 +1,4 @@
+import { StatusProvider } from '@jasonsdevspace/design-kit/react';
 import { StrictMode, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -48,12 +49,14 @@ const Widget = ({ apiUrl, storeUrl, group, onSearch, onPick, placeholder }: Moun
     const info = useMemo(() => storeInfoOf(store.data), [store.data]);
     return (
         <StoreProvider value={info}>
-            <SearchBox
-                client={client}
-                {...(placeholder !== undefined && { placeholder })}
-                onSearch={onSearch ?? ((phrase) => openStore(storeUrl, 'q', phrase))}
-                onPick={onPick ?? ((sku) => openStore(storeUrl, 'product', sku))}
-            />
+            <StatusProvider>
+                <SearchBox
+                    client={client}
+                    {...(placeholder !== undefined && { placeholder })}
+                    onSearch={onSearch ?? ((phrase) => openStore(storeUrl, 'q', phrase))}
+                    onPick={onPick ?? ((sku) => openStore(storeUrl, 'product', sku))}
+                />
+            </StatusProvider>
         </StoreProvider>
     );
 };

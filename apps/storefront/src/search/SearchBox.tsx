@@ -11,6 +11,7 @@ import {
 } from 'react';
 
 import { useStoreInfo } from '../app/StoreContext.jsx';
+import { useSaid } from '../app/useSaid.js';
 import type { GraphQLClient } from '../client/graphql.js';
 import { count } from '../format/count.js';
 import { formatPriceRange } from '../format/money.js';
@@ -585,6 +586,7 @@ export const SearchBox = ({
         recent: recentCount,
         suggested: options.length - recentCount,
     });
+    useSaid(status);
 
     const renderOption = (option: Option, index: number) => (
         <OptionRow
@@ -638,9 +640,6 @@ export const SearchBox = ({
                 onBlur={closeIfLeft}
                 onKeyDown={onKeyDown}
             />
-            <div className="searchbox-status" role="status" aria-live="polite">
-                {status}
-            </div>
             <div
                 ref={popover}
                 className="searchbox-popover"

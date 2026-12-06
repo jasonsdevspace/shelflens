@@ -1,10 +1,9 @@
-import { Button } from '@jasonsdevspace/design-kit/react';
-import { useEffect, useRef } from 'react';
+import { Button, useFocusAfterDraw } from '@jasonsdevspace/design-kit/react';
+import { useRef } from 'react';
 
 import { type StoreInfo, useStoreInfo } from '../app/StoreContext.jsx';
 import {
     type SearchState,
-    serializeSearchState,
     withoutFilters,
     withoutPrice,
     withoutRating,
@@ -73,18 +72,19 @@ export const FilterChips = ({
 }) => {
     const store = useStoreInfo();
     const list = useRef<HTMLUListElement>(null);
-    // The place of the chip just pressed, and the state it asked for. Focus moves only once that
-    // state has drawn, and the wish goes at the next change whatever it is.
-    const removed = useRef<{ readonly index: number; readonly to: string } | undefined>(undefined);
+    const focusAfterDraw = useFocusAfterDraw();
     const applied = appliedFilters(state, store);
-    useEffect(() => {
-        const wish = removed.current;
-        removed.current = undefined;
-        if (wish?.to !== serializeSearchState(state)) return;
-        const chips = list.current?.querySelectorAll<HTMLButtonElement>('.chip') ?? [];
-        const next = chips[Math.min(wish.index, chips.length - 1)];
-        (next ?? document.getElementById(heading))?.focus();
-    }, [heading, state]);
+    // Asked as the chip is pressed, and moved by the kit once the state without it has drawn.
+    const remove = (index: number, without: SearchState) => {
+        focusAfterDraw(
+            () => {
+                const chips = list.current?.querySelectorAll<HTMLButtonElement>('.chip') ?? [];
+                return chips[Math.min(index, chips.length - 1)] ?? null;
+            },
+            { fallbacks: [heading] }
+        );
+        navigate(without);
+    };
     if (applied.length === 0) return null;
     return (
         // Written out, since Safari drops a list's role where its markers are taken off.
@@ -95,10 +95,7 @@ export const FilterChips = ({
                         type="button"
                         className="chip"
                         aria-label={`Remove ${filter.facet} ${filter.label}`}
-                        onClick={() => {
-                            removed.current = { index, to: serializeSearchState(filter.without) };
-                            navigate(filter.without);
-                        }}
+                        onClick={() => remove(index, filter.without)}
                     >
                         {filter.label}
                         <span className="chip-x" aria-hidden="true">
@@ -108,14 +105,7 @@ export const FilterChips = ({
                 </li>
             ))}
             <li>
-                <Button
-                    text
-                    onClick={() => {
-                        const cleared = withoutFilters(state);
-                        removed.current = { index: 0, to: serializeSearchState(cleared) };
-                        navigate(cleared);
-                    }}
-                >
+                <Button text onClick={() => remove(0, withoutFilters(state))}>
                     Clear all
                 </Button>
             </li>

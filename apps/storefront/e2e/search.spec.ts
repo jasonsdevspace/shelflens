@@ -86,7 +86,7 @@ test('what this browser searched before is offered on the next visit, filtered a
     // Said rather than shown: the role leaves out what a screen reader cannot reach, and hidden
     // text has no width, which Playwright counts as not visible.
     await expect(
-        page.getByRole('status').filter({ hasText: 'Recent searches cleared' })
+        page.getByRole('log').filter({ hasText: 'Recent searches cleared' })
     ).toBeAttached();
     await expect(recent).toBeHidden();
     await page.reload();

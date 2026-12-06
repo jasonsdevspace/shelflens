@@ -1,15 +1,6 @@
-import { Button } from '@jasonsdevspace/design-kit/react';
-import {
-    type ReactNode,
-    type RefObject,
-    useEffect,
-    useId,
-    useLayoutEffect,
-    useRef,
-    useState,
-} from 'react';
+import { Button, useFocusAfterDraw } from '@jasonsdevspace/design-kit/react';
+import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } from 'react';
 
-import { focusIsFree } from '../app/focus.js';
 import { LoadFailure } from '../app/LoadFailure.jsx';
 import { useStoreInfo } from '../app/StoreContext.jsx';
 import { type SearchState, serializeSearchState } from '../app/url.js';
@@ -141,8 +132,9 @@ const Bare = ({
  * or notice once it lands, so a keyboard or screen reader user starts
  * where the page starts rather than on the body. The same product asked
  * again, as a switch of viewer does, leaves focus where the visitor put
- * it, unless what held it has gone, as Try again goes once pressed. Like
- * useHeadingFocus, it moves focus in the same commit as the change.
+ * it, unless what held it has gone, as Try again goes once pressed, so
+ * that move asks from no element and the kit takes focus only from the
+ * page's body. The kit moves it once the change is drawn.
  */
 const useProductFocus = ({
     sku,
@@ -158,16 +150,17 @@ const useProductFocus = ({
     readonly heading: RefObject<HTMLHeadingElement | null>;
     readonly view: RefObject<HTMLElement | null>;
 }) => {
+    const focusAfterDraw = useFocusAfterDraw();
     const landed = useRef<string>(undefined);
-    useLayoutEffect(() => {
-        const target = heading.current ?? view.current;
+    useEffect(() => {
+        const target = () => heading.current ?? view.current;
         if (landed.current !== sku) {
-            target?.focus();
+            focusAfterDraw(target);
             if (!loading) landed.current = sku;
-        } else if (focusIsFree()) {
-            target?.focus();
+        } else {
+            focusAfterDraw(target, { from: null });
         }
-    }, [sku, loading, answer, heading, view]);
+    }, [focusAfterDraw, sku, loading, answer, heading, view]);
 };
 
 /** The browser tab names the product, and gives back its own name once the product closes. */

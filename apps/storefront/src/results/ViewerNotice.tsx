@@ -1,6 +1,6 @@
+import { useStatus } from '@jasonsdevspace/design-kit/react';
 import { useEffect, useEffectEvent, useState } from 'react';
 
-import { StatusRegion } from '../app/LiveStatus.jsx';
 import { SetApart } from '../app/SetApart.jsx';
 import { useStoreInfo } from '../app/StoreContext.jsx';
 import type { CustomerGroup } from '../client/graphql.js';
@@ -18,9 +18,9 @@ import type { Hit } from './ProductCard.jsx';
  * The line on the page stays through a load for the same viewer, so it
  * never flickers, and waits through the load a switch starts, since the
  * answer in hand is still the other viewer's. What a screen reader hears
- * is a separate live region, mounted empty and filled once the first
- * answer after the switch lands, so the switch is heard once rather than
- * again on every sort, page or return after it.
+ * is said on the page's status line once the first answer after the switch
+ * lands, so the switch is heard once rather than again on every sort, page
+ * or return after it.
  */
 export const ViewerNotice = ({
     group,
@@ -45,29 +45,15 @@ export const ViewerNotice = ({
     const [kept, setKept] = useState({ group, text: fresh });
     if (answered && (kept.group !== group || kept.text !== fresh)) setKept({ group, text: fresh });
     const text = shown && kept.group === group ? kept.text : '';
-    const [said, setSaid] = useState('');
-    // Once the page moves on, the line said is not left for a screen reader to find twice.
-    if (said !== '' && said !== text) setSaid('');
+    const say = useStatus();
     const hear = useEffectEvent(onHeard);
     useEffect(() => {
         if (heard || !answered) return;
         // An answer with nothing to say still ends the switch, so it is never said late.
-        if (fresh === '') {
-            hear();
-            return;
-        }
-        const timer = setTimeout(() => {
-            setSaid(fresh);
-            hear();
-        }, 0);
-        return () => clearTimeout(timer);
-    }, [heard, answered, fresh]);
-    return (
-        <>
-            <StatusRegion>{said}</StatusRegion>
-            {text !== '' && <SetApart>{text}</SetApart>}
-        </>
-    );
+        if (fresh !== '') say(fresh);
+        hear();
+    }, [heard, answered, fresh, say]);
+    return text === '' ? null : <SetApart>{text}</SetApart>;
 };
 
 const sentence = (group: CustomerGroup, items: readonly Hit[], locale: string): string =>

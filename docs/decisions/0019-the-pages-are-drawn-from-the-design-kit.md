@@ -178,6 +178,25 @@ budgets near or past their limits. The page measured 107,083 bytes on 0.9.8 and 
 115 bytes under 105 KB, and the page for a visitor's own catalog 117,622 and 117,967, past 115 KB,
 so the page's budget rose to 106 KB and that page's to 116 KB. Every other budget held.
 
+**Amended with the kit's status and focus hooks.** The store speaks through the kit's
+`StatusProvider` and `useStatus`, on one status line drawn with each page's first screen, the
+widget's inside its own root. The results' count, the switch of viewer, the preview of a visitor's
+mapping, the lines of the page for a visitor's catalog and the search box's counts are all said
+there, and the store's own regions for them are gone. The results' count settles, so a quick run of
+changes is said once, as it ends up. Focus moves through the kit too: `useFocusAfterDraw` after a
+removed chip, the return to a card when a product closes, the product view, Sort by relevance and
+the bar's Remove, and the kit's `useArrivalFocus` on the line that says the results are loading, on
+the results heading as the results a press brings first draw and after a page turned or Try again,
+and on the headings of the page for a visitor's catalog. Each moves focus a frame after the change
+is drawn, not in the same commit. Two pieces of the store's stay over the kit's. A hook puts focus
+on the drawer's title or the results heading when an answer takes away the control that had focus,
+since the kit moves focus for a change a handler names or a view a press brings, and an answer that
+lands later names neither, and it asks the kit's `moveFocus` to do it. A small hook says a line
+drawn from the page's state each time it changes, through `useStatus`. The kit's hooks took both
+budgets past their limits. The page measured 107,405 bytes before and 113,332 after, and the page
+for a visitor's own catalog 117,967 and 123,884, so the page's budget rose to 111 KB and that page's
+to 121 KB. Every other budget held.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the
@@ -197,7 +216,8 @@ so the page's budget rose to 106 KB and that page's to 116 KB. Every other budge
   callout out of the flow, went with design kit 0.4.0, and the store keeps none.
 - The bundle budgets held through the kit's adoption, and every page stayed under its own. The
   page's budget rose to 105 KB with design kit 0.9.7, and to 106 KB, with the budget of the page
-  for a visitor's own catalog rising to 116 KB, with design kit 0.9.10.
+  for a visitor's own catalog rising to 116 KB, with design kit 0.9.10. They rose to 111 KB and
+  121 KB when the store took the kit's status and focus hooks.
 - The page build takes the kit's browser floor from `browserFloor()`, which is Chrome and Edge 125,
   Firefox 126 and Safari 17.5, for its script and its sheets alike. Each `light-dark()` reaches the browser as written and picks
   by the scheme of the element that draws it. Vite's default target rewrote each one into switches

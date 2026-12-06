@@ -1,12 +1,5 @@
-import {
-    type ReactNode,
-    type RefObject,
-    useCallback,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-} from 'react';
+import { StatusProvider } from '@jasonsdevspace/design-kit/react';
+import { type ReactNode, type RefObject, useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { CategoryTree } from './app/categories.js';
 import { CategoryNav } from './app/CategoryNav.jsx';
@@ -61,8 +54,6 @@ export interface AppProps {
     readonly banner?: ReactNode;
     /** Starts the store again after it did not start. A fresh load of the page unless a test passes its own. */
     readonly retry?: (() => void) | undefined;
-    /** New each time the visitor brings this store, so the results heading takes focus as they land. */
-    readonly arrival?: number | undefined;
 }
 
 /**
@@ -226,18 +217,23 @@ const Masthead = ({ client, state, fresh, onSearched, navigate, categories }: Ma
  * and the results leave it there.
  */
 const useClosedProduct = (product: string | undefined) => {
-    const [closedSku, setClosedSku] = useState<string>();
-    const opened = useRef(product);
-    const lastProduct = useRef(product);
-    useEffect(() => {
-        if (lastProduct.current === undefined) opened.current = product;
-        if (lastProduct.current !== undefined && product === undefined) {
-            setClosedSku(opened.current);
-        }
-        lastProduct.current = product;
-    }, [product]);
-    const focused = useCallback(() => setClosedSku(undefined), []);
-    return { closedSku, focused };
+    // Worked out in the render that closes the product, so the results know from their first draw
+    // that focus goes back to a card.
+    const [track, setTrack] = useState<{
+        readonly last: string | undefined;
+        readonly opened: string | undefined;
+        readonly closed: string | undefined;
+    }>({ last: product, opened: product, closed: undefined });
+    if (track.last !== product) {
+        // Opened from the results when there was none before, closed when there is none now.
+        setTrack({
+            last: product,
+            opened: track.last === undefined ? product : track.opened,
+            closed: product === undefined ? track.opened : track.closed,
+        });
+    }
+    const focused = useCallback(() => setTrack((now) => ({ ...now, closed: undefined })), []);
+    return { closedSku: track.closed, focused };
 };
 
 /** Whether the visit began on a product, until it first closes, so its way out is named for the store. */
@@ -263,7 +259,6 @@ export const App = ({
     toolsRoom,
     banner,
     retry,
-    arrival,
 }: AppProps) => {
     const [state, navigate] = useUrlState();
     const { closedSku, focused } = useClosedProduct(state.product);
@@ -316,92 +311,93 @@ export const App = ({
     return (
         <EventsProvider value={collector.record}>
             <StoreProvider value={info}>
-                <PageTop
-                    home="./"
-                    waiting={keepsRoom(tour, readiness)}
-                    room={room}
-                    toolsRoom={toolsRoom}
-                    tools={
-                        isReady &&
-                        demoTools({
-                            viewerSwitch: switchesViewer(info),
-                            group,
-                            onGroup: switchGroup,
-                            tour,
-                            touring: sheetOpen,
-                            onTour: sheetOpen ? closeTour : openTour,
-                            tourButton,
-                        })
-                    }
-                    onHome={(event) => {
-                        event.preventDefault();
-                        navigate(fresh);
-                    }}
-                >
-                    {isReady && (
-                        <Masthead
-                            client={client}
-                            state={state}
-                            fresh={fresh}
-                            onSearched={() => setSearched((n) => n + 1)}
+                <StatusProvider>
+                    <PageTop
+                        home="./"
+                        waiting={keepsRoom(tour, readiness)}
+                        room={room}
+                        toolsRoom={toolsRoom}
+                        tools={
+                            isReady &&
+                            demoTools({
+                                viewerSwitch: switchesViewer(info),
+                                group,
+                                onGroup: switchGroup,
+                                tour,
+                                touring: sheetOpen,
+                                onTour: sheetOpen ? closeTour : openTour,
+                                tourButton,
+                            })
+                        }
+                        onHome={(event) => {
+                            event.preventDefault();
+                            navigate(fresh);
+                        }}
+                    >
+                        {isReady && (
+                            <Masthead
+                                client={client}
+                                state={state}
+                                fresh={fresh}
+                                onSearched={() => setSearched((n) => n + 1)}
+                                navigate={navigate}
+                                categories={tree}
+                            />
+                        )}
+                    </PageTop>
+                    {tourShown && (
+                        <TourPlace
+                            offering={offering}
+                            index={tourStop}
+                            onIndex={setTourStop}
                             navigate={navigate}
-                            categories={tree}
+                            onStart={openTour}
+                            onClose={closeTour}
+                            takeFocus={tourAsked}
                         />
                     )}
-                </PageTop>
-                {tourShown && (
-                    <TourPlace
-                        offering={offering}
-                        index={tourStop}
-                        onIndex={setTourStop}
-                        navigate={navigate}
-                        onStart={openTour}
-                        onClose={closeTour}
-                        takeFocus={tourAsked}
-                    />
-                )}
-                <main className={`content${tourShown ? ' has-tour' : ''}`}>
-                    <Notices
-                        readiness={readiness}
-                        retry={retry}
-                        banner={banner}
-                        rulesEdited={store.data?.store.rulesEdited ?? false}
-                        rulesUrl={rulesUrl}
-                        onReset={storeChanged}
-                    />
-                    {isReady && state.product !== undefined && (
-                        <ProductPage
-                            client={client}
-                            sku={state.product}
-                            state={state}
-                            navigate={navigate}
-                            direct={direct}
-                            group={group}
-                            switchable={switchesViewer(info)}
-                            membersOnly={info.membersOnlyProducts}
-                        />
-                    )}
-                    {isReady && state.product === undefined && (
-                        <ResultsPage
-                            client={client}
-                            state={state}
-                            navigate={navigate}
-                            categories={tree}
-                            focusSku={closedSku}
-                            onFocused={focused}
-                            group={group}
-                            switchedOn={switchedOn}
-                            switchHeard={switchHeard}
-                            onSwitchHeard={() => setSwitchHeard(true)}
+                    <main className={`content${tourShown ? ' has-tour' : ''}`}>
+                        <Notices
+                            readiness={readiness}
+                            retry={retry}
+                            banner={banner}
+                            rulesEdited={store.data?.store.rulesEdited ?? false}
                             rulesUrl={rulesUrl}
-                            onStoreChanged={storeChanged}
-                            storeRevision={revision}
-                            searched={searched}
-                            arrival={arrival}
+                            onReset={storeChanged}
                         />
-                    )}
-                </main>
-                {readiness !== 'waiting' && <Footer />}
+                        {isReady && state.product !== undefined && (
+                            <ProductPage
+                                client={client}
+                                sku={state.product}
+                                state={state}
+                                navigate={navigate}
+                                direct={direct}
+                                group={group}
+                                switchable={switchesViewer(info)}
+                                membersOnly={info.membersOnlyProducts}
+                            />
+                        )}
+                        {isReady && state.product === undefined && (
+                            <ResultsPage
+                                client={client}
+                                state={state}
+                                navigate={navigate}
+                                categories={tree}
+                                focusSku={closedSku}
+                                onFocused={focused}
+                                group={group}
+                                switchedOn={switchedOn}
+                                switchHeard={switchHeard}
+                                onSwitchHeard={() => setSwitchHeard(true)}
+                                rulesUrl={rulesUrl}
+                                onStoreChanged={storeChanged}
+                                storeRevision={revision}
+                                searched={searched}
+                            />
+                        )}
+                    </main>
+                    {readiness !== 'waiting' && <Footer />}
+                </StatusProvider>
             </StoreProvider>
         </EventsProvider>
     );

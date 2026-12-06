@@ -212,9 +212,11 @@ describe('what did not load', () => {
         await openProduct();
         await userEvent.setup().click(await screen.findByRole('button', { name: 'Try again' }));
         // Try again has gone, so focus is on the loading view rather than the body.
-        expect(screen.getByRole('region', { name: 'Loading the product.' })).toHaveFocus();
+        const loading = screen.getByRole('region', { name: 'Loading the product.' });
+        await waitFor(() => expect(loading).toHaveFocus());
         release();
-        expect(await screen.findByRole('heading', { level: 1 })).toHaveFocus();
+        const heading = await screen.findByRole('heading', { level: 1 });
+        await waitFor(() => expect(heading).toHaveFocus());
     });
 
     it('says the products could not be loaded, and loads them on Try again', async () => {
@@ -255,7 +257,7 @@ describe('what did not load', () => {
         const message = await openProduct();
         // Focus moves to the message, which reads it, so it is not announced as well.
         expect(message).not.toHaveAttribute('role', 'alert');
-        expect(message.closest('section')).toHaveFocus();
+        await waitFor(() => expect(message.closest('section')).toHaveFocus());
         await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }));
         expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(featured.name);
         expect(screen.queryByText(/could not be loaded/)).not.toBeInTheDocument();
