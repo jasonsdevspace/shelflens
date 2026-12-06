@@ -224,8 +224,10 @@ KB. Every other budget held.
   callout out of the flow, went with design kit 0.4.0. The store still keeps some where the kit
   falls short, and each is tracked by a kit issue of its own under
   [design-kit#1111](https://github.com/jasonsdevspace/design-kit/issues/1111) until the kit takes
-  it. Pieces that are the store's own, such as the option button, are named in the amendment for the
-  kit's 0.4.0 pieces and are not workarounds.
+  it. The option button, a choice in a list with a count or a summary beside it, is the store's own
+  piece, as the amendment for the kit's 0.4.0 pieces says, and
+  [design-kit#1141](https://github.com/jasonsdevspace/design-kit/issues/1141) asks the kit for one
+  the store could choose.
     - **The tab row's edges.** `.category-list` pulls the row out by a tab's padding, so the words
       rather than the padding meet the row's edges and the last one ends at the column's, and
       `.category-nav` sets the row at the masthead's right on a wide screen. On a narrow screen,
