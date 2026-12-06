@@ -830,6 +830,12 @@ select:not(:disabled),
     margin: 0 0 var(--dk-space-3);
 }
 
+/* The loading line keeps the step below it that the page's message has, so what follows stays put
+   when the answer replaces it. */
+.product > .dk-loading {
+    margin-block-end: var(--dk-space-3);
+}
+
 .product-price {
     font-size: var(--dk-text-title);
     font-weight: var(--dk-weight-strong);

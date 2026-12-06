@@ -71,12 +71,14 @@ test('the line that says what to try is the kit empty state, its words on the he
         await expect(line).toBeVisible();
         const heading = await page.getByRole('heading', { level: 1 }).boundingBox();
         const words = await line.boundingBox();
-        expect(words?.x).toBe(heading?.x);
+        if (heading === null || words === null)
+            throw new Error('The heading or the line has no box');
+        expect(words.x).toBe(heading.x);
         expect(
             await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
         ).toBe(true);
+        await audit(page);
     }
-    await audit(page);
 });
 
 test('what this browser searched before is offered on the next visit, filtered as you type, and cleared from the box', async ({
