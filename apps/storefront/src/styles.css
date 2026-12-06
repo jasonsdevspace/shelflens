@@ -148,6 +148,10 @@ select:not(:disabled),
     text-decoration: none;
 }
 
+/*
+ * The page's column. The store's marks it dk-padded, so the kit's rows and empty state in it start on
+ * its line, and its padding is at least the room their focus ring takes on each side at every width.
+ */
 .content {
     padding: var(--dk-space-4);
     max-width: var(--dk-column);

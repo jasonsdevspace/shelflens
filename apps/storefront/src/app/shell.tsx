@@ -15,7 +15,7 @@ const PAGES: Readonly<
     Record<string, { readonly home: string; readonly main: string; readonly waiting: boolean }>
 > = {
     // The store's masthead fills in once the store is ready, the try page's never does.
-    '/index.html': { home: './', main: 'content', waiting: true },
+    '/index.html': { home: './', main: 'content dk-padded', waiting: true },
     '/try/index.html': { home: '../', main: 'content try', waiting: false },
 };
 

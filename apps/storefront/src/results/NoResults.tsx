@@ -14,6 +14,8 @@ import { CardList } from './CardList.jsx';
  * shorter phrase with its results, the same phrase without the filters,
  * and the most rated products as a last resort. Each is a link that
  * changes the URL, so the shopper is one click from a page with products.
+ * The line that says nothing was found, and what to try when nothing nearer
+ * was offered, is the kit's empty state. The offers under it are the store's.
  */
 
 export interface NoResultsProps {
@@ -92,6 +94,19 @@ const Relaxed = ({
     );
 };
 
+/** The kit's empty state, with the lines there are to say, and nothing where there are none. */
+const Empty = ({ lines }: { readonly lines: readonly (string | undefined)[] }) => {
+    const said = lines.filter((line) => line !== undefined);
+    if (said.length === 0) return null;
+    return (
+        <div className="dk-empty">
+            {said.map((line) => (
+                <p key={line}>{line}</p>
+            ))}
+        </div>
+    );
+};
+
 export const NoResults = ({ state, navigate, offered }: NoResultsProps) => {
     const { locale } = useStoreInfo();
     const relaxed = offered?.relaxed;
@@ -100,8 +115,7 @@ export const NoResults = ({ state, navigate, offered }: NoResultsProps) => {
     const stuck = state.phrase !== undefined && nothingNearer(offered);
     return (
         <section className="no-results">
-            {sentence && <p className="notice">{sentence}</p>}
-            {stuck && <p className="notice">{tryNext(state.phrase ?? '')}</p>}
+            <Empty lines={[sentence, stuck ? tryNext(state.phrase ?? '') : undefined]} />
             {offered?.suggestion && (
                 <p className="no-results-offer">
                     Did you mean{' '}

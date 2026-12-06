@@ -425,7 +425,10 @@ describe('when nothing matches', () => {
     it('offers to clear the filters', async () => {
         const user = await open('?q=jacket&price=0-1');
         await settled();
-        expect(screen.getByText(/Nothing matched "jacket" with these filters/)).toBeInTheDocument();
+        // The line that says nothing was found is the kit's empty state.
+        expect(
+            screen.getByText(/Nothing matched "jacket" with these filters/).parentElement
+        ).toHaveClass('dk-empty');
         // Nothing to explain or sort, so both step aside.
         expect(screen.queryByRole('button', { name: 'Explain ranking' })).toBeNull();
         expect(screen.queryByRole('combobox', { name: 'Sort by' })).toBeNull();
@@ -469,7 +472,8 @@ describe('when nothing matches', () => {
         // One word has no words to spare, so fewer is not offered.
         expect(
             screen.getByText('Try another spelling, or another word for the same thing.')
-        ).toBeInTheDocument();
+                .parentElement
+        ).toHaveClass('dk-empty');
         expect(
             within(screen.getByRole('list', { name: 'Popular products' })).getAllByRole('link')
         ).toHaveLength(8);
