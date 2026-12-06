@@ -64,6 +64,8 @@ first screen paints in the theme the portfolio saved.
 - The markup the script draws first has to equal the markup in the page exactly, as the browser
   reads it, or the page moves when the script takes over. A test holds the two equal for each page,
   so a change to the strip, the masthead or the status line that breaks this fails the tests.
+- The design kit's status line is in the first screen of each page, as the kit asks, so the first
+  words the script says on it are heard.
 - The masthead's room follows the search box and the tabs with no heights to measure, since the
   copies wear their classes. A change to the markup of either has to reach its copy, beside it in
   the same file. The room holds only while the categories that answer are the shipped catalog's

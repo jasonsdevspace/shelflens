@@ -3,6 +3,7 @@ import axe from 'axe-core';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { nth } from './test/dom.js';
+import { heard, literally, resultsLine, toHear, toHearMatching } from './test/heard.js';
 import { cards, catalog, facet, heading, open, settled } from './test/store.jsx';
 
 /** Long enough for the results' status line to settle and be said, with room for a slow runner. */
@@ -38,15 +39,7 @@ describe('browsing', () => {
         expect(window.location.search).toBe(`?category=${root.id}`);
         // The category says how many products it holds, on the page and to a screen reader.
         expect(heading()).toHaveTextContent(new RegExp(`^${root.name}, \\d+ products$`));
-        await waitFor(
-            () =>
-                expect(
-                    screen
-                        .getAllByRole('status')
-                        .some((status) => status.textContent.startsWith(heading().textContent))
-                ).toBe(true),
-            { timeout: ANNOUNCED_WITHIN_MS }
-        );
+        await toHearMatching(resultsLine(heading().textContent), ANNOUNCED_WITHIN_MS);
         expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('position');
         const crumbs = screen.getByRole('navigation', { name: 'Category' });
         expect(within(crumbs).getByRole('link', { name: root.name })).toHaveAttribute(
@@ -324,15 +317,7 @@ describe('counting', () => {
         await user.click(one);
         await settled();
         expect(heading()).toHaveTextContent(/^1 result for "jacket"$/);
-        await waitFor(
-            () =>
-                expect(
-                    screen
-                        .getAllByRole('status')
-                        .some((status) => status.textContent === '1 result for "jacket"')
-                ).toBe(true),
-            { timeout: ANNOUNCED_WITHIN_MS }
-        );
+        await toHear('1 result for "jacket"', ANNOUNCED_WITHIN_MS);
     });
 });
 
@@ -564,14 +549,9 @@ describe('keeping place on the results', () => {
         const user = await open();
         await user.click(screen.getByRole('button', { name: 'Next' }));
         await waitFor(() => expect(heading()).toHaveFocus());
-        await waitFor(
-            () =>
-                expect(
-                    screen
-                        .getAllByRole('status')
-                        .some((status) => /page 2 of \d+/.test(status.textContent))
-                ).toBe(true),
-            { timeout: ANNOUNCED_WITHIN_MS }
+        await toHearMatching(
+            new RegExp(`^${literally(heading().textContent)}, page 2 of \\d+$`),
+            ANNOUNCED_WITHIN_MS
         );
     });
 
@@ -621,35 +601,29 @@ describe('keeping place on the results', () => {
 });
 
 describe('saying what changed', () => {
-    const announced = () =>
-        screen
-            .getAllByRole('status')
-            .map((region) => region.textContent)
-            .join('|');
-
     it('announces the results once they land, after a search and after a filter', async () => {
         const user = await open('?q=jacket');
         await settled();
-        await waitFor(() => expect(announced()).toContain(heading().textContent), {
-            timeout: ANNOUNCED_WITHIN_MS,
-        });
+        await toHearMatching(resultsLine(heading().textContent), ANNOUNCED_WITHIN_MS);
         const [brand] = within(facet('Brand')).getAllByRole('checkbox');
         if (!brand) throw new Error('expected a brand');
         await user.click(brand);
         await settled();
-        await waitFor(() => expect(announced()).toContain(heading().textContent), {
-            timeout: ANNOUNCED_WITHIN_MS,
-        });
+        await toHearMatching(resultsLine(heading().textContent), ANNOUNCED_WITHIN_MS);
     });
 
     it('keeps focus in the search box after Enter, and says nothing about suggestions', async () => {
         const user = await open();
         const box = screen.getByRole('combobox', { name: 'Search the store' });
-        await user.type(box, 'jacket{Enter}');
+        await user.type(box, 'jacket');
+        await user.keyboard('{Enter}');
+        const typed = heard().length;
         await settled();
         expect(heading()).toHaveTextContent('results for "jacket"');
         expect(box).toHaveFocus();
         expect(box).toHaveValue('jacket');
-        expect(document.querySelector('.searchbox-status')?.textContent).toBe('');
+        // From Enter on, the only words are the results', none from the search box.
+        await toHearMatching(resultsLine(heading().textContent), ANNOUNCED_WITHIN_MS);
+        expect(heard().slice(typed)).toHaveLength(1);
     });
 });

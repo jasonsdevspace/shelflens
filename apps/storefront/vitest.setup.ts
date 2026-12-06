@@ -1,11 +1,18 @@
 import '@testing-library/jest-dom/vitest';
 
 import { cleanup } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterEach, beforeEach } from 'vitest';
 
 import { shippedRootLines } from './src/dev/shipped-roots.js';
+import { listenForStatus, stopListening } from './src/test/heard.js';
+
+// What each test hears on the design kit's status line, from its start.
+beforeEach(() => {
+    listenForStatus();
+});
 
 afterEach(() => {
+    stopListening();
     cleanup();
 });
 

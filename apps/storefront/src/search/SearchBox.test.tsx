@@ -1,3 +1,4 @@
+import { StatusProvider } from '@jasonsdevspace/design-kit/react';
 import { isRecord } from '@shelflens/api';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -6,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createClient, type GraphQLClient } from '../client/graphql.js';
 import type { SuggestQuery } from '../generated/operations.js';
+import { heard, toHaveHeardOnly, toHear } from '../test/heard.js';
 import { clearRecentSearches, rememberSearch } from './recent.js';
 import { SearchBox, SearchBoxRoom, SUGGESTIONS_FAILED } from './SearchBox.jsx';
 import { DEBOUNCE_MS } from './useSuggestions.js';
@@ -87,7 +89,9 @@ const createNetwork = ({ late = false }: { readonly late?: boolean } = {}) => {
 const renderBox = (client: GraphQLClient) => {
     const onSearch = vi.fn();
     const onPick = vi.fn();
-    render(<SearchBox client={client} onSearch={onSearch} onPick={onPick} />);
+    render(<SearchBox client={client} onSearch={onSearch} onPick={onPick} />, {
+        wrapper: StatusProvider,
+    });
     return { onSearch, onPick, input: screen.getByRole('combobox') };
 };
 
@@ -199,13 +203,19 @@ describe('the popover as a combobox', () => {
         return { ...box, user, network };
     };
 
+    it('says only the count typing ends on, not one for each keystroke on the way', async () => {
+        await openWith('trail');
+        await toHear('4 suggestions');
+        await toHaveHeardOnly(['4 suggestions']);
+    });
+
     it('is a combobox controlling a listbox of options, and passes an accessibility audit', async () => {
         const { input } = await openWith('trail');
         const listbox = screen.getByRole('listbox', { name: 'Suggestions' });
         expect(input).toHaveAttribute('aria-controls', listbox.id);
         expect(input).toHaveAttribute('aria-autocomplete', 'list');
         expect(screen.getAllByRole('option')).toHaveLength(4);
-        expect(screen.getByRole('status')).toHaveTextContent('4 suggestions');
+        await toHear('4 suggestions');
 
         const audit = await axe.run(document.body, {
             // Landmarks are the page's job, and jsdom cannot compute contrast.
@@ -298,7 +308,7 @@ describe('what this browser searched before', () => {
             'trail runner',
             'boots',
         ]);
-        expect(screen.getByRole('status')).toHaveTextContent('2 recent searches');
+        await toHear('2 recent searches');
         expect(input).toHaveAttribute('aria-controls', listbox.id);
         const audit = await axe.run(document.body, {
             rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
@@ -310,7 +320,7 @@ describe('what this browser searched before', () => {
         const { input } = await openEmpty();
         expect(input).toHaveAttribute('aria-expanded', 'false');
         expect(screen.queryByText('Recent searches')).toBeNull();
-        expect(screen.getByRole('status')).toHaveTextContent('');
+        await toHaveHeardOnly([]);
     });
 
     it('filters the recent phrases by what is typed, from the first character', async () => {
@@ -322,7 +332,7 @@ describe('what this browser searched before', () => {
         expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
             'trail runner',
         ]);
-        expect(screen.getByRole('status')).toHaveTextContent('1 recent search');
+        await toHear('1 recent search');
         await user.clear(input);
         await user.type(input, 'x');
         expect(input).toHaveAttribute('aria-expanded', 'false');
@@ -351,7 +361,7 @@ describe('what this browser searched before', () => {
         ]);
         // The heading and its clear button stay with the shopper's phrases wherever they sit.
         expect(screen.getByRole('button', { name: 'Clear recent searches' })).toBeInTheDocument();
-        expect(screen.getByRole('status')).toHaveTextContent('2 recent searches and 2 suggestions');
+        await toHear('2 recent searches and 2 suggestions');
         await user.keyboard('{ArrowDown}{Enter}');
         expect(box.onSearch).toHaveBeenCalledWith('trail runner');
     });
@@ -364,9 +374,7 @@ describe('what this browser searched before', () => {
         await user.type(box.input, 'gi');
         await waitFor(() => expect(network.pending).toHaveLength(1));
         network.pending[0]?.answer({ queries: [], products: [] });
-        await waitFor(() =>
-            expect(screen.getByRole('status')).toHaveTextContent('1 recent search')
-        );
+        await toHear('1 recent search');
         expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
             'gift card',
         ]);
@@ -398,11 +406,7 @@ describe('what this browser searched before', () => {
         );
         await waitFor(() => expect(network.pending).toHaveLength(1));
         network.pending[0]?.answer({ queries: ['trek poles'], products: [] });
-        await waitFor(() =>
-            expect(screen.getByRole('status')).toHaveTextContent(
-                '3 recent searches and 1 suggestion'
-            )
-        );
+        await toHear('3 recent searches and 1 suggestion');
         expect(box.input).not.toHaveAttribute('aria-activedescendant');
         await user.keyboard('{Enter}');
         expect(box.onSearch).toHaveBeenCalledWith('tr');
@@ -427,15 +431,13 @@ describe('what this browser searched before', () => {
         await user.type(box.input, 'bo');
         await waitFor(() => expect(network.pending).toHaveLength(1));
         network.pending[0]?.fail('the network is down');
-        await waitFor(() =>
-            expect(screen.getByRole('status')).toHaveTextContent(SUGGESTIONS_FAILED)
-        );
+        await toHear(SUGGESTIONS_FAILED);
         expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
             'boots',
         ]);
         // The failure was for "bo". "boo" is a new request, not a failed one.
         await user.type(box.input, 'o');
-        expect(screen.getByRole('status')).toHaveTextContent('Searching');
+        await toHear('Searching');
     });
 
     it('asks a failed phrase again when typing comes back to it, and drops the failure once answered', async () => {
@@ -445,9 +447,7 @@ describe('what this browser searched before', () => {
         await user.type(box.input, 'bo');
         await waitFor(() => expect(network.pending).toHaveLength(1));
         network.pending[0]?.fail('the network is down');
-        await waitFor(() =>
-            expect(screen.getByRole('status')).toHaveTextContent(SUGGESTIONS_FAILED)
-        );
+        await toHear(SUGGESTIONS_FAILED);
         // Typed away and back, the same phrase is asked again rather than left failed.
         await user.type(box.input, 'o');
         await user.keyboard('{Backspace}');
@@ -460,7 +460,7 @@ describe('what this browser searched before', () => {
         await waitFor(() =>
             expect(screen.getByRole('option', { name: 'bo runner' })).toBeVisible()
         );
-        expect(screen.getByRole('status')).not.toHaveTextContent(SUGGESTIONS_FAILED);
+        await toHear('4 suggestions');
     });
 
     it('names the list for the store while the store is asked and no recent phrase matches', async () => {
@@ -482,9 +482,7 @@ describe('what this browser searched before', () => {
         await user.tab();
         await user.keyboard('{Enter}');
         expect(input).toHaveFocus();
-        expect(screen.getByRole('status')).toHaveTextContent(
-            'The recent searches could not be cleared.'
-        );
+        await toHear('The recent searches could not be cleared.');
         vi.restoreAllMocks();
     });
 
@@ -500,7 +498,7 @@ describe('what this browser searched before', () => {
             { queries: ['trail  runner', 'trail jacket'], products: [] },
             'trail jacket'
         );
-        expect(screen.getByRole('status')).toHaveTextContent('1 suggestion');
+        await toHear('1 recent search and 1 suggestion');
         expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
             'trail runner',
             'trail jacket',
@@ -517,10 +515,11 @@ describe('what this browser searched before', () => {
         await user.keyboard('{Enter}');
         expect(input).toHaveFocus();
         expect(input).toHaveAttribute('aria-expanded', 'false');
-        expect(screen.getByRole('status')).toHaveTextContent('Recent searches cleared');
+        await toHear('Recent searches cleared');
+        const said = heard();
         expect(localStorage.getItem('shelflens.recent')).toBeNull();
         await user.type(input, 'b');
-        expect(screen.getByRole('status')).toHaveTextContent('');
+        await toHaveHeardOnly(said);
         expect(input).toHaveAttribute('aria-expanded', 'false');
     });
 
@@ -558,6 +557,7 @@ describe('the box inside a shadow root', () => {
         const onSearch = vi.fn();
         render(<SearchBox client={network.client} onSearch={onSearch} onPick={vi.fn()} />, {
             container,
+            wrapper: StatusProvider,
         });
         // A simulated user types at the document, which does not see into the shadow
         // tree, so the keystrokes go to the box as events.
@@ -585,7 +585,8 @@ describe('the room the box keeps', () => {
             return { tag: field.tagName, type: field.getAttribute('type') };
         };
         const box = render(
-            <SearchBox client={createNetwork().client} onSearch={vi.fn()} onPick={vi.fn()} />
+            <SearchBox client={createNetwork().client} onSearch={vi.fn()} onPick={vi.fn()} />,
+            { wrapper: StatusProvider }
         );
         const room = render(<SearchBoxRoom />);
         expect(fieldOf(room.container)).toEqual(fieldOf(box.container));

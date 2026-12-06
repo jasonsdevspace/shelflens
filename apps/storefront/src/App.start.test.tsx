@@ -1,3 +1,4 @@
+import { StatusProvider } from '@jasonsdevspace/design-kit/react';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -26,7 +27,8 @@ describe('a store that starts', () => {
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
                 ready={new Promise<void>((resolve) => (start = resolve))}
-            />
+            />,
+            { wrapper: StatusProvider }
         );
         expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
         act(() => start());
@@ -43,7 +45,8 @@ describe('a store that starts', () => {
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
                 ready={Promise.resolve()}
-            />
+            />,
+            { wrapper: StatusProvider }
         );
         const nav = await screen.findByRole('navigation', { name: 'Categories' });
         const list = within(nav).getByRole('list');
@@ -71,7 +74,8 @@ describe('a store that starts', () => {
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
                 ready={Promise.resolve()}
-            />
+            />,
+            { wrapper: StatusProvider }
         );
         // The categories answer, and still the page waits for the store's own facts.
         await screen
@@ -100,7 +104,8 @@ describe('a store that starts', () => {
                     eventsUrl="http://store.test/events"
                     rulesUrl="http://store.test/rules"
                     ready={Promise.resolve()}
-                />
+                />,
+                { wrapper: StatusProvider }
             );
             // Moved a step at a time, so the store's own answer, which is not on the
             // clock, lands between steps, and the moment the page shows is known.
@@ -142,7 +147,8 @@ describe('a store that starts', () => {
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
                 ready="started"
-            />
+            />,
+            { wrapper: StatusProvider }
         );
         expect(screen.getByRole('combobox', { name: 'Search the store' })).toBeInTheDocument();
         expect(screen.getByRole('contentinfo')).toBeInTheDocument();
@@ -165,7 +171,8 @@ describe('a store that starts', () => {
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
                 ready="started"
-            />
+            />,
+            { wrapper: StatusProvider }
         );
         // The kit holds the line out of sight until the wait outlasts its own, inside the mark.
         const line = await screen.findByText('Loading products.');
@@ -212,9 +219,11 @@ describe('what did not load', () => {
         await openProduct();
         await userEvent.setup().click(await screen.findByRole('button', { name: 'Try again' }));
         // Try again has gone, so focus is on the loading view rather than the body.
-        expect(screen.getByRole('article', { name: 'Loading the product.' })).toHaveFocus();
+        const loading = screen.getByRole('article', { name: 'Loading the product.' });
+        await waitFor(() => expect(loading).toHaveFocus());
         release();
-        expect(await screen.findByRole('heading', { level: 1 })).toHaveFocus();
+        const heading = await screen.findByRole('heading', { level: 1 });
+        await waitFor(() => expect(heading).toHaveFocus());
     });
 
     it('says the products could not be loaded, and loads them on Try again', async () => {
@@ -225,7 +234,8 @@ describe('what did not load', () => {
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
                 ready={Promise.resolve()}
-            />
+            />,
+            { wrapper: StatusProvider }
         );
         await regionSaying(
             'alert',
@@ -245,7 +255,8 @@ describe('what did not load', () => {
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
                 ready={Promise.resolve()}
-            />
+            />,
+            { wrapper: StatusProvider }
         );
         return screen.findByText(/This product could not be loaded\./);
     };
@@ -255,7 +266,7 @@ describe('what did not load', () => {
         const message = await openProduct();
         // Focus moves to the message, which reads it, so it is not announced as well.
         expect(message).not.toHaveAttribute('role', 'alert');
-        expect(message.closest('section')).toHaveFocus();
+        await waitFor(() => expect(message.closest('section')).toHaveFocus());
         await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }));
         expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(featured.name);
         expect(screen.queryByText(/could not be loaded/)).not.toBeInTheDocument();
@@ -281,7 +292,8 @@ describe('a store that does not start', () => {
                 retry={retry}
                 room={<WaitingRoom />}
                 toolsRoom={<SwitchesRoom />}
-            />
+            />,
+            { wrapper: StatusProvider }
         );
         return retry;
     };
@@ -306,7 +318,8 @@ describe('a store that does not start', () => {
             rulesUrl: 'http://store.test/rules',
         };
         const { rerender } = render(
-            <App {...props} ready={new Promise<void>((_resolve, reject) => (fail = reject))} />
+            <App {...props} ready={new Promise<void>((_resolve, reject) => (fail = reject))} />,
+            { wrapper: StatusProvider }
         );
         rerender(<App {...props} ready="started" />);
         await screen.findByRole('combobox', { name: 'Search the store' });
@@ -376,7 +389,8 @@ describe('a store that does not start', () => {
                 tour={false}
                 room={<WaitingRoom />}
                 toolsRoom={<SwitchesRoom />}
-            />
+            />,
+            { wrapper: StatusProvider }
         );
         expect(document.querySelector('.masthead-room')).toBeNull();
         expect(document.querySelector('.dk-strip-room')).toBeNull();

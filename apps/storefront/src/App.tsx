@@ -1,12 +1,5 @@
-import {
-    type ReactNode,
-    type RefObject,
-    useCallback,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-} from 'react';
+import { useFocusAfterDraw } from '@jasonsdevspace/design-kit/react';
+import { type ReactNode, type RefObject, useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { CategoryTree } from './app/categories.js';
 import { CategoryNav } from './app/CategoryNav.jsx';
@@ -61,8 +54,6 @@ export interface AppProps {
     readonly banner?: ReactNode;
     /** Starts the store again after it did not start. A fresh load of the page unless a test passes its own. */
     readonly retry?: (() => void) | undefined;
-    /** New each time the visitor brings this store, so the results heading takes focus as they land. */
-    readonly arrival?: number | undefined;
 }
 
 /**
@@ -93,16 +84,28 @@ const Standby = ({
 const EditedRulesNotice = ({
     rulesUrl,
     onReset,
+    onAnswered,
 }: {
     readonly rulesUrl: string;
     readonly onReset: () => void;
+    /** Each answer takes its buttons away, and the page moves focus on from them. */
+    readonly onAnswered: () => void;
 }) => {
     // Drawn once above the page, so it holds its own discard.
     const discarding = useDiscard(rulesUrl, onReset, 0);
+    const held = {
+        ...discarding,
+        ask: (asking: boolean) => {
+            discarding.ask(asking);
+            if (!asking) onAnswered();
+        },
+        discard: async () => {
+            await discarding.discard();
+            onAnswered();
+        },
+    };
     return (
-        <SetApart actions={<DiscardRules held={discarding} />}>
-            Your edited rules are in effect.
-        </SetApart>
+        <SetApart actions={<DiscardRules held={held} />}>Your edited rules are in effect.</SetApart>
     );
 };
 
@@ -121,15 +124,24 @@ const Notices = ({
     readonly rulesEdited: boolean;
     readonly rulesUrl: string;
     readonly onReset: () => void;
-}) => (
-    <>
-        <Standby readiness={readiness} retry={retry} />
-        {readiness === 'ready' && banner}
-        {readiness === 'ready' && rulesEdited && (
-            <EditedRulesNotice rulesUrl={rulesUrl} onReset={onReset} />
-        )}
-    </>
-);
+}) => {
+    // Asked from here, which stays as the notice goes, and on to the page's heading, as the notice
+    // sits above the page rather than in the results.
+    const focusAfterDraw = useFocusAfterDraw();
+    return (
+        <>
+            <Standby readiness={readiness} retry={retry} />
+            {readiness === 'ready' && banner}
+            {readiness === 'ready' && rulesEdited && (
+                <EditedRulesNotice
+                    rulesUrl={rulesUrl}
+                    onReset={onReset}
+                    onAnswered={() => focusAfterDraw(() => document.querySelector('main h1'))}
+                />
+            )}
+        </>
+    );
+};
 
 /** Who the reviewer is shopping as. A real store would take this from the session. */
 const ViewerSwitch = ({
@@ -226,18 +238,23 @@ const Masthead = ({ client, state, fresh, onSearched, navigate, categories }: Ma
  * and the results leave it there.
  */
 const useClosedProduct = (product: string | undefined) => {
-    const [closedSku, setClosedSku] = useState<string>();
-    const opened = useRef(product);
-    const lastProduct = useRef(product);
-    useEffect(() => {
-        if (lastProduct.current === undefined) opened.current = product;
-        if (lastProduct.current !== undefined && product === undefined) {
-            setClosedSku(opened.current);
-        }
-        lastProduct.current = product;
-    }, [product]);
-    const focused = useCallback(() => setClosedSku(undefined), []);
-    return { closedSku, focused };
+    // Worked out in the render that closes the product, so the results know from their first draw
+    // that focus goes back to a card.
+    const [track, setTrack] = useState<{
+        readonly last: string | undefined;
+        readonly opened: string | undefined;
+        readonly closed: string | undefined;
+    }>({ last: product, opened: product, closed: undefined });
+    if (track.last !== product) {
+        // Opened from the results when there was none before, closed when there is none now.
+        setTrack({
+            last: product,
+            opened: track.last === undefined ? product : track.opened,
+            closed: product === undefined ? track.opened : track.closed,
+        });
+    }
+    const focused = useCallback(() => setTrack((now) => ({ ...now, closed: undefined })), []);
+    return { closedSku: track.closed, focused };
 };
 
 /** Whether the visit began on a product, until it first closes, so its way out is named for the store. */
@@ -263,7 +280,6 @@ export const App = ({
     toolsRoom,
     banner,
     retry,
-    arrival,
 }: AppProps) => {
     const [state, navigate] = useUrlState();
     const { closedSku, focused } = useClosedProduct(state.product);
@@ -397,7 +413,6 @@ export const App = ({
                             onStoreChanged={storeChanged}
                             storeRevision={revision}
                             searched={searched}
-                            arrival={arrival}
                         />
                     )}
                 </main>

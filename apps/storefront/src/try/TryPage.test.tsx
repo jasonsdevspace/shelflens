@@ -9,6 +9,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { alertSaying } from '../test/dom.js';
+import { heard, toHear } from '../test/heard.js';
 import { createMemoryCatalogStore } from '../worker/catalog-db.js';
 import { createWorkerApi } from '../worker/handle.js';
 import { StoreDidNotStart, WorkerUnsupported } from '../worker/register.js';
@@ -87,12 +88,10 @@ const failWhen =
 
 const chooser = () => screen.findByRole('heading', { level: 1, name: 'Search your own products' });
 
-/** A line shown on the page and said in a status region that was empty when it mounted. */
-const heard = async (line: string) => {
+/** A line shown on the page and said on the page's status line. */
+const shownAndSaid = async (line: string) => {
     expect(screen.getByText(line, { selector: 'p.notice' })).toBeInTheDocument();
-    await waitFor(() =>
-        expect(screen.getAllByRole('status').map((status) => status.textContent)).toContain(line)
-    );
+    await waitFor(() => expect(heard()).toContain(line));
 };
 
 const loadSample = async () => {
@@ -250,7 +249,7 @@ describe('the page for a visitor’s own catalog', () => {
             window.dispatchEvent(new Event('focus'));
         });
         await chooser();
-        await heard('Your products were removed from this browser in another tab.');
+        await shownAndSaid('Your products were removed from this browser in another tab.');
         expect(screen.queryByRole('button', { name: 'Back to your products' })).toBeNull();
     });
 
@@ -293,7 +292,9 @@ describe('the page for a visitor’s own catalog', () => {
         // The store is built again over the other tab's products, which takes more than a moment
         // when the machine is busy.
         await screen.findByText(/the 2 products you loaded/);
-        await heard('Another tab loaded 2 products, so these are what you are searching now.');
+        await shownAndSaid(
+            'Another tab loaded 2 products, so these are what you are searching now.'
+        );
     });
 
     it('reads again on a return that came while an older read was out, so a change made meanwhile shows', async () => {
@@ -359,9 +360,24 @@ describe('the page for a visitor’s own catalog', () => {
         await loadSample();
         await userEvent.click(screen.getByRole('button', { name: 'Remove your products' }));
         expect(await chooser()).toBeInTheDocument();
-        await heard('Your products were removed from this browser.');
+        await shownAndSaid('Your products were removed from this browser.');
         // Nothing is loaded, so there is nothing to go back to.
         expect(screen.queryByRole('button', { name: /^Back to your/ })).toBeNull();
+    });
+
+    it('keeps one status line through the swap from the store to the chooser, which says the removal', async () => {
+        page();
+        await loadSample();
+        const lines = () => document.querySelectorAll('[role="log"]');
+        expect(lines()).toHaveLength(1);
+        const line = lines()[0];
+        await userEvent.click(screen.getByRole('button', { name: 'Remove your products' }));
+        await chooser();
+        await waitFor(() =>
+            expect(line?.textContent).toContain('Your products were removed from this browser.')
+        );
+        expect(lines()).toHaveLength(1);
+        expect(lines()[0]).toBe(line);
     });
 
     it('says the rules went too when the visitor agreed to remove them with the products', async () => {
@@ -371,7 +387,7 @@ describe('the page for a visitor’s own catalog', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Remove your products' }));
         await userEvent.click(await screen.findByRole('button', { name: 'Yes, remove them' }));
         await chooser();
-        await heard(
+        await shownAndSaid(
             'Your products and the rules you saved for them were removed from this browser.'
         );
     });
@@ -689,15 +705,14 @@ describe('the page for a visitor’s own catalog', () => {
     it('keeps the chooser’s status in the page while a file is read, so “Reading” is heard', async () => {
         page();
         await chooser();
-        const status = screen.getByRole('status');
-        expect(status).toBeEmptyDOMElement();
+        expect(heard()).toEqual([]);
         const slowFile = new File(['x'], 'slow.csv', { type: 'text/csv' });
         Object.defineProperty(slowFile, 'arrayBuffer', {
             value: () => new Promise(() => undefined),
         });
         await userEvent.upload(screen.getByLabelText('Choose a file'), slowFile);
-        await waitFor(() => expect(status).toHaveTextContent('Reading slow.csv.'));
-        expect(status).toBeInTheDocument();
+        await toHear('Reading slow.csv.');
+        expect(screen.getByText('Reading slow.csv.', { selector: 'p.notice' })).toBeVisible();
     });
 
     it('draws choosing a file and searching it as the same large button', async () => {
@@ -902,7 +917,9 @@ describe('the page for a visitor’s own catalog', () => {
         await rules.replace(SAVED);
         await userEvent.click(screen.getByRole('button', { name: 'Remove your products' }));
         await userEvent.click(await screen.findByRole('button', { name: 'Keep my products' }));
-        expect(screen.getByRole('button', { name: 'Remove your products' })).toHaveFocus();
+        await waitFor(() =>
+            expect(screen.getByRole('button', { name: 'Remove your products' })).toHaveFocus()
+        );
         await userEvent.click(screen.getByRole('button', { name: 'Remove your products' }));
         const yes = await screen.findByRole('button', { name: 'Yes, remove them' });
         failure = failWhen('DELETE', `${BASE}catalog`, () =>
@@ -910,7 +927,9 @@ describe('the page for a visitor’s own catalog', () => {
         );
         await userEvent.click(yes);
         await screen.findByRole('alert');
-        expect(screen.getByRole('button', { name: 'Remove your products' })).toHaveFocus();
+        await waitFor(() =>
+            expect(screen.getByRole('button', { name: 'Remove your products' })).toHaveFocus()
+        );
     });
 
     it('shows the file it read last, whichever finishes first', async () => {
@@ -927,7 +946,7 @@ describe('the page for a visitor’s own catalog', () => {
             value: () => slow.then((text) => new TextEncoder().encode(text).buffer),
         });
         await userEvent.upload(input, slowFile);
-        expect(await screen.findByRole('status')).toHaveTextContent('Reading slow.csv.');
+        await toHear('Reading slow.csv.');
         await userEvent.upload(
             screen.getByLabelText('Choose a file'),
             new File(['name,price\nBoot,$10.00\n'], 'quick.csv', { type: 'text/csv' })

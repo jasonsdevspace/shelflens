@@ -1,3 +1,4 @@
+import { StatusProvider } from '@jasonsdevspace/design-kit/react';
 import { createMemoryEventStore, createMemoryRuleStore } from '@shelflens/api';
 import { generateCatalog } from '@shelflens/catalog';
 import { render, screen, waitFor, within } from '@testing-library/react';
@@ -77,7 +78,8 @@ export const open = async (search = '') => {
             eventsUrl="http://store.test/events"
             rulesUrl="http://store.test/rules"
             ready={Promise.resolve()}
-        />
+        />,
+        { wrapper: StatusProvider }
     );
     await screen.findByRole('heading', { level: 1 });
     return userEvent.setup();

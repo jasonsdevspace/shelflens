@@ -1,6 +1,15 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+/** A few frames, by which the kit has moved any focus it was asked to. */
+const settledFrames = async () => {
+    for (const _frame of [1, 2, 3]) {
+        await new Promise<void>((resolve) => {
+            requestAnimationFrame(() => resolve());
+        });
+    }
+};
+
 import { ProductDocument, RecommendationsDocument } from './generated/operations.js';
 import { nth } from './test/dom.js';
 import { cards, catalog, open, settled } from './test/store.jsx';
@@ -27,11 +36,12 @@ describe('a product over its results', () => {
         const loading = await screen.findByRole('article', { name: 'Loading the product.' });
         expect(screen.queryByRole('status', { name: 'Loading the product.' })).toBeNull();
         expect(screen.getByRole('button', { name: 'Back to results' })).toBeVisible();
-        expect(loading).toHaveFocus();
+        await waitFor(() => expect(loading).toHaveFocus());
         expect(loading).toHaveAttribute('aria-busy', 'true');
         expect(within(loading).getByText('Loading the product.')).toHaveClass('dk-loading');
         release();
-        expect(await screen.findByRole('heading', { level: 1 })).toHaveFocus();
+        const heading = await screen.findByRole('heading', { level: 1 });
+        await waitFor(() => expect(heading).toHaveFocus());
     });
 
     it('stays busy until the rail beside the product is in', async () => {
@@ -89,11 +99,41 @@ describe('a product over its results', () => {
         const sku = first.getAttribute('data-sku');
         const name = first.querySelector('.dk-row-title')?.textContent ?? '';
         await user.click(first);
-        expect(await screen.findByRole('heading', { level: 1, name })).toHaveFocus();
+        const heading = await screen.findByRole('heading', { level: 1, name });
+        await waitFor(() => expect(heading).toHaveFocus());
 
         await user.click(screen.getByRole('button', { name: 'Back to results' }));
         await settled();
         await waitFor(() => expect(document.activeElement).toHaveAttribute('data-sku', sku));
+    });
+
+    it('gives the heading focus for the first page turned after coming back only once that page is in', async () => {
+        // Every request from the press on waits, so a heading focused at the press shows here.
+        const served = globalThis.fetch;
+        let holding = false;
+        let release: () => void = () => undefined;
+        const held = new Promise<void>((resolve) => {
+            release = resolve;
+        });
+        vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+            if (holding) await held;
+            return served(input, init);
+        });
+        const user = await open();
+        const [first] = cards();
+        if (!first) throw new Error('expected a product');
+        const sku = first.getAttribute('data-sku');
+        await user.click(first);
+        await user.click(await screen.findByRole('button', { name: 'Back to results' }));
+        await waitFor(() => expect(document.activeElement).toHaveAttribute('data-sku', sku));
+        holding = true;
+        const next = screen.getByRole('button', { name: 'Next' });
+        await user.click(next);
+        await settledFrames();
+        expect(next).toHaveFocus();
+        release();
+        await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+        expect(cards()[0]?.getAttribute('data-sku')).not.toBe(sku);
     });
 });
 

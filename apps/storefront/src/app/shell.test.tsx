@@ -1,3 +1,4 @@
+import { StatusProvider } from '@jasonsdevspace/design-kit/react';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -36,7 +37,8 @@ describe('the first screen in the page', () => {
                 ready={waiting}
                 room={<WaitingRoom />}
                 toolsRoom={<SwitchesRoom />}
-            />
+            />,
+            { wrapper: StatusProvider }
         );
         expect(container.innerHTML).toBe(asRead(firstScreen('/index.html')));
     });

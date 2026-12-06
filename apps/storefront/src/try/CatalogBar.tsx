@@ -1,10 +1,10 @@
-import { Button } from '@jasonsdevspace/design-kit/react';
-import { useLayoutEffect, useRef } from 'react';
+import { Button, useFocusAfterDraw } from '@jasonsdevspace/design-kit/react';
+import { useEffect, useRef } from 'react';
 
 import { Ask } from '../app/Ask.jsx';
-import { LiveStatus } from '../app/LiveStatus.jsx';
 import { ProblemAlert } from '../app/ProblemAlert.jsx';
 import { SetApart } from '../app/SetApart.jsx';
+import { useSaid } from '../app/useSaid.js';
 import type { Loaded } from '../client/catalog.js';
 import { count } from '../format/count.js';
 import { DEFAULT_LOCALE } from '../format/locale.js';
@@ -39,14 +39,16 @@ export const CatalogBar = ({
     readonly widgetUrl: string;
 }) => {
     const remove = useRef<HTMLButtonElement>(null);
+    useSaid(notice ?? '');
+    const focusAfterDraw = useFocusAfterDraw();
     // After a removal kept or failed, the visitor is put back on the button they
     // pressed, once, so a later render never takes focus from them again.
-    useLayoutEffect(() => {
+    useEffect(() => {
         if (focusRemove === true && confirm !== true) {
-            remove.current?.focus();
+            focusAfterDraw(remove.current);
             onFocused();
         }
-    }, [focusRemove, confirm, onFocused]);
+    }, [focusAfterDraw, focusRemove, confirm, onFocused]);
     return (
         <>
             <SetApart
@@ -80,12 +82,7 @@ export const CatalogBar = ({
                 this browser.
             </SetApart>
             {/* What the last change said, under the bar rather than among its actions. */}
-            {notice !== undefined && (
-                <>
-                    <p className="notice">{notice}</p>
-                    <LiveStatus text={notice} />
-                </>
-            )}
+            {notice !== undefined && <p className="notice">{notice}</p>}
             {/* Made anew for each failure, so the same words a second time are heard again. */}
             <ProblemAlert key={problemAt} problem={problem} />
         </>

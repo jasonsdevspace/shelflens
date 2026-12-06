@@ -1,10 +1,12 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { StatusProvider } from '@jasonsdevspace/design-kit/react';
+import { render as draw, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { nth } from '../test/dom.js';
+import { heard, toHaveHeardOnly, toHear } from '../test/heard.js';
 import { parseCsv } from './csv.js';
 import { guessMapping, type Mapping } from './mapping.js';
 import { MappingEditor, Preview, samplesOf, withField, withSearchOnly } from './MappingEditor.jsx';
@@ -40,11 +42,8 @@ const Harness = () => {
 
 const preview = () => within(screen.getByRole('list', { name: 'Preview' }));
 
-/** What the page's status regions say, once each has had its moment to fill. */
-const said = async (line: string) =>
-    waitFor(() =>
-        expect(screen.getAllByRole('status').map((status) => status.textContent)).toContain(line)
-    );
+/** Drawn under the page's status line, as the page for a visitor's catalog draws the editor. */
+const render = (ui: ReactNode) => draw(ui, { wrapper: StatusProvider });
 
 describe('what each choice says', () => {
     it('shows what a column holds beside its name, and the part it feeds now when that is another', () => {
@@ -90,12 +89,10 @@ describe('what each choice says', () => {
             'Its column, Maker, went to Description.'
         );
         // Said with the preview it changed, as one line, so neither cuts the other off.
-        await said(
-            'Brand no longer has a column, since Maker went to Description. Preview updated. The first product is Trail Boot, $100.'
-        );
-        expect(
-            screen.getAllByRole('status').filter((status) => status.textContent !== '')
-        ).toHaveLength(1);
+        const line =
+            'Brand no longer has a column, since Maker went to Description. Preview updated. The first product is Trail Boot, $100.';
+        await toHear(line);
+        expect(heard()).toEqual([line]);
         // The next choice is a new one, so the note goes.
         await userEvent.selectOptions(screen.getByLabelText('Colors'), 'Notes');
         expect(screen.getByLabelText('Brand')).not.toHaveAccessibleDescription();
@@ -130,22 +127,18 @@ describe('the preview', () => {
     it('says a change to any part the cards show, though the first product keeps its name and price', async () => {
         render(<Harness />);
         await userEvent.selectOptions(screen.getByLabelText('Brand'), 'Notes');
-        await said('Preview updated. The first product is Trail Boot, $100.');
-        const first = screen.getAllByRole('status').find((status) => status.textContent !== '');
-        // The same words for another new preview come from a region made anew, so they are said again.
+        const line = 'Preview updated. The first product is Trail Boot, $100.';
+        await toHear(line);
+        // The same words for another new preview are said again, once, as the changes end up.
         await userEvent.selectOptions(screen.getByLabelText('Brand'), 'Maker');
         await userEvent.selectOptions(screen.getByLabelText('Colors'), 'Notes');
-        await said('Preview updated. The first product is Trail Boot, $100.');
-        expect(screen.getAllByRole('status')).not.toContain(first);
+        await toHaveHeardOnly([line, line]);
     });
 
     it('says nothing when a change leaves the cards as they were', async () => {
         render(<Harness />);
         await userEvent.click(screen.getByRole('checkbox', { name: 'Notes' }));
-        await new Promise((resolve) => setTimeout(resolve, 10));
-        expect(screen.getAllByRole('status').every((status) => status.textContent === '')).toBe(
-            true
-        );
+        await toHaveHeardOnly([]);
     });
 
     it('cuts a long value by character, so an emoji is never split', () => {
@@ -159,12 +152,9 @@ describe('the preview', () => {
 
     it('says nothing of the first guess, and says each preview once the guess is changed', async () => {
         render(<Harness />);
-        await new Promise((resolve) => setTimeout(resolve, 10));
-        expect(screen.getAllByRole('status').every((status) => status.textContent === '')).toBe(
-            true
-        );
+        await toHaveHeardOnly([]);
         await userEvent.selectOptions(screen.getByLabelText('Price'), 'Sale');
-        await said('Preview updated. The first product is Trail Boot, $80.');
+        await toHear('Preview updated. The first product is Trail Boot, $80.');
     });
 });
 

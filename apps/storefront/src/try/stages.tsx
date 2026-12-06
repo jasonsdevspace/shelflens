@@ -1,14 +1,13 @@
-import { Button } from '@jasonsdevspace/design-kit/react';
+import { Button, useArrivalFocus } from '@jasonsdevspace/design-kit/react';
 import { type ChangeEvent, useState } from 'react';
 
 import { Ask } from '../app/Ask.jsx';
-import { useHeadingFocus } from '../app/focus.js';
-import { LiveStatus } from '../app/LiveStatus.jsx';
 import { PageTop } from '../app/PageTop.jsx';
 import { Footer } from '../app/Portfolio.jsx';
 import { Preparing } from '../app/Preparing.jsx';
 import { ProblemAlert } from '../app/ProblemAlert.jsx';
 import { StartFailure } from '../app/StartFailure.jsx';
+import { useSaid } from '../app/useSaid.js';
 import type { Loaded } from '../client/catalog.js';
 import { count } from '../format/count.js';
 import { DEFAULT_LOCALE } from '../format/locale.js';
@@ -56,8 +55,6 @@ export type Stage =
     | {
           readonly kind: 'searching';
           readonly loaded: Loaded;
-          /** New each time the visitor's file is searched, so the results take focus as they land. */
-          readonly arrival?: number;
           readonly problem?: string;
           /** When the problem happened, so a second failure in the same words is heard again. */
           readonly problemAt?: number;
@@ -74,14 +71,8 @@ export type Stage =
  * focus the pressed button had, so a keyboard or screen reader user is told
  * what is happening rather than being left at the top of the page.
  */
-const Building = ({
-    products,
-    announce,
-}: {
-    readonly products: number;
-    readonly announce: boolean;
-}) => {
-    const heading = useHeadingFocus('loading', announce);
+const Building = ({ products }: { readonly products: number }) => {
+    const heading = useArrivalFocus<HTMLHeadingElement>('loading');
     return (
         <section className="try-stage" aria-labelledby="try-building">
             <h1 id="try-building" ref={heading} tabIndex={-1}>
@@ -97,7 +88,6 @@ const Chooser = ({
     problem,
     reading,
     notice,
-    announce,
     back,
     onFile,
     onSample,
@@ -107,14 +97,15 @@ const Chooser = ({
     /** The file being read, while it is. Another can still be chosen meanwhile. */
     readonly reading?: string | undefined;
     readonly notice?: string | undefined;
-    readonly announce: boolean;
     /** Whether products are loaded, when the visitor came here from searching them. */
     readonly back?: boolean | undefined;
     readonly onFile: (file: FileLike) => void;
     readonly onSample: () => void;
     readonly onBack: () => void;
 }) => {
-    const heading = useHeadingFocus(problem ?? 'choose', announce);
+    const heading = useArrivalFocus<HTMLHeadingElement>(problem ?? 'choose');
+    useSaid(notice ?? '');
+    useSaid(reading ? `Reading ${reading}.` : '');
     const [over, setOver] = useState(false);
     const picked = (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -136,15 +127,8 @@ const Chooser = ({
                 clearing this site&rsquo;s data removes it.
             </p>
             <ProblemAlert problem={problem} />
-            <p className="notice" role="status">
-                {reading ? `Reading ${reading}.` : ''}
-            </p>
-            {notice !== undefined && (
-                <>
-                    <p className="notice">{notice}</p>
-                    <LiveStatus text={notice} />
-                </>
-            )}
+            {reading && <p className="notice">{`Reading ${reading}.`}</p>}
+            {notice !== undefined && <p className="notice">{notice}</p>}
             {back === true && (
                 <p>
                     <Button onClick={onBack}>{BACK_LABEL}</Button>
@@ -203,7 +187,6 @@ const RowNotes = ({
 
 /** What the file holds, which column feeds what, and the way on. */
 const Review = ({
-    announce,
     name,
     table,
     mapping,
@@ -219,7 +202,6 @@ const Review = ({
     onReplace,
     onKeepProducts,
 }: {
-    readonly announce: boolean;
     /** Whether products are loaded, when the visitor came here from searching them. */
     readonly back?: boolean | undefined;
     readonly name: string;
@@ -236,8 +218,13 @@ const Review = ({
     readonly onReplace: () => void;
     readonly onKeepProducts: () => void;
 }) => {
-    // While the question is asked, it holds focus rather than the heading.
-    const heading = useHeadingFocus(name, announce && replacing !== true);
+    // While the question is asked, it holds focus rather than the heading, which the kit leaves
+    // where a view put it as it drew.
+    const heading = useArrivalFocus<HTMLHeadingElement>(name);
+    const checking = partial
+        ? `Checking all ${count(table.rows.length, 'row', 'rows', DEFAULT_LOCALE)}.`
+        : '';
+    useSaid(result.ok ? checking : '');
     return (
         <section className="try-stage" aria-labelledby="try-review">
             <h1 id="try-review" ref={heading} tabIndex={-1}>
@@ -261,12 +248,7 @@ const Review = ({
             {result.ok ? (
                 <>
                     <Preview catalog={result.catalog} note={note} />
-                    {/* In the page throughout, so each check of the whole file is heard. */}
-                    <p className="notice" role="status">
-                        {partial
-                            ? `Checking all ${count(table.rows.length, 'row', 'rows', DEFAULT_LOCALE)}.`
-                            : ''}
-                    </p>
+                    {checking && <p className="notice">{checking}</p>}
                     {partial ? null : (
                         <>
                             <RowNotes
@@ -327,7 +309,6 @@ const OtherWays = ({
 /** Everything before a store is built: starting, choosing, reviewing and loading. */
 export const BeforeStore = ({
     stage,
-    announce,
     onFile,
     onSample,
     onSearch,
@@ -338,8 +319,6 @@ export const BeforeStore = ({
     back,
 }: {
     readonly stage: Exclude<Stage, { readonly kind: 'searching' }>;
-    /** Whether the visitor's own action brought this stage, so its heading takes focus. */
-    readonly announce: boolean;
     /** Whether products are loaded, when the visitor came here from searching them. */
     readonly back: boolean;
     readonly onFile: (file: FileLike) => void;
@@ -354,7 +333,7 @@ export const BeforeStore = ({
         <PageTop home="../" />
         <main className="content try">
             {stage.kind === 'starting' && <Preparing />}
-            {stage.kind === 'loading' && <Building products={stage.products} announce={announce} />}
+            {stage.kind === 'loading' && <Building products={stage.products} />}
             {stage.kind === 'failed' && (
                 <>
                     <StartFailure kind={stage.failure} />
@@ -365,7 +344,6 @@ export const BeforeStore = ({
                 "Reading" is heard. */}
             {(stage.kind === 'choose' || stage.kind === 'reading') && (
                 <Chooser
-                    announce={announce}
                     reading={stage.kind === 'reading' ? stage.name : undefined}
                     problem={stage.kind === 'choose' ? stage.problem : undefined}
                     notice={stage.kind === 'choose' ? stage.notice : undefined}
@@ -377,7 +355,6 @@ export const BeforeStore = ({
             )}
             {stage.kind === 'review' && (
                 <Review
-                    announce={announce}
                     name={stage.name}
                     table={stage.table}
                     mapping={stage.mapping}

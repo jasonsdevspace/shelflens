@@ -13,9 +13,12 @@ test('keeps its place: a search is announced, a product takes focus, and back la
     await box.press('Enter');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('results for "jacket"');
     await expect(box).toBeFocused();
-    await expect(page.getByRole('status').filter({ hasText: 'results for "jacket"' })).toHaveCount(
-        1
-    );
+    // Said on the kit's status line, a log whose messages are hidden text.
+    await expect(
+        page
+            .locator('.dk-visually-hidden[role="log"] > *')
+            .filter({ hasText: 'results for "jacket"' })
+    ).toHaveCount(1);
 
     const first = page.getByRole('list', { name: 'Products' }).getByRole('link').first();
     const sku = await first.getAttribute('data-sku');

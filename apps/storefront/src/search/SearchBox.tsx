@@ -11,6 +11,7 @@ import {
 } from 'react';
 
 import { useStoreInfo } from '../app/StoreContext.jsx';
+import { useSaid } from '../app/useSaid.js';
 import type { GraphQLClient } from '../client/graphql.js';
 import { count } from '../format/count.js';
 import { formatPriceRange } from '../format/money.js';
@@ -336,6 +337,9 @@ interface Said {
 }
 
 /** Said when the suggestions fail, with the way on that still works. */
+/** How long a count waits to stop changing, the wait the kit's notes give a count typed into. */
+const COUNT_SETTLE_MS = 700;
+
 export const SUGGESTIONS_FAILED = 'Suggestions could not be loaded. You can still search.';
 
 /**
@@ -367,6 +371,18 @@ const statusOf = ({
     }
     if (suggested > 0) return count(suggested, 'suggestion', 'suggestions', locale);
     return recent > 0 ? recents : '0 suggestions';
+};
+
+/**
+ * Says the box's line. A clear and a failure are said at once. A count changes with each
+ * keystroke, so it settles, and only the count typing ends on is heard. It is not polite, which
+ * would hold it behind the two seconds a failure stays on the line, and a search that lands closes
+ * the list and empties it before it is said.
+ */
+const useSpoken = (status: string, notice: string) => {
+    const firm = notice || (status === SUGGESTIONS_FAILED ? status : '');
+    useSaid(firm);
+    useSaid(firm ? '' : status, { settle: COUNT_SETTLE_MS });
 };
 
 const OptionRow = ({
@@ -585,6 +601,7 @@ export const SearchBox = ({
         recent: recentCount,
         suggested: options.length - recentCount,
     });
+    useSpoken(status, notice);
 
     const renderOption = (option: Option, index: number) => (
         <OptionRow
@@ -638,9 +655,6 @@ export const SearchBox = ({
                 onBlur={closeIfLeft}
                 onKeyDown={onKeyDown}
             />
-            <div className="searchbox-status" role="status" aria-live="polite">
-                {status}
-            </div>
             <div
                 ref={popover}
                 className="searchbox-popover"

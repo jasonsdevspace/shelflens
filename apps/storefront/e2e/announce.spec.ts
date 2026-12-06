@@ -2,16 +2,18 @@ import { expect, type Page, test } from './support.js';
 
 /*
  * What a screen reader hears of the results as a shopper changes them. Each landed answer is said
- * in the results' status region, but a shopper stepping through a facet's options with the arrow
+ * on the design kit's status line, but a shopper stepping through a facet's options with the arrow
  * keys lands an answer at every press, and hearing each one buries the one they stop on. So the
- * region says the answer once the shopper pauses, while the page itself follows every step, and an
+ * line says the answer once the shopper pauses, while the page itself follows every step, and an
  * answer that comes back in the same words is said again.
  */
 
+/** Each message the kit's status line is given is a span added to its log. */
+const LINE = '.dk-visually-hidden[role="log"]';
+
 /**
- * Once the page has said its first answer, every time from then on that the results' status
- * region fills with an answer, which is what a screen reader is given to say. A line is counted
- * each time the region goes from empty to holding words, so the same words said again count again.
+ * Once the page has said its first answer, every message from then on that the status line is
+ * given, which is what a screen reader is given to say. The same words said again count again.
  */
 const listen = async (page: Page) => {
     const heading = page.getByRole('heading', { level: 1 });
@@ -21,28 +23,25 @@ const listen = async (page: Page) => {
     await expect
         .poll(() =>
             page.evaluate(
-                (start) =>
-                    [...document.querySelectorAll('p.dk-visually-hidden[role="status"]')].some(
-                        (region) => region.textContent.startsWith(start)
+                ({ line, start }) =>
+                    [...document.querySelectorAll(`${line} > *`)].some((message) =>
+                        message.textContent.startsWith(start)
                     ),
-                said
+                { line: LINE, start: said }
             )
         )
         .toBe(true);
-    await page.evaluate((start) => {
-        const region = [...document.querySelectorAll('p.dk-visually-hidden[role="status"]')].find(
-            (candidate) => candidate.textContent.startsWith(start)
-        );
-        if (!region) throw new Error('expected the results status region');
+    await page.evaluate((line) => {
+        const log = document.querySelector(line);
+        if (!log) throw new Error('expected the kit status line');
         const heard: string[] = [];
         Reflect.set(window, 'heard', heard);
-        let before = region.textContent.trim();
-        new MutationObserver(() => {
-            const now = region.textContent.trim();
-            if (before === '' && now !== '') heard.push(now);
-            before = now;
-        }).observe(region, { childList: true, characterData: true, subtree: true });
-    }, said);
+        new MutationObserver((records) => {
+            for (const record of records) {
+                for (const node of record.addedNodes) heard.push(node.textContent?.trim() ?? '');
+            }
+        }).observe(log, { childList: true });
+    }, LINE);
 };
 
 const heard = (page: Page) =>
@@ -52,8 +51,7 @@ const heard = (page: Page) =>
     });
 
 /**
- * What the region has said, once it has said something and a while longer than it waits to
- * settle.
+ * What the line has said, once it has said something and a while longer than it waits to settle.
  */
 const quiet = async (page: Page) => {
     await expect.poll(() => heard(page), { timeout: 5000 }).not.toEqual([]);
@@ -71,7 +69,7 @@ test('says the results once a shopper stops stepping through a facet, not at eve
     await listen(page);
     await options.first().focus();
     await page.keyboard.press('Space');
-    // A tenth of a second apart, far inside the time the region waits to settle, so while the
+    // A tenth of a second apart, far inside the time the line waits to settle, so while the
     // answers land as quickly as the presses, no step stays long enough to be said.
     for (let step = 0; step < 3; step += 1) {
         await page.waitForTimeout(100);

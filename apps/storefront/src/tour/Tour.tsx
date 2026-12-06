@@ -1,9 +1,17 @@
 import { Button } from '@jasonsdevspace/design-kit/react';
-import { type KeyboardEvent, type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
+import {
+    type KeyboardEvent,
+    type RefObject,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
 
 import { REPO_URL } from '../app/Portfolio.jsx';
 import { StateLink } from '../app/StateLink.jsx';
 import type { SearchState } from '../app/url.js';
+import { useSaid } from '../app/useSaid.js';
 import type { Navigate } from '../app/useUrlState.js';
 import { listSeparator } from '../format/list.js';
 import { land } from './land.js';
@@ -134,10 +142,20 @@ export const Tour = ({ index, onIndex, navigate, onClose, takeFocus }: TourProps
     }, [index]);
 
     const stop = STOPS[index] ?? STOPS[0];
+    const position = `Stop ${String(index + 1)} of ${String(STOPS.length)}`;
+    // Said on the kit's status line as the visitor moves to another stop, with where it is and
+    // without the test files under it. Not as the tour opens: on a first visit it opens unasked,
+    // and opened from its button it takes focus, which reads the panel already.
+    const [shown, setShown] = useState(index);
+    const [moved, setMoved] = useState(false);
+    if (shown !== index) {
+        setShown(index);
+        setMoved(true);
+    }
+    useSaid(moved && stop ? `${position}. ${stop.title}. ${stop.body}` : '');
     if (!stop) return null;
     const first = index === 0;
     const last = index === STOPS.length - 1;
-    const position = `Stop ${String(index + 1)} of ${String(STOPS.length)}`;
     const tryIt = (to: SearchState) => {
         navigate(to);
         landing.current?.();
@@ -152,10 +170,7 @@ export const Tour = ({ index, onIndex, navigate, onClose, takeFocus }: TourProps
             onKeyDown={closeOnEscape(onClose)}
         >
             <div className="tour-head">
-                {/* Said with the stop below, so it is heard each time the stop changes. */}
-                <p className="tour-count" aria-hidden="true">
-                    {position}
-                </p>
+                <p className="tour-count">{position}</p>
                 <Button ref={closer} className="dk-button-end" text quiet onClick={onClose} />
             </div>
             <div className="tour-progress" aria-hidden="true">
@@ -164,11 +179,8 @@ export const Tour = ({ index, onIndex, navigate, onClose, takeFocus }: TourProps
                     style={{ inlineSize: `${String(((index + 1) / STOPS.length) * 100)}%` }}
                 />
             </div>
-            <div aria-live="polite">
-                <p className="dk-visually-hidden">{position}</p>
-                <h2 className="tour-title">{stop.title}</h2>
-                <p className="tour-body">{stop.body}</p>
-            </div>
+            <h2 className="tour-title">{stop.title}</h2>
+            <p className="tour-body">{stop.body}</p>
             <p className="tour-test">
                 Tested in{' '}
                 {stop.tests.map((test, i) => (

@@ -1,3 +1,4 @@
+import { StatusProvider } from '@jasonsdevspace/design-kit/react';
 import { isRecord } from '@shelflens/api';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -7,6 +8,7 @@ import { App } from './App.jsx';
 import { StoreDocument } from './generated/operations.js';
 import { at } from './test/answer.js';
 import { elementAs } from './test/dom.js';
+import { heard as heardOnLine } from './test/heard.js';
 import { cards, catalog, open, settled, shopAs, shownPrice } from './test/store.jsx';
 
 /* What the viewer switch changes, for a guest and for a member. */
@@ -57,11 +59,11 @@ describe('as a member', () => {
         expect(line()).toBeNull();
         release();
         await settled();
-        const said = () =>
-            screen.getAllByRole('status').filter((status) => /Shopping as/.test(status.textContent))
-                .length;
-        await waitFor(() => expect(said()).toBe(1));
+        // What a screen reader heard of the switch, each time it was said.
+        const said = () => heardOnLine().filter((message) => message.startsWith('Shopping as'));
+        await waitFor(() => expect(said()).toHaveLength(1));
         expect(line()?.textContent).toMatch(/^Shopping as a member: .*member price/);
+        expect(said()).toEqual([line()?.textContent]);
         // A way of looking at the same page keeps the line and says nothing again.
         await user.click(screen.getByRole('button', { name: 'Explain ranking' }));
         expect(line()?.textContent).toMatch(/^Shopping as a member/);
@@ -74,21 +76,25 @@ describe('as a member', () => {
         await user.click(await screen.findByRole('button', { name: 'Back to results' }));
         await settled();
         expect(line()?.textContent).toMatch(/^Shopping as a member/);
-        // Two timers queued after the page has drawn, so the notice's own, set once its
-        // effect has run, has had its turn to speak whichever way the effect was flushed.
-        await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
-        await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
-        expect(said()).toBe(0);
+        // Past the moment the kit puts words on the line, so anything said again would be heard.
+        await act(() => new Promise((resolve) => setTimeout(resolve, 150)));
+        expect(said()).toHaveLength(1);
         // Switching back says the guest line, with the way to see what it hides.
         await shopAs(user, 'guest');
         await settled();
-        await waitFor(() => expect(said()).toBe(1));
+        await waitFor(() => expect(said()).toHaveLength(2));
         expect(line()).toHaveTextContent(
             'Shopping as a guest: prices are list prices, and products for members only are hidden. Choose "Member" under "Shopping as" to see them.'
         );
+        expect(said()[1]).toBe(line()?.textContent);
         await user.type(screen.getByRole('combobox', { name: 'Search the store' }), 'boot{Enter}');
         await settled();
-        expect(screen.queryByText(/Shopping as a/)).toBeNull();
+        // The line leaves the page with the next search, and nothing of it is said again.
+        expect(line()).toBeNull();
+        expect(
+            screen.queryAllByText(/Shopping as a/).every((text) => text.closest('[role="log"]'))
+        ).toBe(true);
+        expect(said()).toHaveLength(2);
     });
 
     it('sees a product a guest is told does not exist', async () => {
@@ -109,7 +115,8 @@ describe('as a member', () => {
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
                 ready={Promise.resolve()}
-            />
+            />,
+            { wrapper: StatusProvider }
         );
         const user = userEvent.setup();
         // Focus moves to the notice, which reads it once, so it is not an alert as well.
@@ -158,7 +165,8 @@ describe('as a member', () => {
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
                 ready={Promise.resolve()}
-            />
+            />,
+            { wrapper: StatusProvider }
         );
         const notice = await screen.findByRole('region', { name: /^There is no product NOPE-1/ });
         expect(notice).not.toHaveAccessibleDescription();

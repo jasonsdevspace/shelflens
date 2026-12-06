@@ -1,8 +1,7 @@
-import { Button } from '@jasonsdevspace/design-kit/react';
+import { Button, useArrivalFocus, useFocusAfterDraw } from '@jasonsdevspace/design-kit/react';
 import { type ReactNode, useId, useRef, useState } from 'react';
 
 import { ancestry, type CategoryTree } from '../app/categories.js';
-import { LiveStatus } from '../app/LiveStatus.jsx';
 import { LoadFailure } from '../app/LoadFailure.jsx';
 import { SetApart } from '../app/SetApart.jsx';
 import { StateLink } from '../app/StateLink.jsx';
@@ -17,6 +16,7 @@ import {
 } from '../app/url.js';
 import { useHeld } from '../app/useHeld.js';
 import { NARROW, useMediaQuery } from '../app/useMediaQuery.js';
+import { useSaid } from '../app/useSaid.js';
 import type { Navigate } from '../app/useUrlState.js';
 import type { CustomerGroup, GraphQLClient } from '../client/graphql.js';
 import { useRecord } from '../events/EventsContext.jsx';
@@ -32,7 +32,7 @@ import { setAsideBySort, type SetAsideRule } from './setAside.js';
 import { headingFor, sortIdOf, Toolbar } from './Toolbar.jsx';
 import { useFitsOnScreen } from './useFitsOnScreen.js';
 import { type Result, useAppliedRules, useRememberedSearch, useResults } from './useResults.js';
-import { useArrivalFocus, useKeptFocus, useReturnFocus } from './useReturnFocus.js';
+import { useKeptFocus, useReturnFocus } from './useReturnFocus.js';
 import { useRulesEditor } from './useRulesEditor.js';
 import { ViewerNotice } from './ViewerNotice.jsx';
 
@@ -71,8 +71,6 @@ export interface ResultsPageProps {
     readonly storeRevision: number;
     /** Counts the searches submitted, so a search run again is remembered again. */
     readonly searched: number;
-    /** New each time the visitor comes to this store, as App's own `arrival` says. */
-    readonly arrival?: number | undefined;
 }
 
 /**
@@ -287,30 +285,30 @@ const SetAside = ({
     readonly said: string | undefined;
     readonly heading: string;
     readonly onSortByRelevance: () => void;
-}) => (
-    <SetApart
-        className={said === undefined ? undefined : 'set-aside'}
-        live="status"
-        actions={
-            said !== undefined && (
-                <Button
-                    text
-                    onClick={() => {
-                        onSortByRelevance();
-                        (
-                            document.getElementById(sortIdOf(heading)) ??
-                            document.getElementById(heading)
-                        )?.focus();
-                    }}
-                >
-                    Sort by relevance
-                </Button>
-            )
-        }
-    >
-        {said}
-    </SetApart>
-);
+}) => {
+    const focusAfterDraw = useFocusAfterDraw();
+    return (
+        <SetApart
+            className={said === undefined ? undefined : 'set-aside'}
+            live="status"
+            actions={
+                said !== undefined && (
+                    <Button
+                        text
+                        onClick={() => {
+                            onSortByRelevance();
+                            focusAfterDraw(sortIdOf(heading), { fallbacks: [heading] });
+                        }}
+                    >
+                        Sort by relevance
+                    </Button>
+                )
+            }
+        >
+            {said}
+        </SetApart>
+    );
+};
 
 /** What the page says over the cards: a preview in progress, and rules a sort set aside. */
 const Notices = ({
@@ -394,6 +392,23 @@ const DIM_AFTER_MS = 100;
 const layoutClass = (dimmed: boolean, empty: boolean) =>
     ['results-layout', dimmed && 'is-loading', empty && 'is-empty'].filter(Boolean).join(' ');
 
+/**
+ * The kit's arrival for the results heading. A new page comes under the button pressed, and Try
+ * again takes its own button away, so each is a turn, and the heading takes focus once the answer
+ * for the turn lands. Results drawn as the visitor comes back from a product keep the heading off
+ * the arrival until the answer for the first turn lands, so the press that closed the product
+ * leaves focus on its card, and the first turn takes focus no sooner than any other.
+ */
+const useTurnArrival = (answered: boolean, cameBack: boolean) => {
+    const [turns, setTurns] = useState(0);
+    const [landed, setLanded] = useState(turns);
+    if (answered && landed !== turns) setLanded(turns);
+    return {
+        arrival: cameBack && landed === 0 ? undefined : landed,
+        turn: () => setTurns((count) => count + 1),
+    };
+};
+
 export const ResultsPage = ({
     client,
     state,
@@ -409,7 +424,6 @@ export const ResultsPage = ({
     onStoreChanged,
     storeRevision,
     searched,
-    arrival,
 }: ResultsPageProps) => {
     const { locale } = useStoreInfo();
     const headingId = `${useId()}-heading`;
@@ -438,24 +452,18 @@ export const ResultsPage = ({
         settled: !loading,
         onDone: onFocused,
     });
-    useArrivalFocus(headingId, arrival, answered);
     useKeptFocus(headingId, answered);
-    // Try again takes its own button away, and a new page comes under the button pressed,
-    // so either way the results heading takes focus once the answer lands.
-    const [landing, setLanding] = useState<number>();
-    useArrivalFocus(headingId, landing, answered);
+    const [cameBack] = useState(focusSku !== undefined);
+    const waiting = useArrivalFocus<HTMLElement>(0);
+    const { arrival, turn } = useTurnArrival(answered, cameBack);
     const toPage = (page: number) => {
         if (page === state.page) return;
-        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-        setLanding(performance.now());
+        turn();
         navigate({ ...state, page });
     };
-    const status = (
-        <LiveStatus
-            text={announcement({ state, categories, locale }, result, loading)}
-            settleMs={ANNOUNCE_SETTLE_MS}
-        />
-    );
+    useSaid(announcement({ state, categories, locale }, result, loading), {
+        settle: ANNOUNCE_SETTLE_MS,
+    });
 
     // An error is the page, except with the panel open: the answer before it stays
     // shown, the error takes the place of the cards, and the panel stays with whatever
@@ -465,21 +473,21 @@ export const ResultsPage = ({
             what="The products"
             reason={error}
             onRetry={() => {
-                setLanding(performance.now());
+                turn();
                 retry();
             }}
         />
     ) : undefined;
     if (!result || (alert && !state.rules)) {
         return (
-            <>
-                {status}
-                {alert ?? (
-                    <div aria-busy="true">
-                        <p className="dk-loading">Loading products.</p>
-                    </div>
-                )}
-            </>
+            alert ?? (
+                // On the kit's arrival, so a press that brings the results puts focus here while
+                // they load, and the heading drawn in its place takes it from here. An element of
+                // its own, so React draws the results as new rather than over the one with focus.
+                <section ref={waiting} aria-busy="true">
+                    <p className="dk-loading">Loading products.</p>
+                </section>
+            )
         );
     }
 
@@ -529,13 +537,13 @@ export const ResultsPage = ({
 
     return (
         <>
-            {status}
             <div className={layout} aria-busy={loading}>
                 {!narrow && side}
                 <section className="results-main" aria-labelledby={headingId} ref={main}>
                     <Crumbs state={state} navigate={navigate} categories={categories} />
                     <Toolbar
                         id={headingId}
+                        arrival={arrival}
                         state={state}
                         navigate={navigate}
                         categories={categories}
