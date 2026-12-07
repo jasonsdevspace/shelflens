@@ -211,12 +211,12 @@ side, and so is the rules panel drawn the same way, a `dk-dialog dk-dialog-side`
 `dk-dialog-actions`. It opens as a modal dialog, so the browser holds focus inside it and makes the
 page behind it inert, and Escape, its Close, that button and a tap on the scrim each close it and
 hand focus back to the button that opened it. The store's own focus trap, Escape handling, backdrop
-and the CSS that drew its frame are gone. What either panel holds stays drawn while it is closed,
-so the store's `keep` for the rules form is gone too. What it holds stays the
-store's, the facet rows at a thumb's height and the count on the button that opens it, since the kit
-has no piece for either. The kit's dialog took both budgets past their limits. The page measured
-113,597 bytes before and 114,585 after, so its budget rose to 113 KB. The page for a visitor's own
-catalog measured 124,088 bytes before and 125,139 after, so its budget rose to 124 KB. Every other
+and the CSS that drew its frame are gone. The facets are drawn only while their drawer is open, as
+before, and the rules form stays drawn while its drawer is closed, so it keeps what was typed. What
+the drawer holds stays the store's, the facet rows at a thumb's height and the count on the button
+that opens it, since the kit has no piece for either. The kit's dialog took both budgets past their limits. The page measured
+113,597 bytes before and 114,616 after, so its budget rose to 113 KB. The page for a visitor's own
+catalog measured 124,088 bytes before and 125,170 after, so its budget rose to 124 KB. Every other
 budget held.
 
 ## Consequences

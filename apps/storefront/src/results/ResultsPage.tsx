@@ -232,7 +232,7 @@ const RulesColumn = ({
 }) =>
     narrow ? (
         // Named apart from the Rules button beside it, which turns the panel off.
-        <Drawer opener="Edit rules" title="Rules" done="Show the results">
+        <Drawer opener="Edit rules" title="Rules" done="Show the results" keep>
             {children}
         </Drawer>
     ) : (

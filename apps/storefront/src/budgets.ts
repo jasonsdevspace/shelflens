@@ -21,7 +21,7 @@
  * with the kit's empty state and loading line already in, and 113,597 after.
  * Raised to 113 KB when the store's own filter drawer gave way to the design
  * kit's side dialog, opened with attachDialog: the bundle test measured the
- * page at 113,597 bytes before and 114,585 after, and the build at 108.7 KB
+ * page at 113,597 bytes before and 114,616 after, and the build at 108.7 KB
  * before and 109.7 KB after.
  */
 export const BUDGET_BYTES = 113 * 1024;
@@ -47,7 +47,7 @@ export const WIDGET_BUDGET_BYTES = 85 * 1024;
  * the empty state and loading line, and 124,088 with the hooks as well.
  * Raised to 124 KB when the store's own filter drawer gave way to the design
  * kit's side dialog, opened with attachDialog: the bundle test measured the
- * page at 124,088 bytes before and 125,139 after, and the build at 119.3 KB
+ * page at 124,088 bytes before and 125,170 after, and the build at 119.3 KB
  * before and 120.2 KB after.
  */
 export const TRY_BUDGET_BYTES = 124 * 1024;

@@ -55,21 +55,52 @@ test('the drawer is modal, and Tab never leaves it for the page behind', async (
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Shoes, \d+ products$/);
     const drawer = await openFilters(page);
     expect(await drawer.evaluate((dialog) => dialog.matches(':modal'))).toBe(true);
-    // Once round everything in the drawer and past its ends both ways, focus is always in it, or
-    // on the browser's own controls past its last, never on the page behind.
-    const stops = await drawer.evaluate(
-        (dialog) => dialog.querySelectorAll('a[href], button, input, select').length
-    );
+    /*
+     * Where focus is: in the drawer, the dialog itself included, since Chrome lets a panel that
+     * scrolls take focus, or on the browser's own controls, where the page has no focus at all.
+     * Focus left on the page's body while the page has focus is lost, and anything else is the
+     * page behind.
+     */
     const where = () =>
         page.evaluate(() => {
             const active = document.activeElement;
-            if (!active || active === document.body) return 'browser';
+            if (!document.hasFocus()) return 'browser';
+            if (!active || active === document.body) return 'body';
             return active.closest('dialog[open]') ? 'drawer' : 'page';
         });
+    const close = drawer.getByRole('button', { name: 'Close' });
+    const show = drawer.getByRole('button', { name: /Show \d+ results/ });
+
+    // From the title, Tab goes on to the first control in the drawer.
+    await page.keyboard.press('Tab');
+    await expect(close).toBeFocused();
+
+    // Past the last control, Tab wraps to the first or leaves for the browser's own controls,
+    // and the Tab after that comes back into the drawer. Shift+Tab past the first does the same
+    // the other way.
+    for (const [from, key] of [
+        [show, 'Tab'],
+        [close, 'Shift+Tab'],
+    ] as const) {
+        await from.focus();
+        const seen: string[] = [];
+        for (let step = 0; step < 3; step += 1) {
+            await page.keyboard.press(key);
+            seen.push(await where());
+        }
+        expect(seen, key).not.toContain('body');
+        expect(seen, key).not.toContain('page');
+        expect(seen.at(-1), key).toBe('drawer');
+    }
+
+    // Once round everything in the drawer both ways, focus is never lost or on the page behind.
+    const stops = await drawer.evaluate(
+        (dialog) => dialog.querySelectorAll('a[href], button, input, select').length
+    );
     for (const key of ['Tab', 'Shift+Tab']) {
         for (let step = 0; step < stops + 2; step += 1) {
             await page.keyboard.press(key);
-            expect(await where(), `${key} ${String(step + 1)}`).not.toBe('page');
+            expect(['drawer', 'browser'], `${key} ${String(step + 1)}`).toContain(await where());
         }
     }
     await expect(drawer).toBeVisible();
