@@ -65,7 +65,10 @@ its own pull request, and each screenshot it moved was taken again for a reason 
   and the mapping of a visitor's columns are what the store exists to show, and no other demo draws
   them.
 - **A few pieces the kit does not have.** The large button that ends a step, the button that
-  reads as text, the tour's quiet Close and the muted line the store calls a notice.
+  reads as text, the tour's quiet Close and the muted line the store calls a notice. The large
+  button and the text button became the kit's with its 0.4.0 pieces, and the tour's Close became
+  its quiet text button with design kit 0.9.8, as those amendments say. Of these only the notice
+  is still the store's.
 - **The prose on the widget's demo pages,** in a sheet beside those pages, since the explainer no
   longer shares it.
 
@@ -217,8 +220,75 @@ KB. Every other budget held.
   motion, so the line waits its moment for every visitor.
 - A new version of the kit is a pull request of its own, held to the same checks, so a change in
   the kit never reaches the store unseen.
-- Each workaround lasted until the kit took its gap. The last, the holder that took a waiting
-  callout out of the flow, went with design kit 0.4.0, and the store keeps none.
+- Each workaround for a gap the kit took went with it. The last, the holder that took a waiting
+  callout out of the flow, went with design kit 0.4.0. The store still keeps some where the kit
+  falls short, and each is tracked by a kit issue of its own under
+  [design-kit#1111](https://github.com/jasonsdevspace/design-kit/issues/1111) until the kit takes
+  it. The option button, a choice in a list with a count or a summary beside it, is the store's own
+  piece, as the amendment for the kit's 0.4.0 pieces says, and
+  [design-kit#1141](https://github.com/jasonsdevspace/design-kit/issues/1141) asks the kit for one
+  the store could choose.
+    - **The tab row's edges.** `.category-list` pulls the row out by a tab's padding, so the words
+      rather than the padding meet the row's edges and the last one ends at the column's, and
+      `.category-nav` sets the row at the masthead's right on a wide screen. On a narrow screen,
+      where the categories take a row of their own, `.category-list` starts at the column's edge
+      and pads each tab by a smaller step, so the root categories keep to one row. `.category-nav`
+      reaches down through the masthead's padding, so `dk-tabs-on-rule` stands on its rule.
+      [design-kit#1112](https://github.com/jasonsdevspace/design-kit/issues/1112) asks the kit for
+      a row that meets the edges, a compact row and a reach past a padded holder.
+    - **The chips.** `FilterChips` draws each filter that is on as a chip that removes itself, in
+      the store's `.chip` rules.
+      [design-kit#1113](https://github.com/jasonsdevspace/design-kit/issues/1113) asks the kit for
+      a chip a visitor can remove.
+    - **The file field and the drop zone.** The step that takes a file, in `try/stages.tsx`, puts
+      the kit's large accent button on a label with a file input laid over it unseen, and
+      `.try-pick` in `try.css` gives it the pointer and the focus ring. `.try-drop` draws the area a
+      file is dropped on.
+      [design-kit#1114](https://github.com/jasonsdevspace/design-kit/issues/1114) asks the kit for
+      both.
+    - **The small text button.** `.facets .dk-button-text` and `.rules .dk-button-text` set a text
+      button under a list at the list's small size and the column's start, where the kit's text
+      button takes the body's size and a grid stretches it.
+      [design-kit#1115](https://github.com/jasonsdevspace/design-kit/issues/1115) asks the kit for
+      a small one.
+    - **The masthead's room.** `.masthead-room`, drawn by `WaitingRoom.tsx`, holds a copy of the
+      search box and the categories unseen while the store loads, so nothing below the masthead
+      moves when they arrive. The kit keeps such room only in its strip, as `dk-strip-room-copy`.
+      [design-kit#1116](https://github.com/jasonsdevspace/design-kit/issues/1116) asks the kit for
+      room outside it.
+    - **The current page's pointer.** The page numbers' button for the open page keeps the arrow
+      with `cursor: default`, since both the kit's button and the store's base rule for a button
+      that is not off show the pointer, and the kit's `current` leaves it there, though the button
+      leads nowhere. [design-kit#1110](https://github.com/jasonsdevspace/design-kit/issues/1110)
+      asks the kit to show the arrow on a current button. The store's rule can go once that lands
+      and the base rule passes over a current button too.
+    - **The notice.** `.notice` draws a line in the muted color at the body's size, such as the line
+      a page shows while the store starts, where the kit's muted note is small.
+      [design-kit#1117](https://github.com/jasonsdevspace/design-kit/issues/1117) asks the kit for
+      a muted line at the body's size.
+    - **Focus after a late answer.** `useKeptFocus` moves focus to the drawer's title or the results
+      heading when an answer takes away the focused control, since the kit moves focus only for a
+      change a handler names or a view a press brings.
+      [design-kit#1137](https://github.com/jasonsdevspace/design-kit/issues/1137) asks the kit to
+      move it for a change no handler named.
+    - **A line said from the page's state.** `useSaid` says a line worked out from the page's state
+      each time it changes, through the kit's `useStatus`.
+      [design-kit#1138](https://github.com/jasonsdevspace/design-kit/issues/1138) asks the kit for
+      a hook that does it.
+    - **A status before any script.** `Preparing` and the widget page's waiting line,
+      `WIDGET_WAITING`, keep a status of their own, since each is drawn with the page's first HTML
+      before the kit's status line exists.
+      [design-kit#1139](https://github.com/jasonsdevspace/design-kit/issues/1139) asks the kit for
+      a line drawn with the first HTML.
+    - **The widget's copies.** In its shadow root, where the kit's sheets match nothing, the search
+      box keeps a copy of the kit's hidden text rule, held to the kit's by `hidden-text.test.ts`.
+      The frame sets every token the widget reads in `frame-tokens.css`, and the popover draws its
+      own headings, Clear button and field.
+      [design-kit#1140](https://github.com/jasonsdevspace/design-kit/issues/1140) asks the kit for
+      sheets and tokens that work in a shadow root.
+- The filter drawer is the store's own until
+  [#327](https://github.com/jasonsdevspace/shelflens/issues/327) draws it as the kit's side dialog,
+  which now does its job, so it is not listed with the gaps above.
 - The bundle budgets held through the kit's adoption, and every page stayed under its own. The
   page's budget rose to 105 KB with design kit 0.9.7, and to 106 KB, with the budget of the page
   for a visitor's own catalog rising to 116 KB, with design kit 0.9.10. They rose to 111 KB and
