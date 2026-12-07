@@ -47,7 +47,9 @@ describe('on a phone', () => {
         expect(screen.getByRole('button', { name: /Filters/ })).not.toHaveFocus();
     });
 
-    it('keeps the facets in a drawer that is modal while open', async () => {
+    // The drawer's held focus, Escape, its scrim and the inert page behind it are the browser's,
+    // so the phone's browser tests hold them.
+    it('keeps the facets in a drawer that clears them and shows the results', async () => {
         narrow();
         const user = await open();
         expect(screen.queryByRole('group', { name: 'Brand' })).not.toBeInTheDocument();
@@ -56,8 +58,7 @@ describe('on a phone', () => {
 
         await user.click(opener);
         const drawer = screen.getByRole('dialog', { name: 'Filters' });
-        expect(drawer).toHaveAttribute('aria-modal', 'true');
-        expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
+        expect(within(drawer).getByRole('heading', { name: 'Filters' })).toHaveFocus();
 
         const [first] = within(drawer).getAllByRole('checkbox');
         if (!first) throw new Error('expected a facet');
@@ -68,34 +69,19 @@ describe('on a phone', () => {
         expect(
             within(drawer).getByRole('button', { name: 'Clear all filters' })
         ).toBeInTheDocument();
-        expect(
-            within(drawer).getByRole('button', { name: /Show \d+ results/ })
-        ).toBeInTheDocument();
 
         const audit = await axe.run(document.body, {
             rules: { 'color-contrast': { enabled: false } },
         });
         expect(audit.violations).toEqual([]);
 
-        await user.keyboard('{Escape}');
+        await user.click(within(drawer).getByRole('button', { name: /Show \d+ results/ }));
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: /Filters/ })).toHaveFocus();
         // The badge's number is said as how many filters are on.
         expect(screen.getByRole('button', { name: 'Filters, 1 on' })).toHaveTextContent('1');
     });
 
-    it('cycles focus inside the drawer with Tab', async () => {
-        narrow();
-        const user = await open();
-        await user.click(screen.getByRole('button', { name: 'Filters' }));
-        const drawer = screen.getByRole('dialog', { name: 'Filters' });
-        const done = within(drawer).getByRole('button', { name: /Show \d+ results/ });
-        done.focus();
-        await user.tab();
-        expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
-        await user.tab({ shift: true });
-        expect(done).toHaveFocus();
-    });
     it('keeps a half written rule while the drawer is closed to see the results', async () => {
         narrow();
         const user = await open('?q=jacket&explain=1&rules=1');

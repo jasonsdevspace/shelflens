@@ -19,8 +19,12 @@
  * way to the design kit's StatusProvider and useStatus, its focus hooks and
  * its arrival: the bundle test measured the page at 107,464 bytes before,
  * with the kit's empty state and loading line already in, and 113,597 after.
+ * Raised to 113 KB when the store's own filter drawer gave way to the design
+ * kit's side dialog, opened with attachDialog: the bundle test measured the
+ * page at 113,597 bytes before and 114,585 after, and the build at 108.7 KB
+ * before and 109.7 KB after.
  */
-export const BUDGET_BYTES = 111 * 1024;
+export const BUDGET_BYTES = 113 * 1024;
 
 /**
  * The widget's budget. It carries the box, the client and a React of its
@@ -41,8 +45,12 @@ export const WIDGET_BUDGET_BYTES = 85 * 1024;
  * its arrival, landing after the kit's empty state and loading line: the
  * bundle test measured the page at 117,967 bytes before both, 118,034 with
  * the empty state and loading line, and 124,088 with the hooks as well.
+ * Raised to 124 KB when the store's own filter drawer gave way to the design
+ * kit's side dialog, opened with attachDialog: the bundle test measured the
+ * page at 124,088 bytes before and 125,139 after, and the build at 119.3 KB
+ * before and 120.2 KB after.
  */
-export const TRY_BUDGET_BYTES = 122 * 1024;
+export const TRY_BUDGET_BYTES = 124 * 1024;
 
 /**
  * The service worker, which a visit downloads once and keeps. It carries
