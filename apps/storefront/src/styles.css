@@ -685,66 +685,11 @@ select:not(:disabled),
     color: var(--dk-accent);
 }
 
-.drawer-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    background: var(--dk-scrim);
-}
-
-.drawer-panel {
-    position: fixed;
-    z-index: 21;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: min(22rem, 90vw);
-    display: flex;
-    flex-direction: column;
-    background: var(--dk-bg);
-    /* An edge as well as the shadow, which cannot show against a dark backdrop. */
-    border-right: 1px solid var(--dk-line);
-    box-shadow: var(--dk-shadow-raised);
-}
-
-.drawer-panel[hidden] {
-    display: none;
-}
-
-.drawer-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--dk-space-4);
-    border-bottom: 1px solid var(--dk-line);
-}
-
-.drawer-title {
-    margin: 0;
-    font-size: var(--dk-text-lead);
-}
-
-/* The first stop in the drawer, as big as a thumb, as its rows are, where the kit's text button is only as wide as its word. */
-.drawer-close {
-    min-height: var(--dk-target);
-    padding-inline: var(--dk-space-2);
-}
-
-.drawer-body {
-    flex: 1;
-    overflow-y: auto;
-    padding: var(--dk-space-4);
-}
-
 /* Rows a thumb can hit. */
 .drawer-body .facet-option,
 .drawer-body .option-button,
 .drawer-body .facet-current {
     min-height: var(--dk-target);
-}
-
-.drawer-done {
-    margin: var(--dk-space-4);
 }
 
 /*

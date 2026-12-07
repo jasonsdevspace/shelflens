@@ -205,6 +205,20 @@ rose to 111 KB. The page for a visitor's own catalog measured 117,967 bytes befo
 with the empty state and loading line, and 124,088 with the hooks as well, so its budget rose to 122
 KB. Every other budget held.
 
+**Amended with the kit's side dialog.** The filter drawer on a phone is the kit's panel from the
+side, and so is the rules panel drawn the same way, a `dk-dialog dk-dialog-side` opened with
+`attachDialog`, with the kit's `dk-close` in its corner and its button at the bottom in a
+`dk-dialog-actions`. It opens as a modal dialog, so the browser holds focus inside it and makes the
+page behind it inert, and Escape, its Close, that button and a tap on the scrim each close it and
+hand focus back to the button that opened it. The store's own focus trap, Escape handling, backdrop
+and the CSS that drew its frame are gone. The facets are drawn only while their drawer is open, as
+before, and the rules form stays drawn while its drawer is closed, so it keeps what was typed. What
+the drawer holds stays the store's, the facet rows at a thumb's height and the count on the button
+that opens it, since the kit has no piece for either. The kit's dialog took both budgets past their limits. The page measured
+113,597 bytes before and 114,616 after, so its budget rose to 113 KB. The page for a visitor's own
+catalog measured 124,088 bytes before and 125,170 after, so its budget rose to 124 KB. Every other
+budget held.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the
@@ -286,13 +300,14 @@ KB. Every other budget held.
       own headings, Clear button and field.
       [design-kit#1140](https://github.com/jasonsdevspace/design-kit/issues/1140) asks the kit for
       sheets and tokens that work in a shadow root.
-- The filter drawer is the store's own until
-  [#327](https://github.com/jasonsdevspace/shelflens/issues/327) draws it as the kit's side dialog,
-  which now does its job, so it is not listed with the gaps above.
+- The filter drawer is the kit's side dialog, so the store keeps no drawer frame, focus trap or
+  Escape handling of its own, and nothing of it is listed with the gaps above. The facet rows
+  inside it and the count on its button stay the store's.
 - The bundle budgets held through the kit's adoption, and every page stayed under its own. The
   page's budget rose to 105 KB with design kit 0.9.7, and to 106 KB, with the budget of the page
   for a visitor's own catalog rising to 116 KB, with design kit 0.9.10. They rose to 111 KB and
-  122 KB when the store took the kit's status and focus hooks.
+  122 KB when the store took the kit's status and focus hooks, and to 113 KB and 124 KB when it
+  took the kit's side dialog for its drawer.
 - The page build takes the kit's browser floor from `browserFloor()`, which is Chrome and Edge 125,
   Firefox 126 and Safari 17.5, for its script and its sheets alike. Each `light-dark()` reaches the browser as written and picks
   by the scheme of the element that draws it. Vite's default target rewrote each one into switches

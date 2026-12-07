@@ -27,3 +27,30 @@ if (typeof Element !== 'undefined' && !('scrollIntoView' in Element.prototype)) 
         writable: true,
     });
 }
+
+// The test document has no modal dialog, so a dialog opens and closes by its open attribute, with
+// the close event a browser sends, and a press in its dialog form closes it, as in a browser.
+// Held focus, Escape, the inert page behind it and a tap on the scrim need a real browser's modal
+// dialog and layout, so the browser tests hold those.
+if (typeof HTMLDialogElement !== 'undefined' && !('showModal' in HTMLDialogElement.prototype)) {
+    Object.assign(HTMLDialogElement.prototype, {
+        showModal(this: HTMLDialogElement) {
+            this.open = true;
+        },
+        close(this: HTMLDialogElement, returnValue?: string) {
+            if (!this.open) return;
+            this.open = false;
+            if (returnValue !== undefined) this.returnValue = returnValue;
+            this.dispatchEvent(new Event('close'));
+        },
+    });
+    document.addEventListener('submit', (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || form.getAttribute('method') !== 'dialog') return;
+        event.preventDefault();
+        const { submitter } = event;
+        form.closest('dialog')?.close(
+            submitter instanceof HTMLButtonElement ? submitter.value : undefined
+        );
+    });
+}

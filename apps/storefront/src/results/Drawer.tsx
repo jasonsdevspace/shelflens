@@ -1,14 +1,16 @@
+import { attachDialog, type OpenDialog } from '@jasonsdevspace/design-kit/controls';
 import { Button } from '@jasonsdevspace/design-kit/react';
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 /**
- * A panel over the results, for a phone.
+ * A panel over the results, for a phone: the design kit's panel from the side.
  *
- * A button opens it. While it is open it is modal: focus starts on the
- * close button, Tab cycles inside it, Escape and the backdrop close it, and
- * focus returns to the button that opened it. The facets and the rules
- * panel both take this shape, with their own words on the buttons.
+ * A button opens it as a modal dialog, so the browser holds focus inside it and makes the page
+ * behind it inert, and Escape, its Close, its button at the bottom and a tap on the scrim each close
+ * it and hand focus back to the button. The facets and the rules panel both take this shape, with
+ * their own words on the buttons. What it holds is drawn only while it is open, unless it is kept,
+ * as a form being typed must be so it keeps what was typed.
  */
 
 export interface DrawerProps {
@@ -22,111 +24,52 @@ export interface DrawerProps {
     readonly children: ReactNode;
 }
 
-const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-
 export const Drawer = ({ opener, title, done, keep = false, children }: DrawerProps) => {
     const id = useId();
-    const [open, setOpen] = useState(false);
-    const openButton = useRef<HTMLButtonElement>(null);
-    const closer = useRef<HTMLButtonElement>(null);
-    // Focus goes back to the opener after a close, and only then. On mount the drawer
-    // is closed and nothing was opened, so the results keep whatever focus they had.
-    const wasOpen = useRef(false);
-
-    useEffect(() => {
-        if (open) {
-            wasOpen.current = true;
-            closer.current?.focus();
-        } else if (wasOpen.current) {
-            wasOpen.current = false;
-            openButton.current?.focus({ preventScroll: true });
-        }
-    }, [open]);
-
-    // On the document while open, so Escape and Tab still work when a choice in the
-    // drawer took away the control that had focus.
-    const panel = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-        if (!open) return undefined;
-        const trap = (event: globalThis.KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                event.preventDefault();
-                setOpen(false);
-                return;
-            }
-            if (event.key !== 'Tab' || !panel.current) return;
-            const focusable = panel.current.querySelectorAll<HTMLElement>(FOCUSABLE);
-            const first = focusable[0];
-            const last = focusable[focusable.length - 1];
-            if (!first || !last) return;
-            const inside = panel.current.contains(document.activeElement);
-            if (!inside || (event.shiftKey && document.activeElement === first)) {
-                event.preventDefault();
-                (event.shiftKey ? last : first).focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault();
-                first.focus();
-            }
-        };
-        document.addEventListener('keydown', trap);
-        return () => document.removeEventListener('keydown', trap);
-    }, [open]);
+    const open = useRef<OpenDialog>(undefined);
+    const [shown, setShown] = useState(false);
+    const attach = useCallback((dialog: HTMLDialogElement) => {
+        const held = new AbortController();
+        open.current = attachDialog(dialog, { signal: held.signal });
+        dialog.addEventListener('close', () => setShown(false), { signal: held.signal });
+        return () => held.abort();
+    }, []);
 
     return (
         <div className="drawer">
             <Button
-                ref={openButton}
                 aria-haspopup="dialog"
-                aria-expanded={open}
-                onClick={() => setOpen(true)}
+                onClick={(event) => {
+                    setShown(true);
+                    open.current?.(event);
+                }}
             >
                 {opener}
             </Button>
-            {/* On the page's body, so nothing the results do, such as dimming while they
-                load, reaches the drawer or lays it under another layer. */}
+            {/* On the page's body, so nothing the results do, such as dimming or turning busy
+                while they load, reaches the drawer. */}
             {createPortal(
-                <>
-                    {open && (
-                        <div
-                            className="drawer-backdrop"
-                            onClick={() => setOpen(false)}
-                            aria-hidden="true"
-                        />
-                    )}
-                    {(open || keep) && (
-                        <div
-                            className="drawer-panel"
-                            role="dialog"
-                            aria-modal="true"
-                            aria-labelledby={`${id}-title`}
-                            hidden={!open}
-                            ref={panel}
-                        >
-                            <div className="drawer-head">
-                                <h2 id={`${id}-title`} className="drawer-title" tabIndex={-1}>
-                                    {title}
-                                </h2>
-                                <Button
-                                    ref={closer}
-                                    text
-                                    className="drawer-close"
-                                    onClick={() => setOpen(false)}
-                                >
-                                    Close
-                                </Button>
-                            </div>
-                            <div className="drawer-body">{children}</div>
-                            <Button
-                                accent
-                                large
-                                className="drawer-done"
-                                onClick={() => setOpen(false)}
-                            >
-                                {done}
-                            </Button>
-                        </div>
-                    )}
-                </>,
+                <dialog
+                    ref={attach}
+                    className="dk-dialog dk-dialog-side"
+                    aria-labelledby={`${id}-title`}
+                >
+                    <h2 id={`${id}-title`} className="dk-dialog-title" tabIndex={-1}>
+                        {title}
+                    </h2>
+                    <form className="dk-close" method="dialog">
+                        <Button type="submit" text quiet value="close">
+                            <span aria-hidden="true">×</span>
+                            <span className="dk-visually-hidden">Close</span>
+                        </Button>
+                    </form>
+                    <div className="drawer-body">{(shown || keep) && children}</div>
+                    <form className="dk-dialog-actions" method="dialog">
+                        <Button type="submit" accent>
+                            {done}
+                        </Button>
+                    </form>
+                </dialog>,
                 document.body
             )}
         </div>

@@ -46,7 +46,7 @@ export const useReturnFocus = ({
 };
 
 /** Where the results and their drawer are drawn. */
-const RESULTS = '.results-layout, .drawer-panel';
+const RESULTS = '.results-layout, .dk-dialog-side';
 
 /**
  * Puts focus back on the page when the control that had it went away, such as a category's link
@@ -78,7 +78,7 @@ export const useKeptFocus = (headingId: string, answered: boolean): void => {
     useEffect(() => {
         if (!answered || last.current?.isConnected !== false) return;
         last.current = null;
-        moveFocus(() => document.querySelector('.drawer-panel:not([hidden]) .drawer-title'), {
+        moveFocus(() => document.querySelector('.dk-dialog-side[open] .dk-dialog-title'), {
             fallbacks: [headingId],
             from: null,
         });

@@ -126,8 +126,9 @@ the page.
   the heading, each removing itself, and the rating bands show the stars a card does. The tests run
   the whole page over the worker's handler, so the counts, the sort fallbacks and the pages are the
   real ones.
-- **A phone gets the same page, laid out for it.** The facets become a drawer that is modal
-  while open: focus starts on its close button, Tab cycles inside it, Escape and the backdrop
+- **A phone gets the same page, laid out for it.** The facets become a drawer, the design kit's
+  panel from the side, which is modal while open. Focus starts on its title and Tab stays inside
+  it. Escape, its Close, the button at its foot that shows the results and a tap on the scrim each
   close it, and focus returns to the button that opened it. The popover takes the width of the
   screen and no more height than the on-screen keyboard leaves.
 - **The popover is a combobox.** `src/search` holds the search box, the suggestions hook with its
@@ -164,8 +165,8 @@ the page.
 - **A real browser in CI.** `npm run e2e` builds the production page, serves it, and runs
   Playwright against it on a desktop and a phone profile with the service worker answering, with
   an axe audit of each page it reaches. Nothing is mocked.
-- **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 111 KB, the
-  page for a visitor's own catalog under 122 KB, the widget under 85 KB, the service worker under
+- **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 113 KB, the
+  page for a visitor's own catalog under 124 KB, the widget under 85 KB, the service worker under
   85 KB and the catalog under 400 KB. A test bundles each entry and generates the catalog, and
   `npm run budget` measures what the build ships. Both fail past a budget, on anything from GraphQL
   in a page or the widget, and on a test fixture in a script, and `npm run budget` also refuses a

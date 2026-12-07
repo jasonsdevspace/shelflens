@@ -153,7 +153,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
             // The tap leaves the pointer over a row, so it is moved off before the picture.
             await page.mouse.move(0, 0);
             await settle(page, page.getByRole('dialog', { name: 'Filters' }));
-            await expect(page.locator('.drawer-panel')).toHaveScreenshot(
+            await expect(page.getByRole('dialog', { name: 'Filters' })).toHaveScreenshot(
                 `drawer-${colorScheme}.png`
             );
         });

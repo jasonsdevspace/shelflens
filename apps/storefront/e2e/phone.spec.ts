@@ -22,7 +22,8 @@ test('the facets open in a drawer, narrow the results, and close back to them', 
     await open.click();
     const drawer = page.getByRole('dialog', { name: 'Filters' });
     await expect(drawer).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Close' })).toBeFocused();
+    // The kit's panel opens on its title, so a screen reader says its name first.
+    await expect(drawer.getByRole('heading', { name: 'Filters' })).toBeFocused();
     // Outside the results, so their dimming while the next answer loads never reaches it.
     expect(await drawer.evaluate((panel) => panel.closest('.results-main'))).toBeNull();
 
@@ -37,6 +38,110 @@ test('the facets open in a drawer, narrow the results, and close back to them', 
     await expect(page.getByRole('button', { name: /Filters/ })).toBeFocused();
     await expect(page.getByRole('button', { name: /Filters/ })).toContainText('1');
 });
+
+/** Opens the filters drawer and waits for it to finish sliding in, as a tap on its scrim asks. */
+const openFilters = async (page: Page) => {
+    await page.getByRole('button', { name: /Filters/ }).click();
+    const drawer = page.getByRole('dialog', { name: 'Filters' });
+    await expect(drawer.getByRole('heading', { name: 'Filters' })).toBeFocused();
+    await drawer.evaluate((dialog) =>
+        Promise.all(dialog.getAnimations().map((animation) => animation.finished))
+    );
+    return drawer;
+};
+
+test('the drawer is modal, and Tab never leaves it for the page behind', async ({ page }) => {
+    await page.goto('/?category=shoes');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Shoes, \d+ products$/);
+    const drawer = await openFilters(page);
+    expect(await drawer.evaluate((dialog) => dialog.matches(':modal'))).toBe(true);
+    /*
+     * Where focus is: in the drawer, the dialog itself included, since Chrome lets a panel that
+     * scrolls take focus, or on the browser's own controls, where the page has no focus at all.
+     * Focus left on the page's body while the page has focus is lost, and anything else is the
+     * page behind.
+     */
+    const where = () =>
+        page.evaluate(() => {
+            const active = document.activeElement;
+            if (!document.hasFocus()) return 'browser';
+            if (!active || active === document.body) return 'body';
+            return active.closest('dialog[open]') ? 'drawer' : 'page';
+        });
+    const close = drawer.getByRole('button', { name: 'Close' });
+    const show = drawer.getByRole('button', { name: /Show \d+ results/ });
+
+    // From the title, Tab goes on to the first control in the drawer.
+    await page.keyboard.press('Tab');
+    await expect(close).toBeFocused();
+
+    // Past the last control, Tab wraps to the first or leaves for the browser's own controls,
+    // and the Tab after that comes back into the drawer. Shift+Tab past the first does the same
+    // the other way.
+    for (const [from, key] of [
+        [show, 'Tab'],
+        [close, 'Shift+Tab'],
+    ] as const) {
+        await from.focus();
+        const seen: string[] = [];
+        for (let step = 0; step < 3; step += 1) {
+            await page.keyboard.press(key);
+            seen.push(await where());
+        }
+        expect(seen, key).not.toContain('body');
+        expect(seen, key).not.toContain('page');
+        expect(seen.at(-1), key).toBe('drawer');
+    }
+
+    // Once round everything in the drawer both ways, focus is never lost or on the page behind.
+    const stops = await drawer.evaluate(
+        (dialog) => dialog.querySelectorAll('a[href], button, input, select').length
+    );
+    for (const key of ['Tab', 'Shift+Tab']) {
+        for (let step = 0; step < stops + 2; step += 1) {
+            await page.keyboard.press(key);
+            expect(['drawer', 'browser'], `${key} ${String(step + 1)}`).toContain(await where());
+        }
+    }
+    await expect(drawer).toBeVisible();
+});
+
+for (const [way, close] of [
+    ['Escape', (page: Page) => page.keyboard.press('Escape')],
+    [
+        'its Close',
+        (page: Page) =>
+            page
+                .getByRole('dialog', { name: 'Filters' })
+                .getByRole('button', { name: 'Close' })
+                .click(),
+    ],
+    [
+        'its Show results',
+        (page: Page) =>
+            page
+                .getByRole('dialog', { name: 'Filters' })
+                .getByRole('button', { name: /Show \d+ results/ })
+                .click(),
+    ],
+    [
+        'a tap on the scrim',
+        async (page: Page) => {
+            const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+            // The panel opens from the start, so the strip of scrim is at the end of the screen.
+            await page.mouse.click(width - 10, height / 2);
+        },
+    ],
+] as const) {
+    test(`the drawer closes on ${way} and hands focus back to its button`, async ({ page }) => {
+        await page.goto('/?category=shoes');
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Shoes, \d+ products$/);
+        const drawer = await openFilters(page);
+        await close(page);
+        await expect(drawer).toBeHidden();
+        await expect(page.getByRole('button', { name: /Filters/ })).toBeFocused();
+    });
+}
 
 test('the popover opens under the box, fits the screen and works from the keyboard', async ({
     page,
