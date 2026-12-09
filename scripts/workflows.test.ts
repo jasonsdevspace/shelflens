@@ -529,7 +529,7 @@ describe('the deploy workflow', () => {
         expect(
             steps.findIndex((step) => /uses: actions\/deploy-pages@/.test(step))
         ).toBeGreaterThan(check);
-        for (const step of steps.slice(check + 1)) expect(step).not.toMatch(/^ *if:/m);
+        for (const step of steps.slice(check + 1)) expect(step).not.toMatch(/^(?:- )? *if:/m);
     });
 
     it('runs one deploy at a time for a branch, never canceling one under way', () => {
