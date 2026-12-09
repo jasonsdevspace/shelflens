@@ -8,7 +8,8 @@ import { describe, expect, it } from 'vitest';
 /*
  * The release script, run against a stand-in for gh that keeps what it was
  * asked to create: the title it was given, and the notes, which are the
- * version's changelog entry with any lead paragraph above it.
+ * version's changelog entry with any lead paragraph above it, each paragraph
+ * and list item joined into one line.
  */
 
 const SCRIPT = join(import.meta.dirname, 'github-release.sh');
@@ -25,10 +26,15 @@ const CHANGELOG = `# Changelog
 `;
 
 /** Runs the script in a folder of its own, and reads back what the stand-in gh was asked for. */
-const release = (lead?: string, exists = false, title = 'ShelfLens engine 0.6.0') => {
+const release = (
+    lead?: string,
+    exists = false,
+    title = 'ShelfLens engine 0.6.0',
+    changelog = CHANGELOG
+) => {
     const at = mkdtempSync(join(tmpdir(), 'github-release-'));
     try {
-        writeFileSync(join(at, 'CHANGELOG.md'), CHANGELOG);
+        writeFileSync(join(at, 'CHANGELOG.md'), changelog);
         // "release view" finds nothing, and "release create" keeps its arguments and its notes.
         const gh = join(at, 'gh');
         writeFileSync(
@@ -96,6 +102,77 @@ describe('the release on GitHub', () => {
         expect(args).toEqual(['']);
         expect(summary).toBe(
             '### On GitHub\n\n[ShelfLens engine 0.6.0](https://github.com/o/r/releases/tag/engine-v0.6.0) was already released, so it was left as it is.\n'
+        );
+    });
+
+    it('draws each paragraph and list item as one line, as GitHub breaks every line', () => {
+        const entry = [
+            "An opening paragraph wrapped at the changelog's",
+            'column, over three',
+            'lines.',
+            '',
+            '### Added',
+            '',
+            '- **Wrapped.** A list item wrapped onto',
+            '  an indented second line.',
+            '  - A nested item, wrapped',
+            '    under it.',
+            '    1. A numbered item nested',
+            '       deeper still.',
+            '* A second item.',
+            '',
+            '```bash',
+            'npm install x@0.6.0',
+            '- not an item',
+            '  nor a line to join',
+            '```',
+            '',
+            '| A table | stays |',
+            '| ------- | ----- |',
+            '',
+            '> A quote',
+            '> stays.',
+            '',
+            '<!-- A comment',
+            'stays. -->',
+            '',
+        ].join('\n');
+        const { notes } = release(
+            'The lead.',
+            false,
+            undefined,
+            `# Changelog\n\n## 0.6.0\n\n${entry}\n## 0.5.0\n`
+        );
+        expect(notes).toBe(
+            [
+                'The lead.',
+                '',
+                "An opening paragraph wrapped at the changelog's column, over three lines.",
+                '',
+                '### Added',
+                '',
+                '- **Wrapped.** A list item wrapped onto an indented second line.',
+                '  - A nested item, wrapped under it.',
+                '    1. A numbered item nested deeper still.',
+                '* A second item.',
+                '',
+                '```bash',
+                'npm install x@0.6.0',
+                '- not an item',
+                '  nor a line to join',
+                '```',
+                '',
+                '| A table | stays |',
+                '| ------- | ----- |',
+                '',
+                '> A quote',
+                '> stays.',
+                '',
+                '<!-- A comment',
+                'stays. -->',
+                '',
+                '',
+            ].join('\n')
         );
     });
 
