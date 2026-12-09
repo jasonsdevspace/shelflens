@@ -443,6 +443,18 @@ describe('the oldest Node job', () => {
     });
 });
 
+/** A head check's script, line by line, failing loudly on a step that has no `run: |` block. */
+const headBlockOf = (step: string): string => {
+    const at = step.indexOf('run: |');
+    if (at < 0) throw new Error(`a head check with no run block: ${step.split('\n')[0] ?? ''}`);
+    return step
+        .slice(at + 'run: |'.length)
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line !== '')
+        .join('\n');
+};
+
 describe('the deploy workflow', () => {
     const text = read('deploy.yml');
     const job = (id: string) => jobsOf(text).get(id) ?? '';
@@ -486,10 +498,55 @@ describe('the deploy workflow', () => {
         expect(job('checks')).toMatch(/^ {8}permissions:\n {12}contents: read\n(?! {12})/m);
         expect(job('site')).toMatch(/^ {8}needs: checks\s*$/m);
         expect(job('site')).toMatch(/uses: actions\/upload-pages-artifact@[0-9a-f]{40}\b/);
-        expect(job('deploy')).toMatch(/^ {8}needs: site\s*$/m);
+        expect(job('deploy')).toMatch(/^ {8}needs: \[site, head\]\s*$/m);
         expect(job('deploy')).toMatch(
-            /^ {8}permissions:\n {12}pages: write\n {12}id-token: write\n {8}environment:\n {12}name: github-pages\n/m
+            /^ {8}permissions:\n {12}contents: read\n {12}pages: write\n {12}id-token: write\n {8}environment:\n {12}name: github-pages\n/m
         );
+    });
+
+    const HEAD_NEEDS = /^ {8}needs: site\s*$/m;
+    const DEPLOY_NEEDS = /^ {8}needs: \[site, head\]\s*$/m;
+    const DEPLOY_PERMISSIONS =
+        /^ {8}permissions:\n {12}contents: read\n {12}pages: write\n {12}id-token: write\n(?! {12})/m;
+
+    it('deploys only the commit at the head of main, checked before the deploy job and again in it', () => {
+        const gate = job('head');
+        const deploy = job('deploy');
+        /** A job's steps, each from its dash to the next, without comments. */
+        const stepsIn = (body: string) =>
+            `${body}\n`
+                .replace(/^[ \t]*#.*\n/gm, '')
+                .split(/\n(?= {12}- )/)
+                .slice(1)
+                .map((step) => step.trim());
+        // A job of its own with no environment, so a commit left out records no deployment.
+        expect(/^ {8}name: (.+)$/m.exec(gate)?.[1]).toBe('Check the commit is the head of main');
+        expect(gate).not.toMatch(/^ {8}environment:/m);
+        expect(gate).toMatch(/^ {8}permissions:\n {12}contents: read\n(?! {12})/m);
+        expect(gate).toMatch(/^ {12}head: \$\{\{ steps\.head\.outputs\.head \}\}\s*$/m);
+        expect(gate).toMatch(HEAD_NEEDS);
+        expect(deploy).toMatch(DEPLOY_NEEDS);
+        expect(deploy).toMatch(/^ {8}if: needs\.head\.outputs\.head == 'true'\s*$/m);
+        expect(deploy).toMatch(DEPLOY_PERMISSIONS);
+        const check = stepsIn(gate).find((step) => /^ *id: head$/m.test(step)) ?? '';
+        expect(headBlockOf(check)).toMatch(
+            /gh api "repos\/\$GITHUB_REPOSITORY\/commits\/main" -q \.sha/
+        );
+        // The same block again as the deploy job's first step, since "Re-run failed jobs" keeps the
+        // check job's first output and a merge can land after that job has run. The two read
+        // exactly alike, so they cannot drift apart, and every step after it waits on its output.
+        const steps = stepsIn(deploy);
+        expect(steps[0]).toMatch(/^ *id: head$/m);
+        expect(headBlockOf(steps[0] ?? '')).toBe(headBlockOf(check));
+        for (const step of [check, steps[0] ?? '']) expect(step).not.toMatch(/\bexit 1\b/);
+        expect(
+            steps.findIndex((step) => /uses: actions\/deploy-pages@/.test(step))
+        ).toBeGreaterThan(0);
+        for (const step of steps.slice(1))
+            expect(step).toContain("if: steps.head.outputs.head == 'true'\n");
+        // The job that holds the token that deploys checks nothing out.
+        expect(deploy).not.toMatch(/uses: actions\/checkout@/);
+        expect(() => headBlockOf('- name: No script\n  uses: actions/checkout@v7')).toThrow();
     });
 
     it('runs one deploy at a time for a branch, never canceling one under way', () => {

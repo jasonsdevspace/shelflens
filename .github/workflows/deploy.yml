@@ -15,11 +15,13 @@ on:
 permissions:
     contents: read
 
-# One deploy at a time from main, and one that has started finishes, so the
-# newest commit is always the last deployed, and a run that has handed an
-# artifact to Pages is never canceled, which would leave the deployment
-# pending. The group is the branch's own, so a run started by hand from
-# another branch never takes the place of one queued on main.
+# One deploy at a time from main, and one that has started finishes, so a
+# run that has handed an artifact to Pages is never canceled, which would
+# leave the deployment pending. A newer push still replaces a run that is
+# waiting its turn, which can leave a good commit undeployed when the newer
+# one then fails a check, until the next good push deploys. The group is the
+# branch's own, so a run started by hand from another branch never takes the
+# place of one queued on main.
 concurrency:
     group: deploy-${{ github.ref }}
     cancel-in-progress: false
@@ -69,26 +71,76 @@ jobs:
               with:
                   path: apps/storefront/dist
 
+    # Only the commit at the head of main is deployed, so a run of an older commit, started again
+    # after a newer one has deployed, never puts its build back. The check is a job of its own with
+    # no environment, so a commit left out never starts the deploy job and records no deployment.
+    head:
+        name: Check the commit is the head of main
+        needs: site
+        runs-on: ubuntu-26.04
+        timeout-minutes: 5
+        permissions:
+            contents: read
+        outputs:
+            head: ${{ steps.head.outputs.head }}
+        steps:
+            - name: Check the commit is the head of main
+              id: head
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" -q .sha)
+                  if [ "$head" = "$GITHUB_SHA" ]; then
+                      echo "head=true" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "head=false" >> "$GITHUB_OUTPUT"
+                      echo "::notice::A newer commit, $head, is on main, so $GITHUB_SHA is left out."
+                  fi
+
     deploy:
         name: Deploy the demo
-        needs: site
+        needs: [site, head]
+        if: needs.head.outputs.head == 'true'
         runs-on: ubuntu-26.04
         timeout-minutes: 10
         permissions:
+            contents: read
             pages: write
             id-token: write
         environment:
             name: github-pages
             url: ${{ steps.deployment.outputs.page_url }}
         steps:
+            # The same check again, read as the deploy runs, since "Re-run failed jobs" keeps the
+            # output the check job gave in its first attempt, and a merge can land after that job
+            # has run. A commit that is no longer the head is left out with a notice, and every step
+            # after this one waits on it. The job may then leave an empty github-pages record in the
+            # history, which nothing reads. It is the check job's block, which the workflow test
+            # holds.
+            - name: Check the commit is still the head of main
+              id: head
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" -q .sha)
+                  if [ "$head" = "$GITHUB_SHA" ]; then
+                      echo "head=true" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "head=false" >> "$GITHUB_OUTPUT"
+                      echo "::notice::A newer commit, $head, is on main, so $GITHUB_SHA is left out."
+                  fi
+
             - name: Configure Pages
+              if: steps.head.outputs.head == 'true'
               uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
             - name: Deploy to GitHub Pages
               id: deployment
+              if: steps.head.outputs.head == 'true'
               uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
             - name: Summarize the deploy
+              if: steps.head.outputs.head == 'true'
               env:
                   PAGE_URL: ${{ steps.deployment.outputs.page_url }}
               run: |

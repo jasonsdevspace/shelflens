@@ -241,10 +241,11 @@ jobs:
                   scripts/github-release.sh "$TAG" "$VERSION" packages/engine/CHANGELOG.md \
                       "ShelfLens engine $VERSION" "${flags[@]}"
 
-    # The storefront is deployed from main by CI, so its release is a page
-    # that names the version and says what changed. It is not marked as the
-    # repository's latest release, which stays the engine's, since that is
-    # what someone installing the package is looking for.
+    # The storefront is deployed from main by the deploy workflow, so its
+    # release is a page that names the version and says what changed. It is
+    # not marked as the repository's latest release, which stays the
+    # engine's, since that is what someone installing the package is looking
+    # for.
     storefront:
         name: Storefront release on GitHub
         needs: [agree, checks]
