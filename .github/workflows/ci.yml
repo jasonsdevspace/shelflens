@@ -306,7 +306,11 @@ jobs:
                       echo "packing made ${#tarballs[@]} tarballs, not one"
                       exit 1
                   fi
-                  if ! tar -tzf "${tarballs[0]}" | grep -q '^package/dist/'; then
+                  # The listing is read whole before it is searched. A search that stopped at its
+                  # first match cut tar's output short, so tar logged a write error, and with
+                  # pipefail on that error would read as a tarball with no dist.
+                  tar -tzf "${tarballs[0]}" > "$RUNNER_TEMP/packed-files.txt"
+                  if ! grep -q '^package/dist/' "$RUNNER_TEMP/packed-files.txt"; then
                       echo "the packed tarball holds no dist"
                       exit 1
                   fi
@@ -361,10 +365,6 @@ jobs:
                   node "$GITHUB_WORKSPACE/node_modules/typescript/bin/tsc" -p tsconfig.nodenext.json
                   node "$GITHUB_WORKSPACE/node_modules/typescript/bin/tsc" -p tsconfig.bundler.json
 
-            # The release publishes this tarball, now that it is proven, so the
-            # job that holds the publish token never installs or builds anything.
-            # Kept on every run, so the hand-off is exercised before a release
-            # needs it, and long enough to repeat a release's publish.
             - name: Set up the project's Node
               uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
@@ -374,6 +374,10 @@ jobs:
               working-directory: ${{ runner.temp }}/consumer
               run: FLOOR="$(node -p 'process.versions.node')" node consumer.mjs
 
+            # The release publishes this tarball, now that it is proven, so the
+            # job that holds the publish token never installs or builds anything.
+            # Kept on every run, so the hand-off is exercised before a release
+            # needs it, and long enough to repeat a release's publish.
             - name: Upload the packed engine
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:

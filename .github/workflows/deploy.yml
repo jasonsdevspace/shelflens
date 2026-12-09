@@ -75,20 +75,42 @@ jobs:
         runs-on: ubuntu-26.04
         timeout-minutes: 10
         permissions:
+            contents: read
             pages: write
             id-token: write
         environment:
             name: github-pages
             url: ${{ steps.deployment.outputs.page_url }}
         steps:
+            # A run of an older commit, run again after a newer one has deployed, would put the
+            # older build back over it, so only the commit at the head of main is deployed. It is
+            # read here, as the deploy runs, since a deploy job run again keeps the outputs its
+            # first attempt's other jobs gave. Any other commit is left out with a notice rather
+            # than failed, since a newer run deploys.
+            - name: Check the commit is still the head of main
+              id: head
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+                  if [ "$head" = "$GITHUB_SHA" ]; then
+                      echo "current=true" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "current=false" >> "$GITHUB_OUTPUT"
+                      echo "::notice::$GITHUB_SHA is no longer the head of main, which is $head, so it is not deployed."
+                  fi
+
             - name: Configure Pages
+              if: steps.head.outputs.current == 'true'
               uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
             - name: Deploy to GitHub Pages
               id: deployment
+              if: steps.head.outputs.current == 'true'
               uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
             - name: Summarize the deploy
+              if: steps.head.outputs.current == 'true'
               env:
                   PAGE_URL: ${{ steps.deployment.outputs.page_url }}
               run: |

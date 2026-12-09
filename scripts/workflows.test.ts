@@ -488,8 +488,24 @@ describe('the deploy workflow', () => {
         expect(job('site')).toMatch(/uses: actions\/upload-pages-artifact@[0-9a-f]{40}\b/);
         expect(job('deploy')).toMatch(/^ {8}needs: site\s*$/m);
         expect(job('deploy')).toMatch(
-            /^ {8}permissions:\n {12}pages: write\n {12}id-token: write\n {8}environment:\n {12}name: github-pages\n/m
+            /^ {8}permissions:\n {12}contents: read\n {12}pages: write\n {12}id-token: write\n {8}environment:\n {12}name: github-pages\n/m
         );
+    });
+
+    it('deploys only the commit at the head of main, read as the deploy runs', () => {
+        // Read in the deploy job, since a job run again keeps the outputs its first attempt's
+        // other jobs gave, so an older run run again never puts its build over a newer one.
+        const steps = job('deploy').split(/\n(?= {12}- name: )/);
+        const head = steps.findIndex((step) => /^ {14}id: head$/m.test(step));
+        const pages = steps.findIndex((step) => /uses: actions\/deploy-pages@/.test(step));
+        expect(head).toBeGreaterThan(-1);
+        expect(head).toBeLessThan(pages);
+        expect(steps[head]).toMatch(/gh api [^\n]*git\/ref\/heads\/main/);
+        for (const name of ['Configure Pages', 'Deploy to GitHub Pages', 'Summarize the deploy']) {
+            const at = steps.findIndex((step) => step.includes(`- name: ${name}\n`));
+            expect(at, name).toBeGreaterThan(head);
+            expect(steps[at], name).toContain("if: steps.head.outputs.current == 'true'\n");
+        }
     });
 
     it('runs one deploy at a time for a branch, never canceling one under way', () => {
