@@ -165,8 +165,7 @@ describe('the release on GitHub', () => {
                 '| A table | stays |',
                 '| ------- | ----- |',
                 '',
-                '> A quote',
-                '> stays.',
+                '> A quote stays.',
                 '',
                 '<!-- A comment',
                 'stays. -->',
@@ -180,5 +179,107 @@ describe('the release on GitHub', () => {
         expect(release(undefined, false, 'Engine [beta] 0.6.0').summary).toContain(
             '[Engine \\[beta\\] 0.6.0](https://github.com/o/r/releases/tag/engine-v0.6.0)'
         );
+    });
+});
+
+/** The notes the script creates from an entry of these lines, read back as lines. */
+const unwrapped = (entry: string[]): string[] =>
+    release(
+        undefined,
+        false,
+        undefined,
+        `# Changelog\n\n## 0.6.0\n\n${entry.join('\n')}\n\n## 0.5.0\n`
+    )
+        .notes.replace(/\n\n$/, '')
+        .split('\n');
+
+/*
+ * Each entry is written as GitHub's Markdown reads it, so a line joins another only where GitHub
+ * would draw the two as one run of text.
+ */
+describe('the lines a release joins, as GitHub reads Markdown', () => {
+    it.each<[string, string[], string[]]>([
+        [
+            'an ordered marker that is not 1 inside a paragraph is part of its text',
+            ['A paragraph wrapped before', '13. of them, and', '2) more.'],
+            ['A paragraph wrapped before 13. of them, and 2) more.'],
+        ],
+        [
+            'an ordered list goes on past its first item',
+            ['1. One,', '   wrapped.', '2. Two.'],
+            ['1. One, wrapped.', '2. Two.'],
+        ],
+        [
+            'a tab before a marker',
+            ['- An item', '\t- A nested item', '\t  wrapped.', '\t> A quote in it.'],
+            ['- An item', '\t- A nested item wrapped.', '\t> A quote in it.'],
+        ],
+        [
+            'a table without pipes at its edges',
+            ['Name | Value', '--- | ---', 'a | b', 'c | d'],
+            ['Name | Value', '--- | ---', 'a | b', 'c | d'],
+        ],
+        [
+            'a table under a paragraph, whose last line is its header',
+            ['A paragraph', 'wrapped.', 'Name | Value', ':-- | --:', 'a | b'],
+            ['A paragraph wrapped.', 'Name | Value', ':-- | --:', 'a | b'],
+        ],
+        [
+            'an indented code block',
+            ['Text.', '', '    first line', '    second line', '', 'After.'],
+            ['Text.', '', '    first line', '    second line', '', 'After.'],
+        ],
+        [
+            "an indented code block in a list item, four spaces past the item's text",
+            ['- An item', '', '      first line', '      second line'],
+            ['- An item', '', '      first line', '      second line'],
+        ],
+        [
+            'link reference definitions',
+            ['[a]: https://a.example', '   [b]: https://b.example'],
+            ['[a]: https://a.example', '   [b]: https://b.example'],
+        ],
+        [
+            'a run of backticks with a backtick after it, which is no fence',
+            ['```not`a fence', 'so this joins.'],
+            ['```not`a fence so this joins.'],
+        ],
+        [
+            'an even run of backslashes, which is no hard break',
+            ['Two backslashes \\\\', 'are no break.'],
+            ['Two backslashes \\\\ are no break.'],
+        ],
+        [
+            'a hard break of two spaces or a backslash, which keeps its line',
+            ['Two spaces  ', 'then a backslash\\', 'then wrapped', 'text.'],
+            ['Two spaces  ', 'then a backslash\\', 'then wrapped text.'],
+        ],
+        [
+            'a wrapped quote, and an alert marker on its own line',
+            ['> A quote wrapped', '> over two lines.', '>', '> [!NOTE]', '> A note', '> wrapped.'],
+            ['> A quote wrapped over two lines.', '>', '> [!NOTE]', '> A note wrapped.'],
+        ],
+        [
+            'a tilde fence closed by a longer fence',
+            ['~~~~', 'code', '~~~', 'still code', '~~~~~', 'After', 'joined.'],
+            ['~~~~', 'code', '~~~', 'still code', '~~~~~', 'After joined.'],
+        ],
+        [
+            'plus and parenthesis markers',
+            ['+ A plus item', '  wrapped.', '1) A parenthesis item', '   wrapped.'],
+            ['+ A plus item wrapped.', '1) A parenthesis item wrapped.'],
+        ],
+        [
+            'setext headings',
+            ['A setext', 'heading', '===', '', 'Another', '---'],
+            ['A setext heading', '===', '', 'Another', '---'],
+        ],
+        [
+            'an HTML comment on one line',
+            ['<!-- One line. -->', 'A paragraph', 'wrapped.'],
+            ['<!-- One line. -->', 'A paragraph wrapped.'],
+        ],
+    ])('%s', (_name, entry, notes) => {
+        expect(unwrapped(entry)).toEqual(notes);
     });
 });
