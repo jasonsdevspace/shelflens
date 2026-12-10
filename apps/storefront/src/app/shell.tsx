@@ -23,7 +23,7 @@ const PAGES: Readonly<
 
 /** The line for a browser with JavaScript turned off, about the thing that needs it. */
 const noScript = (what: string) =>
-    `<noscript><p class="notice">${what} needs JavaScript. Turn it on in this browser and reload the page.</p></noscript>`;
+    `<noscript><p class="dk-muted">${what} needs JavaScript. Turn it on in this browser and reload the page.</p></noscript>`;
 
 export const NO_SCRIPT = noScript('ShelfLens');
 
@@ -36,7 +36,7 @@ export const NO_SCRIPT = noScript('ShelfLens');
  * drawn with the first HTML, before any script loads, so no kit status line
  * exists yet.
  */
-export const WIDGET_WAITING = `<p class="notice widget-waiting" role="status">Loading the search box.</p>${noScript('The search box')}`;
+export const WIDGET_WAITING = `<p class="dk-muted widget-waiting" role="status">Loading the search box.</p>${noScript('The search box')}`;
 
 /** The page's first screen, without the line for a browser with JavaScript turned off. */
 export const firstScreen = (page: string): string => {

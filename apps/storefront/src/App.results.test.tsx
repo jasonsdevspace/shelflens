@@ -9,6 +9,25 @@ import { cards, catalog, facet, heading, open, settled } from './test/store.jsx'
 /** Long enough for the results' status line to settle and be said, with room for a slow runner. */
 const ANNOUNCED_WITHIN_MS = 3000;
 
+/**
+ * The chip a browser names as given, from its words past the hidden ×. A chip's name starts with
+ * words out of sight that end in a space, which jsdom's names drop, so the words are read here and
+ * the browser tests hold the name a browser gives.
+ */
+const chip = (name: string): HTMLElement => {
+    const said = (button: HTMLElement) =>
+        [...button.childNodes]
+            .filter((node) => !(node instanceof Element && node.hasAttribute('aria-hidden')))
+            .map((node) => node.textContent)
+            .join('');
+    const found = within(screen.getByRole('list', { name: 'Filters on' }))
+        .getAllByRole('button')
+        .filter((button) => said(button) === name);
+    const [only, ...more] = found;
+    if (!only || more.length > 0) throw new Error(`expected one chip named ${name}`);
+    return only;
+};
+
 /* Finding things: browsing, narrowing, counting, paging, searching, a search that finds nothing, what was searched before, and where focus is and what is said as the results change. */
 
 describe('browsing', () => {
@@ -180,15 +199,13 @@ describe('narrowing', () => {
         await user.click(second);
         await settled();
         const chips = () => screen.getByRole('list', { name: 'Filters on' });
-        const [one, two] = within(chips()).getAllByRole('button', { name: /^Remove / });
-        const secondName = two?.getAttribute('aria-label') ?? '';
+        const [one, two] = chips().querySelectorAll<HTMLButtonElement>('button.dk-pill');
+        const secondName = `Remove brand ${two?.querySelector('.dk-pill-label')?.textContent}`;
         if (!one) throw new Error('expected a chip');
         await user.click(one);
         await settled();
-        await waitFor(() =>
-            expect(within(chips()).getByRole('button', { name: secondName })).toHaveFocus()
-        );
-        await user.click(within(chips()).getByRole('button', { name: secondName }));
+        await waitFor(() => expect(chip(secondName)).toHaveFocus());
+        await user.click(chip(secondName));
         await settled();
         expect(window.location.search).toBe('');
         await waitFor(() => expect(heading()).toHaveFocus());
@@ -244,9 +261,7 @@ describe('narrowing', () => {
         expect(
             within(facet('Rating')).getByRole('radio', { name: '5 stars and up' })
         ).toBeChecked();
-        expect(
-            screen.getByRole('button', { name: 'Remove rating 5 stars and up' })
-        ).toBeInTheDocument();
+        expect(chip('Remove rating 5 stars and up')).toBeInTheDocument();
     });
 
     it('narrows to a price band and a rating, and clears both at once', async () => {
@@ -264,12 +279,8 @@ describe('narrowing', () => {
 
         // The filters on are chips under the heading, the price and the rating among them.
         const chips = screen.getByRole('list', { name: 'Filters on' });
-        expect(
-            within(chips).getByRole('button', { name: 'Remove price Under $50' })
-        ).toBeInTheDocument();
-        expect(
-            within(chips).getByRole('button', { name: 'Remove rating 4 stars and up' })
-        ).toBeInTheDocument();
+        expect(chip('Remove price Under $50')).toBeInTheDocument();
+        expect(chip('Remove rating 4 stars and up')).toBeInTheDocument();
         await user.click(within(chips).getByRole('button', { name: 'Clear all' }));
         await settled();
         expect(window.location.search).toBe('');
@@ -438,7 +449,7 @@ describe('when nothing matches', () => {
                 name: /Ridgeback/,
             })
         ).toBeChecked();
-        expect(screen.getByRole('button', { name: 'Remove brand Ridgeback' })).toBeInTheDocument();
+        expect(chip('Remove brand Ridgeback')).toBeInTheDocument();
     });
 
     it('never offers to leave the category being browsed', async () => {

@@ -1,5 +1,5 @@
-import { Button, useArrivalFocus } from '@jasonsdevspace/design-kit/react';
-import { type ChangeEvent, useState } from 'react';
+import { Button, useArrivalFocus, useSaid } from '@jasonsdevspace/design-kit/react';
+import { type ChangeEvent, type DragEvent, useRef, useState } from 'react';
 
 import { Ask } from '../app/Ask.jsx';
 import { PageTop } from '../app/PageTop.jsx';
@@ -7,7 +7,6 @@ import { Footer } from '../app/Portfolio.jsx';
 import { Preparing } from '../app/Preparing.jsx';
 import { ProblemAlert } from '../app/ProblemAlert.jsx';
 import { StartFailure } from '../app/StartFailure.jsx';
-import { useSaid } from '../app/useSaid.js';
 import type { Loaded } from '../client/catalog.js';
 import { count } from '../format/count.js';
 import { DEFAULT_LOCALE } from '../format/locale.js';
@@ -107,6 +106,10 @@ const Chooser = ({
     useSaid(notice ?? '');
     useSaid(reading ? `Reading ${reading}.` : '');
     const [over, setOver] = useState(false);
+    // A drag that crosses the zone's words or its button leaves the zone on the way, so each entry
+    // and leaving is counted, and the zone shows the drag over it until the count is back to none.
+    const entered = useRef(0);
+    const holdsFile = (event: DragEvent) => event.dataTransfer.types.includes('Files');
     const picked = (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) onFile(file);
@@ -122,34 +125,48 @@ const Chooser = ({
                 here with suggestions, filters, sorting and a reason for every result. It takes up
                 to {count(CATALOG_ROW_CAP, 'product', 'products', DEFAULT_LOCALE)}.
             </p>
-            <p className="try-private">
+            <p className="dk-muted">
                 Your file is read in this page and kept in this browser. Nothing is uploaded, and
                 clearing this site&rsquo;s data removes it.
             </p>
             <ProblemAlert problem={problem} />
-            {reading && <p className="notice">{`Reading ${reading}.`}</p>}
-            {notice !== undefined && <p className="notice">{notice}</p>}
+            {reading && <p className="dk-muted">{`Reading ${reading}.`}</p>}
+            {notice !== undefined && <p className="dk-muted">{notice}</p>}
             {back === true && (
                 <p>
                     <Button onClick={onBack}>{BACK_LABEL}</Button>
                 </p>
             )}
-            <div
-                className={`try-drop${over ? ' is-over' : ''}`}
-                onDragOver={() => setOver(true)}
-                onDragLeave={() => setOver(false)}
-                // The page reads the file, so the drop area only lets go of its highlight.
-                onDrop={() => setOver(false)}
-            >
-                <p>Drop a file here, or</p>
-                <label className="dk-button dk-button-accent dk-button-large try-pick">
-                    Choose a file
-                    <input
-                        type="file"
-                        accept=".csv,.json,.tsv,.txt,text/csv,application/json"
-                        onChange={picked}
-                    />
-                </label>
+            <div className="dk-field">
+                <div
+                    className="dk-drop"
+                    data-over={over ? '' : undefined}
+                    onDragEnter={(event) => {
+                        if (!holdsFile(event)) return;
+                        entered.current += 1;
+                        setOver(true);
+                    }}
+                    onDragLeave={() => {
+                        if (entered.current === 0) return;
+                        entered.current -= 1;
+                        if (entered.current === 0) setOver(false);
+                    }}
+                    // The page reads the file, so the zone only lets go of its mark.
+                    onDrop={() => {
+                        entered.current = 0;
+                        setOver(false);
+                    }}
+                >
+                    <p>Drop a file here, or</p>
+                    <label className="dk-button dk-button-accent dk-button-large dk-file">
+                        <span className="dk-button-label">Choose a file</span>
+                        <input
+                            type="file"
+                            accept=".csv,.json,.tsv,.txt,text/csv,application/json"
+                            onChange={picked}
+                        />
+                    </label>
+                </div>
             </div>
             <p>No file of your own? The sample shows what a file looks like.</p>
             <div className="dk-actions">
@@ -248,7 +265,7 @@ const Review = ({
             {result.ok ? (
                 <>
                     <Preview catalog={result.catalog} note={note} />
-                    {checking && <p className="notice">{checking}</p>}
+                    {checking && <p className="dk-muted">{checking}</p>}
                     {partial ? null : (
                         <>
                             <RowNotes
@@ -337,7 +354,7 @@ export const BeforeStore = ({
             {stage.kind === 'failed' && (
                 <>
                     <StartFailure kind={stage.failure} />
-                    {import.meta.env.DEV && <p className="notice">{stage.message}</p>}
+                    {import.meta.env.DEV && <p className="dk-muted">{stage.message}</p>}
                 </>
             )}
             {/* One chooser for choosing and reading, so its status stays in the page and

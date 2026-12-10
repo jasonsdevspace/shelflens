@@ -12,12 +12,15 @@ export const Ask = ({
     no,
     onYes,
     onNo,
+    small = false,
 }: {
     readonly question: string;
     readonly yes: string;
     readonly no: string;
     readonly onYes: () => void;
     readonly onNo: () => void;
+    /** Answers at the small size, for a question asked under a list. */
+    readonly small?: boolean;
 }) => {
     const id = useId();
     const safe = useRef<HTMLButtonElement>(null);
@@ -28,10 +31,10 @@ export const Ask = ({
         <div className="ask" role="group" aria-labelledby={id}>
             <p id={id}>{question}</p>
             <div className="dk-actions">
-                <Button text onClick={onYes}>
+                <Button text small={small} onClick={onYes}>
                     {yes}
                 </Button>
-                <Button ref={safe} text onClick={onNo}>
+                <Button ref={safe} text small={small} onClick={onNo}>
                     {no}
                 </Button>
             </div>

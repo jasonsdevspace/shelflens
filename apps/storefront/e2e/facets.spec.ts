@@ -40,14 +40,29 @@ const showEverything = async (page: Page) => {
 const columnHeight = (page: Page) =>
     page.getByRole('complementary', { name: 'Filters' }).evaluate((aside) => aside.clientHeight);
 
-/** How the column named is drawn, and how far each facet reaches past it. */
+/**
+ * How the column named is drawn, how far each facet reaches past it, and what runs past its edge. A
+ * row of the kit's options, and a checkbox row lined up with it, reaches past the column by its
+ * padding, which holds its ring and its highlight, so what holds the words is what is measured: an
+ * element's box inside its padding and border.
+ */
 const column = (page: Page, name = 'Filters') =>
     page.evaluate((label) => {
         const aside = document.querySelector(`aside[aria-label="${label}"]`);
         if (!aside) throw new Error(`expected the ${label} column`);
         const edge = aside.getBoundingClientRect().right;
+        const inner = (element: Element) => {
+            const style = getComputedStyle(element);
+            return (
+                element.getBoundingClientRect().right -
+                parseFloat(style.paddingRight) -
+                parseFloat(style.borderRightWidth)
+            );
+        };
         return {
-            scrollsSideways: aside.scrollWidth > aside.clientWidth,
+            runsPast: [...aside.querySelectorAll('*')]
+                .filter((element) => inner(element) - edge > 0.5)
+                .map((element) => `${element.tagName.toLowerCase()}.${element.className}`),
             scrollsItself: getComputedStyle(aside).overflowY !== 'visible',
             pinned: getComputedStyle(aside).position === 'sticky',
             past: [...aside.querySelectorAll('fieldset')]
@@ -62,18 +77,13 @@ test('fits every facet in the column, with the text spaced as wide as WCAG asks'
     await openStore(page, 800);
     await showEverything(page);
     await spaceTheText(page);
-    expect(await column(page)).toMatchObject({ scrollsSideways: false, past: [] });
+    expect(await column(page)).toMatchObject({ runsPast: [], past: [] });
 });
 
 test('fits the rules column too, with the text spaced as wide', async ({ page }) => {
     await openStore(page, 800, '/?q=jacket&explain=1&rules=1', 'Rules');
     await spaceTheText(page);
-    const rules = await page.evaluate(() => {
-        const aside = document.querySelector('aside[aria-label="Rules"]');
-        if (!aside) throw new Error('expected the rules column');
-        return aside.scrollWidth > aside.clientWidth;
-    });
-    expect(rules).toBe(false);
+    expect((await column(page, 'Rules')).runsPast).toEqual([]);
 });
 
 test('scrolls with the page when the column is taller than the screen', async ({ page }) => {

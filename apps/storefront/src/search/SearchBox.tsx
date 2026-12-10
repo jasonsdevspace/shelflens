@@ -1,3 +1,4 @@
+import { useSaid } from '@jasonsdevspace/design-kit/react';
 import {
     type FocusEvent,
     type KeyboardEvent,
@@ -11,7 +12,6 @@ import {
 } from 'react';
 
 import { useStoreInfo } from '../app/StoreContext.jsx';
-import { useSaid } from '../app/useSaid.js';
 import type { GraphQLClient } from '../client/graphql.js';
 import { count } from '../format/count.js';
 import { formatPriceRange } from '../format/money.js';

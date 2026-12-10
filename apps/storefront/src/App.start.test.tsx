@@ -338,7 +338,7 @@ describe('a store that does not start', () => {
                 fail = reject;
             })
         );
-        const masthead = () => document.querySelector('.masthead .masthead-room');
+        const masthead = () => document.querySelector('.masthead .dk-room-copy');
         const room = () => document.querySelector('.dk-strip-tools .dk-strip-room');
         expect(masthead()).toBeInTheDocument();
         expect(room()).toBeInTheDocument();
@@ -392,7 +392,7 @@ describe('a store that does not start', () => {
             />,
             { wrapper: StatusProvider }
         );
-        expect(document.querySelector('.masthead-room')).toBeNull();
+        expect(document.querySelector('.masthead .dk-room-copy')).toBeNull();
         expect(document.querySelector('.dk-strip-room')).toBeNull();
     });
 

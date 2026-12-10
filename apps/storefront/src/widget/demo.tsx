@@ -61,7 +61,7 @@ const say = (
     }: { link?: { readonly href: string; readonly label: string }; role?: string } = {}
 ) => {
     const notice = document.createElement('p');
-    notice.className = 'notice';
+    notice.className = 'dk-muted';
     // A failure interrupts, and an empty store is only said.
     notice.setAttribute('role', role);
     notice.textContent = text;

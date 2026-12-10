@@ -105,18 +105,28 @@ test('the results write the role on every list they draw without markers, filter
         ? page.getByRole('dialog', { name: 'Filters' })
         : page.getByRole('complementary', { name: 'Filters' });
     const category = filters.getByRole('group', { name: 'Category' });
-    await expect(category.getByRole('list')).toBeVisible();
+    const under = category.getByRole('list', { name: 'Categories' });
+    await expect(under).toBeVisible();
+    await expect(category.getByRole('list', { name: 'Up' })).toBeVisible();
     await lists.look(page);
-    await category.getByRole('list').getByRole('link').first().click();
+    await under.getByRole('link').first().click();
     await expect(page).toHaveURL(/category=(?!shoes)/);
     await expect(layout).toHaveAttribute('aria-busy', 'false');
     // On a phone the drawer stays open on the way down a category.
-    await filters.getByRole('group', { name: 'Brand' }).getByRole('checkbox').first().check();
+    const brand = filters.getByRole('group', { name: 'Brand' }).getByRole('checkbox').first();
+    const chosen = await brand.getAttribute('value');
+    await brand.check();
     await expect(page).toHaveURL(/brand=/);
     await expect(layout).toHaveAttribute('aria-busy', 'false');
     await lists.look(page);
     if (isMobile) await filters.getByRole('button', { name: /Show \d+ results/ }).click();
     await expect(page.getByRole('list', { name: 'Filters on' })).toBeVisible();
+    // A chip's name says what pressing it does, with the filter's own words in it.
+    await expect(
+        page
+            .getByRole('list', { name: 'Filters on' })
+            .getByRole('button', { name: `Remove brand ${chosen}`, exact: true })
+    ).toBeVisible();
     await lists.look(page);
 
     expect(lists.found()).toEqual([]);

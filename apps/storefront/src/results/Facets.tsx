@@ -60,10 +60,10 @@ const bandOf = (bucket: { from: number | null; to: number | null }): PriceBand =
 });
 
 /** How many results a choice gives: a number to see, and what it counts to hear. */
-const FacetCount = ({ n }: { readonly n: number }) => {
+const FacetCount = ({ n, figure = false }: { readonly n: number; readonly figure?: boolean }) => {
     const { locale } = useStoreInfo();
     return (
-        <span className="hint">
+        <span className={figure ? 'dk-row-figure' : 'hint'}>
             <span aria-hidden="true">{formatCount(n, locale)}</span>
             <span className="dk-visually-hidden">{`, ${count(n, 'result', 'results', locale)}`}</span>
         </span>
@@ -117,13 +117,23 @@ const CategoryFacet = ({
         <Group title={TITLES.category} name="category">
             {current && (
                 <>
-                    <StateLink
-                        to={upFrom(state, parent)}
-                        navigate={onChange}
-                        className="option-button facet-up"
-                    >
-                        <span aria-hidden="true">‹</span> {parent ? parent.name : 'All categories'}
-                    </StateLink>
+                    {/* The way up, a list of one option. */}
+                    <ul className="dk-rows dk-rows-options" aria-label="Up" role="list">
+                        <li>
+                            <StateLink
+                                to={upFrom(state, parent)}
+                                navigate={onChange}
+                                className="dk-row"
+                            >
+                                <span className="dk-row-text">
+                                    <span className="dk-row-title">
+                                        <span aria-hidden="true">‹</span>{' '}
+                                        {parent ? parent.name : 'All categories'}
+                                    </span>
+                                </span>
+                            </StateLink>
+                        </li>
+                    </ul>
                     {/* The breadcrumb names the page. This says where in the categories the shopper is. */}
                     <span className="facet-current" aria-current="location">
                         {current.name}
@@ -131,16 +141,22 @@ const CategoryFacet = ({
                 </>
             )}
             {/* Written out, since Safari drops a list's role where its markers are taken off. */}
-            <ul className={current ? 'facet-links is-nested' : 'facet-links'} role="list">
+            <ul
+                className={`dk-rows dk-rows-options facet-links${current ? ' is-nested' : ''}`}
+                aria-label="Categories"
+                role="list"
+            >
                 {next.map(({ category, n }) => (
                     <li key={category.id}>
                         <StateLink
                             to={{ ...state, category: category.id, page: 1 }}
                             navigate={onChange}
-                            className="option-button"
+                            className="dk-row"
                         >
-                            <span className="facet-label">{category.name}</span>
-                            <FacetCount n={n} />
+                            <span className="dk-row-text">
+                                <span className="dk-row-title">{category.name}</span>
+                            </span>
+                            <FacetCount n={n} figure />
                         </StateLink>
                     </li>
                 ))}
@@ -203,7 +219,7 @@ const ListFacet = ({
                 </label>
             ))}
             {listed.length > SHOWN && (
-                <Button text aria-expanded={all} aria-controls={id} onClick={fold}>
+                <Button text small aria-expanded={all} aria-controls={id} onClick={fold}>
                     {all
                         ? `Show fewer ${title.toLowerCase()}s`
                         : `Show all ${listed.length} ${title.toLowerCase()}s`}
@@ -339,7 +355,7 @@ export const Facets = (props: FacetsProps) => {
             onSubmit={(event) => event.preventDefault()}
         >
             {offersClear && hasFilters(state) && (
-                <Button text onClick={() => onChange(withoutFilters(state))}>
+                <Button text small onClick={() => onChange(withoutFilters(state))}>
                     Clear all filters
                 </Button>
             )}

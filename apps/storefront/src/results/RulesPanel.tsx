@@ -57,40 +57,44 @@ const RuleList = ({
     return (
         <>
             {!phrase && applying.length === 0 && !showAll && (
-                <p className="notice">
+                <p className="dk-muted">
                     A rule applies to a search. Search for something to see the rules that apply to
                     it.
                 </p>
             )}
             {phrase && applying.length === 0 && !showAll && (
-                <p className="notice">No rule applies to &ldquo;{phrase}&rdquo;.</p>
+                <p className="dk-muted">No rule applies to &ldquo;{phrase}&rdquo;.</p>
             )}
             {listed.length > 0 && (
                 // Written out, since Safari drops a list's role where its markers are taken off.
                 <ul
-                    className="rules-list"
+                    className="dk-rows dk-rows-options"
                     aria-label={showAll ? 'Every rule' : 'Rules that apply'}
                     role="list"
                 >
                     {listed.map((rule) => (
                         <li key={rule.id}>
-                            <button
-                                type="button"
-                                className="option-button rules-rule"
-                                onClick={() => onPick(rule)}
-                            >
-                                <span className="rules-rule-name">{rule.name ?? rule.id}</span>
-                                <span className="hint">{summary(rule, locale)}</span>
-                                {setAside.includes(rule.id) && (
-                                    <span className="hint">Set aside by this sort</span>
-                                )}
+                            <button type="button" className="dk-row" onClick={() => onPick(rule)}>
+                                <span className="dk-row-text">
+                                    <span className="dk-row-title">{rule.name ?? rule.id}</span>
+                                    <span className="dk-visually-hidden">, </span>
+                                    <span className="dk-row-detail">{summary(rule, locale)}</span>
+                                    {setAside.includes(rule.id) && (
+                                        <>
+                                            <span className="dk-visually-hidden">, </span>
+                                            <span className="dk-row-detail">
+                                                Set aside by this sort
+                                            </span>
+                                        </>
+                                    )}
+                                </span>
                             </button>
                         </li>
                     ))}
                 </ul>
             )}
             {rules.length > applying.length && (
-                <Button text onClick={() => setShowAll(!showAll)}>
+                <Button text small onClick={() => setShowAll(!showAll)}>
                     {showAll ? 'Show the rules that apply' : 'Show every rule'}
                 </Button>
             )}
@@ -99,7 +103,14 @@ const RuleList = ({
 };
 
 /** Two steps to give up a saved set, since there is no undo for it, drawn from where it is held. */
-export const DiscardRules = ({ held }: { readonly held: Discard }) => {
+export const DiscardRules = ({
+    held,
+    small = false,
+}: {
+    readonly held: Discard;
+    /** Drawn under a list, at the list's size, as in the rules panel. */
+    readonly small?: boolean;
+}) => {
     if (!held.asking) {
         return (
             <>
@@ -111,7 +122,7 @@ export const DiscardRules = ({ held }: { readonly held: Discard }) => {
                         {held.failure}{' '}
                     </span>
                 )}
-                <Button text onClick={() => held.ask(true)}>
+                <Button text small={small} onClick={() => held.ask(true)}>
                     Discard your rules
                 </Button>
             </>
@@ -124,6 +135,7 @@ export const DiscardRules = ({ held }: { readonly held: Discard }) => {
             no="Keep them"
             onYes={() => void held.discard()}
             onNo={() => held.ask(false)}
+            small={small}
         />
     );
 };
@@ -225,11 +237,11 @@ export const RulesPanel = ({
                             onPick={(rule) => edit(formOf(rule))}
                         />
                         <div className="dk-actions">
-                            <Button text onClick={() => edit(fresh(phrase))}>
+                            <Button text small onClick={() => edit(fresh(phrase))}>
                                 Add a rule
                             </Button>
                         </div>
-                        {edited && <DiscardRules held={editor.discarding} />}
+                        {edited && <DiscardRules held={editor.discarding} small />}
                     </>
                 )
             )}

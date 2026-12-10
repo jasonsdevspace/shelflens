@@ -101,7 +101,7 @@ const ProductFields = ({
             ))}
         </datalist>
         {(form.action === 'pin' || form.action === 'hide') && (
-            <Button text onClick={() => onChange({ ...form, skus: [...form.skus, ''] })}>
+            <Button text small onClick={() => onChange({ ...form, skus: [...form.skus, ''] })}>
                 Add another product
             </Button>
         )}
@@ -183,7 +183,7 @@ export const RuleForm = (props: RuleFormProps) => {
                 value={form.words}
                 onChange={(event) => onChange({ ...form, words: event.target.value })}
             />
-            {keptLine(form.kept) !== undefined && <p className="notice">{keptLine(form.kept)}</p>}
+            {keptLine(form.kept) !== undefined && <p className="dk-muted">{keptLine(form.kept)}</p>}
             <ChoiceField
                 id={`${id}-action`}
                 label="What the rule does"
@@ -226,7 +226,7 @@ export const RuleForm = (props: RuleFormProps) => {
                 </Button>
                 <Button onClick={onCancel}>Cancel</Button>
                 {existing && (
-                    <Button text onClick={onRemove}>
+                    <Button text small onClick={onRemove}>
                         Remove rule
                     </Button>
                 )}

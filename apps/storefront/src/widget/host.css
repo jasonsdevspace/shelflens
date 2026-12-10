@@ -74,7 +74,7 @@
     }
 }
 
-.widget-waiting:has(~ noscript .notice) {
+.widget-waiting:has(~ noscript .dk-muted) {
     display: none;
 }
 

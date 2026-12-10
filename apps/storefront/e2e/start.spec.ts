@@ -209,14 +209,11 @@ for (const { width, scale } of ROOMS) {
         baseURL,
     }) => {
         /*
-         * The page without script, the page with script while the store is on its way, held there
-         * by a catalog that never answers, and the page once the store is ready.
+         * The page while the store is on its way, held there by a catalog that never answers, and
+         * the page once the store is ready.
          */
-        const heights = async (stage: 'unscripted' | 'waiting' | 'ready') => {
-            const context = await browser.newContext({
-                javaScriptEnabled: stage !== 'unscripted',
-                viewport: { width, height: 900 },
-            });
+        const heights = async (stage: 'waiting' | 'ready') => {
+            const context = await browser.newContext({ viewport: { width, height: 900 } });
             try {
                 // The worker fetches the catalog while it installs, so the store waits on it.
                 if (stage === 'waiting') await context.route('**/catalog.json', () => undefined);
@@ -260,13 +257,11 @@ for (const { width, scale } of ROOMS) {
                 await context.close();
             }
         };
-        // Before the script runs the masthead's room is kept, and while the store is on its way
-        // the strip's. Once the store is ready, what fills each is the same height.
+        // While the store is on its way the room of the strip's switches and of the masthead's
+        // search box and categories is kept, from the page's first HTML on. Once the store is
+        // ready, what fills each is the same height.
         const {
-            measured: [, unscriptedMasthead = 0],
-        } = await heights('unscripted');
-        const {
-            measured: [waitingStrip = 0],
+            measured: [waitingStrip = 0, waitingMasthead = 0],
         } = await heights('waiting');
         const {
             measured: [readyStrip = 0, readyMasthead = 0],
@@ -275,9 +270,7 @@ for (const { width, scale } of ROOMS) {
         // The switches are held to one line at the default text size.
         if (scale === 1) expect(lines, `the switches' lines at ${at}`).toBe(1);
         expect(Math.abs(readyStrip - waitingStrip), `the strip at ${at}`).toBeLessThan(1);
-        expect(Math.abs(readyMasthead - unscriptedMasthead), `the masthead at ${at}`).toBeLessThan(
-            1
-        );
+        expect(Math.abs(readyMasthead - waitingMasthead), `the masthead at ${at}`).toBeLessThan(1);
     });
 }
 
@@ -291,7 +284,7 @@ test.describe('before the script runs', () => {
         const { categories } = await shippedCatalog(request);
         await page.goto('/');
         const kept = await page
-            .locator('.masthead-room .dk-tab')
+            .locator('.masthead .dk-room-copy .dk-tab')
             .evaluateAll((tabs) => tabs.map((tab) => tab.textContent));
         expect(kept).toEqual(
             categories

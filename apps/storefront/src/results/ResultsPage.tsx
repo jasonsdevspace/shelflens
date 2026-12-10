@@ -1,4 +1,9 @@
-import { Button, useArrivalFocus, useFocusAfterDraw } from '@jasonsdevspace/design-kit/react';
+import {
+    Button,
+    useArrivalFocus,
+    useFocusAfterDraw,
+    useSaid,
+} from '@jasonsdevspace/design-kit/react';
 import { type ReactNode, useId, useRef, useState } from 'react';
 
 import { ancestry, type CategoryTree } from '../app/categories.js';
@@ -16,7 +21,6 @@ import {
 } from '../app/url.js';
 import { useHeld } from '../app/useHeld.js';
 import { NARROW, useMediaQuery } from '../app/useMediaQuery.js';
-import { useSaid } from '../app/useSaid.js';
 import type { Navigate } from '../app/useUrlState.js';
 import type { CustomerGroup, GraphQLClient } from '../client/graphql.js';
 import { useRecord } from '../events/EventsContext.jsx';
@@ -372,7 +376,7 @@ const Answer = ({
             <NoResults state={state} navigate={navigate} offered={result.noResults} />
         )}
         {result.total > 0 && result.items.length === 0 && (
-            <p className="notice past-last">
+            <p className="dk-muted past-last">
                 Page {result.page} is past the last page of results.{' '}
                 <StateLink to={{ ...state, page: result.totalPages }} navigate={navigate}>
                     Go to page {result.totalPages}

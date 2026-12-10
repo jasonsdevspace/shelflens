@@ -1,10 +1,9 @@
-import { Button, useFocusAfterDraw } from '@jasonsdevspace/design-kit/react';
+import { Button, useFocusAfterDraw, useSaid } from '@jasonsdevspace/design-kit/react';
 import { useEffect, useRef } from 'react';
 
 import { Ask } from '../app/Ask.jsx';
 import { ProblemAlert } from '../app/ProblemAlert.jsx';
 import { SetApart } from '../app/SetApart.jsx';
-import { useSaid } from '../app/useSaid.js';
 import type { Loaded } from '../client/catalog.js';
 import { count } from '../format/count.js';
 import { DEFAULT_LOCALE } from '../format/locale.js';
@@ -82,7 +81,7 @@ export const CatalogBar = ({
                 this browser.
             </SetApart>
             {/* What the last change said, under the bar rather than among its actions. */}
-            {notice !== undefined && <p className="notice">{notice}</p>}
+            {notice !== undefined && <p className="dk-muted">{notice}</p>}
             {/* Made anew for each failure, so the same words a second time are heard again. */}
             <ProblemAlert key={problemAt} problem={problem} />
         </>

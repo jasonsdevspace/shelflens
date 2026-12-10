@@ -40,6 +40,6 @@ export const LoadFailure = ({
             </p>
         </Callout>
         {/* Outside the callout, so a developer's reason is never read as part of the alert. */}
-        {import.meta.env.DEV && <p className="notice">{reason}</p>}
+        {import.meta.env.DEV && <p className="dk-muted">{reason}</p>}
     </>
 );
