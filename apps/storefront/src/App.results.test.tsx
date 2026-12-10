@@ -9,24 +9,9 @@ import { cards, catalog, facet, heading, open, settled } from './test/store.jsx'
 /** Long enough for the results' status line to settle and be said, with room for a slow runner. */
 const ANNOUNCED_WITHIN_MS = 3000;
 
-/**
- * The chip a browser names as given, from its words past the hidden ×. A chip's name starts with
- * words out of sight that end in a space, which jsdom's names drop, so the words are read here and
- * the browser tests hold the name a browser gives.
- */
-const chip = (name: string): HTMLElement => {
-    const said = (button: HTMLElement) =>
-        [...button.childNodes]
-            .filter((node) => !(node instanceof Element && node.hasAttribute('aria-hidden')))
-            .map((node) => node.textContent)
-            .join('');
-    const found = within(screen.getByRole('list', { name: 'Filters on' }))
-        .getAllByRole('button')
-        .filter((button) => said(button) === name);
-    const [only, ...more] = found;
-    if (!only || more.length > 0) throw new Error(`expected one chip named ${name}`);
-    return only;
-};
+/** The chip of the filters that are on that is named as given. */
+const chip = (name: string): HTMLElement =>
+    within(screen.getByRole('list', { name: 'Filters on' })).getByRole('button', { name });
 
 /* Finding things: browsing, narrowing, counting, paging, searching, a search that finds nothing, what was searched before, and where focus is and what is said as the results change. */
 

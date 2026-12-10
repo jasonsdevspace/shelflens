@@ -44,7 +44,8 @@ const columnHeight = (page: Page) =>
  * How the column named is drawn, how far each facet reaches past it, and what runs past its edge. A
  * row of the kit's options, and a checkbox row lined up with it, reaches past the column by its
  * padding, which holds its ring and its highlight, so what holds the words is what is measured: an
- * element's box inside its padding and border.
+ * element's box inside its padding and border, and each line of text, which can overflow a box
+ * that keeps its width. Words written out of sight are clipped to nothing, so they are passed over.
  */
 const column = (page: Page, name = 'Filters') =>
     page.evaluate((label) => {
@@ -63,6 +64,21 @@ const column = (page: Page, name = 'Filters') =>
             runsPast: [...aside.querySelectorAll('*')]
                 .filter((element) => inner(element) - edge > 0.5)
                 .map((element) => `${element.tagName.toLowerCase()}.${element.className}`),
+            textPast: (() => {
+                const walker = document.createTreeWalker(aside, NodeFilter.SHOW_TEXT);
+                const found: string[] = [];
+                const range = document.createRange();
+                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                    if (node.parentElement?.closest('.dk-visually-hidden')) continue;
+                    range.selectNodeContents(node);
+                    const right = Math.max(
+                        ...[...range.getClientRects()].map((rect) => rect.right),
+                        -Infinity
+                    );
+                    if (right - edge > 0.5) found.push(node.textContent ?? '');
+                }
+                return found;
+            })(),
             scrollsItself: getComputedStyle(aside).overflowY !== 'visible',
             pinned: getComputedStyle(aside).position === 'sticky',
             past: [...aside.querySelectorAll('fieldset')]
@@ -77,13 +93,13 @@ test('fits every facet in the column, with the text spaced as wide as WCAG asks'
     await openStore(page, 800);
     await showEverything(page);
     await spaceTheText(page);
-    expect(await column(page)).toMatchObject({ runsPast: [], past: [] });
+    expect(await column(page)).toMatchObject({ runsPast: [], textPast: [], past: [] });
 });
 
 test('fits the rules column too, with the text spaced as wide', async ({ page }) => {
     await openStore(page, 800, '/?q=jacket&explain=1&rules=1', 'Rules');
     await spaceTheText(page);
-    expect((await column(page, 'Rules')).runsPast).toEqual([]);
+    expect(await column(page, 'Rules')).toMatchObject({ runsPast: [], textPast: [] });
 });
 
 test('scrolls with the page when the column is taller than the screen', async ({ page }) => {

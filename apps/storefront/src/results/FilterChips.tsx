@@ -98,7 +98,8 @@ export const FilterChips = ({
                         className="dk-pill"
                         onClick={() => remove(index, filter.without)}
                     >
-                        <span className="dk-visually-hidden">{`Remove ${filter.facet} `}</span>
+                        {/* The space outside the hidden words, where no engine trims it. */}
+                        <span className="dk-visually-hidden">{`Remove ${filter.facet}`}</span>{' '}
                         <span className="dk-pill-label">{filter.label}</span>
                         <span aria-hidden="true">×</span>
                     </button>

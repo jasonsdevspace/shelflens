@@ -240,9 +240,9 @@ its highlight's inset, as a row does, so its box starts there as well.
 The filters that are on are the kit's removable chips, each a `button.dk-pill` in a `dk-pills` list,
 named from words out of sight before its label, such as "Remove price Under $50", so the store's
 chip rules and its `aria-label` are gone. The kit's pills keep no room of their own, so the results
-column gives them the toolbar's step under them, as it spaces its other pieces. jsdom drops the
-space that ends a chip's words out of sight, so the unit tests find a chip by its words and a
-browser test holds the name a browser gives it.
+column gives them the toolbar's step under them, as it spaces its other pieces. The space between
+the words out of sight and the label is written between them rather than inside the hidden words,
+where an engine could trim it, and the unit tests and a browser test hold the whole name.
 
 The categories wear `dk-tabs-flush`, so their words meet the column's edges, and the masthead names
 the padding at its foot in `--dk-tabs-rule-inset`, so the row reaches down to its rule. Every tab
