@@ -90,7 +90,7 @@ const chooser = () => screen.findByRole('heading', { level: 1, name: 'Search you
 
 /** A line shown on the page and said on the page's status line. */
 const shownAndSaid = async (line: string) => {
-    expect(screen.getByText(line, { selector: 'p.notice' })).toBeInTheDocument();
+    expect(screen.getByText(line, { selector: 'p.dk-muted' })).toBeInTheDocument();
     await waitFor(() => expect(heard()).toContain(line));
 };
 
@@ -712,7 +712,7 @@ describe('the page for a visitor’s own catalog', () => {
         });
         await userEvent.upload(screen.getByLabelText('Choose a file'), slowFile);
         await toHear('Reading slow.csv.');
-        expect(screen.getByText('Reading slow.csv.', { selector: 'p.notice' })).toBeVisible();
+        expect(screen.getByText('Reading slow.csv.', { selector: 'p.dk-muted' })).toBeVisible();
     });
 
     it('draws choosing a file and searching it as the same large button', async () => {

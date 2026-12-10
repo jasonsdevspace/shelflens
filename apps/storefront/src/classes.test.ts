@@ -6,12 +6,12 @@ import { describe, expect, it } from 'vitest';
 /*
  * Each component wears classes of its own, named for it, and the few that
  * every component may wear are the shared look: the design kit's, under
- * its dk- prefix, the store's option button and a question, a notice and a
- * callout, a hint, and the page's own frame. A component that wore another's class
- * would change when that one did.
+ * its dk- prefix, a question and a callout, a hint, and the page's own
+ * frame. A component that wore another's class would change when that one
+ * did.
  */
 
-const SHARED = new Set(['option-button', 'ask', 'notice', 'callout', 'hint', 'content']);
+const SHARED = new Set(['ask', 'callout', 'hint', 'content']);
 
 /** Folders that hold nothing a page is written from: what is built, installed or generated. */
 const SKIPPED = new Set(['node_modules', 'dist', 'generated', 'e2e', 'test-results']);

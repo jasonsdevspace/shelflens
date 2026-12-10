@@ -22,20 +22,17 @@
  * off but keeps focus, as Previous and Next do where they go nowhere, says so
  * with aria-disabled and counts as off. The labels around a checkbox or a
  * radio are named by class, since :has() is newer than some of the browsers
- * the build supports. A summary takes the design kit's own pointer.
+ * the build supports. A summary takes the design kit's own pointer, and a button that marks the
+ * current page takes the kit's arrow, since it leads nowhere.
  */
-button:not(:disabled, [aria-disabled='true']),
+button:not(:disabled, [aria-disabled='true'], [aria-current='page']),
 select:not(:disabled),
 .facet-option,
 .try-search-only label {
     cursor: pointer;
 }
 
-/* The shared look: notices, the room below a callout, fields and buttons. */
-
-.notice {
-    color: var(--dk-muted);
-}
+/* The shared look: the room below a callout, fields and buttons. */
 
 /*
  * The room below a line the page wants seen, such as who is shopping or
@@ -76,42 +73,10 @@ select:not(:disabled),
  * beside it, a pressed or open one says so in the accent, a
  * .dk-button-accent is the one action a view asks for, a .dk-button-large
  * ends a step, such as showing what a drawer has filtered, and a
- * .dk-button-text reads as a link beside a block or under a list.
- *
- * Under a list of choices, in the filters or the rules, a text button is the
- * list's size rather than the body's the kit's inherits, and starts at the
- * column's edge, where the grid would stretch it across the column.
+ * .dk-button-text reads as a link beside a block, or with .dk-button-small
+ * under a list at the list's size. A list of choices that each act at once,
+ * in the filters or the rules, is the kit's list of options.
  */
-.facets .dk-button-text,
-.rules .dk-button-text {
-    justify-self: start;
-    font-size: var(--dk-text-small);
-}
-
-/*
- * An .option-button is the one kind of button of the store's own: a choice
- * in a list, a full row in the accent, underlined when it is pointed at or
- * focused.
- */
-.option-button {
-    display: flex;
-    align-items: center;
-    gap: var(--dk-space-2);
-    width: 100%;
-    min-height: 2rem;
-    font: inherit;
-    font-size: var(--dk-text-small);
-    text-align: left;
-    color: var(--dk-accent);
-    background: none;
-    border: none;
-    padding: 0;
-}
-
-.option-button:hover,
-.option-button:focus-visible {
-    text-decoration: underline;
-}
 
 /* The page frame between the kit's strip and footer: the masthead and the categories. */
 
@@ -129,16 +94,6 @@ select:not(:disabled),
     padding-right: var(--dk-band-right);
     padding-left: var(--dk-band-left);
     border-bottom: 1px solid var(--dk-line);
-}
-
-/*
- * The search box and the category links the masthead keeps the room of while the store is on its
- * way, never seen or reached. Their wrapper draws no box of its own, so they stand in the row as
- * the ones that arrive will.
- */
-.masthead-room {
-    display: contents;
-    visibility: hidden;
 }
 
 .brand {
@@ -193,13 +148,16 @@ select:not(:disabled),
 }
 
 /*
- * The categories stand at the foot of their row and reach down through the masthead's padding to
- * its rule, where the kit's row stands on it, while the brand and the search box keep the padding
- * below them.
+ * The masthead names the padding at its foot for the kit's row on its rule, so the categories reach
+ * down through it to the rule while the brand and the search box keep the padding below them. The
+ * categories stand at the foot of their row, at its end on a wide screen.
  */
+.masthead {
+    --dk-tabs-rule-inset: var(--dk-space-3);
+}
+
 .category-nav {
     align-self: flex-end;
-    margin-bottom: calc(-1 * var(--dk-space-3));
     margin-left: auto;
 }
 
@@ -211,16 +169,6 @@ select:not(:disabled),
     gap: var(--dk-space-2);
     font-size: var(--dk-text-small);
     color: var(--dk-muted);
-}
-
-/*
- * The kit's tabs, a row of links among pages with the chosen one over the
- * accent line, standing on the masthead's rule by the kit's modifier. The
- * row is pulled out by a tab's padding, so the words rather than the
- * padding meet the row's edges and the last one ends at the column's.
- */
-.category-list {
-    margin-inline: calc(-1 * var(--dk-space-3));
 }
 
 @media (max-width: 48rem) {
@@ -239,25 +187,11 @@ select:not(:disabled),
         flex-basis: 100%;
         margin-left: 0;
     }
-
-    /*
-     * On its own row the tabs start at the column's edge, so the chosen one's line does too, and
-     * each is padded by a smaller step, so the three root categories keep to one row on the
-     * narrowest screen in a wider font.
-     */
-    .category-list {
-        margin-inline: 0;
-    }
-
-    .category-list .dk-tab {
-        padding-inline: var(--dk-space-2);
-    }
 }
 
-/* A store that did not start says so as the page's heading, in the text's own color. */
+/* A store that did not start says so as the page's heading. */
 .standby-heading {
     font-size: var(--dk-text-title);
-    color: var(--dk-fg);
 }
 
 /* The results page: facets beside a grid of cards. */
@@ -310,6 +244,14 @@ select:not(:disabled),
     opacity: 0.6;
 }
 
+/*
+ * The column spaces its own pieces, as it does the toolbar and a callout, so the kit's filter chips,
+ * which keep no room of their own, have the toolbar's step under them.
+ */
+.results-main > .dk-pills {
+    margin-bottom: var(--dk-space-4);
+}
+
 @media (max-width: 48rem) {
     /* The column is the screen's width, never what its widest content asks for. */
     .results-layout {
@@ -360,21 +302,15 @@ select:not(:disabled),
 
 /*
  * A checkbox or radio row lights up under the pointer, or around the control a keyboard is on,
- * across the column's width. Everything in a group is inset alike, so the rows' edges line up
- * with the title.
+ * across the column's width and past it by its inset, so its box starts on the column's line with
+ * the title, the kit's options and the text button under a list.
  */
-.facet-title,
-.facet-current,
-.facet .dk-button-text,
-.facet .option-button {
-    padding-inline: var(--dk-space-2);
-}
-
 .facet-option {
     display: flex;
     align-items: center;
     gap: var(--dk-space-2);
     min-height: 2rem;
+    margin-inline: calc(-1 * var(--dk-space-2));
     padding-inline: var(--dk-space-2);
     font-size: var(--dk-text-small);
     border-radius: var(--dk-radius-small);
@@ -399,15 +335,6 @@ select:not(:disabled),
     font-weight: var(--dk-weight-strong);
 }
 
-/*
- * The categories and the way up are links, which a browser underlines. This takes the underline
- * off to match the facets' other choices, inside :where so it adds no specificity and the
- * underline on pointing or focus still wins.
- */
-:where(.facet-links .option-button, .facet-up) {
-    text-decoration: none;
-}
-
 .facet-links.is-nested {
     padding-left: var(--dk-space-3);
 }
@@ -429,48 +356,6 @@ select:not(:disabled),
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
-}
-
-.facet-links {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: var(--dk-space-1);
-}
-
-/* The filters that are on, each a chip that removes itself, then the way to clear them all. */
-.chips {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--dk-space-2);
-    margin: 0 0 var(--dk-space-4);
-    padding: 0;
-    list-style: none;
-}
-
-.chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--dk-space-2);
-    min-height: 2rem;
-    padding: 0 var(--dk-space-3);
-    font: inherit;
-    font-size: var(--dk-text-small);
-    color: var(--dk-fg);
-    background: var(--dk-highlight);
-    border: 1px solid var(--dk-accent);
-    border-radius: var(--dk-radius-large);
-}
-
-.chip-x {
-    color: var(--dk-muted);
-}
-
-.chip:hover .chip-x,
-.chip:focus-visible .chip-x {
-    color: var(--dk-fg);
 }
 
 .crumbs {
@@ -668,11 +553,6 @@ select:not(:disabled),
     padding: 0;
 }
 
-/* The kit draws the page the visitor is on. It is not a link to anywhere, so it keeps the arrow. */
-.pagination-number[aria-current='page'] {
-    cursor: default;
-}
-
 .pagination-status {
     margin-left: auto;
     font-size: var(--dk-text-small);
@@ -685,9 +565,8 @@ select:not(:disabled),
     color: var(--dk-accent);
 }
 
-/* Rows a thumb can hit. */
+/* Rows a thumb can hit, as the kit's options are. */
 .drawer-body .facet-option,
-.drawer-body .option-button,
 .drawer-body .facet-current {
     min-height: var(--dk-target);
 }
@@ -701,28 +580,10 @@ select:not(:disabled),
     gap: var(--dk-space-4);
 }
 
-.rules-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: var(--dk-space-2);
-}
-
-.rules-rule {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--dk-space-1);
-}
-
 /* The panel's heading is the size of the filter titles beside it, below the page's own heading. */
 .rules-title {
     margin: 0 0 var(--dk-space-1);
     font-size: var(--dk-text-body);
-    font-weight: var(--dk-weight-strong);
-}
-
-.rules-rule-name {
     font-weight: var(--dk-weight-strong);
 }
 
@@ -770,8 +631,7 @@ select:not(:disabled),
 }
 
 /* With no product to show, the line is the page's message, in the text's own color. */
-.product > .notice.is-answer {
-    color: var(--dk-fg);
+.product > .is-answer {
     margin: 0 0 var(--dk-space-3);
 }
 

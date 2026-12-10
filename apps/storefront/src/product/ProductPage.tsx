@@ -119,16 +119,14 @@ const Bare = ({
             {title !== undefined && <h1 className="product-name">{title}</h1>}
             {line !== undefined && (
                 <p
-                    className={
-                        busy ? 'dk-loading' : title === undefined ? 'notice' : 'notice is-answer'
-                    }
+                    className={busy ? 'dk-loading' : title === undefined ? 'dk-muted' : 'is-answer'}
                     id={id}
                 >
                     {line}
                 </p>
             )}
             {note !== undefined && (
-                <p className="notice" id={`${id}-note`}>
+                <p className="dk-muted" id={`${id}-note`}>
                     {note}
                 </p>
             )}

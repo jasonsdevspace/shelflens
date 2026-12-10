@@ -9,10 +9,12 @@ import type { Navigate } from './useUrlState.js';
  */
 export const CategoryRoom = ({ names }: { readonly names: readonly string[] }) => (
     <div className="category-nav">
-        <ul className="category-list dk-tabs dk-tabs-on-rule">
+        <ul className="dk-tabs dk-tabs-on-rule dk-tabs-flush">
             {names.map((name) => (
                 <li key={name}>
-                    <span className="dk-tab">{name}</span>
+                    <span className="dk-tab">
+                        <span className="dk-tab-label">{name}</span>
+                    </span>
                 </li>
             ))}
         </ul>
@@ -35,7 +37,7 @@ export const CategoryNav = ({
     return (
         <nav className="category-nav" aria-label="Categories">
             {/* Written out, since Safari drops a list's role where its markers are taken off. */}
-            <ul className="category-list dk-tabs dk-tabs-on-rule" role="list">
+            <ul className="dk-tabs dk-tabs-on-rule dk-tabs-flush" role="list">
                 {roots.map((root) => {
                     const target: SearchState = { ...EMPTY_STATE, category: root.id };
                     return (
@@ -46,7 +48,7 @@ export const CategoryNav = ({
                                 navigate={navigate}
                                 current={current === root.id}
                             >
-                                {root.name}
+                                <span className="dk-tab-label">{root.name}</span>
                             </StateLink>
                         </li>
                     );

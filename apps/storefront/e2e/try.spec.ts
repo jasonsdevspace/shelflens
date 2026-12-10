@@ -351,7 +351,7 @@ test('a tab whose products were removed in another says so when it is back, rath
         page.getByRole('heading', { level: 1, name: 'Search your own products' })
     ).toBeVisible();
     await expect(
-        page.locator('p.notice', {
+        page.locator('p.dk-muted', {
             hasText: 'Your products were removed from this browser in another tab.',
         })
     ).toBeVisible();

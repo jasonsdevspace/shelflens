@@ -24,14 +24,14 @@ export const StartFailure = ({
     readonly retry?: (() => void) | undefined;
 }) =>
     kind === 'unsupported' ? (
-        <div className="notice standby" role="alert">
+        <div className="standby" role="alert">
             <h1 className="standby-heading">The store could not start in this browser</h1>
-            <p>{UNSUPPORTED_ADVICE}</p>
+            <p className="dk-muted">{UNSUPPORTED_ADVICE}</p>
         </div>
     ) : (
-        <div className="notice standby" role="alert">
+        <div className="standby" role="alert">
             <h1 className="standby-heading">The store could not start</h1>
-            <p>Check your connection and try again.</p>
+            <p className="dk-muted">Check your connection and try again.</p>
             <Button onClick={retry}>Try again</Button>
         </div>
     );

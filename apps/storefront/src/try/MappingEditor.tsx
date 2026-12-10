@@ -160,7 +160,7 @@ export const MappingEditor = ({
     return (
         <>
             <h2>Where each part of a product comes from</h2>
-            <p className="notice">
+            <p className="dk-muted">
                 These are guesses from your column names and what is in them. Change any that are
                 wrong. Only &ldquo;Name&rdquo; and &ldquo;Price&rdquo; need a column. A part left
                 &ldquo;Not used&rdquo; gets a default: the brand &ldquo;{DEFAULT_BRAND}&rdquo;, the
@@ -236,7 +236,7 @@ const PreviewCard = ({
     return (
         <li className="try-preview-card">
             <span className="try-preview-name">{product.name}</span>
-            <span className="notice">
+            <span className="dk-muted">
                 {[product.brand, path].filter((part) => part !== '').join(' · ')}
             </span>
             <span>
@@ -253,16 +253,16 @@ const PreviewCard = ({
                     )}`}
                 {variant?.inStock === false && ', out of stock'}
             </span>
-            {details.length > 0 && <span className="notice">{details.join(', ')}</span>}
+            {details.length > 0 && <span className="dk-muted">{details.join(', ')}</span>}
             {product.description !== '' && (
-                <span className="notice">{excerpt(product.description)}</span>
+                <span className="dk-muted">{excerpt(product.description)}</span>
             )}
             {product.rating.count > 0 && (
-                <span className="notice">
+                <span className="dk-muted">
                     {ratingText(product.rating.average, product.rating.count, catalog.locale)}
                 </span>
             )}
-            <span className="notice">ID {product.sku}</span>
+            <span className="dk-muted">ID {product.sku}</span>
         </li>
     );
 };

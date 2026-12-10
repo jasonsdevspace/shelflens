@@ -178,7 +178,7 @@ test('the product page holds its shape: a name without a ring, the stock with th
 
     // With no product to show, the page has a heading and says so in the text's own color.
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('No such product');
-    expect(await color(page.locator('.product > .notice.is-answer'))).toBe(text);
+    expect(await color(page.locator('.product > .is-answer'))).toBe(text);
     const view = page.getByRole('region', { name: /^There is no product NOPE-1/ });
     await expect(view).toBeFocused();
     expect(await view.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');

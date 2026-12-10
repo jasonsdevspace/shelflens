@@ -22,55 +22,6 @@
     margin-block: var(--dk-space-5) var(--dk-space-2);
 }
 
-.try-private {
-    color: var(--dk-muted);
-}
-
-.try-drop {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--dk-space-3);
-    padding: var(--dk-space-5);
-    margin-block: var(--dk-space-4);
-    border: 2px dashed var(--dk-control);
-    border-radius: var(--dk-radius-large);
-}
-
-.try-drop.is-over {
-    border-color: var(--dk-accent);
-    background: var(--dk-highlight);
-}
-
-.try-drop p {
-    margin: 0;
-}
-
-/*
- * The large accent button, as "Search" is, over a file input that stays in
- * the page for its label, keyboard and screen reader, out of sight.
- */
-.try-pick {
-    position: relative;
-    cursor: pointer;
-}
-
-.try-pick input {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    cursor: pointer;
-}
-
-.try-pick input::file-selector-button {
-    cursor: pointer;
-}
-
-.try-pick:focus-within {
-    outline: var(--dk-ring-width) solid var(--dk-focus, var(--dk-accent));
-    outline-offset: var(--dk-ring-offset);
-}
-
 /* Each part starts at a width that shows a column's name and what it holds, before the samples are cut. */
 .try-mapping {
     --dk-fields-least: 15rem;

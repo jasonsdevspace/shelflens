@@ -78,7 +78,8 @@ export const FilterChips = ({
     const remove = (index: number, without: SearchState) => {
         focusAfterDraw(
             () => {
-                const chips = list.current?.querySelectorAll<HTMLButtonElement>('.chip') ?? [];
+                const chips =
+                    list.current?.querySelectorAll<HTMLButtonElement>('button.dk-pill') ?? [];
                 return chips[Math.min(index, chips.length - 1)] ?? null;
             },
             { fallbacks: [heading] }
@@ -88,19 +89,19 @@ export const FilterChips = ({
     if (applied.length === 0) return null;
     return (
         // Written out, since Safari drops a list's role where its markers are taken off.
-        <ul ref={list} className="chips" aria-label="Filters on" role="list">
+        <ul ref={list} className="dk-pills" aria-label="Filters on" role="list">
             {applied.map((filter, index) => (
                 <li key={filter.key}>
+                    {/* Named by what pressing it does, the filter's own words inside the name. */}
                     <button
                         type="button"
-                        className="chip"
-                        aria-label={`Remove ${filter.facet} ${filter.label}`}
+                        className="dk-pill"
                         onClick={() => remove(index, filter.without)}
                     >
-                        {filter.label}
-                        <span className="chip-x" aria-hidden="true">
-                            ×
-                        </span>
+                        {/* The space outside the hidden words, where no engine trims it. */}
+                        <span className="dk-visually-hidden">{`Remove ${filter.facet}`}</span>{' '}
+                        <span className="dk-pill-label">{filter.label}</span>
+                        <span aria-hidden="true">×</span>
                     </button>
                 </li>
             ))}
