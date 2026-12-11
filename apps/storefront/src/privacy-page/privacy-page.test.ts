@@ -71,7 +71,7 @@ describe('the privacy page', () => {
 
     it('points the logging of each visit at the Pages documentation and the privacy statement', () => {
         expect(page).toContain(
-            'href="https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages#data-collection"'
+            'href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection"'
         );
         expect(page).toContain(
             'href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"'
