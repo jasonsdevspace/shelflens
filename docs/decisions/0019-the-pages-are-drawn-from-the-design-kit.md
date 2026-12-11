@@ -279,9 +279,14 @@ workaround for each went with it.
 The results and the filter drawer are each a part the kit's `useKeptFocus` watches, so once an
 answer takes away the control that had focus, such as a category's link replaced by its children or
 "Clear all filters" once nothing is ticked, the kit moves focus to the results heading or the
-drawer's title. The store's own hook and its tests are gone. The kit moves focus once the control
-is gone, a task after the second frame, where the store's hook waited for the answer, and a browser
-test holds the move on a laptop beside the one that holds it in the drawer on a phone.
+drawer's title. The store's own hook and its tests are gone. The kit moves focus a task after the
+second frame once the control is gone, so the category links and the drawer's Clear all filters
+follow the search the shown answer is for, and nothing is taken away from under focus until the
+answer is in, as the store's hook waited for it. The kit moves nothing where the part it watches is
+taken away, so the drawer, which a screen widened past its width takes away whole, asks the kit's
+`moveFocus` for the results heading as it goes with focus inside. Browser tests hold the move on a
+laptop, in the drawer on a phone and as the screen widens, and store tests hold it while an answer
+is held back.
 
 The store says it is starting in the kit's waiting lines, drawn with the page's first HTML, as
 record 16 now sets out, so `Preparing` draws no timers of its own. The store's page and the page
@@ -305,9 +310,11 @@ The store's unit tests run in a document that draws nothing and has no `checkVis
 kit asks before it moves focus, so the test setup gives the document one, as it gives it a modal
 dialog. The kit's tokens are set on the root, a shadow root's host and a widget's container in one
 rule, so the token test reads the kit's palette from that rule. The theme script's hash and the
-browser floor did not change. The page measured 110.1 KB of its 113 KB before and 110.8 KB after,
-the page for a visitor's own catalog 120.7 KB of its 124 KB before and 121.5 KB after, and the
-widget 76.3 KB of its 85 KB before and after. Every budget held.
+browser floor did not change. The page's budget rose to 114 KB for the kit's kept focus, the
+drawer's own request for focus and the facets held to the answered search, when the bundle test
+measured the page at 115,663 bytes before them and 115,754 after. The page measured 110.1 KB before
+the move and 110.9 KB after, the page for a visitor's own catalog 120.7 KB of its 124 KB before and
+121.5 KB after, and the widget 76.3 KB of its 85 KB before and after.
 
 ## Consequences
 
@@ -345,7 +352,8 @@ widget 76.3 KB of its 85 KB before and after. Every budget held.
   page's budget rose to 105 KB with design kit 0.9.7, and to 106 KB, with the budget of the page
   for a visitor's own catalog rising to 116 KB, with design kit 0.9.10. They rose to 111 KB and
   122 KB when the store took the kit's status and focus hooks, and to 113 KB and 124 KB when it
-  took the kit's side dialog for its drawer.
+  took the kit's side dialog for its drawer. The page's rose to 114 KB when it took the kit's kept
+  focus with design kit 0.9.12.
 - The page build takes the kit's browser floor from `browserFloor()`, which is Chrome and Edge 125,
   Firefox 126 and Safari 17.5, for its script and its sheets alike. Each `light-dark()` reaches the browser as written and picks
   by the scheme of the element that draws it. Vite's default target rewrote each one into switches

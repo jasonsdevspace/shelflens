@@ -22,9 +22,14 @@
  * Raised to 113 KB when the store's own filter drawer gave way to the design
  * kit's side dialog, opened with attachDialog: the bundle test measured the
  * page at 113,597 bytes before and 114,616 after, and the build at 108.7 KB
- * before and 109.7 KB after.
+ * before and 109.7 KB after. Raised to 114 KB when the results and the
+ * filter drawer took the design kit's kept focus, with the drawer's own
+ * request for focus as it is taken away, and the facets were held to the
+ * search the shown answer is for: the bundle test measured the page at
+ * 115,663 bytes before and 115,754 after, and the build at 110.8 KB before
+ * and 110.9 KB after.
  */
-export const BUDGET_BYTES = 113 * 1024;
+export const BUDGET_BYTES = 114 * 1024;
 
 /**
  * The widget's budget. It carries the box, the client and a React of its
