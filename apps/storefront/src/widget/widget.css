@@ -1,35 +1,42 @@
 /*
- * The widget's frame inside its shadow root. Selectors from the host page
- * stop at the root, but inherited properties do not, so the container sets
- * the font, at the reader's own default size, which a host's root font size
- * cannot scale, the color, and the cursor, so a cursor the host sets does
+ * The widget's frame inside its shadow root, which wears the design kit's
+ * dk-widget. The kit's sheets are loaded into the root, so the kit sets its
+ * tokens again on the frame, keeps every property a page sets and the text
+ * a host hands down out of it, and draws the box's field, eyebrows and
+ * button. The store's own colors reach the frame from tokens.css.
+ *
+ * A length in rem inside the root follows the host's root size, so the
+ * frame sets the kit's steps, corners and type the box reads again in em,
+ * at the kit's numbers, so they follow the box's own text. It sets that
+ * text at the reader's own default size, which a host's root font size
+ * cannot scale, in the kit's face, leading and text color. It also sets the
+ * cursor, which the kit leaves to inherit, so a cursor the host sets does
  * not show over the widget.
+ *
  * The colors follow the host's color-scheme, which is the one standard
- * property a host sets to theme the widget, and on the demo's host page
- * the design kit's tokens set it by the theme its script puts on the root.
- * Each role takes its color from the frame in frame-tokens.css, through
- * light-dark() where the browser knows it and its light value where not.
+ * property a host sets to theme the widget, through the light-dark() in
+ * each role, which the widget's build leaves as it is written. On the
+ * demo's host page the design kit's tokens set it by the theme its script
+ * puts on the root.
  */
 .shelflens {
+    --dk-radius: 0.375em;
+    --dk-radius-large: 0.5em;
+    --dk-space-1: 0.25em;
+    --dk-space-2: 0.5em;
+    --dk-space-3: 0.75em;
+    --dk-field-inline: 0.75em;
+    --dk-field-height: 2.25em;
+    --dk-target: 2.75em;
+    --dk-text-caption: 0.85em;
+    --dk-text-small: 0.9em;
+    --dk-text-body: 1em;
     display: block;
     position: relative;
     isolation: isolate;
-    font:
-        medium/var(--dk-leading-body) system-ui,
-        -apple-system,
-        'Segoe UI',
-        Roboto,
-        sans-serif;
-    letter-spacing: normal;
-    text-transform: none;
+    font: medium/var(--dk-leading-body) var(--dk-font-sans);
     color: var(--dk-fg);
     cursor: auto;
-}
-
-.shelflens *,
-.shelflens *::before,
-.shelflens *::after {
-    box-sizing: border-box;
 }
 
 .shelflens .searchbox {

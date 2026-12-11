@@ -1,3 +1,4 @@
+import { browserFloor } from '@jasonsdevspace/design-kit/vite';
 import react from '@vitejs/plugin-react';
 import { defaultClientConditions, defineConfig } from 'vite';
 
@@ -20,6 +21,11 @@ export default defineConfig({
         outDir: 'dist',
         emptyOutDir: false,
         sourcemap: true,
+        // The design kit's browser floor for the sheets the widget inlines, so the minifier leaves
+        // each light-dark() as it is written. A wider target rewrites it into switches set on the
+        // page's root, which a rule inside the widget's shadow root never sees, so the widget
+        // would draw no color. The script keeps Vite's default target, which the floor is within.
+        cssTarget: browserFloor(),
         rolldownOptions: {
             input: 'src/widget/index.tsx',
             preserveEntrySignatures: 'exports-only',

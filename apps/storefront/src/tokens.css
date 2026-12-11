@@ -8,8 +8,9 @@
  * scheme of the element that draws it. The kit sets the page's scheme from
  * the theme the portfolio saved or else the system's. Every pairing the kit
  * measures passes in both themes.
- * The widget's frame takes the same colors in widget/frame-tokens.css,
- * since the widget lives in a shadow root.
+ * The widget loads this sheet into its shadow root after the kit's, where
+ * the kit sets every role again on its frame, so the same rule sets the
+ * store's roles on the frame as well as on the root.
  *
  * Which unit goes where, here and in every store sheet:
  *
@@ -18,10 +19,8 @@
  * - em in the search box, which also lives on other people's pages, so its
  *   sizes follow its own text and a host's root size cannot reach it.
  * - px for what must not scale: a border, the focus ring, the shadow the
- *   search box's list wears on other pages, the 16px below which a phone
- *   zooms a field it is tapped in, which the search box writes as
- *   max(1em, 16px) so it follows the reader's text rather than the host's,
- *   and the one pixel a visually hidden element keeps.
+ *   search box's list wears on other pages, and the 16px below which a
+ *   phone zooms a field it is tapped in.
  *
  * A test holds every sheet to these.
  *
@@ -35,8 +34,12 @@
  *   or larger text, leaves the stop the room instead.
  */
 
-/* The roles the store draws its own way on its pages, and its own names beside them. */
-:root {
+/*
+ * The roles the store draws its own way, on its pages and in the widget, and its own names beside
+ * them.
+ */
+:root,
+.shelflens {
     /* What a card or a choice under the pointer sits on, a step nearer the page than the kit's. */
     --dk-highlight: light-dark(#eef2fd, #1e2a4a);
     /* What floats over the page, a step above it in the dark theme where a shadow cannot show. */

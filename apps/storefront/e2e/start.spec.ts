@@ -475,7 +475,7 @@ test('the three root categories keep to one row at 375 wide', async ({ page }) =
  * the search box on its own. A box sized by its font, as an input is before the page sizes it,
  * must not wrap the row while its height is measured and leave the masthead taller than its room.
  * The page sizes the box to its row, so the width that changes is the one the box asks for on its
- * own, read with the page's width taken off it for the moment.
+ * own, read with the page's width and the field's stretch taken off it for the moment.
  */
 test('the masthead keeps its height whatever width the font gives the search box', async ({
     page,
@@ -493,8 +493,10 @@ test('the masthead keeps its height whatever width the font gives the search box
             box.evaluate((input) => {
                 if (!(input instanceof HTMLElement)) throw new Error('the search box is not drawn');
                 input.style.width = 'auto';
+                input.style.justifySelf = 'start';
                 const own = input.getBoundingClientRect().width;
                 input.style.width = '';
+                input.style.justifySelf = '';
                 return own;
             });
         const kept = await height();

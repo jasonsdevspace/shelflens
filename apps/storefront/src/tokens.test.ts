@@ -6,15 +6,15 @@ import { describe, expect, it } from 'vitest';
 
 /*
  * The design's values are named in the design kit's tokens and in the
- * store's tokens.css over them, where the widget's frame repeats the ones it
- * reads, and every sheet the store's pages and the widget use refers to them
+ * store's tokens.css over them, which the widget loads into its shadow root
+ * too, and every sheet the store's pages and the widget use refers to them
  * by name. The widget's host pages have a sheet of
  * their own, written to look like someone else's site, which is why it is
  * not one of these.
  */
 
 /** The sheets that hold the values, and the host pages' own, which are no store sheet. */
-const NOT_STORE_SHEETS = new Set(['tokens.css', 'widget/frame-tokens.css', 'widget/host.css']);
+const NOT_STORE_SHEETS = new Set(['tokens.css', 'widget/host.css']);
 
 /** Every other sheet under src, so a sheet split off is read without being listed. */
 const SHEETS = readdirSync(__dirname, { recursive: true, encoding: 'utf8' })
@@ -79,12 +79,12 @@ const COLORED = [
 /** A sheet of values with its comments left out. */
 const values = (path: string) => readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-/** The store's tokens for its pages, the widget's frame, and the kit's, as the package ships them. */
+/** The store's tokens, the widget's frame, and the kit's sheets, as the package ships them. */
 const STORE_TOKENS = values(join(__dirname, 'tokens.css'));
-const FRAME_TOKENS = values(join(__dirname, 'widget', 'frame-tokens.css'));
-const KIT_TOKENS = values(
-    createRequire(import.meta.url).resolve('@jasonsdevspace/design-kit/tokens.css')
-);
+const kitSheet = (name: string) =>
+    values(createRequire(import.meta.url).resolve(`@jasonsdevspace/design-kit/${name}`));
+const KIT_TOKENS = kitSheet('tokens.css');
+const KIT_COMPONENTS = kitSheet('components.css');
 
 /**
  * The declarations in each innermost rule whose selector is the one given, at whatever depth it
@@ -102,15 +102,13 @@ const rulesFor = (css: string, selector: string): Map<string, string> =>
             )
     );
 
-/** The widget's frame outside the feature check, and its colors by scheme inside it. */
-const AT_SUPPORTS = FRAME_TOKENS.indexOf('@supports (color: light-dark(');
-const FRAME = rulesFor(FRAME_TOKENS.slice(0, AT_SUPPORTS), '.shelflens');
-const BY_SCHEME = rulesFor(FRAME_TOKENS.slice(AT_SUPPORTS), '.shelflens');
+/** The widget's frame, as its own sheet sets it. */
+const FRAME = rulesFor(values(join(__dirname, 'widget', 'widget.css')), '.shelflens');
 
 /**
- * The kit's lengths the search box reads, which the frame sets in em, at the kit's own number,
- * rather than repeating the kit's rem, so in the widget the box's sizes follow its own text and a
- * host's root size never reaches them.
+ * The kit's lengths the search box and the kit's pieces in it read, which the frame sets in em, at
+ * the kit's own number, rather than taking the kit's rem, so in the widget the box's sizes follow
+ * its own text and a host's root size never reaches them.
  */
 const IN_EM = [
     '--dk-radius',
@@ -120,41 +118,32 @@ const IN_EM = [
     '--dk-space-3',
     '--dk-field-inline',
     '--dk-field-height',
+    '--dk-target',
+    '--dk-text-caption',
+    '--dk-text-small',
+    '--dk-text-body',
 ];
 
-/** The roles and names the store sets on its pages. */
-const PAGE = rulesFor(STORE_TOKENS, ':root');
+/** The roles and names the store sets on its pages and on the widget's frame, in one rule. */
+const PAGE = rulesFor(STORE_TOKENS, ':root, .shelflens');
+
+/**
+ * Every name the kit sets on a widget's frame, in a rule that names dk-widget: its roles and scale,
+ * the values it works out from them, and each property a page sets, put back to its start.
+ */
+const ON_WIDGET = new Map(
+    [...KIT_TOKENS.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+        .filter(([, head]) => (head ?? '').includes('.dk-widget'))
+        .flatMap(([, , body]) =>
+            [...(body ?? '').matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(
+                ([, name = '', value = '']) => [name, value.trim()] as const
+            )
+        )
+);
 
 /** Every custom property a sheet reads. */
 const reads = (css: string) =>
     new Set([...css.matchAll(/var\((--[\w-]+)/g)].map(([, name = '']) => name));
-
-/**
- * A value as a browser without light-dark() takes it: its light-dark(), wherever it sits in the
- * value, replaced by the light half. Nothing where the value has none.
- */
-const lightOf = (value: string): string | undefined => {
-    const open = 'light-dark(';
-    const at = value.indexOf(open);
-    if (at < 0) return undefined;
-    let depth = 0;
-    let comma = -1;
-    for (let i = at + open.length; i < value.length; i += 1) {
-        const char = value[i];
-        if (char === '(') depth += 1;
-        else if (char === ')' && depth > 0) depth -= 1;
-        else if (char === ',' && depth === 0 && comma < 0) comma = i;
-        else if (char === ')') {
-            if (comma < 0) return undefined;
-            return (
-                value.slice(0, at) +
-                value.slice(at + open.length, comma).trim() +
-                value.slice(i + 1)
-            );
-        }
-    }
-    return undefined;
-};
 
 /** A color role's light and dark values, from its light-dark(). */
 const pair = (value: string): readonly [string, string] | undefined => {
@@ -223,10 +212,7 @@ describe('the design tokens', () => {
 
     it('write the palette once, so no sheet writes a color of its own', () => {
         const byValue = SHEETS.flatMap((at) =>
-            [
-                // The feature check for light-dark() names two colors to ask whether it is known.
-                ...sheet(at).replace('light-dark(#000, #fff)', '').matchAll(BY_VALUE),
-            ].map((match) => `${at}: ${match[0]}`)
+            [...sheet(at).matchAll(BY_VALUE)].map((match) => `${at}: ${match[0]}`)
         );
         const named = COLORED.flatMap((property) =>
             declarations(property)
@@ -236,25 +222,11 @@ describe('the design tokens', () => {
         expect([...byValue, ...named]).toEqual([]);
     });
 
-    it("sets the widget's colors by its host's scheme, light first for a browser without it", () => {
-        expect(BY_SCHEME.size).toBeGreaterThan(0);
-        for (const [name, value] of BY_SCHEME) {
-            expect(FRAME.get(name), name).toBe(lightOf(value));
-        }
-        // Every color the frame holds, and every name the store or the kit sets by scheme, is set
-        // by scheme in the frame too.
-        const byScheme = [...FRAME.keys()].filter(
-            (name) =>
-                /^(#|rgb)/.test(FRAME.get(name) ?? '') ||
-                (PAGE.get(name) ?? PALETTE_KIT.get(name) ?? '').includes('light-dark(')
-        );
-        expect(byScheme.sort()).toEqual([...BY_SCHEME.keys()].sort());
-    });
-
-    it("draws the store's own colors the same on its pages and in the widget", () => {
+    it("sets the store's own colors on the widget's frame by the rule that sets them on its pages", () => {
         const own = [...PAGE].filter(([, value]) => value.startsWith('light-dark('));
         expect(own.length).toBeGreaterThan(0);
-        for (const [name, value] of own) expect(BY_SCHEME.get(name), name).toBe(value);
+        // The frame repeats none of them, so the widget cannot draw a color the pages do not.
+        expect(own.filter(([name]) => FRAME.has(name))).toEqual([]);
     });
 
     it("gives the widget's frame every name the widget reads, so a host's never reach it", () => {
@@ -262,35 +234,26 @@ describe('the design tokens', () => {
             ...reads(sheet('search/searchbox.css')),
             ...reads(sheet('widget/widget.css')),
         ];
-        expect(read.filter((name) => !FRAME.has(name))).toEqual([]);
-    });
-
-    it("holds every value the frame repeats from the kit to the kit's own", () => {
-        // The fallback of a value set by scheme is held to that value above, not to the kit's.
-        const repeated = [
-            ...BY_SCHEME,
-            ...[...FRAME].filter(([name]) => !BY_SCHEME.has(name)),
-        ].filter(
-            ([name, value]) =>
-                !PAGE.has(name) &&
-                PALETTE_KIT.has(name) &&
-                !IN_EM.includes(name) &&
-                !/^(#|rgb)/.test(value)
-        );
-        expect(repeated.length).toBeGreaterThan(0);
-        for (const [name, value] of repeated) expect(value, name).toBe(PALETTE_KIT.get(name));
+        expect(ON_WIDGET.size).toBeGreaterThan(0);
+        expect(
+            read.filter((name) => !FRAME.has(name) && !PAGE.has(name) && !ON_WIDGET.has(name))
+        ).toEqual([]);
     });
 
     it("sets the kit's lengths the search box reads in em, each at the kit's own number", () => {
-        const searchBox = reads(sheet('search/searchbox.css'));
+        const searchBox = new Set([
+            ...reads(sheet('search/searchbox.css')),
+            ...reads(KIT_COMPONENTS),
+        ]);
         for (const name of IN_EM) {
-            // The search box reads each, so one written back as a length of its own fails here.
+            // The search box or the kit reads each, so one the box no longer needs fails here.
             expect(searchBox.has(name), name).toBe(true);
             const kit = PALETTE_KIT.get(name) ?? '';
             expect(kit, name).toMatch(/^[\d.]+rem$/);
             expect(FRAME.get(name), name).toBe(kit.replace(/rem$/, 'em'));
-            expect(BY_SCHEME.has(name), name).toBe(false);
         }
+        // Every length the frame sets is one of these, so none is set in a unit of its own.
+        expect([...FRAME.keys()].filter((name) => !IN_EM.includes(name))).toEqual([]);
     });
 
     for (const [theme, side] of [
@@ -315,13 +278,15 @@ describe('the design tokens', () => {
             ...loose(
                 'font-size',
                 /^(var\(--dk-text-[a-z]+\)|max\(var\(--dk-text-body\), 16px\)|inherit)$/,
-                // The store's 16px field floor, written in em so it follows the reader rather than the host.
-                /^([\d.]+em|max\(1em, 16px\))$/
+                /^[\d.]+em$/
             ),
             ...loose('font-weight', /^var\(--(dk-weight-[a-z]+|weight-mark)\)$/),
             ...loose('line-height', /^var\(--dk-(leading-[a-z]+|space-\d)\)$/),
             // The widget's frame sets its text at the reader's own size, which no host's root can scale.
-            ...loose('font', /^(inherit|medium\/var\(--dk-leading-[a-z]+\) system-ui, .*)$/),
+            ...loose(
+                'font',
+                /^(inherit|medium\/var\(--dk-leading-[a-z]+\) var\(--dk-font-sans\))$/
+            ),
         ]).toEqual([]);
     });
 
@@ -345,17 +310,11 @@ const everyDeclaration = () =>
 
 /**
  * Where a pixel belongs, as the tokens say: a border or a ring, which must
- * not scale, the floor below which a phone zooms a field, and the one
- * pixel a visually hidden element keeps.
+ * not scale, and the floor below which a phone zooms a field.
  */
 const PIXEL_ALLOWED = [
     ({ property }: { property: string }) => /^(border|outline)(-[a-z]+)*$/.test(property),
     ({ value }: { value: string }) => value === 'max(var(--dk-text-body), 16px)',
-    // The store's 16px field floor, written in em so it follows the reader rather than the host.
-    ({ at, property, value }: { at: string; property: string; value: string }) =>
-        at === RELATIVE && property === 'font-size' && value === 'max(1em, 16px)',
-    ({ property, value }: { property: string; value: string }) =>
-        ['width', 'height', 'margin'].includes(property) && /^-?1px$/.test(value),
 ];
 
 /** The breakpoints the tokens name, as a media query writes them. */

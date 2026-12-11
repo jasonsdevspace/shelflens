@@ -1,4 +1,7 @@
+import kitBase from '@jasonsdevspace/design-kit/base.css?inline';
+import kitComponents from '@jasonsdevspace/design-kit/components.css?inline';
 import { StatusProvider } from '@jasonsdevspace/design-kit/react';
+import kitTokens from '@jasonsdevspace/design-kit/tokens.css?inline';
 import { StrictMode, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -8,7 +11,7 @@ import { createClient, type CustomerGroup } from '../client/graphql.js';
 import { StoreDocument } from '../generated/operations.js';
 import searchbox from '../search/searchbox.css?inline';
 import { SearchBox } from '../search/SearchBox.jsx';
-import tokens from './frame-tokens.css?inline';
+import tokens from '../tokens.css?inline';
 import frame from './widget.css?inline';
 
 /**
@@ -17,7 +20,10 @@ import frame from './widget.css?inline';
  * The widget mounts into an element the host hands it, inside a shadow
  * root of its own, with its own stylesheet and its own React, so the host
  * page's CSS cannot reach it and its React, of any version, is never
- * touched. The popover opens in the browser's top layer, over anything the
+ * touched. The stylesheet is the design kit's three sheets in the order a
+ * page loads them, then the store's tokens and the widget's own rules, and
+ * the frame wears the kit's dk-widget, so the host page's own tokens never
+ * reach the box. The popover opens in the browser's top layer, over anything the
  * host stacks or clips. The host says where the API is and where its store
  * is, and may say what to do with a search or a product instead.
  */
@@ -61,7 +67,7 @@ const Widget = ({ apiUrl, storeUrl, group, onSearch, onPick, placeholder }: Moun
     );
 };
 
-const CSS = `${tokens}\n${frame}\n${searchbox}`;
+const CSS = [kitTokens, kitBase, kitComponents, tokens, frame, searchbox].join('\n');
 
 /** One constructed sheet, parsed once and shared by every widget on the page, where the browser has them. */
 let shared: CSSStyleSheet | undefined;
@@ -100,7 +106,7 @@ export const mountShelfLens = (element: HTMLElement, options: MountOptions): (()
     element.style.setProperty('display', 'block');
     const undress = dress(shadow, CSS);
     const container = document.createElement('div');
-    container.className = 'shelflens';
+    container.className = 'dk-widget shelflens';
     shadow.append(container);
     const root = createRoot(container);
     root.render(

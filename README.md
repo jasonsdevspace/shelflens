@@ -168,7 +168,7 @@ Four product additions carry the rest of the story.
 | The API, bundled for a browser       | 90 KB               |
 | The page                             | 114 KB              |
 | The page for a visitor's own catalog | 124 KB              |
-| The widget                           | 85 KB               |
+| The widget                           | 95 KB               |
 | The service worker                   | 85 KB               |
 
 The API's budget is held by a test that bundles it for a browser, the rest by `npm run budget` over

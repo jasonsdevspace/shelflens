@@ -55,13 +55,14 @@ the page.
   light and its dark value in one `light-dark()`, the type sizes, weights and line heights, the
   spacing steps, the corners, one raised shadow, one scrim and the focus ring, all under the `--dk-`
   prefix. `src/tokens.css` sets again what the store draws its own way, its colors, its mark's
-  weight and the width of a page of reading, and the widget's frame, in a shadow root where the
-  kit's sheets match nothing, takes all it reads from `src/widget/frame-tokens.css`. The store's
+  weight and the width of a page of reading. The widget loads the kit's three sheets and
+  `src/tokens.css` into its shadow root, and its frame wears the kit's `dk-widget`, so a host
+  page's own tokens never reach it. The store's
   pages take their base from the kit's `base.css` too: the page's type and line height, the border
   box, the focus ring, a heading's weight and line, and the cut to motion. The strip and the footer
   are the kit's, and so is the skip link on the pages written by hand. The store's pages draw the
   strip, with the demo's switches in it, and the footer from the kit's React components. The pages
-  written by hand write the same markup, which a test holds to what the components draw. Every button is the kit's, its `Button`, or its `.dk-button` on a link or a label. The one action a view asks for is its accent, the one that ends a step is its large button, and a step that goes nowhere is off rather than disabled, so a keyboard keeps its place on it. An action that reads as text is the kit's text button, which keeps a button's height, so it sits beside a block or in a row of actions rather than in a sentence. The category navigation is the kit's tabs over the masthead's own rule. Every select is the kit's `.dk-select`, and the rule form and the column mapping on the page for a visitor's own products draw their fields from the kit's `InputField`, `SelectField` and `ChoiceField`, each problem said above its field and after any hint it has, which stays. The search box keeps a look of its own. A line
+  written by hand write the same markup, which a test holds to what the components draw. Every button is the kit's, its `Button`, or its `.dk-button` on a link or a label. The one action a view asks for is its accent, the one that ends a step is its large button, and a step that goes nowhere is off rather than disabled, so a keyboard keeps its place on it. An action that reads as text is the kit's text button, which keeps a button's height, so it sits beside a block or in a row of actions rather than in a sentence. The category navigation is the kit's tabs over the masthead's own rule. Every select is the kit's `.dk-select`, and the rule form and the column mapping on the page for a visitor's own products draw their fields from the kit's `InputField`, `SelectField` and `ChoiceField`, each problem said above its field and after any hint it has, which stays. The search box is the kit's field, with the kit's eyebrows over the popover's groups and its small text button to clear the recent searches, in the store and in the widget alike. A line
   the page sets apart, such as who is shopping, whose products these are, that edited rules are in
   effect or which rules a sort set aside, is the kit's `Callout`, and so is what failed to load, in
   its tone for something that went wrong. Each component otherwise wears classes of its own. The
@@ -166,7 +167,7 @@ the page.
   Playwright against it on a desktop and a phone profile with the service worker answering, with
   an axe audit of each page it reaches. Nothing is mocked.
 - **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 114 KB, the
-  page for a visitor's own catalog under 124 KB, the widget under 85 KB, the service worker under
+  page for a visitor's own catalog under 124 KB, the widget under 95 KB, the service worker under
   85 KB and the catalog under 400 KB. A test bundles each entry and generates the catalog, and
   `npm run budget` measures what the build ships. Both fail past a budget, on anything from GraphQL
   in a page or the widget, and on a test fixture in a script, and `npm run budget` also refuses a

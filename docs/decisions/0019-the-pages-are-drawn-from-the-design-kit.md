@@ -59,8 +59,8 @@ its own pull request, and each screenshot it moved was taken again for a reason 
   the highlight, the tour's raised panel, the kit's danger role and a wider measure for a page of
   reading. The rating, a swatch's edge and the weight of the store's mark keep names of their own.
 - **The widget's frame.** The widget draws in a shadow root on someone else's page, where the kit's
-  sheets do not reach, so its frame carries every role it reads in a sheet only the widget loads, as
-  record 12 says.
+  sheets did not reach, so its frame carried every role it read in a sheet only the widget loaded,
+  until the widget loaded the kit's sheets into its root, as the amendment for that says.
 - **The store's own components.** The facets, the cards, the search box, the tour, the rules panel
   and the mapping of a visitor's columns are what the store exists to show, and no other demo draws
   them.
@@ -316,6 +316,26 @@ measured the page at 115,663 bytes before them and 115,754 after. The page measu
 the move and 110.9 KB after, the page for a visitor's own catalog 120.7 KB of its 124 KB before and
 121.5 KB after, and the widget 76.3 KB of its 85 KB before and after.
 
+**Amended when the widget took the kit's sheets.** The widget loads the kit's three sheets into its
+shadow root in the order a page loads them, then the store's tokens and its own rules, and its frame
+wears the kit's `dk-widget`, so the kit sets its tokens again there and keeps a host page's own
+`--dk-` values and the text a host hands down out. The store's tokens set its own colors on the
+widget's frame in the rule that sets them on the root, so `frame-tokens.css` and the feature check
+around its colors are gone. The frame sets the kit's steps, corners, target and type again in em, at
+the kit's numbers, as the kit's reference asks of a widget that keeps its size whatever the host's
+root, so it holds only lengths and no color. The search box draws from the kit on the store's pages
+and in the widget alike: its field is the kit's `dk-input` in a `dk-field`, its label is the kit's
+hidden text, the popover's headings are the kit's eyebrows, and Clear is the kit's small text
+button. The copy of the hidden text rule, its test and the popover's own rules for those are gone.
+On a phone the kit stands the field and Clear at its target's height, so the masthead and the
+popover's head are taller there. The widget's build takes the kit's browser floor as its CSS
+target, so each `light-dark()` reaches the host's page as written, and a browser test holds the
+widget's colors in both schemes on a page of another origin. The bundle test minifies each sheet it
+inlines, as the build does. The widget's budget rose from 85 KB to 95 KB, when the bundle test
+measured it at 79,997 bytes before and 96,611 after, and the build at 76.3 KB before and 92.8 KB
+after. Every other budget held, and the theme script's hash and the page build's floor did not
+change.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the
@@ -336,15 +356,9 @@ the move and 110.9 KB after, the page for a visitor's own catalog 120.7 KB of it
   drop zone, the small text button, the masthead's room, the current page's pointer, the notice, the
   option button and the line said from the page's state went with design kit 0.9.11. The focus kept
   after a late answer, the status drawn before any script and the category trail went with design
-  kit 0.9.12. The store still keeps one where the kit falls short, tracked by a kit issue of its own
-  under [design-kit#1111](https://github.com/jasonsdevspace/design-kit/issues/1111) until the kit
-  takes it.
-    - **The widget's copies.** In its shadow root, where the kit's sheets match nothing, the search
-      box keeps a copy of the kit's hidden text rule, held to the kit's by `hidden-text.test.ts`.
-      The frame sets every token the widget reads in `frame-tokens.css`, and the popover draws its
-      own headings, Clear button and field. The kit's sheets now work in a shadow root, but loaded
-      into the widget they put it past its budget, and its build would rewrite their colors.
-      [design-kit#1140](https://github.com/jasonsdevspace/design-kit/issues/1140) tracks them.
+  kit 0.9.12, and the widget's copies of the kit's tokens and rules went when the widget loaded the
+  kit's sheets into its shadow root. The store keeps no workaround for a gap of the kit's, and
+  [design-kit#1111](https://github.com/jasonsdevspace/design-kit/issues/1111) tracked each.
 - The filter drawer is the kit's side dialog, so the store keeps no drawer frame, focus trap or
   Escape handling of its own, and nothing of it is listed with the gaps above. The facet rows
   inside it and the count on its button stay the store's.
@@ -353,15 +367,16 @@ the move and 110.9 KB after, the page for a visitor's own catalog 120.7 KB of it
   for a visitor's own catalog rising to 116 KB, with design kit 0.9.10. They rose to 111 KB and
   122 KB when the store took the kit's status and focus hooks, and to 113 KB and 124 KB when it
   took the kit's side dialog for its drawer. The page's rose to 114 KB when it took the kit's kept
-  focus with design kit 0.9.12.
+  focus with design kit 0.9.12, and the widget's from 85 KB to 95 KB when it loaded the kit's
+  sheets.
 - The page build takes the kit's browser floor from `browserFloor()`, which is Chrome and Edge 125,
   Firefox 126 and Safari 17.5, for its script and its sheets alike. Each `light-dark()` reaches the browser as written and picks
   by the scheme of the element that draws it. Vite's default target rewrote each one into switches
   set once on the root, which drew the same page but left any part set to the other scheme in the
   page's colors. A browser under the floor no longer gets the store's script without its colors.
-  The widget's build keeps Vite's default target, since the pages it runs on are not the store's
-  to hold to a floor, and its colors still reach the browser as written, behind the feature check
-  record 12 describes.
+  The widget's build takes the same floor as its CSS target alone, so each `light-dark()` in the
+  kit's sheets and the store's tokens reaches a host's page as written, and its script keeps Vite's
+  default target, since the pages it runs on are not the store's to hold to a floor.
 
 ## How it is tested
 
@@ -370,9 +385,14 @@ the move and 110.9 KB after, the page for a visitor's own catalog 120.7 KB of it
 - A browser test sets the body of every page in the dark theme to the light scheme and holds its
   text and its ground to the light theme's colors, so a build that rewrites `light-dark()` fails it.
 - A token test reads every store sheet and finds no color written outside the palette. It holds
-  the store's palette to every pairing the kit measures in both themes. It holds the widget's frame
-  to every name the widget reads, its colors to the store's pages and every value it repeats from
-  the kit to the kit's own, so the one copy the store keeps cannot drift.
+  the store's palette to every pairing the kit measures in both themes. It holds every name the
+  widget reads to one the kit sets on a widget's frame, the store's tokens set there or the frame
+  sets itself, and every step the frame sets in em to the kit's own number, and it finds no color
+  of the store's repeated in the frame.
+- A browser test mounts the widget on a page of another origin with no sheet of the store's, under
+  a light and a dark scheme, and holds its text, its field, the kit's eyebrow and text button and
+  the store's own highlight to that scheme's colors, which a build that rewrites `light-dark()`
+  fails.
 - A class test holds every class a page written by hand wears to a rule in the kit's sheets or the
   store's, and every class a store sheet styles to something that wears it, so a class the kit
   dropped or the store deleted fails it.
