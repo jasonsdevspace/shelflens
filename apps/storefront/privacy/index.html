@@ -31,9 +31,9 @@
         <main class="dk-explainer" id="main-content" tabindex="-1">
             <h1>Privacy</h1>
             <p class="dk-explainer-lead">
-                ShelfLens keeps what you do in the demo in your own browser, and none of it is sent
-                to a server. The site counts visits with a service called Plausible, which sets no
-                cookie, and counts nothing when your browser sends Global Privacy Control.
+                What the ShelfLens demo records of what you do stays in your own browser. The site
+                counts visits with a service called Plausible, which sets no cookie, and counts
+                nothing when your browser sends Global Privacy Control.
             </p>
 
             <section>
@@ -43,7 +43,10 @@
                     installs on your first visit, called a service worker. The searches and clicks
                     the store records go to that program, on your device, and the page is allowed to
                     connect only to its own site and to Plausible. Everything below stays on your
-                    device, under the names your browser&rsquo;s developer tools show for it.
+                    device. Each item is listed by the name your browser gives it, so you can find
+                    it in the browser&rsquo;s developer tools, the panel engineers use to look
+                    inside a page, under Application in Chrome and Edge or Storage in Firefox and
+                    Safari. You never need those tools to clear anything, as How to clear it shows.
                 </p>
 
                 <h3>Local storage</h3>
@@ -116,13 +119,14 @@
                     </div>
                 </dl>
 
-                <h3>The Cache API</h3>
+                <h3>Cache storage</h3>
                 <dl class="dk-terms">
                     <div>
                         <dt><code>shelflens-answers</code></dt>
                         <dd>
-                            The store&rsquo;s answers to the searches you made, so a search made
-                            again soon answers at once.
+                            The store&rsquo;s answers to the searches you made, with the words of
+                            each search, so the same search answers at once. They stay until the
+                            store is built again or the site&rsquo;s data is cleared.
                         </dd>
                     </div>
                     <div>
@@ -183,8 +187,9 @@
                         <dd>
                             Its address on this site, without anything after a question mark, except
                             the tags a shared link can carry to say where it was shared: the utm
-                            tags, such as utm_source, and ref and source. The store keeps your
-                            search in its address, so what you search never reaches Plausible.
+                            tags, such as <code>utm_source</code>, and <code>ref</code> and
+                            <code>source</code>. The store keeps your search in its address, so what
+                            you search never reaches Plausible.
                         </dd>
                     </div>
                     <div>
@@ -220,8 +225,9 @@
                     day&rsquo;s codes do not match the next day&rsquo;s. Plausible sets no cookie.
                 </p>
                 <p>
-                    GitHub Pages hosts the site, and GitHub logs the IP address of each visit for
-                    security, as
+                    GitHub Pages hosts the site. When a page loads, its address reaches
+                    GitHub&rsquo;s servers, and in the store that address holds the words of your
+                    search. GitHub logs the IP address of each visit for security, as
                     <a
                         href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
                         >GitHub&rsquo;s privacy statement</a
@@ -239,10 +245,13 @@
                 <p>
                     Global Privacy Control is a setting in some browsers that asks sites not to
                     track you. When your browser sends it, nothing is counted. The page never starts
-                    Plausible&rsquo;s counter, and the store records none of your searches or
-                    clicks. Your recent searches are still kept, since the search box offers them,
-                    and they stay in your browser. A blocker that stops the request to Plausible
-                    turns its count off too, and every page still works.
+                    Plausible&rsquo;s counter, and the store records none of your searches or clicks
+                    as events. Two things are still kept in your browser, since the store needs them
+                    to work. Your recent searches are kept, since the search box offers them, and
+                    &ldquo;Clear&rdquo; beside them removes them. The answers to your searches are
+                    kept in Cache storage, with the words of each search, and the browser&rsquo;s
+                    setting for the site&rsquo;s data removes them. A blocker that stops the request
+                    to Plausible turns its count off too, and every page still works.
                 </p>
             </section>
 

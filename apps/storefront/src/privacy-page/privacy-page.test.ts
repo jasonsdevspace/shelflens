@@ -9,8 +9,8 @@ import { KEY as TOUR_KEY, STOP_KEY as TOUR_STOP_KEY } from '../tour/seen.js';
 import { storageFor } from '../worker/storage.js';
 
 /*
- * The privacy page names each place the demo keeps something in the browser, under the name the
- * code gives it, so a store added or renamed fails here until the page says so.
+ * The privacy page names each store listed here, under the name the code gives it, and no other, so
+ * a store here renamed or added to this list fails until the page says so.
  */
 
 const app = new URL('../../', import.meta.url);
@@ -19,8 +19,11 @@ const read = (path: string) => readFileSync(new URL(path, app), 'utf8');
 const PATH = 'privacy/index.html';
 const page = read(PATH);
 
-/** Every name the page sets in code, which is how it names a store. */
-const named = new Set([...page.matchAll(/<code>([^<]+)<\/code>/g)].map((match) => match[1]));
+/** The section that lists what is kept, from its heading to the next section. */
+const kept = page.slice(page.indexOf('<h2 id="kept">'), page.indexOf('<h2 id="clear">'));
+
+/** Every name the section sets in code, which is how it names a store. */
+const named = new Set([...kept.matchAll(/<code>([^<]+)<\/code>/g)].map((match) => match[1]));
 
 /** Every store the code keeps, by its name in the browser. */
 const STORES = [
@@ -51,7 +54,8 @@ const MONTHS = [
 ];
 
 describe('the privacy page', () => {
-    it('names every store the demo keeps, and none it does not', () => {
+    it('names every store listed here, and no other', () => {
+        expect(kept.length).toBeGreaterThan(0);
         expect(named).toEqual(new Set(STORES));
     });
 

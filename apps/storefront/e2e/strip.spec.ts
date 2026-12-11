@@ -45,6 +45,7 @@ const openAt = async (page: Page, path: string, width: number) => {
 for (const [name, path] of [
     ['the store', '/'],
     ['the about page', '/about/'],
+    ['the privacy page', '/privacy/'],
 ] as const) {
     test(`draws the strip on ${name} as every demo does, its links side by side in one row`, async ({
         page,

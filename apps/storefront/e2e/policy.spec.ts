@@ -51,6 +51,9 @@ test('the store, the explainer, the widget and the try page run within their pol
     await page.goto('about/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
+    await page.goto('privacy/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
     await page.goto('widget/');
     const box = page.getByRole('combobox', { name: 'Search the store' });
     await box.fill('jack');
