@@ -11,11 +11,10 @@ import { pageShell } from './src/dev/shell-plugin.js';
 import { shippedRootsDefine } from './src/dev/shipped-roots.js';
 
 /**
- * The page, the explainer beside it at about/, the widget's host page, the
- * page for a visitor's own catalog at try/, and the widget's host page over
- * that catalog at try/widget/. The service worker is
- * built separately, by vite.sw.config.ts, because it has to be one file
- * with no shared chunks.
+ * The page, the explainer beside it at about/, what the demo keeps and counts at privacy/, the
+ * widget's host page, the page for a visitor's own catalog at try/, and the widget's host page over
+ * that catalog at try/widget/. The service worker is built separately, by vite.sw.config.ts,
+ * because it has to be one file with no shared chunks.
  *
  * BASE_PATH is the path the site is served under, "/shelflens/" on GitHub
  * Pages, and the root locally.
@@ -49,6 +48,7 @@ export default defineConfig({
             input: {
                 main: fileURLToPath(new URL('./index.html', import.meta.url)),
                 about: fileURLToPath(new URL('./about/index.html', import.meta.url)),
+                privacy: fileURLToPath(new URL('./privacy/index.html', import.meta.url)),
                 widget: fileURLToPath(new URL('./widget/index.html', import.meta.url)),
                 try: fileURLToPath(new URL('./try/index.html', import.meta.url)),
                 tryWidget: fileURLToPath(new URL('./try/widget/index.html', import.meta.url)),

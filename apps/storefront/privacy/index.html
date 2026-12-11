@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"
+        />
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
+        <!-- theme-script -->
+        <meta
+            name="description"
+            content="What the ShelfLens search demo keeps in your browser, how to clear it, and what the site counts when you visit."
+        />
+        <title>ShelfLens privacy</title>
+        <link rel="stylesheet" href="/src/styles.css" />
+    </head>
+    <body>
+        <a class="dk-skip" href="#main-content">Skip to content</a>
+        <div class="dk-strip">
+            <nav class="dk-strip-links" aria-label="Portfolio">
+                <a href="https://jasonsdevspace.com/">Jason Poteet</a>
+                <a href="../about/">How it works</a>
+                <a href="https://github.com/jasonsdevspace/shelflens">Source on GitHub</a>
+            </nav>
+        </div>
+        <header class="dk-explainer-header">
+            <a class="brand" href="../">ShelfLens</a>
+        </header>
+        <main class="dk-explainer" id="main-content" tabindex="-1">
+            <h1>Privacy</h1>
+            <p class="dk-explainer-lead">
+                ShelfLens keeps what you do in the demo in your own browser, and none of it is sent
+                to a server. The site counts visits with a service called Plausible, which sets no
+                cookie, and counts nothing when your browser sends Global Privacy Control.
+            </p>
+
+            <section>
+                <h2 id="kept">What is kept in your browser</h2>
+                <p>
+                    The store runs inside your browser, answered by a small program the page
+                    installs on your first visit, called a service worker. The searches and clicks
+                    the store records go to that program, on your device, and the page is allowed to
+                    connect only to its own site and to Plausible. Everything below stays on your
+                    device, under the names your browser&rsquo;s developer tools show for it.
+                </p>
+
+                <h3>Local storage</h3>
+                <dl class="dk-terms">
+                    <div>
+                        <dt><code>shelflens.recent</code></dt>
+                        <dd>
+                            The searches you made in the store, which the search box offers when it
+                            is empty.
+                        </dd>
+                    </div>
+                    <div>
+                        <dt><code>shelflens.try.recent</code></dt>
+                        <dd>The searches you made over your own products, kept apart.</dd>
+                    </div>
+                    <div>
+                        <dt><code>shelflens.tour</code></dt>
+                        <dd>Whether you have seen the tour, so it opens by itself only once.</dd>
+                    </div>
+                    <div>
+                        <dt><code>shelflens.tour.stop</code></dt>
+                        <dd>The stop the tour was last on, so a reload takes you back to it.</dd>
+                    </div>
+                </dl>
+
+                <h3>Session storage</h3>
+                <dl class="dk-terms">
+                    <div>
+                        <dt><code>shelflens.session</code></dt>
+                        <dd>
+                            A random id for the tab, which lets the store say which products were
+                            viewed together. It names nobody, and your browser deletes it when the
+                            tab closes.
+                        </dd>
+                    </div>
+                </dl>
+
+                <h3>IndexedDB</h3>
+                <dl class="dk-terms">
+                    <div>
+                        <dt><code>shelflens-events</code></dt>
+                        <dd>
+                            What you did in the store: each search with its words, each result you
+                            opened and its place in the list, and each product you viewed, with the
+                            time and the tab&rsquo;s id. From your next visit, what you opened rises
+                            a little in the results.
+                        </dd>
+                    </div>
+                    <div>
+                        <dt><code>shelflens-rules</code></dt>
+                        <dd>
+                            The rules you saved in the store&rsquo;s Rules panel, in place of the
+                            ones it ships with.
+                        </dd>
+                    </div>
+                    <div>
+                        <dt><code>shelflens-try-catalog</code></dt>
+                        <dd>
+                            The products you loaded on the page for your own products, read from
+                            your file in this browser.
+                        </dd>
+                    </div>
+                    <div>
+                        <dt><code>shelflens-try-events</code></dt>
+                        <dd>What you did while searching your own products, kept apart.</dd>
+                    </div>
+                    <div>
+                        <dt><code>shelflens-try-rules</code></dt>
+                        <dd>The rules you saved for your own products, kept apart.</dd>
+                    </div>
+                </dl>
+
+                <h3>The Cache API</h3>
+                <dl class="dk-terms">
+                    <div>
+                        <dt><code>shelflens-answers</code></dt>
+                        <dd>
+                            The store&rsquo;s answers to the searches you made, so a search made
+                            again soon answers at once.
+                        </dd>
+                    </div>
+                    <div>
+                        <dt><code>shelflens-try-answers</code></dt>
+                        <dd>The answers over your own products, kept apart.</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section>
+                <h2 id="clear">How to clear it</h2>
+                <dl class="dk-terms">
+                    <div>
+                        <dt>&ldquo;Clear&rdquo; beside your recent searches</dt>
+                        <dd>
+                            Empty the search box and press &ldquo;Clear&rdquo; beside &ldquo;Recent
+                            searches&rdquo;. It removes the searches kept for the store you are in.
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>&ldquo;Discard your rules&rdquo; in the Rules panel</dt>
+                        <dd>It removes the rules you saved, after asking.</dd>
+                    </div>
+                    <div>
+                        <dt>&ldquo;Remove your products&rdquo;</dt>
+                        <dd>
+                            On the page for your own products, it removes your products and what was
+                            made from them, what you did and the answers kept. It discards the rules
+                            you saved for them too, so it asks first when there are any.
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Your browser&rsquo;s setting for the site&rsquo;s data</dt>
+                        <dd>
+                            Every browser can clear the data a site keeps, from its privacy settings
+                            or from the menu beside the address bar. It removes all of the above at
+                            once. It clears the data for the whole of jasonsdevspace.com, which
+                            ShelfLens shares with Jason Poteet&rsquo;s portfolio, so the theme you
+                            chose on the portfolio goes too, and the pages go back to your
+                            system&rsquo;s theme.
+                        </dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section>
+                <h2 id="counted">What is counted</h2>
+                <p>
+                    Each page you open is counted by
+                    <a href="https://plausible.io/data-policy"
+                        >Plausible, a privacy-focused analytics service</a
+                    >, under the one Plausible site that counts all of jasonsdevspace.com, and each
+                    count sends it these details.
+                </p>
+                <dl class="dk-terms">
+                    <div>
+                        <dt>The page you read</dt>
+                        <dd>
+                            Its address on this site, without anything after a question mark, except
+                            the tags a shared link can carry to say where it was shared: the utm
+                            tags, such as utm_source, and ref and source. The store keeps your
+                            search in its address, so what you search never reaches Plausible.
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Where you came from</dt>
+                        <dd>
+                            The address of the page before it, without anything after a question
+                            mark.
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Where you went</dt>
+                        <dd>
+                            The address of a link you follow off the site, such as to the source on
+                            GitHub, without anything after a question mark.
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>How you read</dt>
+                        <dd>How long you stayed on the page and how far down you scrolled.</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section>
+                <h2 id="not-kept">What is not kept</h2>
+                <p>
+                    Each request to Plausible carries your IP address and the line your browser
+                    sends to name itself and your system, as every request on the web does.
+                    Plausible works out your country, region and city, your browser, your system and
+                    your kind of device from them, and keeps neither the address nor the line. To
+                    tell one visit from another on the same day, it keeps a scrambled code made from
+                    them and a secret that it replaces and deletes every 24 hours, so one
+                    day&rsquo;s codes do not match the next day&rsquo;s. Plausible sets no cookie.
+                </p>
+                <p>
+                    GitHub Pages hosts the site, and GitHub logs the IP address of each visit for
+                    security, as
+                    <a
+                        href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+                        >GitHub&rsquo;s privacy statement</a
+                    >
+                    says.
+                </p>
+                <p>
+                    The site itself keeps nothing that says who you are, so there is nothing about
+                    you here to look up or delete.
+                </p>
+            </section>
+
+            <section>
+                <h2 id="turn-off">How to turn counting off</h2>
+                <p>
+                    Global Privacy Control is a setting in some browsers that asks sites not to
+                    track you. When your browser sends it, nothing is counted. The page never starts
+                    Plausible&rsquo;s counter, and the store records none of your searches or
+                    clicks. Your recent searches are still kept, since the search box offers them,
+                    and they stay in your browser. A blocker that stops the request to Plausible
+                    turns its count off too, and every page still works.
+                </p>
+            </section>
+
+            <section>
+                <h2 id="questions">Questions</h2>
+                <p>
+                    <a href="https://github.com/jasonsdevspace/shelflens/issues"
+                        >Open an issue on GitHub</a
+                    >
+                    to ask about any of this.
+                </p>
+                <p>
+                    In effect since <time datetime="2026-12">December 2026</time>. Every change to
+                    this page is listed in
+                    <a
+                        href="https://github.com/jasonsdevspace/shelflens/commits/main/apps/storefront/privacy/index.html"
+                        >the repository&rsquo;s history</a
+                    >.
+                </p>
+            </section>
+        </main>
+        <footer class="dk-footer">
+            <p>
+                ShelfLens is a portfolio project by
+                <a href="https://jasonsdevspace.com/">Jason Poteet</a>, who has
+                <a href="https://github.com/jasonsdevspace">more work</a> on GitHub.
+                <a href="../about/">How it works</a> is explained in plain words. The
+                <a href="https://github.com/jasonsdevspace/shelflens">source</a> is on GitHub under
+                the
+                <a href="https://github.com/jasonsdevspace/shelflens/blob/main/LICENSE"
+                    >MIT license</a
+                >.
+            </p>
+        </footer>
+        <script type="module" src="/src/privacy-page/main.ts"></script>
+    </body>
+</html>
