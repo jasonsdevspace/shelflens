@@ -64,6 +64,7 @@ const PAGES: readonly {
     readonly footer: boolean;
 }[] = [
     { path: 'about/index.html', strip: { about: './', current: 'about' }, footer: true },
+    { path: 'privacy/index.html', strip: { about: '../about/' }, footer: true },
     { path: 'widget/index.html', strip: { about: '../about/' }, footer: false },
     { path: 'try/widget/index.html', strip: { about: '../../about/' }, footer: false },
 ];

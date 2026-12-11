@@ -10,7 +10,7 @@
  * to show beside a product.
  */
 
-const KEY = 'shelflens.session';
+export const KEY = 'shelflens.session';
 
 /** An id no other tab or event shares, where the browser has no `randomUUID` too. */
 export const randomId = (): string => {

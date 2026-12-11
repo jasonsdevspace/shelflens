@@ -47,6 +47,7 @@ export const PAGES: readonly {
     { path: '/?category=shoes', ready: storeReady },
     { path: '/?product=SL-00001', ready: storeReady },
     { path: '/about/' },
+    { path: '/privacy/' },
     { path: '/widget/', ready: storeReady },
     { path: '/try/', ready: chooserReady },
     { path: '/try/?q=bag&explain=1', prepare: loadSample, ready: resultsReady('bag') },

@@ -4,7 +4,7 @@
  * can be missing or refused, in a private window or a test document, and
  * then the tour simply opens each time, at its first stop.
  */
-const KEY = 'shelflens.tour';
+export const KEY = 'shelflens.tour';
 
 export const hasSeenTour = (): boolean => {
     try {
@@ -27,7 +27,7 @@ export const markTourSeen = (): void => {
  * Kept by its id, so a tour with stops added or moved since still resumes
  * on the same one.
  */
-const STOP_KEY = 'shelflens.tour.stop';
+export const STOP_KEY = 'shelflens.tour.stop';
 
 /** Where among `ids` to open: the stop last shown, or the first when none was kept or it is gone. */
 export const keptTourStop = (ids: readonly string[]): number => {
