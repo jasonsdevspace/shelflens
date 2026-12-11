@@ -4,9 +4,10 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
+import { browserFloor } from '@jasonsdevspace/design-kit/vite';
 import { generateCatalog } from '@shelflens/catalog';
 import { GOLDEN_CASES } from '@shelflens/search';
-import { build, type Plugin } from 'esbuild';
+import { build, type Plugin, transform } from 'esbuild';
 import { describe, expect, it } from 'vitest';
 
 import { SOURCE_CONDITION } from '../../../source-condition.js';
@@ -26,16 +27,39 @@ import { shippedRootsDefine } from './dev/shipped-roots.js';
  * the build ships to the same budgets.
  */
 
-/** A stylesheet imported as text, the way Vite answers a `?inline` import. */
+/**
+ * A stylesheet imported as text, as Vite answers a `?inline` import, minified by esbuild for the
+ * design kit's browser floor, the widget build's CSS target. The build minifies with Lightning CSS,
+ * so the figure is close to what ships rather than the same. A sheet from a package, such as the
+ * kit's, is found as the package exports it.
+ */
 const inlineCss: Plugin = {
     name: 'inline-css',
     setup(build) {
-        build.onResolve({ filter: /\.css\?inline$/ }, (args) => ({
-            path: resolve(args.resolveDir, args.path.replace(/\?inline$/, '')),
-            namespace: 'inline-css',
-        }));
+        build.onResolve({ filter: /\.css\?inline$/ }, async (args) => {
+            const path = args.path.replace(/\?inline$/, '');
+            if (path.startsWith('.')) {
+                return { path: resolve(args.resolveDir, path), namespace: 'inline-css' };
+            }
+            const found = await build.resolve(path, {
+                resolveDir: args.resolveDir,
+                kind: args.kind,
+            });
+            if (found.errors.length > 0) {
+                throw new Error(
+                    `${path} could not be found: ${found.errors.map((error) => error.text).join(', ')}`
+                );
+            }
+            return { path: found.path, namespace: 'inline-css' };
+        });
         build.onLoad({ filter: /.*/, namespace: 'inline-css' }, async (args) => ({
-            contents: await readFile(args.path, 'utf8'),
+            contents: (
+                await transform(await readFile(args.path, 'utf8'), {
+                    loader: 'css',
+                    minify: true,
+                    target: browserFloor(),
+                })
+            ).code,
             loader: 'text',
         }));
     },

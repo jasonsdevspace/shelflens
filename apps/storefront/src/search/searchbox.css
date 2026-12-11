@@ -3,65 +3,25 @@
  * styles.css, and the widget's, through its own sheet, so the box looks
  * the same wherever it is mounted. They refer only to the tokens.
  *
- * The field and its list take their corner, and the field its padding and
- * least height, from the design kit's tokens, as the kit's own fields do,
- * so a design that sets those tokens reaches the box. On the store's pages
- * they are the kit's, in rem. On a host's page the root's size is the
- * host's, so the widget's frame sets them in em, at the kit's numbers, and
- * there they follow the box's own text. The box's other sizes are in em
- * for the same reason. The widget sets its text at the reader's own
+ * The box is the design kit's field, its label out of sight, and its
+ * popover heads its recent searches with the kit's eyebrow and clears
+ * them with the kit's small text button, so what follows is only the box's
+ * place and the list the kit has no piece for. The kit's steps, corners and
+ * type are in rem on the store's pages. On a host's page the root's size is
+ * the host's, so the widget's frame sets them in em, at the kit's numbers,
+ * and there they follow the box's own text. The box's other sizes are in
+ * em for the same reason. The widget sets its text at the reader's own
  * default size, and the store's masthead gives it the page's own size, so
  * the box is the same height in both at that size, and grows in both with
- * a visitor's larger text. Its field keeps the store's 16px floor, below
+ * a visitor's larger text. Its field keeps the kit's 16px floor, below
  * which a phone zooms a field it is tapped in, and above that floor
  * follows its own text, so a host's root size never reaches it.
  */
-
-/*
- * Read by a screen reader, taking no room on the screen: the box's label, and
- * the kit's status line, which the widget draws inside its own root. The
- * design kit's own rule, copied since the widget cannot load the kit's sheets
- * into a host's page, and a test holds the copy to the kit's.
- */
-.searchbox-label,
-.dk-visually-hidden {
-    position: absolute;
-    width: 0;
-    height: 1px;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
-}
-
-/* The search box and its popover. */
 
 .searchbox {
     position: relative;
     flex: 1 1 20em;
     max-width: 40em;
-}
-
-.searchbox-input {
-    width: 100%;
-    appearance: none;
-    font: inherit;
-    font-size: max(1em, 16px);
-    /* Its own line height, so the box is the same height in the store and inside a host's page. */
-    line-height: var(--dk-leading-tight);
-    min-height: var(--dk-field-height);
-    padding: var(--dk-space-1) var(--dk-field-inline);
-    border: 1px solid var(--dk-control);
-    border-radius: var(--dk-radius-large);
-    background: var(--dk-bg);
-    color: var(--dk-fg);
-}
-
-.searchbox-input:focus {
-    outline: var(--dk-ring-width) solid var(--dk-focus, var(--dk-accent));
-    outline-offset: var(--dk-ring-offset);
 }
 
 /*
@@ -117,22 +77,16 @@
     padding: 0;
 }
 
-/* What this browser searched before: a heading the eye and the screen reader share, and the way to clear it. */
+/*
+ * What this browser searched before: a heading the eye and the screen reader share, and the way to
+ * clear it, the kit's eyebrow and small text button. The groups' titles are eyebrows too.
+ */
 .searchbox-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--dk-space-3);
-    padding: 0.35em var(--dk-space-3) var(--dk-space-1);
-}
-
-.searchbox-heading,
-.searchbox-group-title {
-    font-size: 0.85em;
-    font-weight: var(--dk-weight-strong);
-    letter-spacing: var(--dk-tracking-caps);
-    text-transform: uppercase;
-    color: var(--dk-muted);
+    padding: 0 var(--dk-space-3);
 }
 
 .searchbox-group-title {
@@ -142,24 +96,6 @@
 li[role='group'] + li[role='group'] {
     border-top: 1px solid var(--dk-line);
     margin-top: var(--dk-space-1);
-}
-
-.searchbox-clear {
-    font: inherit;
-    font-size: 0.85em;
-    min-height: 1.75em;
-    min-width: 1.75em;
-    padding: 0.15em var(--dk-space-2);
-    border: 1px solid var(--dk-control);
-    border-radius: var(--dk-radius);
-    background: var(--dk-bg);
-    color: var(--dk-fg);
-    cursor: pointer;
-}
-
-.searchbox-clear:focus-visible {
-    outline: var(--dk-ring-width) solid var(--dk-focus, var(--dk-accent));
-    outline-offset: var(--dk-ring-offset);
 }
 
 .searchbox-option {

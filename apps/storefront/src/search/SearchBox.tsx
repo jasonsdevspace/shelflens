@@ -447,7 +447,7 @@ const Group = ({
     <li role="group" aria-labelledby={labelledBy}>
         {title !== undefined && (
             <div id={labelledBy} role="presentation" className="searchbox-group-title">
-                {title}
+                <span className="dk-eyebrow">{title}</span>
             </div>
         )}
         <ul role="presentation" className="searchbox-group">
@@ -469,12 +469,12 @@ const RecentHead = ({
     readonly onEscape: () => void;
 }) => (
     <div className="searchbox-head">
-        <span id={headingId} className="searchbox-heading">
+        <span id={headingId} className="dk-eyebrow">
             Recent searches
         </span>
         <button
             type="button"
-            className="searchbox-clear"
+            className="dk-button dk-button-text dk-button-small"
             aria-label="Clear recent searches"
             onMouseDown={(event) => event.preventDefault()}
             onClick={onClear}
@@ -485,7 +485,7 @@ const RecentHead = ({
                 onEscape();
             }}
         >
-            Clear
+            <span className="dk-button-label">Clear</span>
         </button>
     </div>
 );
@@ -496,8 +496,8 @@ const RecentHead = ({
  * field is off, so it is never sent or reached, and its page keeps it out of sight.
  */
 export const SearchBoxRoom = () => (
-    <div className="searchbox">
-        <input className="searchbox-input" disabled type="search" />
+    <div className="dk-field searchbox">
+        <input className="dk-input searchbox-input" disabled type="search" />
     </div>
 );
 
@@ -622,14 +622,14 @@ export const SearchBox = ({
     const grouped = storeHas && recentCount > 0;
 
     return (
-        <div className="searchbox">
-            <label className="searchbox-label" htmlFor={`${id}-input`}>
+        <div className="dk-field searchbox">
+            <label className="dk-visually-hidden" htmlFor={`${id}-input`}>
                 Search the store
             </label>
             <input
                 ref={input}
                 id={`${id}-input`}
-                className="searchbox-input"
+                className="dk-input searchbox-input"
                 type="search"
                 enterKeyHint="search"
                 role="combobox"

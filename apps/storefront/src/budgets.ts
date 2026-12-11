@@ -32,11 +32,18 @@
 export const BUDGET_BYTES = 114 * 1024;
 
 /**
- * The widget's budget. It carries the box, the client and a React of its
- * own, and React is nine tenths of it. Measured at 76 KB compressed when
- * the budget was set, by this build and by the shipped file alike.
+ * The widget's budget. It carries the box, the client, a React of its own
+ * and the design kit's sheets. When the budget was set it held no sheets
+ * of the kit's, React was nine tenths of it, and it measured 76 KB
+ * compressed, by this build and by the shipped file alike. Raised from
+ * 85 KB to 95 KB when the widget loaded the design kit's three sheets into
+ * its shadow root in place of its own copies of the kit's tokens and rules:
+ * the bundle test, which now minifies each inlined sheet with esbuild,
+ * measured the widget at 79,997 bytes before and 96,784 after, and the
+ * build, which minifies with Lightning CSS, at 76.3 KB before and 93.0 KB
+ * after.
  */
-export const WIDGET_BUDGET_BYTES = 85 * 1024;
+export const WIDGET_BUDGET_BYTES = 95 * 1024;
 
 /**
  * The page for a visitor's own catalog: the store's page, with the file

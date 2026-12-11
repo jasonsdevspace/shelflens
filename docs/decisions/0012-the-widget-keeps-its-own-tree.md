@@ -35,14 +35,23 @@ host page carries both to show it. An iframe isolates more than this and demonst
 popover cannot extend past the frame's box, a pick has to reach the top window by a message, and the
 questions this record exists to answer stop being questions. What a shadow root does not stop is
 inheritance, so the widget's container sets the font at the reader's own default size, `medium`,
-which a host's root size cannot scale. It also sets the color, the line height, the letter spacing,
-the text transform and the cursor. It takes its colors from the one standard property a
-host sets to theme it, `color-scheme`, through `light-dark()`, with the same colors the store's
-pages draw, set on the frame in `apps/storefront/src/widget/frame-tokens.css`, and the light values
-alone for a browser that does not know it. Those values sit behind a feature check for
-`light-dark()`, since the widget's build would rewrite it into switches on the page's root, which no
-host's page has. The design kit's theme script sets the page's theme and the kit's tokens set that
-property from it, so on the demo's host page the widget switches with the portfolio and the store.
+which a host's root size cannot scale. It also sets the color, the line height and the cursor, and
+wears the design kit's `dk-widget`, which starts the letter spacing, the text transform and the rest
+of the text a host hands down again. The widget loads the kit's three sheets and the store's
+`apps/storefront/src/tokens.css` into its root, so the kit's tokens and the store's colors are set
+on the frame, and `dk-widget` keeps a host's own `--dk-` values out. The frame sets the kit's steps,
+corners, target and type again in em, at the kit's numbers, since a rem inside the root is the
+host's. The kit's button writes the room above and below its words, and a small text button's least
+width, in rem rather than by a token, so those parts of the Clear button still follow the host's
+root size. It takes its colors from the one standard property a host sets to theme it,
+`color-scheme`, through `light-dark()`, with the same colors the store's pages draw. The widget's
+build takes the kit's browser floor as its CSS target, so each `light-dark()` reaches the browser as
+written, where a wider target would rewrite it into switches on the page's root, which no host's
+page has, and the widget would draw no color. The pages the widget runs on are not the store's to
+hold to that floor, so in a browser without `light-dark()` the frame takes each role's light value
+from `apps/storefront/src/widget/light-colors.css`, behind a feature check, and draws its light
+colors. The design kit's theme script sets the page's theme and the kit's tokens set that property
+from it, so on the demo's host page the widget switches with the portfolio and the store.
 Layout and the stacking context sit on that inner container rather than on `:host`, where a host
 rule on the element would win, and the element is given `display: block` as an inline style at
 mount, which only an `!important` could beat.
@@ -63,9 +72,10 @@ box and as wide as it, which no host can promise to keep in view.
 **A React of its own.** The widget's file carries React and nothing in it reads or sets a global
 the host's React depends on, so any version on the host is left alone, and a host built on React
 mounts the widget from an effect and calls the returned function from the cleanup. That costs the
-widget's size: React is nine tenths of the file, which ships minified at 76 KB compressed, the
-figure the bundle test records, as an ordinary build with one entry rather than library mode, which
-leaves whitespace in an ES file. A lighter runtime with React's shape would take most of that out,
+widget's size: React was nine tenths of the file when this was decided, which shipped minified at
+76 KB compressed, the figure the bundle test recorded, as an ordinary build with one entry rather
+than library mode, which leaves whitespace in an ES file. The design kit's sheets, loaded into the
+widget's root since, take the file to 93.0 KB. A lighter runtime with React's shape would take most of that out,
 and does carry the hooks the box uses. It was not taken because the repo then has two frameworks
 and two sets of behavior to test, and one search box has to look the same in both.
 
@@ -109,4 +119,8 @@ either passes a callback instead.
   demo, the Node server answers its preflight and its requests, and a search lands on the store.
   The server's own tests cover the preflight, an origin the host did not name, and the events and
   rules paths kept closed. Under a light and a dark scheme the host sets on its root, with nothing
-  of the store's on the page, the widget draws its text and its field in that scheme's colors.
+  of the store's on the page, the widget draws its text, its field, the kit's eyebrow and text button
+  over its recent searches, and the store's own highlight in that scheme's colors, which a build
+  with Vite's default CSS target fails. Served with every `light-dark()` renamed to a function no
+  browser knows, as a browser without it reads them, the widget draws its light colors under a
+  dark scheme.
