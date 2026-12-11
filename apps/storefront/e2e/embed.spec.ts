@@ -94,3 +94,55 @@ for (const { colorScheme, fg, bg, muted, accent, highlight } of SCHEMES) {
         );
     });
 }
+
+/*
+ * A host's page may be opened in a browser that does not know light-dark(), since the pages the
+ * widget runs on are not the store's to hold to the design kit's floor. The widget's file is served
+ * with each light-dark() renamed to a function no browser knows, its feature check included, so
+ * the browser treats every color the way one without it does, and the widget draws its light
+ * colors whatever scheme the host sets.
+ */
+test('draws its light colors in a browser that does not know light-dark()', async ({ page }) => {
+    await page.route(`${DEMO}widget.js`, async (route) => {
+        const response = await route.fetch();
+        const body = (await response.text()).replaceAll('light-dark(', 'unknown-light-dark(');
+        await route.fulfill({ response, body });
+    });
+    await page.addInitScript(() => {
+        localStorage.setItem('shelflens.recent', JSON.stringify(['boots', 'rain jacket']));
+    });
+    await page.goto(HOST);
+    await page.evaluate(() => {
+        document.documentElement.style.colorScheme = 'dark';
+    });
+    const search = page.getByRole('combobox', { name: 'Search the store' });
+    await expect(search).toBeVisible();
+    const frame = page.locator('.shelflens');
+    // The renamed file was the one served, so its colors are drawn by the light values alone.
+    expect(
+        await frame.evaluate((el) => getComputedStyle(el).getPropertyValue('--dk-fg').trim())
+    ).toBe('#1a1a1a');
+    await expect(frame).toHaveCSS('color', 'rgb(26, 26, 26)');
+    await expect(search).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await page.mouse.move(0, 0);
+    await search.focus();
+    const listbox = page.getByRole('listbox', { name: 'Recent searches' });
+    await expect(listbox.getByRole('option')).toHaveCount(2);
+    await expect(frame.locator('.searchbox-popover')).toHaveCSS(
+        'background-color',
+        'rgb(255, 255, 255)'
+    );
+    await expect(frame.locator('.searchbox-head .dk-eyebrow')).toHaveCSS(
+        'color',
+        'rgb(92, 92, 92)'
+    );
+    await expect(page.getByRole('button', { name: 'Clear recent searches' })).toHaveCSS(
+        'color',
+        'rgb(31, 79, 216)'
+    );
+    await search.press('ArrowDown');
+    await expect(listbox.locator('[aria-selected="true"]')).toHaveCSS(
+        'background-color',
+        'rgb(238, 242, 253)'
+    );
+});

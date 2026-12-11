@@ -6,8 +6,11 @@
  * button. The store's own colors reach the frame from tokens.css.
  *
  * A length in rem inside the root follows the host's root size, so the
- * frame sets the kit's steps, corners and type the box reads again in em,
- * at the kit's numbers, so they follow the box's own text. It sets that
+ * frame sets the kit's steps, corners, target and type the box reads again
+ * in em, at the kit's numbers, so they follow the box's own text. The
+ * kit's button writes a few lengths in rem itself rather than by a token,
+ * the room above and below its words and a small text button's least
+ * width, so those parts of Clear still follow the host's root size. It sets that
  * text at the reader's own default size, which a host's root font size
  * cannot scale, in the kit's face, leading and text color. It also sets the
  * cursor, which the kit leaves to inherit, so a cursor the host sets does
@@ -15,7 +18,8 @@
  *
  * The colors follow the host's color-scheme, which is the one standard
  * property a host sets to theme the widget, through the light-dark() in
- * each role, which the widget's build leaves as it is written. On the
+ * each role, which the widget's build leaves as it is written, and in a
+ * browser without light-dark() by the light values in light-colors.css. On the
  * demo's host page the design kit's tokens set it by the theme its script
  * puts on the root.
  */

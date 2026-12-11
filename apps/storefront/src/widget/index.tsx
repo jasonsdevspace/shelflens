@@ -12,6 +12,7 @@ import { StoreDocument } from '../generated/operations.js';
 import searchbox from '../search/searchbox.css?inline';
 import { SearchBox } from '../search/SearchBox.jsx';
 import tokens from '../tokens.css?inline';
+import lightColors from './light-colors.css?inline';
 import frame from './widget.css?inline';
 
 /**
@@ -21,7 +22,8 @@ import frame from './widget.css?inline';
  * root of its own, with its own stylesheet and its own React, so the host
  * page's CSS cannot reach it and its React, of any version, is never
  * touched. The stylesheet is the design kit's three sheets in the order a
- * page loads them, then the store's tokens and the widget's own rules, and
+ * page loads them, then the store's tokens, the light colors for a browser
+ * without light-dark(), and the widget's own rules, and
  * the frame wears the kit's dk-widget, so the host page's own tokens never
  * reach the box. The popover opens in the browser's top layer, over anything the
  * host stacks or clips. The host says where the API is and where its store
@@ -67,7 +69,7 @@ const Widget = ({ apiUrl, storeUrl, group, onSearch, onPick, placeholder }: Moun
     );
 };
 
-const CSS = [kitTokens, kitBase, kitComponents, tokens, frame, searchbox].join('\n');
+const CSS = [kitTokens, kitBase, kitComponents, tokens, lightColors, frame, searchbox].join('\n');
 
 /** One constructed sheet, parsed once and shared by every widget on the page, where the browser has them. */
 let shared: CSSStyleSheet | undefined;

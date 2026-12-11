@@ -13,8 +13,11 @@ import { describe, expect, it } from 'vitest';
  * not one of these.
  */
 
-/** The sheets that hold the values, and the host pages' own, which are no store sheet. */
-const NOT_STORE_SHEETS = new Set(['tokens.css', 'widget/host.css']);
+/**
+ * The sheets that hold the values, the widget's light colors among them, and the host pages' own,
+ * which are no store sheet.
+ */
+const NOT_STORE_SHEETS = new Set(['tokens.css', 'widget/light-colors.css', 'widget/host.css']);
 
 /** Every other sheet under src, so a sheet split off is read without being listed. */
 const SHEETS = readdirSync(__dirname, { recursive: true, encoding: 'utf8' })
@@ -128,8 +131,9 @@ const IN_EM = [
 const PAGE = rulesFor(STORE_TOKENS, ':root, .shelflens');
 
 /**
- * Every name the kit sets on a widget's frame, in a rule that names dk-widget: its roles and scale,
- * the values it works out from them, and each property a page sets, put back to its start.
+ * Every name the kit sets to a value on a widget's frame, in a rule that names dk-widget: its roles
+ * and scale and the values it works out from them. A property a page sets, which the kit puts back
+ * to `initial` there, is left out, since a read of it finds nothing set.
  */
 const ON_WIDGET = new Map(
     [...KIT_TOKENS.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
@@ -139,11 +143,62 @@ const ON_WIDGET = new Map(
                 ([, name = '', value = '']) => [name, value.trim()] as const
             )
         )
+        .filter(([, value]) => value !== 'initial')
 );
+
+/** The kit's classes the search box wears, in the store and in the widget. */
+const WORN = [
+    'dk-field',
+    'dk-input',
+    'dk-button',
+    'dk-button-text',
+    'dk-button-small',
+    'dk-button-label',
+    'dk-eyebrow',
+];
+
+/** The text of each rule in the kit's components whose selector names a class the box wears. */
+const KIT_WORN = [...KIT_COMPONENTS.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, head]) => WORN.some((name) => new RegExp(`\\.${name}(?![\\w-])`).test(head ?? '')))
+    .map(([, , body]) => body ?? '')
+    .join('\n');
+
+/**
+ * The light half of each color set by scheme on the widget's frame, which a browser without
+ * light-dark() takes instead, as the widget's light colors set them.
+ */
+const LIGHT_COLORS = rulesFor(values(join(__dirname, 'widget', 'light-colors.css')), '.shelflens');
 
 /** Every custom property a sheet reads. */
 const reads = (css: string) =>
     new Set([...css.matchAll(/var\((--[\w-]+)/g)].map(([, name = '']) => name));
+
+/**
+ * A value as a browser without light-dark() takes it: its light-dark(), wherever it sits in the
+ * value, replaced by the light half. Nothing where the value has none.
+ */
+const lightOf = (value: string): string | undefined => {
+    const open = 'light-dark(';
+    const at = value.indexOf(open);
+    if (at < 0) return undefined;
+    let depth = 0;
+    let comma = -1;
+    for (let i = at + open.length; i < value.length; i += 1) {
+        const char = value[i];
+        if (char === '(') depth += 1;
+        else if (char === ')' && depth > 0) depth -= 1;
+        else if (char === ',' && depth === 0 && comma < 0) comma = i;
+        else if (char === ')') {
+            if (comma < 0) return undefined;
+            return (
+                value.slice(0, at) +
+                value.slice(at + open.length, comma).trim() +
+                value.slice(i + 1)
+            );
+        }
+    }
+    return undefined;
+};
 
 /** A color role's light and dark values, from its light-dark(). */
 const pair = (value: string): readonly [string, string] | undefined => {
@@ -229,6 +284,18 @@ describe('the design tokens', () => {
         expect(own.filter(([name]) => FRAME.has(name))).toEqual([]);
     });
 
+    it("gives a browser without light-dark() the light half of every color set by scheme on the widget's frame", () => {
+        // What the frame draws by scheme: the kit's roles, with the store's set over them.
+        const byScheme = new Map(
+            [...ON_WIDGET, ...PAGE].filter(([, value]) => value.includes('light-dark('))
+        );
+        expect(byScheme.size).toBeGreaterThan(0);
+        expect([...LIGHT_COLORS.keys()].sort()).toEqual([...byScheme.keys()].sort());
+        for (const [name, value] of byScheme) {
+            expect(LIGHT_COLORS.get(name), name).toBe(lightOf(value));
+        }
+    });
+
     it("gives the widget's frame every name the widget reads, so a host's never reach it", () => {
         const read = [
             ...reads(sheet('search/searchbox.css')),
@@ -241,12 +308,10 @@ describe('the design tokens', () => {
     });
 
     it("sets the kit's lengths the search box reads in em, each at the kit's own number", () => {
-        const searchBox = new Set([
-            ...reads(sheet('search/searchbox.css')),
-            ...reads(KIT_COMPONENTS),
-        ]);
+        const searchBox = new Set([...reads(sheet('search/searchbox.css')), ...reads(KIT_WORN)]);
         for (const name of IN_EM) {
-            // The search box or the kit reads each, so one the box no longer needs fails here.
+            // The search box or a kit rule for a class it wears reads each, so one the box no longer
+            // needs fails here.
             expect(searchBox.has(name), name).toBe(true);
             const kit = PALETTE_KIT.get(name) ?? '';
             expect(kit, name).toMatch(/^[\d.]+rem$/);

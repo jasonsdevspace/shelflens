@@ -320,19 +320,23 @@ the move and 110.9 KB after, the page for a visitor's own catalog 120.7 KB of it
 shadow root in the order a page loads them, then the store's tokens and its own rules, and its frame
 wears the kit's `dk-widget`, so the kit sets its tokens again there and keeps a host page's own
 `--dk-` values and the text a host hands down out. The store's tokens set its own colors on the
-widget's frame in the rule that sets them on the root, so `frame-tokens.css` and the feature check
-around its colors are gone. The frame sets the kit's steps, corners, target and type again in em, at
-the kit's numbers, as the kit's reference asks of a widget that keeps its size whatever the host's
-root, so it holds only lengths and no color. The search box draws from the kit on the store's pages
+widget's frame in the rule that sets them on the root, so `frame-tokens.css` is gone. A browser
+without `light-dark()` takes each role's light value from `light-colors.css`, behind a feature check,
+since the pages the widget runs on are not the store's to hold to the floor. The frame sets the
+kit's steps, corners, target and type again in em, at the kit's numbers, as the kit's reference asks
+of a widget that keeps its size whatever the host's root. The kit's button writes the room around
+its words and a small text button's least width in rem itself, so those parts of Clear still follow
+the host's root size. The search box draws from the kit on the store's pages
 and in the widget alike: its field is the kit's `dk-input` in a `dk-field`, its label is the kit's
 hidden text, the popover's headings are the kit's eyebrows, and Clear is the kit's small text
 button. The copy of the hidden text rule, its test and the popover's own rules for those are gone.
 On a phone the kit stands the field and Clear at its target's height, so the masthead and the
 popover's head are taller there. The widget's build takes the kit's browser floor as its CSS
 target, so each `light-dark()` reaches the host's page as written, and a browser test holds the
-widget's colors in both schemes on a page of another origin. The bundle test minifies each sheet it
-inlines, as the build does. The widget's budget rose from 85 KB to 95 KB, when the bundle test
-measured it at 79,997 bytes before and 96,611 after, and the build at 76.3 KB before and 92.8 KB
+widget's colors in both schemes on a page of another origin, and its light colors where
+`light-dark()` is unknown. The bundle test minifies each sheet it inlines with esbuild, where the
+build uses Lightning CSS. The widget's budget rose from 85 KB to 95 KB, when the bundle test
+measured it at 79,997 bytes before and 96,784 after, and the build at 76.3 KB before and 93.0 KB
 after. Every other budget held, and the theme script's hash and the page build's floor did not
 change.
 
@@ -376,7 +380,8 @@ change.
   page's colors. A browser under the floor no longer gets the store's script without its colors.
   The widget's build takes the same floor as its CSS target alone, so each `light-dark()` in the
   kit's sheets and the store's tokens reaches a host's page as written, and its script keeps Vite's
-  default target, since the pages it runs on are not the store's to hold to a floor.
+  default target, since the pages it runs on are not the store's to hold to a floor. A browser
+  without `light-dark()` draws the widget's light colors.
 
 ## How it is tested
 
@@ -388,7 +393,8 @@ change.
   the store's palette to every pairing the kit measures in both themes. It holds every name the
   widget reads to one the kit sets on a widget's frame, the store's tokens set there or the frame
   sets itself, and every step the frame sets in em to the kit's own number, and it finds no color
-  of the store's repeated in the frame.
+  of the store's repeated in the frame. It holds the widget's light colors to the light half of
+  every color set by scheme on its frame.
 - A browser test mounts the widget on a page of another origin with no sheet of the store's, under
   a light and a dark scheme, and holds its text, its field, the kit's eyebrow and text button and
   the store's own highlight to that scheme's colors, which a build that rewrites `light-dark()`

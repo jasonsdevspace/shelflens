@@ -38,9 +38,10 @@ export const BUDGET_BYTES = 114 * 1024;
  * compressed, by this build and by the shipped file alike. Raised from
  * 85 KB to 95 KB when the widget loaded the design kit's three sheets into
  * its shadow root in place of its own copies of the kit's tokens and rules:
- * the bundle test, which now minifies each inlined sheet as the build does,
- * measured the widget at 79,997 bytes before and 96,611 after, and the
- * build at 76.3 KB before and 92.8 KB after.
+ * the bundle test, which now minifies each inlined sheet with esbuild,
+ * measured the widget at 79,997 bytes before and 96,784 after, and the
+ * build, which minifies with Lightning CSS, at 76.3 KB before and 93.0 KB
+ * after.
  */
 export const WIDGET_BUDGET_BYTES = 95 * 1024;
 

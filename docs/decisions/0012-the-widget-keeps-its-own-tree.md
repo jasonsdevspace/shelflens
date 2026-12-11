@@ -41,11 +41,15 @@ of the text a host hands down again. The widget loads the kit's three sheets and
 `apps/storefront/src/tokens.css` into its root, so the kit's tokens and the store's colors are set
 on the frame, and `dk-widget` keeps a host's own `--dk-` values out. The frame sets the kit's steps,
 corners, target and type again in em, at the kit's numbers, since a rem inside the root is the
-host's. It takes its colors from the one standard property a host sets to theme it,
+host's. The kit's button writes the room above and below its words, and a small text button's least
+width, in rem rather than by a token, so those parts of the Clear button still follow the host's
+root size. It takes its colors from the one standard property a host sets to theme it,
 `color-scheme`, through `light-dark()`, with the same colors the store's pages draw. The widget's
 build takes the kit's browser floor as its CSS target, so each `light-dark()` reaches the browser as
 written, where a wider target would rewrite it into switches on the page's root, which no host's
-page has, and the widget would draw no color. A browser under the floor gets the widget without its
+page has, and the widget would draw no color. The pages the widget runs on are not the store's to
+hold to that floor, so in a browser without `light-dark()` the frame takes each role's light value
+from `apps/storefront/src/widget/light-colors.css`, behind a feature check, and draws its light
 colors. The design kit's theme script sets the page's theme and the kit's tokens set that property
 from it, so on the demo's host page the widget switches with the portfolio and the store.
 Layout and the stacking context sit on that inner container rather than on `:host`, where a host
@@ -71,7 +75,7 @@ mounts the widget from an effect and calls the returned function from the cleanu
 widget's size: React was nine tenths of the file when this was decided, which shipped minified at
 76 KB compressed, the figure the bundle test recorded, as an ordinary build with one entry rather
 than library mode, which leaves whitespace in an ES file. The design kit's sheets, loaded into the
-widget's root since, take the file to 92.8 KB. A lighter runtime with React's shape would take most of that out,
+widget's root since, take the file to 93.0 KB. A lighter runtime with React's shape would take most of that out,
 and does carry the hooks the box uses. It was not taken because the repo then has two frameworks
 and two sets of behavior to test, and one search box has to look the same in both.
 
@@ -117,4 +121,6 @@ either passes a callback instead.
   rules paths kept closed. Under a light and a dark scheme the host sets on its root, with nothing
   of the store's on the page, the widget draws its text, its field, the kit's eyebrow and text button
   over its recent searches, and the store's own highlight in that scheme's colors, which a build
-  with Vite's default CSS target fails.
+  with Vite's default CSS target fails. Served with every `light-dark()` renamed to a function no
+  browser knows, as a browser without it reads them, the widget draws its light colors under a
+  dark scheme.

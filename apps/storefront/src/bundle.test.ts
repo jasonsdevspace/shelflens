@@ -28,8 +28,9 @@ import { shippedRootsDefine } from './dev/shipped-roots.js';
  */
 
 /**
- * A stylesheet imported as text, the way Vite's build answers a `?inline` import: minified for the
- * design kit's browser floor, the widget build's CSS target. A sheet from a package, such as the
+ * A stylesheet imported as text, as Vite answers a `?inline` import, minified by esbuild for the
+ * design kit's browser floor, the widget build's CSS target. The build minifies with Lightning CSS,
+ * so the figure is close to what ships rather than the same. A sheet from a package, such as the
  * kit's, is found as the package exports it.
  */
 const inlineCss: Plugin = {
@@ -44,6 +45,11 @@ const inlineCss: Plugin = {
                 resolveDir: args.resolveDir,
                 kind: args.kind,
             });
+            if (found.errors.length > 0) {
+                throw new Error(
+                    `${path} could not be found: ${found.errors.map((error) => error.text).join(', ')}`
+                );
+            }
             return { path: found.path, namespace: 'inline-css' };
         });
         build.onLoad({ filter: /.*/, namespace: 'inline-css' }, async (args) => ({

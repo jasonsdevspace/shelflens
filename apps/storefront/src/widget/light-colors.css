@@ -1,0 +1,33 @@
+/*
+ * The widget's colors for a browser that does not know light-dark(), which a host's page may be
+ * opened in, since the pages the widget runs on are not the store's to hold to the design kit's
+ * floor. There each role the kit's tokens and the store's set by light-dark() would hold a value
+ * the browser cannot draw, and the box would draw no color at all, so the frame takes each role's
+ * light value instead. A browser that knows light-dark() never reads these. A test holds every
+ * value to the light half of the role it stands in for, and the list to every role set by scheme.
+ */
+@supports not (color: light-dark(#000, #fff)) {
+    .shelflens {
+        --dk-bg: #ffffff;
+        --dk-surface: #f5f5f5;
+        --dk-raised: #ffffff;
+        --dk-fg: #1a1a1a;
+        --dk-muted: #5c5c5c;
+        --dk-line: #d9d9d9;
+        --dk-control: #858585;
+        --dk-accent: #1f4fd8;
+        --dk-on-accent: #ffffff;
+        --dk-highlight: #eef2fd;
+        --dk-success: #1d7a3e;
+        --dk-success-bg: #e8f5ec;
+        --dk-danger: #b7472a;
+        --dk-danger-bg: #fbeceb;
+        --dk-warning: #8a5300;
+        --dk-warning-bg: #fdf3e0;
+        --dk-shadow-raised: 0 6px 24px rgb(0 0 0 / 0.18);
+        --dk-shadow-resting: 0 1px 3px rgb(0 0 0 / 0.12);
+        --dk-scrim: rgb(0 0 0 / 0.4);
+        --rating: #b45309;
+        --swatch-edge: rgba(0, 0, 0, 0.12);
+    }
+}
