@@ -7,9 +7,9 @@ import { shippedRootsDefine } from './shipped-roots.js';
 /**
  * Puts each page's first screen into the page at build time, from the same
  * components and copy the script uses. The store's pages get the portfolio
- * strip, the brand and an empty content area in their root element, and
- * the script draws the same markup over them. The widget pages get a
- * loading line where the search box goes.
+ * strip, the brand and the waiting lines in their root element, and the
+ * script hydrates that markup. The widget pages get a waiting line where
+ * the search box goes.
  */
 const ROOT = '<div id="root"><!-- page-shell --></div>';
 /**
@@ -48,7 +48,7 @@ export const pageShell = (): Plugin => {
             order: 'pre',
             handler: async (html, { path }) => {
                 if (html.includes(ROOT)) {
-                    const markup = (await shell()).shellFor(path);
+                    const markup = (await shell()).firstScreen(path);
                     return html.replace(ROOT, () => `<div id="root">${markup}</div>`);
                 }
                 if (html.includes(WIDGET)) {

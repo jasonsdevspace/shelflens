@@ -32,6 +32,12 @@ type Facet = SearchQuery['search']['facets'][number];
 export interface FacetsProps {
     readonly facets: readonly Facet[];
     readonly state: SearchState;
+    /**
+     * The search the facets' counts answer, which is the one before while the next is on its way.
+     * The parts that come and go with the search follow it, so none is taken away from under focus
+     * until the answer is in.
+     */
+    readonly answered: SearchState;
     readonly categories: CategoryTree;
     readonly onChange: (next: SearchState) => void;
     /** Whether the column offers to clear every filter, as the drawer on a phone does, where no chips show. */
@@ -99,17 +105,19 @@ const upFrom = (state: SearchState, parent: Category | undefined): SearchState =
 const CategoryFacet = ({
     facet,
     state,
+    answered,
     categories,
     onChange,
 }: FacetsProps & { readonly facet: Facet }) => {
     if (!('buckets' in facet)) return null;
     const counts = new Map(facet.buckets.map((bucket) => [bucket.value, bucket.count]));
-    const next = childrenOf(categories, state.category).flatMap((category) => {
+    // The categories the counts are for, so a chosen link stays until the answer replaces it.
+    const next = childrenOf(categories, answered.category).flatMap((category) => {
         const n = counts.get(category.id);
         return n === undefined ? [] : [{ category, n }];
     });
     // Where the shopper is, with the way up above it, so the group never goes away at a leaf.
-    const current = state.category === undefined ? undefined : categories.get(state.category);
+    const current = answered.category === undefined ? undefined : categories.get(answered.category);
     const parentId = current && current.path.length > 1 ? current.path.at(-2) : undefined;
     const parent = parentId === undefined ? undefined : categories.get(parentId);
     if (next.length === 0 && !current) return null;
@@ -342,7 +350,7 @@ const RatingFacet = ({ facet, state, onChange }: FacetsProps & { readonly facet:
 };
 
 export const Facets = (props: FacetsProps) => {
-    const { facets, state, onChange, offersClear = false } = props;
+    const { facets, state, answered, onChange, offersClear = false } = props;
     const byName = new Map(facets.map((facet) => [facet.name, facet]));
     const facetFor = (name: string) => byName.get(name);
     const category = facetFor('category');
@@ -354,7 +362,7 @@ export const Facets = (props: FacetsProps) => {
             aria-label="Narrow the results"
             onSubmit={(event) => event.preventDefault()}
         >
-            {offersClear && hasFilters(state) && (
+            {offersClear && hasFilters(answered) && (
                 <Button text small onClick={() => onChange(withoutFilters(state))}>
                     Clear all filters
                 </Button>

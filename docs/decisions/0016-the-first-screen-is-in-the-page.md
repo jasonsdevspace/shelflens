@@ -59,6 +59,24 @@ a `noscript` line beside it, and their own sheet shows the loading line after th
 takes it out when scripts are off. Another plugin puts the theme script in each page's head, so the
 first screen paints in the theme the portfolio saved.
 
+**Amended with design kit 0.9.12.** The status line in `main` is the kit's waiting lines, each a
+`dk-waiting` status of its own holding one `dk-loading` line, which the kit shows once its wait has
+passed, timed from when the page first draws it, and a screen reader hears then. The first says the
+store is being prepared after the kit's moment, the next why a first visit is slow after five
+seconds, and the last, after twenty, to reload, which also gives a way forward where the script is
+blocked or fails. The script now hydrates the first screen rather than drawing it again, since a
+line drawn again would start its wait over, blink out and back, and could be heard twice, as the
+kit's decision 38 sets out. Both entries call React's `hydrateRoot`, and the component that draws
+the lines draws the `noscript` line after them, so the script's first render holds every element the
+HTML does.
+
+A hydrating render reads an outside store's value for the server, so the address and the media
+queries the store reads give the browser's own value there, since the first screen draws the same
+whatever they say, and a state set from them as the store starts would otherwise start from no
+address and a wide screen. With scripts off the kit takes the lines out. The widget's host pages
+wait in the same line, which the widget's own root takes out of sight as it attaches, so their sheet
+keeps no rule for it.
+
 ## Consequences
 
 - The markup the script draws first has to equal the markup in the page exactly, as the browser
@@ -75,23 +93,25 @@ first screen paints in the theme the portfolio saved.
   `shell.tsx`, so the page's bundle carries none of it.
 - A page whose root asks for a first screen that has none written is refused by name at build
   time. The explainer at `about/` is plain HTML and has no root to fill.
-- The script draws over the frame rather than hydrating it, so a difference between the two shows
-  as movement, which the test and the layout shift gate catch, rather than as an error in the
-  browser.
+- The script hydrates the frame, so a difference between the two is an error React reports and
+  recovers from by drawing the page again, which the tests refuse, and shows as movement, which the
+  layout shift gate catches.
 
 ## How it is tested
 
 - `apps/storefront/src/app/shell.test.tsx`: while the store is still starting, the store's
   first render is exactly `firstScreen('/index.html')` as the browser reads it, and the page at
-  `try/` is exactly `firstScreen('/try/index.html')`. The page's markup carries the line for a browser without
-  JavaScript, a page with no first screen is refused, and the status line says nothing, then that
-  the store is being prepared, then why it is slow.
+  `try/` is exactly `firstScreen('/try/index.html')`, and each hydrates its first screen with
+  nothing for React to report, keeping its waiting lines. The page's markup carries the line for a
+  browser without JavaScript, a page with no first screen is refused, and the wait is said in the
+  kit's waiting lines, each a status of its own, the later ones waiting longer.
 - `apps/storefront/src/App.start.test.tsx`: the masthead keeps its room only while the store is
   on its way, so a store that cannot start gives it up, and a masthead that is not the store's own
   keeps none.
 - `apps/storefront/e2e/start.spec.ts`, with JavaScript turned off: the strip and the brand
-  show on the store's page and on `try/`, each says what to do, and the widget's page takes out
-  its loading line from its own sheet with no style in its head. The waiting masthead is the
+  show on the store's page and on `try/`, each says what to do, and the kit's sheet takes out the
+  widget page's waiting line with no style in its head. With JavaScript on, the store holds the
+  waiting lines from its HTML, and none is taken out as the script takes over. The waiting masthead is the
   height of the ready one at every width at the default text size and on a phone, a wider phone
   and a tablet at twice that size, and its tabs are named for the shipped catalog's roots.
 - `apps/storefront/src/search/SearchBox.test.tsx`: the room's field is the same kind of field as

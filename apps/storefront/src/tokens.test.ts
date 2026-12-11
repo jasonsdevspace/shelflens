@@ -176,8 +176,11 @@ const contrast = (a: string, b: string) => {
     return ((high ?? 0) + 0.05) / ((low ?? 0) + 0.05);
 };
 
-/** The kit's own roles and scale, as its tokens declare them on the root. */
-const PALETTE_KIT = rulesFor(KIT_TOKENS, ':where(:root)');
+/**
+ * The kit's own roles and scale, as its tokens declare them on the root, which the same rule sets
+ * on a shadow root's host and on a widget's container.
+ */
+const PALETTE_KIT = rulesFor(KIT_TOKENS, ':where(:root, :host, .dk-widget)');
 
 /** The palette the store's pages draw: the kit's roles, with the store's own set over them. */
 const PALETTE = new Map([...PALETTE_KIT, ...PAGE]);

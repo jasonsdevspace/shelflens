@@ -92,10 +92,54 @@ test('the strip and the brand are in the page itself, and a browser without Java
     }
     await page.goto('/widget/');
     expect(await noScript.last().textContent()).toContain('The search box needs JavaScript.');
-    // The host page's sheet takes the loading line out when scripts are off, with no style of its own.
-    await expect(page.locator('.widget-waiting')).toHaveCSS('display', 'none');
+    // The kit's sheet takes the waiting line out when scripts are off, with no style of the page's.
+    await expect(page.locator('.dk-waiting')).toHaveCSS('display', 'none');
     expect(await page.locator('head style').count()).toBe(0);
     await context.close();
+});
+
+test('the store takes over the waiting lines from its first HTML rather than drawing them again', async ({
+    browser,
+}) => {
+    const context = await browser.newContext();
+    try {
+        // The worker fetches the catalog while it installs, so the store waits on it.
+        await context.route('**/catalog.json', () => undefined);
+        const page = await context.newPage();
+        // Every waiting line taken out of the page from its first HTML on.
+        await page.addInitScript(() => {
+            const removed: string[] = [];
+            Object.assign(window, { removedLines: removed });
+            new MutationObserver((records) => {
+                for (const record of records)
+                    for (const node of record.removedNodes)
+                        if (
+                            node instanceof Element &&
+                            (node.matches('.dk-waiting') || node.querySelector('.dk-waiting'))
+                        )
+                            removed.push(node.outerHTML);
+            }).observe(document, { childList: true, subtree: true });
+        });
+        await page.goto('/');
+        // React marks each element it hydrates, so the line from the HTML is the one it holds.
+        const lines = page.locator('.dk-waiting');
+        await expect(lines).toHaveCount(3);
+        await expect
+            .poll(() =>
+                lines.evaluateAll((all) =>
+                    all.every((line) => Object.keys(line).some((key) => key.startsWith('__react')))
+                )
+            )
+            .toBe(true);
+        await expect(
+            page.getByRole('status').filter({ hasText: 'Preparing the store.' })
+        ).toBeVisible();
+        expect(await page.evaluate((): unknown => Reflect.get(window, 'removedLines'))).toEqual([]);
+    } finally {
+        // The held catalog is let go, so the context closes.
+        await context.unrouteAll({ behavior: 'ignoreErrors' });
+        await context.close();
+    }
 });
 
 test('a catalog that does not download ends the wait, and the store starts on a second try', async ({

@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useKeptFocus, useReturnFocus } from './useReturnFocus.js';
+import { useReturnFocus } from './useReturnFocus.js';
 
 /*
  * The heading is found by the id the page gives it, and a card by the
@@ -33,28 +33,6 @@ const Return = ({
             </a>
             <input type="checkbox" aria-label="Ridgeback" />
         </main>
-    );
-};
-
-const Kept = ({
-    control,
-    above = true,
-}: {
-    readonly control: boolean;
-    readonly above?: boolean;
-}) => {
-    useKeptFocus('page-heading', true);
-    return (
-        <>
-            {above && <button type="button">Keep my products</button>}
-            <div className="results-layout">
-                <h1 id="page-heading" tabIndex={-1}>
-                    Jackets
-                </h1>
-                {control && <button type="button">Clear all filters</button>}
-                <input type="checkbox" aria-label="Ridgeback" />
-            </div>
-        </>
     );
 };
 
@@ -96,40 +74,5 @@ describe('focus on the results', () => {
         await drawn();
         expect(box).toHaveFocus();
         expect(onDone).toHaveBeenCalledOnce();
-    });
-
-    it('goes to the heading when the control that had focus is gone', async () => {
-        const { rerender } = render(<Kept control />);
-        focusOn(screen.getByRole('button', { name: 'Clear all filters' }));
-        rerender(<Kept control={false} />);
-        await drawn();
-        expect(screen.getByRole('heading', { name: 'Jackets' })).toHaveFocus();
-    });
-
-    it('leaves a control above the results to put focus back itself when it goes', async () => {
-        const { rerender } = render(<Kept control />);
-        focusOn(screen.getByRole('button', { name: 'Keep my products' }));
-        rerender(<Kept control above={false} />);
-        await drawn();
-        expect(document.body).toHaveFocus();
-    });
-
-    it('leaves focus where the visitor moved it when a widget hid the move from the page', async () => {
-        const { rerender } = render(<Kept control />);
-        focusOn(screen.getByRole('button', { name: 'Clear all filters' }));
-        // A widget on the page can stop focusin, so the hook never hears of this move and still
-        // holds the removed button as the last control focused. Stopping it here shows that the
-        // hook asks where focus is now before it moves focus.
-        const hide = (event: FocusEvent) => event.stopPropagation();
-        window.addEventListener('focusin', hide, { capture: true });
-        const box = screen.getByRole('checkbox', { name: 'Ridgeback' });
-        try {
-            focusOn(box);
-            rerender(<Kept control={false} />);
-        } finally {
-            window.removeEventListener('focusin', hide, { capture: true });
-        }
-        await drawn();
-        expect(box).toHaveFocus();
     });
 });

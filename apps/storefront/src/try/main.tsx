@@ -2,7 +2,7 @@ import '../styles.css';
 import './try.css';
 
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { hydrateRoot } from 'react-dom/client';
 
 import { startAnalytics } from '../analytics.js';
 import { hostConfig } from '../widget/host-config.js';
@@ -27,7 +27,10 @@ const ready = import.meta.env.DEV
     ? Promise.reject(new OnlyOnTheBuiltSite())
     : controlledByWorker(config.scriptUrl, base);
 
-createRoot(root).render(
+// The build puts the page's first screen in its HTML, and the page hydrates it rather than drawing
+// it again, so the waiting lines in it keep their elements and their wait.
+hydrateRoot(
+    root,
     <StrictMode>
         <TryPage ready={ready} base={base} />
     </StrictMode>

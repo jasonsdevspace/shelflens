@@ -358,32 +358,16 @@ select:not(:disabled),
     overflow-wrap: anywhere;
 }
 
-.crumbs {
-    font-size: var(--dk-text-small);
-    color: var(--dk-muted);
+/*
+ * The waiting lines while the store starts after the kit's first, each waiting longer than its
+ * moment: why a first visit is slow, then, at a wait no start should take, to reload.
+ */
+.first-visit {
+    --dk-wait: 5s;
 }
 
-.crumb-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--dk-space-1);
-    list-style: none;
-    margin: 0 0 var(--dk-space-2);
-    padding: 0;
-}
-
-.crumb-list li + li::before {
-    content: '/';
-    margin-right: var(--dk-space-1);
-}
-
-.crumb-list a {
-    color: inherit;
-}
-
-.crumb-list a[aria-current='page'] {
-    color: var(--dk-fg);
-    text-decoration: none;
+.stalled {
+    --dk-wait: 20s;
 }
 
 /* The heading owns the left, and the buttons and the sort sit together on the right. */

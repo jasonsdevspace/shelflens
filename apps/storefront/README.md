@@ -165,7 +165,7 @@ the page.
 - **A real browser in CI.** `npm run e2e` builds the production page, serves it, and runs
   Playwright against it on a desktop and a phone profile with the service worker answering, with
   an axe audit of each page it reaches. Nothing is mocked.
-- **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 113 KB, the
+- **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 114 KB, the
   page for a visitor's own catalog under 124 KB, the widget under 85 KB, the service worker under
   85 KB and the catalog under 400 KB. A test bundles each entry and generates the catalog, and
   `npm run budget` measures what the build ships. Both fail past a budget, on anything from GraphQL

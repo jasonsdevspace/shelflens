@@ -21,8 +21,15 @@ const subscribe = (onChange: () => void) => {
 
 const read = () => window.location.search;
 
+/**
+ * The address while the page hydrates its first screen, which is the browser's own, since that
+ * screen draws the same whatever the address says, and a state set from it as the page starts
+ * would otherwise start from no address at all. Nothing where the first screen is built.
+ */
+const atStart = () => (typeof window === 'undefined' ? '' : read());
+
 export const useUrlState = (): readonly [SearchState, Navigate] => {
-    const search = useSyncExternalStore(subscribe, read, () => '');
+    const search = useSyncExternalStore(subscribe, read, atStart);
     const state = useMemo(() => parseSearchState(search), [search]);
     const navigate = useCallback<Navigate>((next, { replace = false } = {}) => {
         const search = serializeSearchState(next);

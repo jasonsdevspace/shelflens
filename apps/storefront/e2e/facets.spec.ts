@@ -165,3 +165,18 @@ test('shows the way past the column at the top of the column, wherever the page 
     expect(link.y - aside.y).toBeLessThan(40);
     expect(link.x - aside.x).toBeLessThan(40);
 });
+
+test('a category’s link that gives way to its children hands focus to the results heading', async ({
+    page,
+}) => {
+    await openStore(page, 900);
+    const link = page
+        .getByRole('complementary', { name: 'Filters' })
+        .getByRole('group', { name: 'Category' })
+        .getByRole('link')
+        .first();
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/category=/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+});
