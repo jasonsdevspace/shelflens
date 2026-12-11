@@ -1,7 +1,7 @@
 import { StatusProvider } from '@jasonsdevspace/design-kit/react';
 import { act, render, screen } from '@testing-library/react';
-import { StrictMode } from 'react';
-import { hydrateRoot } from 'react-dom/client';
+import { type ReactNode, StrictMode } from 'react';
+import { hydrateRoot, type Root } from 'react-dom/client';
 import { describe, expect, it, vi } from 'vitest';
 
 import { App } from '../App.jsx';
@@ -45,17 +45,18 @@ const store = (
  * Hydrates the page's first screen as the page's script does, and answers with what React found
  * wrong, which is nothing where the two match.
  */
-const hydrate = async (html: string, page: React.ReactNode) => {
-    const root = document.createElement('div');
-    root.innerHTML = html;
-    document.body.append(root);
-    const lines = [...root.querySelectorAll('.dk-waiting')];
+const hydrate = async (html: string, page: ReactNode) => {
+    const container = document.createElement('div');
+    container.innerHTML = html;
+    document.body.append(container);
+    const lines = [...container.querySelectorAll('.dk-waiting')];
+    let root: Root | undefined;
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const recovered: unknown[] = [];
     try {
         // Hydration runs as a task of its own, which an async act waits out.
         await act(async () => {
-            hydrateRoot(root, <StrictMode>{page}</StrictMode>, {
+            root = hydrateRoot(container, <StrictMode>{page}</StrictMode>, {
                 onRecoverableError: (error) => recovered.push(error),
             });
             await Promise.resolve();
@@ -67,7 +68,10 @@ const hydrate = async (html: string, page: React.ReactNode) => {
         };
     } finally {
         errors.mockRestore();
-        root.remove();
+        act(() => {
+            root?.unmount();
+        });
+        container.remove();
     }
 };
 

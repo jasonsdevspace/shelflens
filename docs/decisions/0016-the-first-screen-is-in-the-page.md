@@ -67,13 +67,15 @@ seconds, and the last, after twenty, to reload, which also gives a way forward w
 blocked or fails. The script now hydrates the first screen rather than drawing it again, since a
 line drawn again would start its wait over, blink out and back, and could be heard twice, as the
 kit's decision 38 sets out. Both entries call React's `hydrateRoot`, and the component that draws
-the lines draws the `noscript` line after them, so the script's first render holds every element
-the HTML does. A hydrating render reads an outside store's value for the server, so the address
-and the media queries the store reads give the browser's own value there, since the first screen
-draws the same whatever they say, and a state set from them as the store starts would otherwise
-start from no address and a wide screen. With scripts off the kit takes the lines out. The widget's host pages wait in the same
-line, which the widget's own root takes out of sight as it attaches, so their sheet keeps no rule
-for it.
+the lines draws the `noscript` line after them, so the script's first render holds every element the
+HTML does.
+
+A hydrating render reads an outside store's value for the server, so the address and the media
+queries the store reads give the browser's own value there, since the first screen draws the same
+whatever they say, and a state set from them as the store starts would otherwise start from no
+address and a wide screen. With scripts off the kit takes the lines out. The widget's host pages
+wait in the same line, which the widget's own root takes out of sight as it attaches, so their sheet
+keeps no rule for it.
 
 ## Consequences
 

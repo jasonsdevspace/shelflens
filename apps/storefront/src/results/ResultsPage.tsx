@@ -109,12 +109,12 @@ const FacetColumn = ({
     readonly narrow: boolean;
     readonly active: number;
     readonly total: number;
-    /** The results heading's id, for the link past the column. */
+    /** The results heading's id, for the link past the column and the way out of the drawer. */
     readonly heading: string;
     readonly children: ReactNode;
 }) =>
     narrow ? (
-        <FacetDrawer active={active} total={total}>
+        <FacetDrawer active={active} total={total} heading={heading}>
             {children}
         </FacetDrawer>
     ) : (
@@ -237,7 +237,7 @@ const RulesColumn = ({
 }) =>
     narrow ? (
         // Named apart from the Rules button beside it, which turns the panel off.
-        <Drawer opener="Edit rules" title="Rules" done="Show the results" keep>
+        <Drawer opener="Edit rules" title="Rules" done="Show the results" keep away={heading}>
             {children}
         </Drawer>
     ) : (
@@ -414,6 +414,16 @@ const useTurnArrival = (answered: boolean, cameBack: boolean) => {
     };
 };
 
+/**
+ * The search the results on the page answer: this one once its answer is in, and the one before
+ * while it is on its way, so the parts drawn from the answer keep the controls the answer drew.
+ */
+const useAnsweredState = (state: SearchState, answered: boolean): SearchState => {
+    const [shown, setShown] = useState(state);
+    if (answered && shown !== state) setShown(state);
+    return answered ? state : shown;
+};
+
 export const ResultsPage = ({
     client,
     state,
@@ -461,6 +471,7 @@ export const ResultsPage = ({
     // by its children, or "Clear all filters" once nothing is ticked, and the kit then moves focus
     // to the results heading. The drawer watches its own controls.
     const kept = useKeptFocus<HTMLDivElement>(headingId);
+    const shownState = useAnsweredState(state, answered);
     const [cameBack] = useState(focusSku !== undefined);
     const waiting = useArrivalFocus<HTMLElement>(0);
     const { arrival, turn } = useTurnArrival(answered, cameBack);
@@ -503,7 +514,7 @@ export const ResultsPage = ({
     const empty = result.total === 0;
     // Nothing found and nothing ticked means nothing to narrow. With a filter on, the
     // facets stay, since unticking it is the way out, and the drawer stays open mid-use.
-    const facetless = empty && !hasFilters(state);
+    const facetless = empty && !hasFilters(shownState);
     // The panel clears its draft as it goes, so closing is leaving the URL.
     const closeRules = () => {
         const { rules: _rules, ...rest } = state;
@@ -534,6 +545,7 @@ export const ResultsPage = ({
                 <Facets
                     facets={result.facets}
                     state={state}
+                    answered={shownState}
                     categories={categories}
                     onChange={navigate}
                     offersClear={narrow}

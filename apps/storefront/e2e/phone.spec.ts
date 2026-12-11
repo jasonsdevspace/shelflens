@@ -485,3 +485,18 @@ test.describe('on a first visit', () => {
         await tabClearOfTour(page);
     });
 });
+
+test('widening the screen with the drawer open puts focus on the results heading', async ({
+    page,
+}) => {
+    await page.goto('/?category=shoes');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Shoes, \d+ products$/);
+    const drawer = await openFilters(page);
+    await drawer.getByRole('group', { name: 'Brand' }).getByRole('checkbox').first().focus();
+    // Turned on its side, a tablet is wide enough for the column, so the drawer goes with all
+    // it holds.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(page.getByRole('complementary', { name: 'Filters' })).toBeVisible();
+    await expect(drawer).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+});
