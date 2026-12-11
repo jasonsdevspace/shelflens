@@ -215,10 +215,11 @@ describe('a card', () => {
         const title = document.querySelector('.dk-row-title');
         expect(title).toHaveTextContent('Ridgeback Relaxed Puffer Jacket');
         expect(title?.nextElementSibling).toHaveClass('dk-visually-hidden');
-        expect(title?.nextElementSibling?.textContent).toBe(', ');
-        // The DOM here draws no boxes, so the pause is the one mark between the name and the rest.
+        expect(title?.nextElementSibling?.textContent).toBe(',');
+        // The space is outside the hidden comma, as the kit writes it, so the name keeps it even
+        // where nothing draws boxes, as here.
         expect(screen.getByRole('link')).toHaveAccessibleName(
-            /^Ridgeback Relaxed Puffer Jacket,Ridgeback/
+            /^Ridgeback Relaxed Puffer Jacket, Ridgeback/
         );
     });
 

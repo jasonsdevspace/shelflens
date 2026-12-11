@@ -2,6 +2,7 @@ import {
     Button,
     useArrivalFocus,
     useFocusAfterDraw,
+    useKeptFocus,
     useSaid,
 } from '@jasonsdevspace/design-kit/react';
 import { type ReactNode, useId, useRef, useState } from 'react';
@@ -36,7 +37,7 @@ import { setAsideBySort, type SetAsideRule } from './setAside.js';
 import { headingFor, sortIdOf, Toolbar } from './Toolbar.jsx';
 import { useFitsOnScreen } from './useFitsOnScreen.js';
 import { type Result, useAppliedRules, useRememberedSearch, useResults } from './useResults.js';
-import { useKeptFocus, useReturnFocus } from './useReturnFocus.js';
+import { useReturnFocus } from './useReturnFocus.js';
 import { useRulesEditor } from './useRulesEditor.js';
 import { ViewerNotice } from './ViewerNotice.jsx';
 
@@ -199,9 +200,9 @@ const Crumbs = ({
     if (crumbs.length === 0) return null;
     const { category: _category, ...allProducts } = { ...state, page: 1 };
     return (
-        <nav className="crumbs" aria-label="Category">
+        <nav className="dk-breadcrumb" aria-label="Category">
             {/* Written out, since Safari drops a list's role where its markers are taken off. */}
-            <ol className="crumb-list" role="list">
+            <ol role="list">
                 <li>
                     <StateLink to={allProducts} navigate={navigate}>
                         All products
@@ -456,7 +457,10 @@ export const ResultsPage = ({
         settled: !loading,
         onDone: onFocused,
     });
-    useKeptFocus(headingId, answered);
+    // A later answer can take away the control that had focus, such as a category's link replaced
+    // by its children, or "Clear all filters" once nothing is ticked, and the kit then moves focus
+    // to the results heading. The drawer watches its own controls.
+    const kept = useKeptFocus<HTMLDivElement>(headingId);
     const [cameBack] = useState(focusSku !== undefined);
     const waiting = useArrivalFocus<HTMLElement>(0);
     const { arrival, turn } = useTurnArrival(answered, cameBack);
@@ -541,7 +545,7 @@ export const ResultsPage = ({
 
     return (
         <>
-            <div className={layout} aria-busy={loading}>
+            <div className={layout} aria-busy={loading} ref={kept}>
                 {!narrow && side}
                 <section className="results-main" aria-labelledby={headingId} ref={main}>
                     <Crumbs state={state} navigate={navigate} categories={categories} />

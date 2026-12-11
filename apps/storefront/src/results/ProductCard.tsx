@@ -118,7 +118,7 @@ export const ProductCard = ({ product, href, onOpen, explain }: ProductCardProps
                 />
                 <span className="dk-row-text">
                     <span className="dk-row-title">{product.name}</span>
-                    <span className="dk-visually-hidden">, </span>
+                    <span className="dk-visually-hidden">,</span>{' '}
                     <span className="dk-row-detail">{product.brand.name}</span>
                     <span className="card-price">
                         {formatPriceRange(product.price.min, product.price.max, locale)}

@@ -22,7 +22,10 @@ export const useMediaQuery = (query: string): boolean => {
         () => typeof window.matchMedia === 'function' && window.matchMedia(query).matches,
         [query]
     );
-    return useSyncExternalStore(subscribe, read, () => false);
+    // While the page hydrates its first screen the screen's own answer, since that screen draws the
+    // same at every width, and nothing where the first screen is built.
+    const atStart = useCallback(() => typeof window !== 'undefined' && read(), [read]);
+    return useSyncExternalStore(subscribe, read, atStart);
 };
 
 /** The width below which the results page stacks and the facets become a drawer. */

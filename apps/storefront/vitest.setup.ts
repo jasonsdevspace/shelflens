@@ -54,3 +54,15 @@ if (typeof HTMLDialogElement !== 'undefined' && !('showModal' in HTMLDialogEleme
         );
     });
 }
+
+// The test document draws nothing, so it has no way to say whether an element is drawn, which the
+// design kit asks before it moves focus. Here an element is drawn where it is on the page and
+// nothing around it is hidden, which is what the browser says of these tests' markup.
+if (typeof Element !== 'undefined' && !('checkVisibility' in Element.prototype)) {
+    Object.defineProperty(Element.prototype, 'checkVisibility', {
+        value(this: Element) {
+            return this.isConnected && this.closest('[hidden]') === null;
+        },
+        writable: true,
+    });
+}

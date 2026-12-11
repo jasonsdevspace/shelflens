@@ -1,6 +1,5 @@
-import { moveFocus } from '@jasonsdevspace/design-kit/controls';
 import { useFocusAfterDraw } from '@jasonsdevspace/design-kit/react';
-import { type RefObject, useEffect, useEffectEvent, useRef } from 'react';
+import { type RefObject, useEffect, useEffectEvent } from 'react';
 
 /*
  * Where focus goes on the results, moved by the design kit once the change is drawn. Each move
@@ -43,44 +42,4 @@ export const useReturnFocus = ({
         focusAfterDraw(card, { fallbacks: [headingId], from: null, preventScroll: 'fallbacks' });
         done();
     }, [focusAfterDraw, container, headingId, sku, settled]);
-};
-
-/** Where the results and their drawer are drawn. */
-const RESULTS = '.results-layout, .dk-dialog-side';
-
-/**
- * Puts focus back on the page when the control that had it went away, such as a category's link
- * replaced by its children, or "Clear all filters" once nothing is ticked. Once the answer is in,
- * focus goes to the open drawer's title, or else to the results heading, so the next Tab starts
- * from there and a screen reader says where it is. Only a control that is gone counts, so a
- * browser that leaves focus on the page after a click, as Safari does, never has it moved.
- *
- * The kit moves focus for a change a page knows it makes, asked for as the change is made, and its
- * arrival moves it for a view a press brings. Neither fits here: the control goes when an answer
- * lands, long after the press, and any answer may take any control away, so no handler knows to
- * ask. This hook keeps the last control focused and asks the kit's `moveFocus` after a render that
- * removed it. It does not ask through `useFocusAfterDraw`, since asking there renders again, which
- * an effect after every render must not do.
- */
-export const useKeptFocus = (headingId: string, answered: boolean): void => {
-    const last = useRef<Element | null>(null);
-    useEffect(() => {
-        // Only a control of the results or their drawer counts, since a part of the page above
-        // them, as the bar over a visitor's own products, puts focus back itself.
-        const seen = (event: FocusEvent) => {
-            const { target } = event;
-            last.current = target instanceof Element && target.closest(RESULTS) ? target : null;
-        };
-        document.addEventListener('focusin', seen);
-        return () => document.removeEventListener('focusin', seen);
-    }, []);
-    // After every render, since any change can take a control away.
-    useEffect(() => {
-        if (!answered || last.current?.isConnected !== false) return;
-        last.current = null;
-        moveFocus(() => document.querySelector('.dk-dialog-side[open] .dk-dialog-title'), {
-            fallbacks: [headingId],
-            from: null,
-        });
-    });
 };

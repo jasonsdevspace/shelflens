@@ -77,11 +77,11 @@ const RuleList = ({
                             <button type="button" className="dk-row" onClick={() => onPick(rule)}>
                                 <span className="dk-row-text">
                                     <span className="dk-row-title">{rule.name ?? rule.id}</span>
-                                    <span className="dk-visually-hidden">, </span>
+                                    <span className="dk-visually-hidden">,</span>{' '}
                                     <span className="dk-row-detail">{summary(rule, locale)}</span>
                                     {setAside.includes(rule.id) && (
                                         <>
-                                            <span className="dk-visually-hidden">, </span>
+                                            <span className="dk-visually-hidden">,</span>{' '}
                                             <span className="dk-row-detail">
                                                 Set aside by this sort
                                             </span>
@@ -118,8 +118,7 @@ export const DiscardRules = ({
                 callout of its own, since it can sit in the banner's callout. */}
                 {held.failure !== undefined && (
                     <span className="dk-field-error" role="alert">
-                        <span className="dk-visually-hidden">Error: </span>
-                        {held.failure}{' '}
+                        <span className="dk-visually-hidden">Error:</span> {held.failure}{' '}
                     </span>
                 )}
                 <Button text small={small} onClick={() => held.ask(true)}>

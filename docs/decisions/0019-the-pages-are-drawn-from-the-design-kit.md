@@ -273,6 +273,42 @@ the browser floor did not change. The page measured 109.7 KB of its 113 KB befor
 after, the page for a visitor's own catalog 120.2 KB of its 124 KB before and 120.7 KB after, and
 the widget 76.2 KB of its 85 KB before and 76.3 KB after. Every budget held.
 
+**Amended with design kit 0.9.12.** The kit took two of the three gaps left, and the store's
+workaround for each went with it.
+
+The results and the filter drawer are each a part the kit's `useKeptFocus` watches, so once an
+answer takes away the control that had focus, such as a category's link replaced by its children or
+"Clear all filters" once nothing is ticked, the kit moves focus to the results heading or the
+drawer's title. The store's own hook and its tests are gone. The kit moves focus once the control
+is gone, a task after the second frame, where the store's hook waited for the answer, and a browser
+test holds the move on a laptop beside the one that holds it in the drawer on a phone.
+
+The store says it is starting in the kit's waiting lines, drawn with the page's first HTML, as
+record 16 now sets out, so `Preparing` draws no timers of its own. The store's page and the page
+for a visitor's catalog hydrate their first screen rather than drawing it again, so each line keeps
+its wait. The widget's host pages wait in the same line where the search box goes, so
+`.widget-waiting` and its rules in the host's sheet are gone.
+
+The category trail over the results is the kit's breadcrumb, a `nav.dk-breadcrumb` around its list,
+so `.crumbs` and `.crumb-list` are gone. The words out of sight that lead a card's brand, a rule's
+summary and the error beside Discard your rules write their space outside the hidden span, as the
+kit's do, so a name read without layout keeps it. The explainer ends on the kit's room before its
+footer, with no rule of the store's.
+
+The widget's copies stay. Since 0.9.12 the kit's sheets work inside a shadow root, but the widget
+inlines what it loads into its one file, and the kit's three sheets put that file at 92.8 KB against
+its 85 KB budget, and the widget's build keeps Vite's default target, which rewrites most of the
+tokens' `light-dark()` into switches on the root that draw nothing in a shadow root.
+[design-kit#1140](https://github.com/jasonsdevspace/design-kit/issues/1140) tracks the copies.
+
+The store's unit tests run in a document that draws nothing and has no `checkVisibility`, which the
+kit asks before it moves focus, so the test setup gives the document one, as it gives it a modal
+dialog. The kit's tokens are set on the root, a shadow root's host and a widget's container in one
+rule, so the token test reads the kit's palette from that rule. The theme script's hash and the
+browser floor did not change. The page measured 110.1 KB of its 113 KB before and 110.8 KB after,
+the page for a visitor's own catalog 120.7 KB of its 124 KB before and 121.5 KB after, and the
+widget 76.3 KB of its 85 KB before and after. Every budget held.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the
@@ -291,26 +327,17 @@ the widget 76.2 KB of its 85 KB before and 76.3 KB after. Every budget held.
 - Each workaround for a gap the kit took went with it. The holder that took a waiting callout out of
   the flow went with design kit 0.4.0, and the tab row's edges, the chips, the file field and the
   drop zone, the small text button, the masthead's room, the current page's pointer, the notice, the
-  option button and the line said from the page's state went with design kit 0.9.11. The store still
-  keeps three where the kit falls short, each tracked by a kit issue of its own under
-  [design-kit#1111](https://github.com/jasonsdevspace/design-kit/issues/1111) until the kit takes
-  it.
-    - **Focus after a late answer.** `useKeptFocus` moves focus to the drawer's title or the results
-      heading when an answer takes away the focused control, since the kit moves focus only for a
-      change a handler names or a view a press brings.
-      [design-kit#1137](https://github.com/jasonsdevspace/design-kit/issues/1137) asks the kit to
-      move it for a change no handler named.
-    - **A status before any script.** `Preparing` and the widget page's waiting line,
-      `WIDGET_WAITING`, keep a status of their own, since each is drawn with the page's first HTML
-      before the kit's status line exists.
-      [design-kit#1139](https://github.com/jasonsdevspace/design-kit/issues/1139) asks the kit for
-      a line drawn with the first HTML.
+  option button and the line said from the page's state went with design kit 0.9.11. The focus kept
+  after a late answer, the status drawn before any script and the category trail went with design
+  kit 0.9.12. The store still keeps one where the kit falls short, tracked by a kit issue of its own
+  under [design-kit#1111](https://github.com/jasonsdevspace/design-kit/issues/1111) until the kit
+  takes it.
     - **The widget's copies.** In its shadow root, where the kit's sheets match nothing, the search
       box keeps a copy of the kit's hidden text rule, held to the kit's by `hidden-text.test.ts`.
       The frame sets every token the widget reads in `frame-tokens.css`, and the popover draws its
-      own headings, Clear button and field.
-      [design-kit#1140](https://github.com/jasonsdevspace/design-kit/issues/1140) asks the kit for
-      sheets and tokens that work in a shadow root.
+      own headings, Clear button and field. The kit's sheets now work in a shadow root, but loaded
+      into the widget they put it past its budget, and its build would rewrite their colors.
+      [design-kit#1140](https://github.com/jasonsdevspace/design-kit/issues/1140) tracks them.
 - The filter drawer is the kit's side dialog, so the store keeps no drawer frame, focus trap or
   Escape handling of its own, and nothing of it is listed with the gaps above. The facet rows
   inside it and the count on its button stay the store's.
