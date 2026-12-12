@@ -388,10 +388,13 @@ test('lands every stop on the page its body describes', async ({ page }) => {
         if (landing) {
             const tryIt = async () => {
                 await tour.getByRole('link', { name: 'Try it' }).click();
-                await expect(
-                    page.locator(stop.focus ?? 'h1'),
-                    `${stop.id} takes focus`
-                ).toBeFocused();
+                const target = page.locator(stop.focus ?? 'h1');
+                await expect(target, `${stop.id} takes focus`).toBeFocused();
+                // A page still loading can hold focus on a view its answer replaces, and focus
+                // waits on the body until the answer's view takes it, so a box read then is the
+                // body's. Read once nothing is busy and focus is back on the target.
+                await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+                await expect(target, `${stop.id} keeps focus`).toBeFocused();
                 expect(await coveredByTour(page), `${stop.id} is clear of the tour`).toBe(false);
             };
             await test.step(stop.id, () => landing(page, main, tryIt));
