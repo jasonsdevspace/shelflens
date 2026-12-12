@@ -54,7 +54,9 @@ describe('explain mode', () => {
         await settled();
         const sort = screen.getByRole('combobox', { name: 'Sort by' });
         expect(sort).toHaveValue('relevance');
-        expect(sort).toHaveFocus();
+        // The kit moves focus in the frame after the sort is drawn, and the answer can be drawn
+        // before that frame, so the check waits for focus to land rather than reading it once.
+        await waitFor(() => expect(sort).toHaveFocus());
         expect(said).toBeInTheDocument();
         expect(said).toBeEmptyDOMElement();
         expect(cards()[0]?.closest('li')).toHaveTextContent(featured.name);
