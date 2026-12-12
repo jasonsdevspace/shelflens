@@ -150,20 +150,26 @@ const LANDINGS: Readonly<Record<string, Landing>> = {
     telemetry: empty,
 };
 
-/** Whether the focused element is under the tour, even in part. */
-const coveredByTour = (page: Page) =>
-    page.evaluate(() => {
-        const focused = document.activeElement?.getBoundingClientRect();
+/**
+ * Whether focus is on an element `selector` names, and whether that element is under the tour,
+ * even in part. Both are read in one go, since a page can swap the focused view for another and
+ * leave focus on the body between two separate reads.
+ */
+const focusUnderTour = (page: Page, selector: string) =>
+    page.evaluate((target) => {
+        const element = document.activeElement;
+        const focused = element?.matches(target) ?? false;
+        const box = element?.getBoundingClientRect();
         const tour = document.querySelector('.tour')?.getBoundingClientRect();
-        return (
-            focused !== undefined &&
+        const covered =
+            box !== undefined &&
             tour !== undefined &&
-            focused.right > tour.left &&
-            focused.left < tour.right &&
-            focused.bottom > tour.top &&
-            focused.top < tour.bottom
-        );
-    });
+            box.right > tour.left &&
+            box.left < tour.right &&
+            box.bottom > tour.top &&
+            box.top < tour.bottom;
+        return { focused, covered };
+    }, selector);
 
 test('stands the tour off the page in the dark theme', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -388,14 +394,17 @@ test('lands every stop on the page its body describes', async ({ page }) => {
         if (landing) {
             const tryIt = async () => {
                 await tour.getByRole('link', { name: 'Try it' }).click();
-                const target = page.locator(stop.focus ?? 'h1');
-                await expect(target, `${stop.id} takes focus`).toBeFocused();
-                // A page still loading can hold focus on a view its answer replaces, and focus
-                // waits on the body until the answer's view takes it, so a box read then is the
-                // body's. Read once nothing is busy and focus is back on the target.
-                await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
-                await expect(target, `${stop.id} keeps focus`).toBeFocused();
-                expect(await coveredByTour(page), `${stop.id} is clear of the tour`).toBe(false);
+                // The box judged is the one read with focus on the target. A page still loading
+                // can replace its focused view and leave focus on the body for a moment, and the
+                // body's box always meets the tour.
+                let landed = { focused: false, covered: false };
+                await expect
+                    .poll(async () => {
+                        landed = await focusUnderTour(page, stop.focus ?? 'h1');
+                        return landed.focused;
+                    }, `${stop.id} takes focus`)
+                    .toBe(true);
+                expect(landed.covered, `${stop.id} is clear of the tour`).toBe(false);
             };
             await test.step(stop.id, () => landing(page, main, tryIt));
         } else {
