@@ -7,7 +7,8 @@ import type { ReactNode } from 'react';
  *
  * The strip answers the questions a visitor has on landing, who made this, what it shows and where
  * the code is, and nothing more, so the ShelfLens wordmark stays the product's first read. The
- * footer is the exit after a long scroll and carries the rest.
+ * footer is the exit after a long scroll: a line of links, then what the site counts of a visit
+ * and the way to the privacy page, which says in full what the demo keeps.
  */
 
 export const REPO_URL = 'https://github.com/jasonsdevspace/shelflens';
@@ -15,6 +16,17 @@ export const REPO_URL = 'https://github.com/jasonsdevspace/shelflens';
 const ABOUT_URL = `${import.meta.env.BASE_URL}about/`;
 /** The page where a visitor searches a file of their own products. */
 const TRY_URL = `${import.meta.env.BASE_URL}try/`;
+/** The page that says what the demo keeps on the device and what the site counts. */
+const PRIVACY_URL = `${import.meta.env.BASE_URL}privacy/`;
+
+/**
+ * The footer's link to the page for a visitor's own products, in the words the pages written
+ * by hand use.
+ */
+export const TRY_LINK_WORDS = 'Search your own products';
+/** What the site counts of a visit, before the footer's link to the privacy page. */
+export const PRIVACY_NOTICE =
+    'The site counts visits with Plausible, without a cookie, and never counts a browser that sends Global Privacy Control.';
 
 export const Strip = ({
     tools,
@@ -42,8 +54,13 @@ export const Strip = ({
     />
 );
 
-export const Footer = () => (
-    <DemoFooter name="ShelfLens" about={ABOUT_URL} source={REPO_URL}>
-        You can also <a href={TRY_URL}>search your own products</a> with ShelfLens.
-    </DemoFooter>
+/** The footer, with its link to the page for a visitor's own products marked on that page. */
+export const Footer = ({ onTry = false }: { readonly onTry?: boolean | undefined }) => (
+    <DemoFooter
+        about={ABOUT_URL}
+        source={REPO_URL}
+        links={[{ href: TRY_URL, children: TRY_LINK_WORDS, current: onTry }]}
+        privacy={PRIVACY_URL}
+        notice={PRIVACY_NOTICE}
+    />
 );

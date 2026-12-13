@@ -92,3 +92,35 @@ test('explain mode stands the cards in one column, each with its reasons under i
     await audit(page);
     expect(await smallTargets(page, PRODUCTS)).toEqual([]);
 });
+
+/*
+ * The results heading and its buttons are the kit's title row, so the category trail above takes
+ * the kit's smallest step from it, as it would from the heading alone, and the store's sheet sets
+ * nothing between the two.
+ */
+test('the category trail sits the kit’s smallest step above the results heading’s row', async ({
+    page,
+}) => {
+    await page.goto('./?category=shoes');
+    await expect(page.locator('.results-layout')).toHaveAttribute('aria-busy', 'false');
+    const trail = page.getByRole('navigation', { name: 'Category' });
+    await expect(trail).toBeVisible();
+    const { gap, step, first } = await trail.evaluate((nav) => {
+        const row = nav.nextElementSibling;
+        if (!row) throw new Error('expected a row after the trail');
+        // The kit's step as this part of the page resolves it, in pixels.
+        const probe = document.createElement('div');
+        probe.style.marginTop = 'var(--dk-space-1)';
+        row.before(probe);
+        const resolved = getComputedStyle(probe).marginTop;
+        probe.remove();
+        return {
+            gap: row.getBoundingClientRect().top - nav.getBoundingClientRect().bottom,
+            step: parseFloat(resolved),
+            first: `${row.localName} > ${row.firstElementChild?.localName ?? 'nothing'}`,
+        };
+    });
+    expect(step).toBeGreaterThan(0);
+    expect(gap).toBeCloseTo(step, 1);
+    expect(first).toBe('header > h1');
+});

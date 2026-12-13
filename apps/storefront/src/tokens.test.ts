@@ -122,6 +122,8 @@ const IN_EM = [
     '--dk-field-inline',
     '--dk-field-height',
     '--dk-target',
+    '--dk-target-small',
+    '--dk-button-block',
     '--dk-text-caption',
     '--dk-text-small',
     '--dk-text-body',

@@ -98,6 +98,10 @@ const SortField = ({
     </label>
 );
 
+/**
+ * The results heading with its buttons and the sort beside it, a title row that opens with the
+ * heading, so the category trail above it sits the kit's step from it, as above a heading alone.
+ */
 export const Toolbar = ({
     id,
     arrival,
@@ -123,7 +127,7 @@ export const Toolbar = ({
 }) => {
     const { locale } = useStoreInfo();
     return (
-        <div className="results-toolbar">
+        <header className="results-toolbar">
             <ResultsHeading
                 id={id}
                 arrival={arrival}
@@ -153,6 +157,6 @@ export const Toolbar = ({
             {result.total > 0 && (
                 <SortField id={sortIdOf(id)} sortKey={sortKey} state={state} navigate={navigate} />
             )}
-        </div>
+        </header>
     );
 };

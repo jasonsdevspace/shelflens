@@ -340,6 +340,29 @@ measured it at 79,997 bytes before and 96,784 after, and the build at 76.3 KB be
 after. Every other budget held, and the theme script's hash and the page build's floor did not
 change.
 
+**Amended with design kit 0.9.13.** The kit took the three gaps the store still had, and its
+footer changed shape.
+
+The kit's focus code reads whether an element is in sight with no layout where `checkVisibility` is
+missing, as in the store's unit tests, so the test setup no longer gives the document one. The
+results heading's row is a `header`, a title row that opens with the heading, so the category trail
+above it takes the kit's `--dk-space-1` from it, as from a heading alone, with no rule of the
+store's between them. A browser test holds the step. The widget's frame sets the kit's new
+`--dk-button-block` and `--dk-target-small` in em, at the kit's numbers, beside the steps it
+already sets, so the room above and below the Clear button's words and its least width follow the
+box's text rather than the host's root size. The token test holds both to the kit's numbers, and a
+browser test holds Clear to one size on a host whose root is smaller or larger than 16px.
+
+The kit's footer no longer takes the demo's name or a sentence of its own. It draws a line of
+links, How it works, Source on GitHub, MIT license and the store's Search your own products, then
+a line on what the site counts of a visit, ending in a link to the privacy page. The privacy page
+marks that link as the current page, and the try page marks its Search your own products link. The
+sentence naming ShelfLens as a portfolio project and the link to more
+work on GitHub left the footer, since the strip's first link leads to the portfolio. Every page
+draws it, the widget's two host pages too, after their main. The pages written by hand write the
+markup the kit's component draws, which the chrome test holds, and a browser test walks every page
+the build serves and holds its footer to the links, the notice and the Privacy link.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the
@@ -361,7 +384,8 @@ change.
   option button and the line said from the page's state went with design kit 0.9.11. The focus kept
   after a late answer, the status drawn before any script and the category trail went with design
   kit 0.9.12, and the widget's copies of the kit's tokens and rules went when the widget loaded the
-  kit's sheets into its shadow root. The store keeps no workaround for a gap of the kit's, and
+  kit's sheets into its shadow root. The test setup's `checkVisibility` went with design kit
+  0.9.13. The store keeps no workaround for a gap of the kit's, and
   [design-kit#1111](https://github.com/jasonsdevspace/design-kit/issues/1111) tracked each.
 - The filter drawer is the kit's side dialog, so the store keeps no drawer frame, focus trap or
   Escape handling of its own, and nothing of it is listed with the gaps above. The facet rows

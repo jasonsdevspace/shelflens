@@ -389,6 +389,6 @@ export const BeforeStore = ({
                 />
             )}
         </main>
-        {stage.kind !== 'starting' && <Footer />}
+        {stage.kind !== 'starting' && <Footer onTry />}
     </>
 );

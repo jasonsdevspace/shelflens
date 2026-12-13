@@ -18,6 +18,22 @@ import { StoreDidNotStart, WorkerUnsupported } from './worker/register.js';
 
 /* How the store starts, what it says when something does not load or it cannot start, and whose work it is. */
 
+/**
+ * The page's one banner, the masthead. The roles read here take every header for a banner, where a
+ * browser takes one inside a section, an article, an aside, a nav or main for a part of that, as
+ * the results heading's row is, so those are left out as a browser leaves them out, and one banner
+ * must remain.
+ */
+const banner = (): HTMLElement => {
+    const banners = screen
+        .getAllByRole('banner')
+        .filter((header) => !header.parentElement?.closest('section, article, aside, nav, main'));
+    expect(banners).toHaveLength(1);
+    const [only] = banners;
+    if (!only) throw new Error('expected one banner');
+    return only;
+};
+
 describe('a store that starts', () => {
     it('arrives in one step, the masthead, the content and the footer together', async () => {
         let start: () => void = () => undefined;
@@ -370,7 +386,7 @@ describe('a store that does not start', () => {
         const demo = await screen.findByRole('region', { name: 'Demo' });
         expect(within(demo).getByRole('combobox', { name: 'Shopping as' })).toBeInTheDocument();
         expect(within(demo).getByRole('button', { name: 'Tour' })).toBeInTheDocument();
-        const masthead = screen.getByRole('banner');
+        const masthead = banner();
         expect(
             within(masthead).getByRole('combobox', { name: 'Search the store' })
         ).toBeInTheDocument();
@@ -406,7 +422,7 @@ describe('a store that does not start', () => {
 });
 
 describe('whose work this is', () => {
-    it('says so above the masthead and below the content, with the portfolio and the source', async () => {
+    it('says so above the masthead, with the portfolio and the source, and ends on the footer\u2019s links and privacy notice', async () => {
         await open();
         const strip = screen.getByRole('navigation', { name: 'Portfolio' });
         // The strip's first link leads to the portfolio, whatever words the kit gives it.
@@ -419,33 +435,39 @@ describe('whose work this is', () => {
             'https://github.com/jasonsdevspace/shelflens'
         );
         // The strip comes first in reading order, so it is the first thing a screen reader hears.
-        expect(strip.compareDocumentPosition(screen.getByRole('banner'))).toBe(
-            Node.DOCUMENT_POSITION_FOLLOWING
-        );
+        expect(strip.compareDocumentPosition(banner())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
         // No new tab: the way back is the way the visitor came.
         for (const link of within(strip).getAllByRole('link')) {
             expect(link).not.toHaveAttribute('target');
         }
 
         const footer = screen.getByRole('contentinfo');
-        // The kit's whole sentences and nothing else, with the store's own after them naming
-        // ShelfLens, since "it" would follow the source.
-        expect(footer.textContent.replace(/\s+/g, ' ').trim()).toBe(
-            'ShelfLens is a portfolio project by Jason Poteet, who has more work on GitHub. How it ' +
-                'works is explained in plain words. The source is on GitHub under the MIT license. ' +
-                'You can also search your own products with ShelfLens.'
+        // A line of links, then what the site counts and the way to the privacy page, with no
+        // sentence of whose work this is, which the strip already says. Each dot between the links
+        // is held to the link before it by a space that does not break, which the read keeps.
+        const lines = [...footer.querySelectorAll('p')].map((line) =>
+            line.textContent.replace(/[^\S\u00a0]+/g, ' ').trim()
         );
-        expect(within(footer).getByRole('link', { name: 'Jason Poteet' })).toHaveAttribute(
-            'href',
-            'https://jasonsdevspace.com/'
-        );
-        expect(within(footer).getByRole('link', { name: 'more work' })).toHaveAttribute(
-            'href',
-            'https://github.com/jasonsdevspace'
-        );
-        expect(within(footer).getByRole('link', { name: 'MIT license' })).toHaveAttribute(
-            'href',
-            expect.stringContaining('/LICENSE')
-        );
+        expect(lines).toEqual([
+            'How it works\u00a0· Source on GitHub\u00a0· MIT license\u00a0· Search your own products',
+            'The site counts visits with Plausible, without a cookie, and never counts a browser ' +
+                'that sends Global Privacy Control. Privacy',
+        ]);
+        expect(footer).not.toHaveTextContent(/portfolio project/i);
+        expect(
+            within(footer)
+                .getAllByRole('link')
+                .map((link) => link.getAttribute('href'))
+        ).toEqual([
+            '/about/',
+            'https://github.com/jasonsdevspace/shelflens',
+            'https://github.com/jasonsdevspace/shelflens/blob/main/LICENSE',
+            '/try/',
+            '/privacy/',
+        ]);
+        // The store is none of the pages the footer links, so it marks none as the current page.
+        for (const link of within(footer).getAllByRole('link')) {
+            expect(link).not.toHaveAttribute('aria-current');
+        }
     });
 });
