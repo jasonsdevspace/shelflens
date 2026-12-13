@@ -355,8 +355,9 @@ browser test holds Clear to one size on a host whose root is smaller or larger t
 
 The kit's footer no longer takes the demo's name or a sentence of its own. It draws a line of
 links, How it works, Source on GitHub, MIT license and the store's Search your own products, then
-a line on what the site counts of a visit, ending in a link to the privacy page, which marks it as
-the current page there. The sentence naming ShelfLens as a portfolio project and the link to more
+a line on what the site counts of a visit, ending in a link to the privacy page. The privacy page
+marks that link as the current page, and the try page marks its Search your own products link. The
+sentence naming ShelfLens as a portfolio project and the link to more
 work on GitHub left the footer, since the strip's first link leads to the portfolio. Every page
 draws it, the widget's two host pages too, after their main. The pages written by hand write the
 markup the kit's component draws, which the chrome test holds, and a browser test walks every page

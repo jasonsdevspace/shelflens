@@ -19,7 +19,10 @@ const TRY_URL = `${import.meta.env.BASE_URL}try/`;
 /** The page that says what the demo keeps on the device and what the site counts. */
 const PRIVACY_URL = `${import.meta.env.BASE_URL}privacy/`;
 
-/** The footer's link to the page for a visitor's own products, as the pages written by hand word it. */
+/**
+ * The footer's link to the page for a visitor's own products, in the words the pages written
+ * by hand use.
+ */
 export const TRY_LINK_WORDS = 'Search your own products';
 /** What the site counts of a visit, before the footer's link to the privacy page. */
 export const PRIVACY_NOTICE =
@@ -52,7 +55,7 @@ export const Strip = ({
 );
 
 /** The footer, with its link to the page for a visitor's own products marked on that page. */
-export const Footer = ({ onTry = false }: { readonly onTry?: boolean }) => (
+export const Footer = ({ onTry = false }: { readonly onTry?: boolean | undefined }) => (
     <DemoFooter
         about={ABOUT_URL}
         source={REPO_URL}

@@ -6,7 +6,7 @@
  * button. The store's own colors reach the frame from tokens.css.
  *
  * A length in rem inside the root follows the host's root size, so the
- * frame sets the kit's steps, corners, target, button padding and type the
+ * frame sets the kit's steps, corners, targets, button padding and type the
  * box reads again in em, at the kit's numbers, so they follow the box's own
  * text. It sets that text at the reader's own default size, which a host's
  * root font size cannot scale, in the kit's face, leading and text color. It

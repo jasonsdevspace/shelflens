@@ -52,6 +52,11 @@ export interface AppProps {
     readonly toolsRoom?: ReactNode;
     /** Shown above the results, such as what a visitor's catalog is and the way to change it. */
     readonly banner?: ReactNode;
+    /**
+     * Whether the store is drawn on the try page, whose link the footer then marks as the current
+     * page.
+     */
+    readonly onTry?: boolean;
     /** Starts the store again after it did not start. A fresh load of the page unless a test passes its own. */
     readonly retry?: (() => void) | undefined;
 }
@@ -279,6 +284,7 @@ export const App = ({
     room,
     toolsRoom,
     banner,
+    onTry,
     retry,
 }: AppProps) => {
     const [state, navigate] = useUrlState();
@@ -416,7 +422,7 @@ export const App = ({
                         />
                     )}
                 </main>
-                {readiness !== 'waiting' && <Footer />}
+                {readiness !== 'waiting' && <Footer onTry={onTry} />}
             </StoreProvider>
         </EventsProvider>
     );

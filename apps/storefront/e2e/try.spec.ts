@@ -36,6 +36,15 @@ const loadSample = async (page: Page) => {
     await expect(page.getByText('the 200 products you loaded')).toBeVisible();
 };
 
+test('keeps the footer’s link to the try page marked as the current page once a catalog loads', async ({
+    page,
+}) => {
+    await loadSample(page);
+    await expect(
+        page.getByRole('contentinfo').getByRole('link', { name: 'Search your own products' })
+    ).toHaveAttribute('aria-current', 'page');
+});
+
 test('searches a visitor’s file with everything the demo has, without it leaving the browser', async ({
     page,
 }) => {

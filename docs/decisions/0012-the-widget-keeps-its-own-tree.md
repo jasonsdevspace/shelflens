@@ -40,7 +40,7 @@ wears the design kit's `dk-widget`, which starts the letter spacing, the text tr
 of the text a host hands down again. The widget loads the kit's three sheets and the store's
 `apps/storefront/src/tokens.css` into its root, so the kit's tokens and the store's colors are set
 on the frame, and `dk-widget` keeps a host's own `--dk-` values out. The frame sets the kit's steps,
-corners, targets, the room above and below a button's words and type again in em, at the kit's
+corners, targets, type and the room above and below a button's words again in em, at the kit's
 numbers, since a rem inside the root is the host's, so the Clear button keeps its size whatever the
 host's root size. It takes its colors from the one standard property a host sets to theme it,
 `color-scheme`, through `light-dark()`, with the same colors the store's pages draw. The widget's

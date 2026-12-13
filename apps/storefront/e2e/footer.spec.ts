@@ -51,6 +51,13 @@ for (const path of PAGES) {
                 'that sends Global Privacy Control. Privacy'
         );
 
+        const tryLink = links.getByRole('link', { name: 'Search your own products' });
+        if (path === '/try/') {
+            await expect(tryLink).toHaveAttribute('aria-current', 'page');
+        } else {
+            await expect(tryLink).not.toHaveAttribute('aria-current');
+        }
+
         const privacy = notice.getByRole('link');
         await expect(privacy).toHaveText('Privacy');
         expect(await privacy.evaluate((link: HTMLAnchorElement) => link.href)).toBe(
