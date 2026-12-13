@@ -6,7 +6,7 @@ import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { REPO_URL } from './Portfolio.jsx';
+import { PRIVACY_NOTICE, REPO_URL, TRY_LINK_WORDS } from './Portfolio.jsx';
 
 /*
  * The pages written by hand draw the design kit's chrome as the kit's components draw it, so a
@@ -56,17 +56,37 @@ const kit = (component: ReactElement): string => {
 
 /**
  * Each page, where its links to the explainer lead and whether they mark that page as current,
- * which the strip and the footer share, and whether it has a footer.
+ * which the strip and the footer share, and where its footer's own links lead and which it marks.
  */
 const PAGES: readonly {
     readonly path: string;
     readonly strip: { readonly about: string; readonly current?: 'about' };
-    readonly footer: boolean;
+    readonly footer: {
+        readonly privacy: string;
+        readonly try: string;
+        readonly current?: 'about' | 'privacy';
+    };
 }[] = [
-    { path: 'about/index.html', strip: { about: './', current: 'about' }, footer: true },
-    { path: 'privacy/index.html', strip: { about: '../about/' }, footer: true },
-    { path: 'widget/index.html', strip: { about: '../about/' }, footer: false },
-    { path: 'try/widget/index.html', strip: { about: '../../about/' }, footer: false },
+    {
+        path: 'about/index.html',
+        strip: { about: './', current: 'about' },
+        footer: { privacy: '../privacy/', try: '../try/', current: 'about' },
+    },
+    {
+        path: 'privacy/index.html',
+        strip: { about: '../about/' },
+        footer: { privacy: './', try: '../try/', current: 'privacy' },
+    },
+    {
+        path: 'widget/index.html',
+        strip: { about: '../about/' },
+        footer: { privacy: '../privacy/', try: '../try/' },
+    },
+    {
+        path: 'try/widget/index.html',
+        strip: { about: '../../about/' },
+        footer: { privacy: '../../privacy/', try: '../../try/' },
+    },
 ];
 
 describe('the chrome on the pages written by hand', () => {
@@ -80,12 +100,19 @@ describe('the chrome on the pages written by hand', () => {
             );
         });
 
-        if (footer) {
-            it(`is the kit's footer on ${path}`, () => {
-                expect(drawn(page, 'dk-footer')).toBe(
-                    kit(<DemoFooter name="ShelfLens" {...strip} source={REPO_URL} />)
-                );
-            });
-        }
+        it(`is the kit's footer on ${path}, its links and then its notice`, () => {
+            expect(drawn(page, 'dk-footer')).toBe(
+                kit(
+                    <DemoFooter
+                        about={strip.about}
+                        source={REPO_URL}
+                        links={[{ href: footer.try, children: TRY_LINK_WORDS }]}
+                        privacy={footer.privacy}
+                        notice={PRIVACY_NOTICE}
+                        current={footer.current}
+                    />
+                )
+            );
+        });
     }
 });

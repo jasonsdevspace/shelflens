@@ -241,6 +241,42 @@ test('follows the reader’s own text size, and keeps its controls a target’s 
 });
 
 /*
+ * The widget's Clear button is the kit's small text button, whose padding above and below its words
+ * and least width the frame sets in em, so a host's root size, smaller or larger than the usual
+ * 16px, leaves the button the size it is on a host that keeps the usual.
+ */
+test('keeps its Clear button’s size on a host whose root is not 16px', async ({ page }) => {
+    await page.addInitScript(() => {
+        localStorage.setItem('shelflens.recent', JSON.stringify(['boots', 'rain jacket']));
+    });
+    await page.goto('/widget/');
+    const search = page.getByRole('combobox', { name: 'Search the store' });
+    await expect(search).toBeVisible();
+    await page.mouse.move(0, 0);
+    await search.focus();
+    const clear = page.getByRole('button', { name: 'Clear recent searches' });
+    await expect(clear).toBeVisible();
+    const sizeAt = async (root: string) => {
+        await page.evaluate((size) => {
+            document.documentElement.style.fontSize = size;
+        }, root);
+        return clear.evaluate((button) => {
+            const { width, height } = button.getBoundingClientRect();
+            const style = getComputedStyle(button);
+            return {
+                width,
+                height,
+                paddingBlock: `${style.paddingTop} ${style.paddingBottom}`,
+                minWidth: style.minWidth,
+            };
+        });
+    };
+    const usual = await sizeAt('16px');
+    expect(await sizeAt('10px')).toEqual(usual);
+    expect(await sizeAt('24px')).toEqual(usual);
+});
+
+/*
  * A reader whose default text is smaller than usual still gets a field at 16px, the size below
  * which a phone zooms a field it is tapped in, as every field in the store keeps.
  */

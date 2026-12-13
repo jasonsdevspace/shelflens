@@ -40,10 +40,9 @@ wears the design kit's `dk-widget`, which starts the letter spacing, the text tr
 of the text a host hands down again. The widget loads the kit's three sheets and the store's
 `apps/storefront/src/tokens.css` into its root, so the kit's tokens and the store's colors are set
 on the frame, and `dk-widget` keeps a host's own `--dk-` values out. The frame sets the kit's steps,
-corners, target and type again in em, at the kit's numbers, since a rem inside the root is the
-host's. The kit's button writes the room above and below its words, and a small text button's least
-width, in rem rather than by a token, so those parts of the Clear button still follow the host's
-root size. It takes its colors from the one standard property a host sets to theme it,
+corners, targets, the room above and below a button's words and type again in em, at the kit's
+numbers, since a rem inside the root is the host's, so the Clear button keeps its size whatever the
+host's root size. It takes its colors from the one standard property a host sets to theme it,
 `color-scheme`, through `light-dark()`, with the same colors the store's pages draw. The widget's
 build takes the kit's browser floor as its CSS target, so each `light-dark()` reaches the browser as
 written, where a wider target would rewrite it into switches on the page's root, which no host's
@@ -114,7 +113,8 @@ either passes a callback instead.
 - In a real browser, on a desktop and on a phone: the host's own React keeps counting, the
   host's rules reach its own elements and not the widget's, the list opens over the host's banner
   and out of the box that clips it, which the element at its center proves, the page audits
-  clean with the list open, and a search lands on the store's page.
+  clean with the list open, and a search lands on the store's page. On a host whose root is
+  smaller or larger than 16px, the Clear button keeps the size it has under the usual root.
 - From another origin: a page served from an origin of its own loads the widget's file from the
   demo, the Node server answers its preflight and its requests, and a search lands on the store.
   The server's own tests cover the preflight, an origin the host did not name, and the events and

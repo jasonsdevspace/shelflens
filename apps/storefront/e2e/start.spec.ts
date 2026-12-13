@@ -52,16 +52,14 @@ test('says whose work it is before anything else, and follows the theme the port
         /^All products, [\d,]+ products$/
     );
     const strip = page.getByRole('navigation', { name: 'Portfolio' });
-    // The strip's first link leads to the portfolio and names its author as the footer does, in
-    // whatever words the kit gives them both.
+    // The strip's first link leads to the portfolio and names its author, the one place on the
+    // page that does, since the footer leaves whose work this is to the strip.
     const work = strip.getByRole('link').first();
     await expect(work).toHaveAttribute('href', 'https://jasonsdevspace.com/');
-    const author = await page
-        .getByRole('contentinfo')
-        .locator('a[href="https://jasonsdevspace.com/"]')
-        .textContent();
-    expect(author).toBeTruthy();
-    await expect(work).toHaveAccessibleName(author ?? '');
+    await expect(work).toHaveAccessibleName('Jason Poteet');
+    await expect(
+        page.getByRole('contentinfo').locator('a[href="https://jasonsdevspace.com/"]')
+    ).toHaveCount(0);
     await expect(strip.getByRole('link', { name: 'Source on GitHub' })).toBeVisible();
     // The first Tab from the top lands on the way back, before the storefront's own chrome.
     await page.keyboard.press('Tab');
@@ -72,7 +70,9 @@ test('says whose work it is before anything else, and follows the theme the port
     const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(background).toBe('rgb(18, 18, 18)');
 
-    await expect(page.getByRole('contentinfo')).toContainText('portfolio project by Jason Poteet');
+    await expect(
+        page.getByRole('contentinfo').getByRole('link', { name: 'Privacy', exact: true })
+    ).toHaveAttribute('href', '/privacy/');
     await audit(page);
 });
 
