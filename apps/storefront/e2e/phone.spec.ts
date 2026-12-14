@@ -505,15 +505,19 @@ test('a drawer that goes while focus waits to leave a link an answer took puts f
     page,
 }) => {
     await page.addInitScript(() => {
-        // The answer for a category is held until the test lets it through.
+        // Once the test holds answers, the answer for a category waits until the test lets it
+        // through. Answers asked for before then go straight through.
         const answer = window.fetch.bind(window);
-        const gate = new Promise<void>((resolve) => {
-            window.addEventListener('release-answer', () => resolve(), { once: true });
+        let gate: Promise<void> | undefined;
+        window.addEventListener('hold-answer', () => {
+            gate = new Promise<void>((resolve) => {
+                window.addEventListener('release-answer', () => resolve(), { once: true });
+            });
         });
         window.fetch = async (input, init) => {
             const url =
                 typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-            if (decodeURIComponent(url).includes('"attribute":"CATEGORY"')) await gate;
+            if (gate && decodeURIComponent(url).includes('"attribute":"CATEGORY"')) await gate;
             return answer(input, init);
         };
         // The kit moves focus off a control taken away only after frames, so the frames are held
@@ -547,6 +551,7 @@ test('a drawer that goes while focus waits to leave a link an answer took puts f
     const drawer = page.getByRole('dialog', { name: 'Filters' });
     const link = drawer.getByRole('group', { name: 'Category' }).getByRole('link').first();
     // The link stays while its answer is held, and keeps focus.
+    await page.evaluate(() => window.dispatchEvent(new Event('hold-answer')));
     await link.click();
     await expect(page).toHaveURL(/category=/);
     await expect(link).toBeFocused();
@@ -554,8 +559,10 @@ test('a drawer that goes while focus waits to leave a link an answer took puts f
     // The answer takes the link away with focus in it, and the kit waits on a frame to move it.
     const gone = await link.elementHandle();
     await page.evaluate(() => window.dispatchEvent(new Event('release-answer')));
-    // Polled on a timer, since Playwright polls on frames by default and they are held.
+    // Polled on a timer rather than on frames, since the page's frames are held.
     await page.waitForFunction((element) => !element.isConnected, gone, { polling: 50 });
+    // Not a behavior under test: with the frames held, focus has not moved yet, which is the
+    // moment this test sets up for the drawer to go.
     expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
     // Turned on its side, the phone is wide enough for the column, and the drawer goes before the
     // kit has moved focus.
