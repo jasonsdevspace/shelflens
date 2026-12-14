@@ -500,3 +500,68 @@ test('widening the screen with the drawer open puts focus on the results heading
     await expect(drawer).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 });
+
+test('a drawer that goes while focus waits to leave a link an answer took puts focus on the results heading', async ({
+    page,
+}) => {
+    await page.addInitScript(() => {
+        // The answer for a category is held until the test lets it through.
+        const answer = window.fetch.bind(window);
+        const gate = new Promise<void>((resolve) => {
+            window.addEventListener('release-answer', () => resolve(), { once: true });
+        });
+        window.fetch = async (input, init) => {
+            const url =
+                typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+            if (decodeURIComponent(url).includes('"attribute":"CATEGORY"')) await gate;
+            return answer(input, init);
+        };
+        // The kit moves focus off a control taken away only after frames, so the frames are held
+        // while the screen widens, and the drawer goes before focus has moved.
+        const frame = window.requestAnimationFrame.bind(window);
+        const cancel = window.cancelAnimationFrame.bind(window);
+        let held: Map<number, FrameRequestCallback> | undefined;
+        const sent = new Map<number, number>();
+        let next = 0;
+        window.addEventListener('hold-frames', () => {
+            held = new Map();
+        });
+        window.addEventListener('release-frames', () => {
+            const waiting = held ?? new Map<number, FrameRequestCallback>();
+            held = undefined;
+            for (const [handle, callback] of waiting) sent.set(handle, frame(callback));
+        });
+        window.requestAnimationFrame = (callback) => {
+            if (!held) return frame(callback);
+            next -= 1;
+            held.set(next, callback);
+            return next;
+        };
+        window.cancelAnimationFrame = (handle) => {
+            if (held?.delete(handle)) return;
+            cancel(sent.get(handle) ?? handle);
+        };
+    });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Filters' }).click();
+    const drawer = page.getByRole('dialog', { name: 'Filters' });
+    const link = drawer.getByRole('group', { name: 'Category' }).getByRole('link').first();
+    // The link stays while its answer is held, and keeps focus.
+    await link.click();
+    await expect(page).toHaveURL(/category=/);
+    await expect(link).toBeFocused();
+    await page.evaluate(() => window.dispatchEvent(new Event('hold-frames')));
+    // The answer takes the link away with focus in it, and the kit waits on a frame to move it.
+    const gone = await link.elementHandle();
+    await page.evaluate(() => window.dispatchEvent(new Event('release-answer')));
+    // Polled on a timer, since Playwright polls on frames by default and they are held.
+    await page.waitForFunction((element) => !element.isConnected, gone, { polling: 50 });
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    // Turned on its side, the phone is wide enough for the column, and the drawer goes before the
+    // kit has moved focus.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(page.getByRole('complementary', { name: 'Filters' })).toBeVisible();
+    await expect(drawer).toHaveCount(0);
+    await page.evaluate(() => window.dispatchEvent(new Event('release-frames')));
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+});

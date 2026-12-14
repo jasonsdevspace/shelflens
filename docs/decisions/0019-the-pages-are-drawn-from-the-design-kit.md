@@ -363,6 +363,25 @@ draws it, the widget's two host pages too, after their main. The pages written b
 markup the kit's component draws, which the chrome test holds, and a browser test walks every page
 the build serves and holds its footer to the links, the notice and the Privacy link.
 
+**Amended with design kit 0.9.14-rc.0.** The kit's kept focus now moves focus on from a part taken
+away whole with focus inside it, so the drawer's own request for focus as it goes went with it.
+
+Each drawer holds its whole dialog with the kit's `useKeptFocus`, with the drawer's title as the
+target and the results heading as the fallback. A control an answer takes away inside the drawer
+still sends focus to the title. A screen widened past the drawer's width, as a tablet turned on its
+side is, takes the drawer away with its title, so focus goes on to the results heading, also where
+the kit was still waiting to move focus off a control an answer took as the drawer went. The
+drawer's own `moveFocus` call missed that case and left focus on the page's body, and a browser
+test now holds it. The dialog's `returnTo` names the results heading too, so a drawer that closes
+once the button that opened it is gone hands focus there rather than to the main content.
+
+The kit sets the footer's links on lines at least 24 pixels apart on a phone through
+`dk-footer-links` on the links paragraph. The kit's `DemoFooter` writes it, and the explainer, the
+privacy page and both widget host pages write it by hand, which the chrome test holds. The store
+draws no stepper and gives no single element a `checkVisibility` in its unit tests, so the rest of
+the release's upgrade notes ask nothing of it. The theme script's hash and the browser floor did not
+change.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the
@@ -385,7 +404,8 @@ the build serves and holds its footer to the links, the notice and the Privacy l
   after a late answer, the status drawn before any script and the category trail went with design
   kit 0.9.12, and the widget's copies of the kit's tokens and rules went when the widget loaded the
   kit's sheets into its shadow root. The test setup's `checkVisibility` went with design kit
-  0.9.13. The store keeps no workaround for a gap of the kit's, and
+  0.9.13, and the drawer's own request for focus as it is taken away with design kit 0.9.14-rc.0.
+  The store keeps no workaround for a gap of the kit's, and
   [design-kit#1111](https://github.com/jasonsdevspace/design-kit/issues/1111) tracked each.
 - The filter drawer is the kit's side dialog, so the store keeps no drawer frame, focus trap or
   Escape handling of its own, and nothing of it is listed with the gaps above. The facet rows

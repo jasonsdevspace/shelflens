@@ -1,4 +1,4 @@
-import { attachDialog, moveFocus, type OpenDialog } from '@jasonsdevspace/design-kit/controls';
+import { attachDialog, type OpenDialog } from '@jasonsdevspace/design-kit/controls';
 import { Button, useKeptFocus } from '@jasonsdevspace/design-kit/react';
 import { type ReactNode, useCallback, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -21,7 +21,10 @@ export interface DrawerProps {
     readonly done: string;
     /** Whether what the drawer holds stays mounted while it is closed, as a form being typed must. */
     readonly keep?: boolean;
-    /** The id of where focus goes if the drawer is taken away while focus is in it. */
+    /**
+     * The id of where focus goes if the drawer is taken away while focus is in it, or closes once
+     * its button is gone.
+     */
     readonly away: string;
     readonly children: ReactNode;
 }
@@ -30,28 +33,29 @@ export const Drawer = ({ opener, title, done, keep = false, away, children }: Dr
     const id = useId();
     const open = useRef<OpenDialog>(undefined);
     const [shown, setShown] = useState(false);
-    // A later answer can take away the control that had focus inside, such as a category's link
-    // replaced by its children, and the kit then moves focus to the drawer's title.
-    const body = useKeptFocus<HTMLDivElement>(`${id}-title`);
+    /*
+     * A later answer can take away the control that had focus inside, such as a category's link
+     * replaced by its children, and the kit then moves focus to the drawer's title. A screen
+     * widened past the drawer's width, as a tablet turned on its side is, takes the whole drawer
+     * away, title and all, so focus goes on to the place named by `away`.
+     */
+    const kept = useKeptFocus<HTMLDialogElement>(`${id}-title`, { fallbacks: [away] });
     const attach = useCallback(
         (dialog: HTMLDialogElement) => {
             const held = new AbortController();
-            open.current = attachDialog(dialog, { signal: held.signal });
+            const letGo = kept(dialog);
+            // Where the button that opened the drawer is gone as it closes, focus goes to `away`.
+            open.current = attachDialog(dialog, {
+                returnTo: () => document.getElementById(away),
+                signal: held.signal,
+            });
             dialog.addEventListener('close', () => setShown(false), { signal: held.signal });
             return () => {
                 held.abort();
-                /*
-                 * A screen widened past the drawer's width, as a tablet turned on its side is, takes
-                 * the whole drawer away with the control that had focus in it. The kit's kept focus
-                 * leaves a part that is taken away to the page, so the drawer asks for its way out as
-                 * it goes, while focus is still in it.
-                 */
-                if (dialog.contains(document.activeElement)) {
-                    moveFocus(away, { from: null });
-                }
+                letGo?.();
             };
         },
-        [away]
+        [away, kept]
     );
 
     return (
@@ -82,9 +86,7 @@ export const Drawer = ({ opener, title, done, keep = false, away, children }: Dr
                             <span className="dk-visually-hidden">Close</span>
                         </Button>
                     </form>
-                    <div className="drawer-body" ref={body}>
-                        {(shown || keep) && children}
-                    </div>
+                    <div className="drawer-body">{(shown || keep) && children}</div>
                     <form className="dk-dialog-actions" method="dialog">
                         <Button type="submit" accent>
                             {done}
