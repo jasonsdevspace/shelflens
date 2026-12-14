@@ -27,9 +27,13 @@
  * request for focus as it is taken away, and the facets were held to the
  * search the shown answer is for: the bundle test measured the page at
  * 115,663 bytes before and 115,754 after, and the build at 110.8 KB before
- * and 110.9 KB after.
+ * and 110.9 KB after. Raised to 115 KB for design kit 0.9.14, whose kept
+ * focus moves focus on from a part taken away whole, which let the drawer
+ * drop its own request for focus as it goes: the bundle test measured the
+ * page at 116,210 bytes on 0.9.13 and 116,837 after, and the build at
+ * 111.4 KB before and 111.9 KB after.
  */
-export const BUDGET_BYTES = 114 * 1024;
+export const BUDGET_BYTES = 115 * 1024;
 
 /**
  * The widget's budget. It carries the box, the client, a React of its own
@@ -60,9 +64,12 @@ export const WIDGET_BUDGET_BYTES = 95 * 1024;
  * Raised to 124 KB when the store's own filter drawer gave way to the design
  * kit's side dialog, opened with attachDialog: the bundle test measured the
  * page at 124,088 bytes before and 125,170 after, and the build at 119.3 KB
- * before and 120.2 KB after.
+ * before and 120.2 KB after. Raised to 125 KB for design kit 0.9.14, whose
+ * kept focus moves focus on from a part taken away whole: the bundle test
+ * measured the page at 126,856 bytes on 0.9.13 and 127,462 after, and the
+ * build at 122.0 KB before and 122.5 KB after.
  */
-export const TRY_BUDGET_BYTES = 124 * 1024;
+export const TRY_BUDGET_BYTES = 125 * 1024;
 
 /**
  * The service worker, which a visit downloads once and keeps. It carries

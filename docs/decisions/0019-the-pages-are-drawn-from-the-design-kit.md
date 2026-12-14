@@ -363,7 +363,7 @@ draws it, the widget's two host pages too, after their main. The pages written b
 markup the kit's component draws, which the chrome test holds, and a browser test walks every page
 the build serves and holds its footer to the links, the notice and the Privacy link.
 
-**Amended with design kit 0.9.14-rc.0.** The kit's kept focus now moves focus on from a part taken
+**Amended with design kit 0.9.14.** The kit's kept focus now moves focus on from a part taken
 away whole with focus inside it, so the drawer's own request for focus as it goes went with it.
 
 Each drawer holds its whole dialog with the kit's `useKeptFocus`, with the drawer's title as the
@@ -380,7 +380,12 @@ The kit sets the footer's links on lines at least 24 pixels apart on a phone thr
 privacy page and both widget host pages write it by hand, which the chrome test holds. The store
 draws no stepper and gives no single element a `checkVisibility` in its unit tests, so the rest of
 the release's upgrade notes ask nothing of it. The theme script's hash and the browser floor did not
-change.
+change. The page's budget rose to 115 KB and the budget of the page for a visitor's own catalog to
+125 KB for the kit's larger kept focus, when the bundle test measured the page at 116,210 bytes on
+0.9.13 and 116,837 after, and the page for a visitor's own catalog at 126,856 bytes before and
+127,462 after. The build measured the page at 111.4 KB before and 111.9 KB after, and the page for
+a visitor's own catalog at 122.0 KB before and 122.5 KB after. The widget held at 93.1 KB of its
+95 KB.
 
 ## Consequences
 
@@ -404,7 +409,7 @@ change.
   after a late answer, the status drawn before any script and the category trail went with design
   kit 0.9.12, and the widget's copies of the kit's tokens and rules went when the widget loaded the
   kit's sheets into its shadow root. The test setup's `checkVisibility` went with design kit
-  0.9.13, and the drawer's own request for focus as it is taken away with design kit 0.9.14-rc.0.
+  0.9.13, and the drawer's own request for focus as it is taken away with design kit 0.9.14.
   The store keeps no workaround for a gap of the kit's, and
   [design-kit#1111](https://github.com/jasonsdevspace/design-kit/issues/1111) tracked each.
 - The filter drawer is the kit's side dialog, so the store keeps no drawer frame, focus trap or
@@ -416,7 +421,7 @@ change.
   122 KB when the store took the kit's status and focus hooks, and to 113 KB and 124 KB when it
   took the kit's side dialog for its drawer. The page's rose to 114 KB when it took the kit's kept
   focus with design kit 0.9.12, and the widget's from 85 KB to 95 KB when it loaded the kit's
-  sheets.
+  sheets. They rose to 115 KB and 125 KB with design kit 0.9.14.
 - The page build takes the kit's browser floor from `browserFloor()`, which is Chrome and Edge 125,
   Firefox 126 and Safari 17.5, for its script and its sheets alike. Each `light-dark()` reaches the browser as written and picks
   by the scheme of the element that draws it. Vite's default target rewrote each one into switches
