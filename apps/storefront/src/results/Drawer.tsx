@@ -23,7 +23,7 @@ export interface DrawerProps {
     readonly keep?: boolean;
     /**
      * The id of where focus goes if the drawer is taken away while focus is in it, or closes once
-     * its button is gone.
+     * the button that opened it is gone.
      */
     readonly away: string;
     readonly children: ReactNode;

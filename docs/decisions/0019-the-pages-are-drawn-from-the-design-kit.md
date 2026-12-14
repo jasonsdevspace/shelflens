@@ -364,16 +364,16 @@ markup the kit's component draws, which the chrome test holds, and a browser tes
 the build serves and holds its footer to the links, the notice and the Privacy link.
 
 **Amended with design kit 0.9.14.** The kit's kept focus now moves focus on from a part taken
-away whole with focus inside it, so the drawer's own request for focus as it goes went with it.
+away whole with focus inside it, so the drawer no longer asks for focus itself as it goes.
 
 Each drawer holds its whole dialog with the kit's `useKeptFocus`, with the drawer's title as the
 target and the results heading as the fallback. A control an answer takes away inside the drawer
 still sends focus to the title. A screen widened past the drawer's width, as a tablet turned on its
-side is, takes the drawer away with its title, so focus goes on to the results heading, also where
-the kit was still waiting to move focus off a control an answer took as the drawer went. The
-drawer's own `moveFocus` call missed that case and left focus on the page's body, and a browser
-test now holds it. The dialog's `returnTo` names the results heading too, so a drawer that closes
-once the button that opened it is gone hands focus there rather than to the main content.
+side is, takes the drawer away with its title, so focus goes on to the results heading. It goes
+there too when the drawer goes while the kit is still waiting to move focus off a control an answer
+took. The drawer's own `moveFocus` call missed that case and left focus on the page's body, and a
+browser test now holds it. The dialog's `returnTo` names the results heading too, so a drawer that
+closes once the button that opened it is gone hands focus there rather than to the main content.
 
 The kit sets the footer's links on lines at least 24 pixels apart on a phone through
 `dk-footer-links` on the links paragraph. The kit's `DemoFooter` writes it, and the explainer, the
@@ -381,7 +381,7 @@ privacy page and both widget host pages write it by hand, which the chrome test 
 draws no stepper and gives no single element a `checkVisibility` in its unit tests, so the rest of
 the release's upgrade notes ask nothing of it. The theme script's hash and the browser floor did not
 change. The page's budget rose to 115 KB and the budget of the page for a visitor's own catalog to
-125 KB for the kit's larger kept focus, when the bundle test measured the page at 116,210 bytes on
+125 KB for the kit's larger kept focus. The bundle test measured the page at 116,210 bytes on
 0.9.13 and 116,837 after, and the page for a visitor's own catalog at 126,856 bytes before and
 127,462 after. The build measured the page at 111.4 KB before and 111.9 KB after, and the page for
 a visitor's own catalog at 122.0 KB before and 122.5 KB after. The widget held at 93.1 KB of its
@@ -416,12 +416,13 @@ a visitor's own catalog at 122.0 KB before and 122.5 KB after. The widget held a
   Escape handling of its own, and nothing of it is listed with the gaps above. The facet rows
   inside it and the count on its button stay the store's.
 - The bundle budgets held through the kit's adoption, and every page stayed under its own. The
-  page's budget rose to 105 KB with design kit 0.9.7, and to 106 KB, with the budget of the page
-  for a visitor's own catalog rising to 116 KB, with design kit 0.9.10. They rose to 111 KB and
-  122 KB when the store took the kit's status and focus hooks, and to 113 KB and 124 KB when it
-  took the kit's side dialog for its drawer. The page's rose to 114 KB when it took the kit's kept
-  focus with design kit 0.9.12, and the widget's from 85 KB to 95 KB when it loaded the kit's
-  sheets. They rose to 115 KB and 125 KB with design kit 0.9.14.
+  page's budget rose to 105 KB with design kit 0.9.7, and to 106 KB, with the budget of the page for
+  a visitor's own catalog rising to 116 KB, with design kit 0.9.10. They rose to 111 KB and 122 KB
+  when the store took the kit's status and focus hooks, and to 113 KB and 124 KB when it took the
+  kit's side dialog for its drawer. The page's rose to 114 KB when it took the kit's kept focus with
+  design kit 0.9.12, and the widget's from 85 KB to 95 KB when it loaded the kit's sheets. With
+  design kit 0.9.14 the page's rose to 115 KB and that of the page for a visitor's own catalog to
+  125 KB.
 - The page build takes the kit's browser floor from `browserFloor()`, which is Chrome and Edge 125,
   Firefox 126 and Safari 17.5, for its script and its sheets alike. Each `light-dark()` reaches the browser as written and picks
   by the scheme of the element that draws it. Vite's default target rewrote each one into switches
