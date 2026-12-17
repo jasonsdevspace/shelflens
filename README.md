@@ -399,9 +399,9 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
         - `operations/` and `generated/` hold the storefront's operations and their generated types.
 - `docs/` holds the accessibility statement in `ACCESSIBILITY.md`, the recorded measurements in
   `benchmarks/` and the decision records in `decisions/`.
-- `scripts/` holds the Node check, the run summaries, the screenshot collector, the release notes
-  script, the shared repository and JSON helpers in `repository.mjs` and `json.ts`, and the tests
-  that read the whole repository.
+- `scripts/` holds the run summaries, the screenshot collector, the release notes script, the shared
+  repository and JSON helpers in `repository.mjs` and `json.ts`, and the tests that read the whole
+  repository.
 - `.github/` holds the contributing guide, the security policy, the templates, the workflows, the
   Dependabot config in `dependabot.yml` and the README's pictures in `readme/`.
 
