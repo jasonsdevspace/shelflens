@@ -668,6 +668,31 @@ for (const { title, opener, path, choose } of [
     });
 }
 
+test("typing a rule's name in the drawer says nothing of the results, and changing what it does says them", async ({
+    page,
+}) => {
+    await page.goto('/?q=jacket&explain=1&rules=1');
+    await expect(page.locator('.results-layout')).toHaveAttribute('aria-busy', 'false');
+    const lines = await listenToLines(page);
+    const sku = await page.locator('.results-main [data-sku]').last().getAttribute('data-sku');
+    await page.getByRole('button', { name: 'Edit rules' }).tap();
+    const drawer = page.getByRole('dialog', { name: 'Rules' });
+    await drawer.getByRole('button', { name: 'Add a rule' }).tap();
+    await drawer.getByRole('combobox', { name: 'Product', exact: true }).fill(sku ?? '');
+    expectSaidOnce(await lines.sinceLast(), 'drawer', await resultsHeading(page));
+
+    const name = drawer.getByRole('textbox', { name: 'Name', exact: true });
+    for (const letter of 'Top') {
+        await name.press(letter);
+        expect(await lines.sinceLast()).toEqual([]);
+    }
+    await expect(name).toHaveValue('Top');
+
+    // A boost moves the product and finds as many, so the same words are said again.
+    await drawer.getByRole('radio', { name: /^Boost/ }).check();
+    expectSaidOnce(await lines.sinceLast(), 'drawer', await resultsHeading(page));
+});
+
 test('a drawer opened and closed with nothing chosen says nothing', async ({ page }) => {
     await page.goto('/?category=shoes');
     const lines = await listenToLines(page);
