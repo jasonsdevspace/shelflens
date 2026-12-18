@@ -29,7 +29,7 @@ export const PageTop = ({
     readonly onHome?: ((event: MouseEvent<HTMLAnchorElement>) => void) | undefined;
     /**
      * Whether the masthead is waiting for the search box and the links the
-     * store's page puts beside the brand, and the strip for the demo's
+     * store puts beside the brand, and the strip for the demo's
      * switches, so each keeps the room they take and nothing below it moves
      * when they arrive.
      */

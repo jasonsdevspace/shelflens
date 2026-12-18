@@ -50,7 +50,8 @@ export interface AppProps {
     readonly room?: ReactNode;
     /**
      * What the strip holds unseen while the store is on its way, to keep the room of the demo's
-     * switches. Only a page that brings a room for its masthead has it drawn.
+     * switches. It is drawn only where the page gives `room` too, since the strip waits with the
+     * masthead.
      */
     readonly toolsRoom?: ReactNode;
     /** Shown above the results, such as what a visitor's catalog is and the way to change it. */
@@ -60,7 +61,10 @@ export interface AppProps {
      * page.
      */
     readonly onTry?: boolean;
-    /** The same store on a page with another look, which the footer links to on the same results. */
+    /**
+     * The same store on a page with another look, which the footer links to with the search, the
+     * filters and any open product kept.
+     */
     readonly otherLook?: OtherLook;
     /** Starts the store again after it did not start. A fresh load of the page unless a test passes its own. */
     readonly retry?: (() => void) | undefined;
@@ -68,8 +72,8 @@ export interface AppProps {
 
 /**
  * Whether the masthead keeps the room its search box and links will take,
- * and the strip the room of the demo's switches: only on a page that says
- * what the room holds, and only while the store is on its way, not once it
+ * and the strip the room of the demo's switches: only on a page that gives
+ * the masthead's room, and only while the store is on its way, not once it
  * will never come.
  */
 const keepsRoom = (room: ReactNode, readiness: Readiness): boolean =>

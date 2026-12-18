@@ -1,9 +1,24 @@
 import { StatusProvider } from '@jasonsdevspace/design-kit/react';
+import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { PageTop } from './PageTop.jsx';
 import { NoScript, Preparing } from './Preparing.jsx';
 import { SwitchesRoom, WaitingRoom } from './WaitingRoom.jsx';
+
+/** What a page's first screen holds. Its script has to draw the same, so the two are given alike. */
+interface FirstScreen {
+    /** Where the brand leads, relative to the page. */
+    readonly home: string;
+    /** The classes of the page's main column. */
+    readonly main: string;
+    /** What the masthead calls the store. ShelfLens unless given. */
+    readonly brand?: ReactNode;
+    /** The masthead's room, on a page whose masthead fills in once the store is ready. */
+    readonly room?: ReactNode;
+    /** The room of the demo's switches, on a page that gives the masthead's. */
+    readonly toolsRoom?: ReactNode;
+}
 
 /**
  * The first screen of each page the store's script draws, as the script
@@ -14,12 +29,15 @@ import { SwitchesRoom, WaitingRoom } from './WaitingRoom.jsx';
  * asks, so the first words said on it are heard. Only a browser with
  * JavaScript turned off sees the line that says so.
  */
-const PAGES: Readonly<
-    Record<string, { readonly home: string; readonly main: string; readonly waiting: boolean }>
-> = {
+const PAGES: Readonly<Record<string, FirstScreen>> = {
     // The store's masthead fills in once the store is ready, the try page's never does.
-    '/index.html': { home: './', main: 'content dk-padded', waiting: true },
-    '/try/index.html': { home: '../', main: 'content try', waiting: false },
+    '/index.html': {
+        home: './',
+        main: 'content dk-padded',
+        room: <WaitingRoom />,
+        toolsRoom: <SwitchesRoom />,
+    },
+    '/try/index.html': { home: '../', main: 'content try' },
 };
 
 /**
@@ -38,21 +56,26 @@ export const WIDGET_WAITING = renderToStaticMarkup(
     </>
 );
 
-/** The page's first screen, as the HTML carries it. */
-export const firstScreen = (page: string): string => {
-    const shell = PAGES[page];
-    if (!shell) throw new Error(`no first screen is written for ${page}`);
-    return renderToStaticMarkup(
+/** A first screen as the HTML carries it. */
+export const drawFirst = ({ home, main, brand, room, toolsRoom }: FirstScreen): string =>
+    renderToStaticMarkup(
         <StatusProvider>
             <PageTop
-                home={shell.home}
-                waiting={shell.waiting}
-                room={shell.waiting && <WaitingRoom />}
-                toolsRoom={shell.waiting && <SwitchesRoom />}
+                home={home}
+                brand={brand}
+                waiting={room !== undefined}
+                room={room}
+                toolsRoom={toolsRoom}
             />
-            <main className={shell.main}>
+            <main className={main}>
                 <Preparing />
             </main>
         </StatusProvider>
     );
+
+/** The page's first screen, as the HTML carries it. */
+export const firstScreen = (page: string): string => {
+    const shell = PAGES[page];
+    if (!shell) throw new Error(`no first screen is written for ${page}`);
+    return drawFirst(shell);
 };

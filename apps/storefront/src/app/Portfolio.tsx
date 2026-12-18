@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
  * and its footer below the content, with ShelfLens's links in them.
  *
  * The strip answers the questions a visitor has on landing, who made this, what it shows and where
- * the code is, and nothing more, so the ShelfLens wordmark stays the product's first read. The
+ * the code is, and nothing more, so the name in the masthead stays the product's first read. The
  * footer is the exit after a long scroll: a line of links, then what the site counts of a visit
  * and the way to the privacy page, which says in full what the demo keeps.
  */
@@ -56,14 +56,14 @@ export const Strip = ({
 
 /** A page that draws the same store in another look, and the words of the link to it. */
 export interface OtherLook {
-    /** The page's address, with no search in it. */
+    /** The page's address, with no query string in it, since the footer adds the store's own. */
     readonly href: string;
     readonly words: string;
 }
 
 /**
  * The footer, with its link to the page for a visitor's own products marked on that page, and one
- * to the same results in another look where the page has one.
+ * to the store in another look, with the search kept, where the page gives one.
  */
 export const Footer = ({
     onTry = false,
@@ -72,7 +72,7 @@ export const Footer = ({
 }: {
     readonly onTry?: boolean | undefined;
     readonly otherLook?: OtherLook | undefined;
-    /** The search in the page's address, which the link to the other look keeps. */
+    /** The store's state as a query string, such as `?q=jacket`, for the link to the other look. */
     readonly search?: string;
 }) => (
     <DemoFooter
