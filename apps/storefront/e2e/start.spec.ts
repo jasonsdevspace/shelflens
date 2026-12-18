@@ -181,7 +181,9 @@ test('whatever can be clicked shows the pointer, and a control that is off shows
     // The page the visitor is on is not a link to anywhere, so it keeps the arrow.
     const pages = page.getByRole('navigation', { name: 'Pages' });
     expect(await cursor(pages.locator('[aria-current="page"]'))).toBe('default');
-    expect(await cursor(pages.getByRole('button', { name: 'Page 2' }))).toBe('pointer');
+    expect(await cursor(pages.getByRole('button', { name: 'Page 2', exact: true }))).toBe(
+        'pointer'
+    );
 });
 
 test('the explainer reads without the store, audits clean, and sends a reader in with the tour closed', async ({

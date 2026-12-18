@@ -1,20 +1,22 @@
 import { useRef, useState } from 'react';
 
 import { NARROW, useMediaQuery } from '../app/useMediaQuery.js';
+import type { GuidedTour } from './guided.js';
 import { hasSeenTour, keepTourStop, keptTourStop, markTourSeen } from './seen.js';
-import { STOPS } from './stops.js';
 
 /**
  * Whether the tour is open, which stop it is on, and the ways to open and
- * close it. A first visit opens it where the page offers it, or on a phone
+ * close it. A first visit opens it where the page brings the tour, or on a phone
  * offers it in a short bar.
  */
-export const useTour = (offered: boolean) => {
-    const [touring, setTouring] = useState(() => offered && !hasSeenTour());
+export const useTour = (tour: GuidedTour | undefined) => {
+    const [touring, setTouring] = useState(() => tour !== undefined && !hasSeenTour());
     // The stop last shown, kept in the browser so a reload resumes it.
-    const [tourStop, setStop] = useState(() => keptTourStop(STOPS.map((stop) => stop.id)));
+    const [tourStop, setStop] = useState(() =>
+        keptTourStop((tour?.stops ?? []).map((stop) => stop.id))
+    );
     const setTourStop = (index: number) => {
-        keepTourStop(STOPS[index]?.id ?? '');
+        keepTourStop(tour?.stops[index]?.id ?? '');
         setStop(index);
     };
     // Whether the panel was asked for, as opposed to opening itself on a first visit.

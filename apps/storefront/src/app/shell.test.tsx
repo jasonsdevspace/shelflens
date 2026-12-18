@@ -5,6 +5,7 @@ import { hydrateRoot, type Root } from 'react-dom/client';
 import { describe, expect, it, vi } from 'vitest';
 
 import { App } from '../App.jsx';
+import { GUIDED_TOUR } from '../tour/guided.js';
 import { TryPage } from '../try/TryPage.jsx';
 import { Preparing } from './Preparing.jsx';
 import { firstScreen, WIDGET_WAITING } from './shell.jsx';
@@ -36,6 +37,7 @@ const store = (
         eventsUrl="http://store.test/events"
         rulesUrl="http://store.test/rules"
         ready={waiting}
+        tour={GUIDED_TOUR}
         room={<WaitingRoom />}
         toolsRoom={<SwitchesRoom />}
     />

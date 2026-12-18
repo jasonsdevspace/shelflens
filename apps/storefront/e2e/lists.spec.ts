@@ -1,3 +1,5 @@
+import type { Locator } from '@playwright/test';
+
 import { audit, expect, type Page, rulesPanel, test } from './support.js';
 
 /*
@@ -62,6 +64,22 @@ const gather = () => {
     };
 };
 
+/** The pages a row of page numbers names, in order, each gap spread into the pages it skips. */
+const pagesSaid = async (pages: Locator): Promise<number[]> => {
+    const said = await pages
+        .locator('.dk-page-numbers > *')
+        .evaluateAll((parts) =>
+            parts.map((part) => part.getAttribute('aria-label') ?? part.textContent)
+        );
+    return said.flatMap((words) => {
+        const read = /^Pages? (\d+)(?: to (\d+))?(?: skipped)?$/.exec(words);
+        if (!read) throw new Error(`the row of page numbers says "${words}"`);
+        const from = Number(read[1]);
+        const to = Number(read[2] ?? from);
+        return Array.from({ length: to - from + 1 }, (_, index) => from + index);
+    });
+};
+
 test('the start page writes the role on every list it draws without markers', async ({ page }) => {
     const lists = gather();
     await page.goto('./');
@@ -81,12 +99,16 @@ test('the results write the role on every list they draw without markers, filter
     await expect(
         page.getByRole('list', { name: 'Why this is result 1', exact: true })
     ).toBeVisible();
-    // The pages stay a list inside the navigation that names them.
-    const pages = page.getByRole('navigation', { name: 'Pages' }).getByRole('list');
-    await expect(pages).toBeVisible();
-    expect(await pages.getByRole('listitem').count()).toBeGreaterThan(1);
-    // Read now, while the pages are drawn, and judged once every list missed has been named.
-    const pagesRole = await pages.getAttribute('role');
+    // The page numbers are the kit's row of buttons rather than a list, so what the row says is
+    // what tells a visitor how far the pages go: every page from the first to the last, in order,
+    // named by its button or by the gap that skips it.
+    const pages = page.getByRole('navigation', { name: 'Pages' });
+    const total = Number(
+        /of (\d+)$/.exec(await pages.getByText(/^Page \d+ of \d+$/).innerText())?.[1]
+    );
+    expect(total).toBeGreaterThan(1);
+    expect(await pagesSaid(pages)).toEqual(Array.from({ length: total }, (_, index) => index + 1));
+    await expect(pages.locator('[aria-current="page"]')).toHaveAccessibleName('Page 1');
     await lists.look(page);
 
     const rules = await rulesPanel(page, isMobile);
@@ -130,7 +152,6 @@ test('the results write the role on every list they draw without markers, filter
     await lists.look(page);
 
     expect(lists.found()).toEqual([]);
-    expect(pagesRole).toBe('list');
 
     // The breadcrumbs stay a list inside the navigation that names them.
     const crumbs = page.getByRole('navigation', { name: 'Category' });

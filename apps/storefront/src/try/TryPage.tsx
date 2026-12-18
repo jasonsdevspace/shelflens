@@ -425,7 +425,6 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
                     eventsUrl={`${base}events`}
                     rulesUrl={`${base}rules`}
                     ready="started"
-                    tour={false}
                     onTry
                     banner={
                         <CatalogBar
