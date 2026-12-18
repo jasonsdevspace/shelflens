@@ -5,7 +5,7 @@ import {
     useKeptFocus,
     useSaid,
 } from '@jasonsdevspace/design-kit/react';
-import { type ReactNode, useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 import { ancestry, type CategoryTree } from '../app/categories.js';
 import { LoadFailure } from '../app/LoadFailure.jsx';
@@ -104,6 +104,7 @@ const FacetColumn = ({
     active,
     total,
     heading,
+    speaker,
     children,
 }: {
     readonly narrow: boolean;
@@ -111,10 +112,12 @@ const FacetColumn = ({
     readonly total: number;
     /** The results heading's id, for the link past the column and the way out of the drawer. */
     readonly heading: string;
+    /** What says the results while the drawer is open. */
+    readonly speaker: ReactNode;
     readonly children: ReactNode;
 }) =>
     narrow ? (
-        <FacetDrawer active={active} total={total} heading={heading}>
+        <FacetDrawer active={active} total={total} heading={heading} speaker={speaker}>
             {children}
         </FacetDrawer>
     ) : (
@@ -164,7 +167,8 @@ const ANNOUNCE_SETTLE_MS = 750;
 
 /**
  * What the status line says: the heading once an answer has landed, nothing
- * while one is coming.
+ * while one is coming or when it failed, since the answer still drawn is then
+ * the one before it, and an alert says what went wrong.
  */
 const announcement = (
     {
@@ -180,15 +184,51 @@ const announcement = (
               readonly totalPages: number;
           }
         | undefined,
-    loading: boolean
+    loading: boolean,
+    failed: boolean
 ): string => {
-    if (!result || loading) return '';
+    if (!result || loading || failed) return '';
     const { text, note } = headingFor(state, categories, result, locale);
     const heading = `${text}${note ?? ''}`;
     // The page is said too, so a step through the pages, or back, is heard as one.
     return result.totalPages > 1
         ? `${heading}, page ${result.page} of ${result.totalPages}`
         : heading;
+};
+
+/**
+ * Says the results on the status line of an open drawer, and tells the page it is doing so, so the
+ * page's own line, which nobody can hear behind the drawer, stays quiet. A drawer opens on its
+ * title, which is what is read then, so this says nothing until the words change from those it
+ * opened on. An answer on its way empties them, which is a change, so a choice that leaves the
+ * results in the same words is still said. It takes the words from the page only from that change
+ * on, so a drawer closed with nothing chosen repeats nothing. It is mounted only while a drawer is
+ * open, so a drawer closed or taken away after a choice hands the words back to the page.
+ */
+const DrawerSpeaker = ({
+    results,
+    failed,
+    onSpeaking,
+}: {
+    /** What the page's own line would say of the results. */
+    readonly results: string;
+    readonly failed: boolean;
+    readonly onSpeaking: (speaking: boolean) => void;
+}) => {
+    // The alert and its Try again are on the page, out of reach until the drawer closes.
+    const words = failed
+        ? 'The products could not be loaded. Close this panel to try again.'
+        : results;
+    const [openedOn, setOpenedOn] = useState<string | undefined>(words);
+    if (openedOn !== undefined && openedOn !== words) setOpenedOn(undefined);
+    const changed = openedOn === undefined;
+    useSaid(changed ? words : '', { settle: ANNOUNCE_SETTLE_MS });
+    useEffect(() => {
+        if (!changed) return undefined;
+        onSpeaking(true);
+        return () => onSpeaking(false);
+    }, [changed, onSpeaking]);
+    return null;
 };
 
 const Crumbs = ({
@@ -228,16 +268,26 @@ const Crumbs = ({
 const RulesColumn = ({
     narrow,
     heading,
+    speaker,
     children,
 }: {
     readonly narrow: boolean;
     /** The results heading's id, for the link past the column. */
     readonly heading: string;
+    /** What says the results while the drawer is open. */
+    readonly speaker: ReactNode;
     readonly children: ReactNode;
 }) =>
     narrow ? (
         // Named apart from the Rules button beside it, which turns the panel off.
-        <Drawer opener="Edit rules" title="Rules" done="Show the results" keep away={heading}>
+        <Drawer
+            opener="Edit rules"
+            title="Rules"
+            done="Show the results"
+            keep
+            away={heading}
+            speaker={speaker}
+        >
             {children}
         </Drawer>
     ) : (
@@ -480,9 +530,9 @@ export const ResultsPage = ({
         turn();
         navigate({ ...state, page });
     };
-    useSaid(announcement({ state, categories, locale }, result, loading), {
-        settle: ANNOUNCE_SETTLE_MS,
-    });
+    const words = announcement({ state, categories, locale }, result, loading, error !== undefined);
+    const [drawerSpeaks, setDrawerSpeaks] = useState(false);
+    useSaid(drawerSpeaks ? '' : words, { settle: ANNOUNCE_SETTLE_MS });
 
     // An error is the page, except with the panel open: the answer before it stays
     // shown, the error takes the place of the cards, and the panel stays with whatever
@@ -520,8 +570,11 @@ export const ResultsPage = ({
         const { rules: _rules, ...rest } = state;
         navigate(rest);
     };
+    const speaker = (
+        <DrawerSpeaker results={words} failed={error !== undefined} onSpeaking={setDrawerSpeaks} />
+    );
     const side = state.rules ? (
-        <RulesColumn narrow={narrow} heading={headingId}>
+        <RulesColumn narrow={narrow} heading={headingId} speaker={speaker}>
             <RulesPanel
                 editor={editor}
                 phrase={state.phrase}
@@ -541,6 +594,7 @@ export const ResultsPage = ({
                 active={activeFilterCount(state)}
                 total={result.total}
                 heading={headingId}
+                speaker={speaker}
             >
                 <Facets
                     facets={result.facets}
