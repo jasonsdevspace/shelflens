@@ -9,8 +9,8 @@ import { CategoryRoom } from './CategoryNav.jsx';
  * The browser lays them out by the same rules, so at any width and text size they wrap as the real
  * ones do, the masthead is the height it will be, and nothing below it moves when they arrive. The
  * tabs are named for the root categories of the catalog the build ships, which the store's page
- * always serves, so the room holds there whenever the categories answer. No other catalog's page
- * keeps a room, so only the store's page brings it, and no other page carries it.
+ * always serves, so the room holds there whenever the categories answer. It fits no other catalog,
+ * so a page over a visitor's own brings none, and does not carry it.
  */
 export const WaitingRoom = () => (
     <div className="dk-room-copy" aria-hidden="true" inert>
@@ -19,8 +19,11 @@ export const WaitingRoom = () => (
     </div>
 );
 
-/** Who the visitor shops as, drawn as the store's switch is, with no state or handlers. */
-const ViewerRoom = () => (
+/**
+ * Who the visitor shops as, drawn as the store's switch is, with no state or handlers. A page with
+ * no tour keeps the room of this switch alone.
+ */
+export const ViewerRoom = () => (
     <label className="viewer">
         Shopping as
         <select className="dk-select" defaultValue="guest">

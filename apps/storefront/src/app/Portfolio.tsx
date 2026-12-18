@@ -54,12 +54,36 @@ export const Strip = ({
     />
 );
 
-/** The footer, with its link to the page for a visitor's own products marked on that page. */
-export const Footer = ({ onTry = false }: { readonly onTry?: boolean | undefined }) => (
+/** A page that draws the same store in another look, and the words of the link to it. */
+export interface OtherLook {
+    /** The page's address, with no search in it. */
+    readonly href: string;
+    readonly words: string;
+}
+
+/**
+ * The footer, with its link to the page for a visitor's own products marked on that page, and one
+ * to the same results in another look where the page has one.
+ */
+export const Footer = ({
+    onTry = false,
+    otherLook,
+    search = '',
+}: {
+    readonly onTry?: boolean | undefined;
+    readonly otherLook?: OtherLook | undefined;
+    /** The search in the page's address, which the link to the other look keeps. */
+    readonly search?: string;
+}) => (
     <DemoFooter
         about={ABOUT_URL}
         source={REPO_URL}
-        links={[{ href: TRY_URL, children: TRY_LINK_WORDS, current: onTry }]}
+        links={[
+            { href: TRY_URL, children: TRY_LINK_WORDS, current: onTry },
+            ...(otherLook
+                ? [{ href: `${otherLook.href}${search}`, children: otherLook.words }]
+                : []),
+        ]}
         privacy={PRIVACY_URL}
         notice={PRIVACY_NOTICE}
     />
