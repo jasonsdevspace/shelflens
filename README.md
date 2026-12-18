@@ -7,8 +7,8 @@ product from a few typed letters, forgives a typo, knows that trainers are sneak
 of each brand and color match even after you tick one, lets a merchandiser pin a promotion, and
 explains why each result ranked where it did. The storefront is React over a GraphQL API, and on the
 demo the whole API runs inside your browser, so a search is answered without a server. Its pages are
-built on my [design kit](https://github.com/jasonsdevspace/design-kit), and the engine ships on npm
-as `@jasonsdevspace/shelflens`, with no dependencies.
+built on my design system, [design-kit](https://github.com/jasonsdevspace/design-kit), and the
+engine ships on npm as `@jasonsdevspace/shelflens`, with no dependencies.
 
 **[Open the demo](https://jasonsdevspace.com/shelflens/)** ·
 [Read how it works](https://jasonsdevspace.com/shelflens/about/) ·
@@ -376,10 +376,10 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
   steps codegen runs after it, which inline the schema and name each operation, and the test of
   the operation naming step.
 - `apps/server/` holds the API behind HTTP, with a rate limit and a request id.
-- `apps/storefront/` holds the demo page and the widget's hosts, with the design kit's theme script.
+- `apps/storefront/` holds the demo page and the widget's hosts, with design-kit's theme script.
     - `about/` holds the page on how it works, built beside the demo.
     - `public/` holds the rules file, and the catalog the build writes beside it.
-    - `src/` holds `tokens.css`, the store's values over the design kit's, and `styles.css`, and
+    - `src/` holds `tokens.css`, the store's values over design-kit's, and `styles.css`, and
       these folders:
         - `app/` holds the URL as state, categories, the store context, the first screen, focus and
           the live status.
