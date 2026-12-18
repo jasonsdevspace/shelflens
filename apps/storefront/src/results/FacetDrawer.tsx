@@ -16,10 +16,12 @@ export interface FacetDrawerProps {
     readonly total: number;
     /** The results heading's id, where focus goes if the drawer is taken away while it has it. */
     readonly heading: string;
+    /** What says the results on the drawer's status line while it is open. */
+    readonly speaker: ReactNode;
     readonly children: ReactNode;
 }
 
-export const FacetDrawer = ({ active, total, heading, children }: FacetDrawerProps) => {
+export const FacetDrawer = ({ active, total, heading, speaker, children }: FacetDrawerProps) => {
     const { locale } = useStoreInfo();
     return (
         <Drawer
@@ -41,6 +43,7 @@ export const FacetDrawer = ({ active, total, heading, children }: FacetDrawerPro
             title="Filters"
             done={`Show ${count(total, 'result', 'results', locale)}`}
             away={heading}
+            speaker={speaker}
         >
             {children}
         </Drawer>
