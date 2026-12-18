@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { App } from './App.jsx';
 import { REVEAL_WITHIN_MS } from './app/useStore.js';
-import { SwitchesRoom, WaitingRoom } from './app/WaitingRoom.jsx';
+import { SwitchesRoom, ViewerRoom, WaitingRoom } from './app/WaitingRoom.jsx';
 import {
     CategoriesDocument,
     ProductDocument,
@@ -34,6 +34,13 @@ const banner = (): HTMLElement => {
     if (!only) throw new Error('expected one banner');
     return only;
 };
+
+/** Where the store under test answers. */
+const urls = {
+    apiUrl: 'http://store.test/graphql',
+    eventsUrl: 'http://store.test/events',
+    rulesUrl: 'http://store.test/rules',
+} as const;
 
 describe('a store that starts', () => {
     it('arrives in one step, the masthead, the content and the footer together', async () => {
@@ -405,18 +412,35 @@ describe('a store that does not start', () => {
         expect(document.querySelector('.dk-strip-room')).toBeNull();
     });
 
-    it('keeps no room on a page whose masthead is not the store\u2019s own', () => {
+    it('keeps no room on a page that gives none', () => {
+        render(<App {...urls} tour={GUIDED_TOUR} ready={new Promise<void>(() => undefined)} />, {
+            wrapper: StatusProvider,
+        });
+        expect(document.querySelector('.masthead .dk-room-copy')).toBeNull();
+        expect(document.querySelector('.dk-strip-room')).toBeNull();
+    });
+
+    it('keeps the room a page with no tour gives, with no tour in it, until the store is ready', async () => {
+        let start: () => void = () => undefined;
         render(
             <App
-                apiUrl="http://store.test/graphql"
-                eventsUrl="http://store.test/events"
-                rulesUrl="http://store.test/rules"
-                ready={new Promise<void>(() => undefined)}
+                {...urls}
+                ready={
+                    new Promise<void>((resolve) => {
+                        start = resolve;
+                    })
+                }
                 room={<WaitingRoom />}
-                toolsRoom={<SwitchesRoom />}
+                toolsRoom={<ViewerRoom />}
             />,
             { wrapper: StatusProvider }
         );
+        expect(document.querySelector('.masthead .dk-room-copy')).toBeInTheDocument();
+        const room = document.querySelector('.dk-strip-room-copy');
+        expect(room?.querySelector('label.viewer select.dk-select')).toBeInTheDocument();
+        expect(room?.querySelector('button')).toBeNull();
+        start();
+        await screen.findByRole('combobox', { name: 'Shopping as' });
         expect(document.querySelector('.masthead .dk-room-copy')).toBeNull();
         expect(document.querySelector('.dk-strip-room')).toBeNull();
     });
@@ -427,6 +451,37 @@ describe('a store that does not start', () => {
         expect(alert).toHaveTextContent('Open this page in a regular, non-private window.');
         expect(alert).not.toHaveTextContent(/service worker/i);
         expect(within(alert).queryByRole('button')).not.toBeInTheDocument();
+    });
+});
+
+describe('what a page gives the store', () => {
+    it('calls the store by the name the page gives, from the first screen on', async () => {
+        render(<App {...urls} ready={Promise.resolve()} brand="Another shop" />, {
+            wrapper: StatusProvider,
+        });
+        const name = within(banner()).getByRole('link', { name: 'Another shop' });
+        await screen.findByRole('heading', { level: 1 });
+        // The same link, so nothing is drawn again as the store arrives.
+        expect(name).toBeInTheDocument();
+        expect(within(banner()).queryByText('ShelfLens')).toBeNull();
+    });
+
+    it('links to the same store in another look from the footer, on the search the visitor is on', async () => {
+        window.history.replaceState(null, '', '/?q=jacket');
+        render(
+            <App
+                {...urls}
+                ready={Promise.resolve()}
+                otherLook={{ href: '/another/', words: 'See this page in another look' }}
+            />,
+            { wrapper: StatusProvider }
+        );
+        const link = await screen.findByRole('link', { name: 'See this page in another look' });
+        expect(screen.getByRole('contentinfo')).toContainElement(link);
+        expect(link).toHaveAttribute('href', '/another/?q=jacket');
+        await userEvent.setup().click(await within(banner()).findByRole('link', { name: 'Shoes' }));
+        expect(window.location.search).toContain('category=shoes');
+        expect(link).toHaveAttribute('href', `/another/${window.location.search}`);
     });
 });
 

@@ -77,6 +77,12 @@ address and a wide screen. With scripts off the kit takes the lines out. The wid
 wait in the same line, which the widget's own root takes out of sight as it attaches, so their sheet
 keeps no rule for it.
 
+**Amended when a page could give the store its name.** A page that gives the masthead its room
+keeps it while the store is on its way, whether or not the page offers the tour. The strip's room
+follows the masthead's, so a page that gives none keeps neither. The masthead's room still fits only
+the shipped catalog, so the page at `try/` gives none. A page may also give the masthead another
+name, in its first screen and in its script alike, and `PageTop` draws both.
+
 ## Consequences
 
 - The markup the script draws first has to equal the markup in the page exactly, as the browser
@@ -106,8 +112,9 @@ keeps no rule for it.
   browser without JavaScript, a page with no first screen is refused, and the wait is said in the
   kit's waiting lines, each a status of its own, the later ones waiting longer.
 - `apps/storefront/src/App.start.test.tsx`: the masthead keeps its room only while the store is
-  on its way, so a store that cannot start gives it up, and a masthead that is not the store's own
-  keeps none.
+  on its way, so a store that cannot start gives it up. A page with no tour keeps the room it
+  gives, and a page that gives none keeps none. A name the page gives is in the masthead while the
+  store is on its way, and the same link holds it once the store is ready.
 - `apps/storefront/e2e/start.spec.ts`, with JavaScript turned off: the strip and the brand
   show on the store's page and on `try/`, each says what to do, and the kit's sheet takes out the
   widget page's waiting line with no style in its head. With JavaScript on, the store holds the

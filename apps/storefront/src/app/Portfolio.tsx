@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
  * and its footer below the content, with ShelfLens's links in them.
  *
  * The strip answers the questions a visitor has on landing, who made this, what it shows and where
- * the code is, and nothing more, so the ShelfLens wordmark stays the product's first read. The
+ * the code is, and nothing more, so the name in the masthead stays the product's first read. The
  * footer is the exit after a long scroll: a line of links, then what the site counts of a visit
  * and the way to the privacy page, which says in full what the demo keeps.
  */
@@ -54,12 +54,36 @@ export const Strip = ({
     />
 );
 
-/** The footer, with its link to the page for a visitor's own products marked on that page. */
-export const Footer = ({ onTry = false }: { readonly onTry?: boolean | undefined }) => (
+/** A page that draws the same store in another look, and the words of the link to it. */
+export interface OtherLook {
+    /** The page's address, with no query string in it, since the footer adds the store's own. */
+    readonly href: string;
+    readonly words: string;
+}
+
+/**
+ * The footer, with its link to the page for a visitor's own products marked on that page, and one
+ * to the store in another look, with the search kept, where the page gives one.
+ */
+export const Footer = ({
+    onTry = false,
+    otherLook,
+    search = '',
+}: {
+    readonly onTry?: boolean | undefined;
+    readonly otherLook?: OtherLook | undefined;
+    /** The store's state as a query string, such as `?q=jacket`, for the link to the other look. */
+    readonly search?: string;
+}) => (
     <DemoFooter
         about={ABOUT_URL}
         source={REPO_URL}
-        links={[{ href: TRY_URL, children: TRY_LINK_WORDS, current: onTry }]}
+        links={[
+            { href: TRY_URL, children: TRY_LINK_WORDS, current: onTry },
+            ...(otherLook
+                ? [{ href: `${otherLook.href}${search}`, children: otherLook.words }]
+                : []),
+        ]}
         privacy={PRIVACY_URL}
         notice={PRIVACY_NOTICE}
     />

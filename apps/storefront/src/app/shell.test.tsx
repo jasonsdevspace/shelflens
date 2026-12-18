@@ -8,8 +8,8 @@ import { App } from '../App.jsx';
 import { GUIDED_TOUR } from '../tour/guided.js';
 import { TryPage } from '../try/TryPage.jsx';
 import { Preparing } from './Preparing.jsx';
-import { firstScreen, WIDGET_WAITING } from './shell.jsx';
-import { SwitchesRoom, WaitingRoom } from './WaitingRoom.jsx';
+import { drawFirst, firstScreen, WIDGET_WAITING } from './shell.jsx';
+import { SwitchesRoom, ViewerRoom, WaitingRoom } from './WaitingRoom.jsx';
 
 /*
  * The build puts each page's first screen into its HTML. The script then
@@ -106,6 +106,32 @@ describe('the first screen in the page', () => {
         expect(hydrated.problems).toEqual([]);
         expect(hydrated.lines).toBe(3);
         expect(hydrated.kept).toBe(true);
+    });
+
+    it('is what a page with a name of its own and no tour draws first, and is hydrated by it', async () => {
+        const given = {
+            brand: <span>Another shop</span>,
+            room: <WaitingRoom />,
+            toolsRoom: <ViewerRoom />,
+        };
+        const page = (
+            <StatusProvider>
+                <App
+                    apiUrl="http://store.test/graphql"
+                    eventsUrl="http://store.test/events"
+                    rulesUrl="http://store.test/rules"
+                    ready={waiting}
+                    {...given}
+                />
+            </StatusProvider>
+        );
+        const html = drawFirst({ home: './', main: 'content dk-padded', ...given });
+        expect(html).toContain('Another shop');
+        expect(html).not.toContain('>ShelfLens<');
+        const { container, unmount } = render(page);
+        expect(container.innerHTML).toBe(asRead(html));
+        unmount();
+        expect((await hydrate(html, page)).problems).toEqual([]);
     });
 
     it('tells a browser with JavaScript turned off what to do', () => {

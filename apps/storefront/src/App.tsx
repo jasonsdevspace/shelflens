@@ -4,12 +4,12 @@ import { type ReactNode, type RefObject, useCallback, useEffect, useMemo, useSta
 import type { CategoryTree } from './app/categories.js';
 import { CategoryNav } from './app/CategoryNav.jsx';
 import { PageTop } from './app/PageTop.jsx';
-import { Footer } from './app/Portfolio.jsx';
+import { Footer, type OtherLook } from './app/Portfolio.jsx';
 import { Preparing } from './app/Preparing.jsx';
 import { SetApart } from './app/SetApart.jsx';
 import { StartFailure } from './app/StartFailure.jsx';
 import { type StoreInfo, storeInfoOf, StoreProvider } from './app/StoreContext.jsx';
-import { EMPTY_STATE, searchKey, type SearchState } from './app/url.js';
+import { EMPTY_STATE, searchKey, type SearchState, serializeSearchState } from './app/url.js';
 import { type Readiness, startOf, useStore, useStoreClient } from './app/useStore.js';
 import { type Navigate, useUrlState } from './app/useUrlState.js';
 import type { CustomerGroup, GraphQLClient } from './client/graphql.js';
@@ -40,14 +40,18 @@ export interface AppProps {
      * products, so a store over a visitor's catalog leaves it out.
      */
     readonly tour?: GuidedTour;
+    /** What the masthead calls the store, such as a name beside a mark. ShelfLens unless given. */
+    readonly brand?: ReactNode;
     /**
      * What the masthead holds while the store is on its way, to keep the room of the search box and
-     * the categories. Only the store's own page brings one.
+     * the categories. Only a page over the shipped catalog brings one, since it is drawn from that
+     * catalog's categories.
      */
     readonly room?: ReactNode;
     /**
      * What the strip holds unseen while the store is on its way, to keep the room of the demo's
-     * switches. Only the store's own page brings one.
+     * switches. It is drawn only where the page gives `room` too, since the strip waits with the
+     * masthead.
      */
     readonly toolsRoom?: ReactNode;
     /** Shown above the results, such as what a visitor's catalog is and the way to change it. */
@@ -57,18 +61,23 @@ export interface AppProps {
      * page.
      */
     readonly onTry?: boolean;
+    /**
+     * The same store on a page with another look, which the footer links to with the search, the
+     * filters and any open product kept.
+     */
+    readonly otherLook?: OtherLook;
     /** Starts the store again after it did not start. A fresh load of the page unless a test passes its own. */
     readonly retry?: (() => void) | undefined;
 }
 
 /**
  * Whether the masthead keeps the room its search box and links will take,
- * and the strip the room of the demo's switches: only on the store's own
- * page, whose masthead is the one the room fits, and only while the store
- * is on its way, not once it will never come.
+ * and the strip the room of the demo's switches: only on a page that gives
+ * the masthead's room, and only while the store is on its way, not once it
+ * will never come.
  */
-const keepsRoom = (tour: GuidedTour | undefined, readiness: Readiness): boolean =>
-    tour !== undefined && readiness === 'waiting';
+const keepsRoom = (room: ReactNode, readiness: Readiness): boolean =>
+    room !== undefined && readiness === 'waiting';
 
 /** What the page says while the store is not answering yet, or cannot. */
 const Standby = ({
@@ -282,10 +291,12 @@ export const App = ({
     rulesUrl,
     ready,
     tour,
+    brand,
     room,
     toolsRoom,
     banner,
     onTry,
+    otherLook,
     retry,
 }: AppProps) => {
     const [state, navigate] = useUrlState();
@@ -341,7 +352,8 @@ export const App = ({
             <StoreProvider value={info}>
                 <PageTop
                     home="./"
-                    waiting={keepsRoom(tour, readiness)}
+                    brand={brand}
+                    waiting={keepsRoom(room, readiness)}
                     room={room}
                     toolsRoom={toolsRoom}
                     tools={
@@ -423,7 +435,13 @@ export const App = ({
                         />
                     )}
                 </main>
-                {readiness !== 'waiting' && <Footer onTry={onTry} />}
+                {readiness !== 'waiting' && (
+                    <Footer
+                        onTry={onTry}
+                        otherLook={otherLook}
+                        search={serializeSearchState(state)}
+                    />
+                )}
             </StoreProvider>
         </EventsProvider>
     );

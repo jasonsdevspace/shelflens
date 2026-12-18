@@ -12,6 +12,7 @@ import { Strip } from './Portfolio.jsx';
  */
 export const PageTop = ({
     home,
+    brand = 'ShelfLens',
     onHome,
     waiting = false,
     room,
@@ -23,10 +24,12 @@ export const PageTop = ({
     readonly tools?: ReactNode;
     /** Where the brand leads, relative to the page. */
     readonly home: string;
+    /** What the masthead calls the store, inside the link home. */
+    readonly brand?: ReactNode;
     readonly onHome?: ((event: MouseEvent<HTMLAnchorElement>) => void) | undefined;
     /**
      * Whether the masthead is waiting for the search box and the links the
-     * store's page puts beside the brand, and the strip for the demo's
+     * store puts beside the brand, and the strip for the demo's
      * switches, so each keeps the room they take and nothing below it moves
      * when they arrive.
      */
@@ -45,7 +48,7 @@ export const PageTop = ({
         <header className="masthead">
             <div className="masthead-row">
                 <a className="brand" href={home} onClick={onHome}>
-                    ShelfLens
+                    {brand}
                 </a>
                 {waiting ? room : children}
             </div>
