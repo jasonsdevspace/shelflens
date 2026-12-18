@@ -51,28 +51,38 @@ the page.
   to do. Nothing is uploaded.
   [Decision record 13](../../docs/decisions/0013-a-visitors-catalog-stays-in-the-browser.md) has
   the choices.
-- **One set of tokens.** The design's values are the design kit's: its color roles, each holding its
-  light and its dark value in one `light-dark()`, the type sizes, weights and line heights, the
-  spacing steps, the corners, one raised shadow, one scrim and the focus ring, all under the `--dk-`
-  prefix. `src/tokens.css` sets again what the store draws its own way, its colors, its mark's
-  weight and the width of a page of reading. The widget loads the kit's three sheets and
-  `src/tokens.css` into its shadow root, and its frame wears the kit's `dk-widget`, so a host
-  page's own tokens never reach it. The store's
-  pages take their base from the kit's `base.css` too: the page's type and line height, the border
-  box, the focus ring, a heading's weight and line, and the cut to motion. The strip and the footer
-  are the kit's, and so is the skip link on the pages written by hand. The store's pages draw the
-  strip, with the demo's switches in it, and the footer from the kit's React components. The pages
-  written by hand write the same markup, which a test holds to what the components draw. Every button is the kit's, its `Button`, or its `.dk-button` on a link or a label. The one action a view asks for is its accent, the one that ends a step is its large button, and a step that goes nowhere is off rather than disabled, so a keyboard keeps its place on it. An action that reads as text is the kit's text button, which keeps a button's height, so it sits beside a block or in a row of actions rather than in a sentence. The category navigation is the kit's tabs over the masthead's own rule. Every select is the kit's `.dk-select`, and the rule form and the column mapping on the page for a visitor's own products draw their fields from the kit's `InputField`, `SelectField` and `ChoiceField`, each problem said above its field and after any hint it has, which stays. The search box is the kit's field, with the kit's eyebrows over the popover's groups and its small text button to clear the recent searches, in the store and in the widget alike. A line
-  the page sets apart, such as who is shopping, whose products these are, that edited rules are in
-  effect or which rules a sort set aside, is the kit's `Callout`, and so is what failed to load, in
-  its tone for something that went wrong. Each component otherwise wears classes of its own. The
-  page picks each color by the saved theme, and prints in the light one, and the widget by its
-  host's color scheme. A test holds
-  every sheet to the tokens, the store's palette to every pairing the kit measures, and the widget's
-  frame to every name it reads, and a browser test holds every control on every page that is not off
-  to an edge of 3 to 1, the one focus ring and, for a select, its caret, in both themes and on a
-  phone. [Decision record 19](../../docs/decisions/0019-the-pages-are-drawn-from-the-design-kit.md)
-  has what moved to the kit and what stayed the store's.
+- **One set of tokens.** The design's values come from my design system, design-kit: its color
+  roles, each holding its light and its dark value in one `light-dark()`, the type sizes, weights
+  and line heights, the spacing steps, the corners, one raised shadow, one scrim and the focus ring,
+  all under the `--dk-` prefix. `src/tokens.css` sets again what the store draws its own way, its
+  colors, its mark's weight and the width of a page of reading. The widget loads design-kit's three
+  sheets and `src/tokens.css` into its shadow root, and its frame wears the `dk-widget` class, so a
+  host page's own tokens never reach it. The store's pages take their base from design-kit's
+  `base.css` too: the page's type and line height, the border box, the focus ring, a heading's
+  weight and line, and the cut to motion. The strip and the footer are design-kit's, and so is the
+  skip link on the pages written by hand. The store's pages draw the strip, with the demo's switches
+  in it, and the footer from design-kit's React components. The pages written by hand write the same
+  markup, which a test holds to what the components draw. Every button is design-kit's, its
+  `Button`, or its `.dk-button` on a link or a label. The one action a view asks for is its accent,
+  the one that ends a step is its large button, and a step that goes nowhere is off rather than
+  disabled, so a keyboard keeps its place on it. An action that reads as text is design-kit's text
+  button, which keeps a button's height, so it sits beside a block or in a row of actions rather
+  than in a sentence. The category navigation is design-kit's tabs over the masthead's own rule.
+  Every select is a `.dk-select`, and the rule form and the column mapping on the page for a
+  visitor's own products draw their fields from design-kit's `InputField`, `SelectField` and
+  `ChoiceField`, each problem said above its field and after any hint it has, which stays. The
+  search box is design-kit's field, with its eyebrows over the popover's groups and its small text
+  button to clear the recent searches, in the store and in the widget alike. A line the page sets
+  apart, such as who is shopping, whose products these are, that edited rules are in effect or which
+  rules a sort set aside, is design-kit's `Callout`, and so is what failed to load, in its tone for
+  something that went wrong. Each component otherwise wears classes of its own. The page picks each
+  color by the saved theme, and prints in the light one, and the widget by its host's color scheme.
+  A test holds every sheet to the tokens, the store's palette to every pairing design-kit measures,
+  and the widget's frame to every name it reads, and a browser test holds every control on every
+  page that is not off to an edge of 3 to 1, the one focus ring and, for a select, its caret, in
+  both themes and on a phone. [Decision record
+  19](../../docs/decisions/0019-the-pages-are-drawn-from-the-design-kit.md) has what moved to
+  design-kit and what stayed the store's.
 - **What this browser searched before.** The box offers the phrases this browser searched
   before, filtered as you type, under a visible heading with a "Clear" button beside it. They
   are kept in local storage and never sent anywhere, so Global Privacy Control, which is about
@@ -100,7 +110,7 @@ the page.
   only the site's origin, so no search phrase leaves the browser.
   [Decision record 18](../../docs/decisions/0018-visits-are-counted-by-path.md) has the choices.
 - **A page on how it works.** `about/index.html` is a second page in the build, static, sharing the
-  store's sheet, the strip and the footer, and laid out as the design kit lays out an explainer: a
+  store's sheet, the strip and the footer, and laid out as design-kit lays out an explainer: a
   header with the wordmark, the title and its lead, numbered sections and the steps of a search. It
   tells the same story as the README's path through the demo and the tour in words a non-engineer
   can follow. A test holds its links to the README's steps and its stop count to the tour's, and a
@@ -127,7 +137,7 @@ the page.
   the heading, each removing itself, and the rating bands show the stars a card does. The tests run
   the whole page over the worker's handler, so the counts, the sort fallbacks and the pages are the
   real ones.
-- **A phone gets the same page, laid out for it.** The facets become a drawer, the design kit's
+- **A phone gets the same page, laid out for it.** The facets become a drawer, design-kit's
   panel from the side, which is modal while open. Focus starts on its title and Tab stays inside
   it. Escape, its Close, the button at its foot that shows the results and a tap on the scrim each
   close it, and focus returns to the button that opened it. The popover takes the width of the

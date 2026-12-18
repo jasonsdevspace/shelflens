@@ -22,7 +22,7 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
   control draws the same focus ring, in the accent color. The suggestion list is a combobox, worked
   with the arrow keys and Escape. Opening a product moves focus to its name, going back returns
   focus to the card it was opened from, and Escape closes the filters drawer on a phone.
-- **Announcements.** Each page says what changed on the design kit's status line, which is in the
+- **Announcements.** Each page says what changed on design-kit's status line, which is in the
   page from its first screen. The results' count is said once the visitor pauses, so stepping
   through a filter's options with the arrow keys does not bury the one they stop on. On a phone
   the filters and the rules drawers each say it on a line of their own while they are open, since
@@ -45,13 +45,12 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
 
 ## Where it works
 
-The store's build takes its target from the design kit's `browserFloor()`, which is Chrome and Edge
-125, Firefox 126 and Safari 17.5. A test checks that floor against the one
-[decision record 19](decisions/0019-the-pages-are-drawn-from-the-design-kit.md) states, so a
-version of the kit that raises it fails until the record is updated. Each color reaches the browser
-as written with `light-dark()`, and a part of a page set to the other scheme draws that scheme's
-colors. The search box on another site's page draws its light colors in a browser without
-`light-dark()`.
+The store's build takes its target from design-kit's `browserFloor()`, which is Chrome and Edge 125,
+Firefox 126 and Safari 17.5. A test checks that floor against the one [decision record
+19](decisions/0019-the-pages-are-drawn-from-the-design-kit.md) states, so a version of design-kit
+that raises it fails until the record is updated. Each color reaches the browser as written with
+`light-dark()`, and a part of a page set to the other scheme draws that scheme's colors. The search
+box on another site's page draws its light colors in a browser without `light-dark()`.
 
 ## Known limitations
 

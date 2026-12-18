@@ -54,10 +54,10 @@ work they describe, from the code, its tests and the pull requests that made it.
     the tracker bundled from npm, one site for the whole domain, each address cut back to its path,
     and never started under the signal or by the widget's own file.
 19. [The pages are drawn from the design kit, and the store keeps what is its own](0019-the-pages-are-drawn-from-the-design-kit.md):
-    the kit from npm at a pinned version, one layer at a time, its tokens, base, chrome and
+    design-kit from npm at a pinned version, one layer at a time, its tokens, base, chrome and
     controls in place of the store's, and the palette, the widget's frame and the store's own
-    components kept, with each workaround for a gap in the kit tracked by a kit issue until the kit
-    takes it.
+    components kept, with each workaround for a gap in design-kit tracked by an issue there until it
+    is filled.
 20. [Dependencies install without their scripts](0020-dependencies-install-without-their-scripts.md):
     every install in the workflows passes `--ignore-scripts`, the packed engine's included, and a
     package that comes to need its script has it run by name in the step that needs it. Replaced by
