@@ -1,5 +1,5 @@
 import { attachDialog, type OpenDialog } from '@jasonsdevspace/design-kit/controls';
-import { Button, useKeptFocus } from '@jasonsdevspace/design-kit/react';
+import { Button, StatusProvider, useKeptFocus } from '@jasonsdevspace/design-kit/react';
 import { type ReactNode, useCallback, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -11,6 +11,9 @@ import { createPortal } from 'react-dom';
  * it and hand focus back to the button. The facets and the rules panel both take this shape, with
  * their own words on the buttons. What it holds is drawn only while it is open, unless it is kept,
  * as a form being typed must be so it keeps what was typed.
+ *
+ * The page behind an open drawer is inert, its status line included, so the drawer has a line of
+ * its own inside the dialog, which takes the words of every part the drawer holds.
  */
 
 export interface DrawerProps {
@@ -26,10 +29,20 @@ export interface DrawerProps {
      * the button that opened it is gone.
      */
     readonly away: string;
+    /** What speaks on the drawer's own status line. It is mounted only while the drawer is open. */
+    readonly speaker: ReactNode;
     readonly children: ReactNode;
 }
 
-export const Drawer = ({ opener, title, done, keep = false, away, children }: DrawerProps) => {
+export const Drawer = ({
+    opener,
+    title,
+    done,
+    keep = false,
+    away,
+    speaker,
+    children,
+}: DrawerProps) => {
     const id = useId();
     const open = useRef<OpenDialog>(undefined);
     const [shown, setShown] = useState(false);
@@ -77,21 +90,24 @@ export const Drawer = ({ opener, title, done, keep = false, away, children }: Dr
                     className="dk-dialog dk-dialog-side"
                     aria-labelledby={`${id}-title`}
                 >
-                    <h2 id={`${id}-title`} className="dk-dialog-title" tabIndex={-1}>
-                        {title}
-                    </h2>
-                    <form className="dk-close" method="dialog">
-                        <Button type="submit" text quiet value="close">
-                            <span aria-hidden="true">×</span>
-                            <span className="dk-visually-hidden">Close</span>
-                        </Button>
-                    </form>
-                    <div className="drawer-body">{(shown || keep) && children}</div>
-                    <form className="dk-dialog-actions" method="dialog">
-                        <Button type="submit" accent>
-                            {done}
-                        </Button>
-                    </form>
+                    <StatusProvider>
+                        {shown && speaker}
+                        <h2 id={`${id}-title`} className="dk-dialog-title" tabIndex={-1}>
+                            {title}
+                        </h2>
+                        <form className="dk-close" method="dialog">
+                            <Button type="submit" text quiet value="close">
+                                <span aria-hidden="true">×</span>
+                                <span className="dk-visually-hidden">Close</span>
+                            </Button>
+                        </form>
+                        <div className="drawer-body">{(shown || keep) && children}</div>
+                        <form className="dk-dialog-actions" method="dialog">
+                            <Button type="submit" accent>
+                                {done}
+                            </Button>
+                        </form>
+                    </StatusProvider>
                 </dialog>,
                 document.body
             )}

@@ -24,7 +24,9 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
   focus to the card it was opened from, and Escape closes the filters drawer on a phone.
 - **Announcements.** Each page says what changed on the design kit's status line, which is in the
   page from its first screen. The results' count is said once the visitor pauses, so stepping
-  through a filter's options with the arrow keys does not bury the one they stop on.
+  through a filter's options with the arrow keys does not bury the one they stop on. On a phone
+  the filters and the rules drawers each say it on a line of their own while they are open, since
+  the page behind them, its line included, is out of a screen reader's reach.
 - **Targets.** On a phone, every select is at least 44 pixels tall, with text at 16 pixels so a tap
   does not zoom. At 320 pixels wide with text at twice its size, every control of the top bar and
   the tour can be tapped with nothing over it, and the page is never zoomed out.

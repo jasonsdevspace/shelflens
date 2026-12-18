@@ -5,7 +5,7 @@ import {
     useKeptFocus,
     useSaid,
 } from '@jasonsdevspace/design-kit/react';
-import { type ReactNode, useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 import { ancestry, type CategoryTree } from '../app/categories.js';
 import { LoadFailure } from '../app/LoadFailure.jsx';
@@ -104,6 +104,7 @@ const FacetColumn = ({
     active,
     total,
     heading,
+    speaker,
     children,
 }: {
     readonly narrow: boolean;
@@ -111,10 +112,12 @@ const FacetColumn = ({
     readonly total: number;
     /** The results heading's id, for the link past the column and the way out of the drawer. */
     readonly heading: string;
+    /** What says the results while the drawer is open. */
+    readonly speaker: ReactNode;
     readonly children: ReactNode;
 }) =>
     narrow ? (
-        <FacetDrawer active={active} total={total} heading={heading}>
+        <FacetDrawer active={active} total={total} heading={heading} speaker={speaker}>
             {children}
         </FacetDrawer>
     ) : (
@@ -191,6 +194,31 @@ const announcement = (
         : heading;
 };
 
+/**
+ * Says the results on the status line of an open drawer, and tells the page it is doing so, so the
+ * page's own line, which nobody can hear behind the drawer, stays quiet. A drawer opens on its
+ * title, which is what is read then, so this says nothing until the words change from those it
+ * opened on. An answer on its way empties them, which is a change, so a choice that leaves the
+ * results in the same words is still said. It is mounted only while a drawer is open, so a drawer
+ * closed or taken away hands the words back to the page either way.
+ */
+const DrawerSpeaker = ({
+    words,
+    onSpeaking,
+}: {
+    readonly words: string;
+    readonly onSpeaking: (speaking: boolean) => void;
+}) => {
+    const [openedOn, setOpenedOn] = useState<string | undefined>(words);
+    if (openedOn !== undefined && openedOn !== words) setOpenedOn(undefined);
+    useSaid(openedOn === undefined ? words : '', { settle: ANNOUNCE_SETTLE_MS });
+    useEffect(() => {
+        onSpeaking(true);
+        return () => onSpeaking(false);
+    }, [onSpeaking]);
+    return null;
+};
+
 const Crumbs = ({
     state,
     navigate,
@@ -228,16 +256,26 @@ const Crumbs = ({
 const RulesColumn = ({
     narrow,
     heading,
+    speaker,
     children,
 }: {
     readonly narrow: boolean;
     /** The results heading's id, for the link past the column. */
     readonly heading: string;
+    /** What says the results while the drawer is open. */
+    readonly speaker: ReactNode;
     readonly children: ReactNode;
 }) =>
     narrow ? (
         // Named apart from the Rules button beside it, which turns the panel off.
-        <Drawer opener="Edit rules" title="Rules" done="Show the results" keep away={heading}>
+        <Drawer
+            opener="Edit rules"
+            title="Rules"
+            done="Show the results"
+            keep
+            away={heading}
+            speaker={speaker}
+        >
             {children}
         </Drawer>
     ) : (
@@ -480,9 +518,9 @@ export const ResultsPage = ({
         turn();
         navigate({ ...state, page });
     };
-    useSaid(announcement({ state, categories, locale }, result, loading), {
-        settle: ANNOUNCE_SETTLE_MS,
-    });
+    const words = announcement({ state, categories, locale }, result, loading);
+    const [drawerSpeaks, setDrawerSpeaks] = useState(false);
+    useSaid(drawerSpeaks ? '' : words, { settle: ANNOUNCE_SETTLE_MS });
 
     // An error is the page, except with the panel open: the answer before it stays
     // shown, the error takes the place of the cards, and the panel stays with whatever
@@ -520,8 +558,9 @@ export const ResultsPage = ({
         const { rules: _rules, ...rest } = state;
         navigate(rest);
     };
+    const speaker = <DrawerSpeaker words={words} onSpeaking={setDrawerSpeaks} />;
     const side = state.rules ? (
-        <RulesColumn narrow={narrow} heading={headingId}>
+        <RulesColumn narrow={narrow} heading={headingId} speaker={speaker}>
             <RulesPanel
                 editor={editor}
                 phrase={state.phrase}
@@ -541,6 +580,7 @@ export const ResultsPage = ({
                 active={activeFilterCount(state)}
                 total={result.total}
                 heading={headingId}
+                speaker={speaker}
             >
                 <Facets
                     facets={result.facets}

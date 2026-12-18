@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
@@ -80,6 +80,33 @@ describe('on a phone', () => {
         expect(screen.getByRole('button', { name: /Filters/ })).toHaveFocus();
         // The badge's number is said as how many filters are on.
         expect(screen.getByRole('button', { name: 'Filters, 1 on' })).toHaveTextContent('1');
+    });
+
+    it('says an answer still on its way as the drawer opens inside the drawer', async () => {
+        narrow();
+        const real = globalThis.fetch;
+        onTestFinished(() => {
+            vi.stubGlobal('fetch', real);
+        });
+        // Once the test holds them, answers wait until it lets them through.
+        let gate = Promise.resolve();
+        vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+            await gate;
+            return real(input, init);
+        });
+        const user = await open('?category=shoes');
+        await settled();
+        let release = () => {};
+        gate = new Promise<void>((resolve) => {
+            release = resolve;
+        });
+        await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), 'price-asc');
+        await user.click(screen.getByRole('button', { name: 'Filters' }));
+        const line = within(screen.getByRole('dialog', { name: 'Filters' })).getByRole('log');
+        release();
+        await waitFor(() => expect(line).toHaveTextContent(/^Shoes, \d+ products/), {
+            timeout: 2000,
+        });
     });
 
     it('keeps a half written rule while the drawer is closed to see the results', async () => {

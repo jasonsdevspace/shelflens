@@ -1,5 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
-import { type APIRequestContext, expect, type Page, test as base } from '@playwright/test';
+import {
+    type APIRequestContext,
+    expect,
+    type Locator,
+    type Page,
+    test as base,
+} from '@playwright/test';
 import { parseCatalogFile, parseEventBatch, type StoreEvent } from '@shelflens/api';
 import type { Catalog } from '@shelflens/catalog';
 
@@ -16,7 +22,7 @@ import { DEFAULT_DB_NAME } from '../src/worker/event-db.js';
  */
 
 export { expect };
-export type { Page };
+export type { Locator, Page };
 
 export const test = base.extend<{ readonly tourSeen: boolean }>({
     // The tour opens itself on a first visit. Most tests are not that visit, so the
