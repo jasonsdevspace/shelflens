@@ -1,5 +1,5 @@
 import { Button, ChoiceField, InputField, SelectField } from '@jasonsdevspace/design-kit/react';
-import { type FormEvent, type RefObject, useId } from 'react';
+import { type FormEvent, type KeyboardEvent, type RefObject, useId } from 'react';
 
 import {
     ACTIONS,
@@ -166,8 +166,13 @@ export const RuleForm = (props: RuleFormProps) => {
         event.preventDefault();
         onSave();
     };
+    // The press that opens a rule moves focus to its name, where the same key held down would go on
+    // to save it.
+    const hold = (event: KeyboardEvent) => {
+        if (event.repeat && event.key === 'Enter') event.preventDefault();
+    };
     return (
-        <form ref={fields} className="rules-form" onSubmit={submit}>
+        <form ref={fields} className="rules-form" onSubmit={submit} onKeyDown={hold}>
             <InputField
                 id={`${id}-name`}
                 label="Name"

@@ -610,48 +610,46 @@ export const ResultsPage = ({
     const layout = layoutClass(dimmed, facetless && !state.rules);
 
     return (
-        <>
-            <div className={layout} aria-busy={loading} ref={kept}>
-                {!narrow && side}
-                <section className="results-main" aria-labelledby={headingId} ref={main}>
-                    <Crumbs state={state} navigate={navigate} categories={categories} />
-                    <Toolbar
-                        id={headingId}
-                        arrival={arrival}
+        <div className={layout} aria-busy={loading} ref={kept}>
+            {!narrow && side}
+            <section className="results-main" aria-labelledby={headingId} ref={main}>
+                <Crumbs state={state} navigate={navigate} categories={categories} />
+                <Toolbar
+                    id={headingId}
+                    arrival={arrival}
+                    state={state}
+                    navigate={navigate}
+                    categories={categories}
+                    result={result}
+                    sortKey={sortKey}
+                    onCloseRules={closeRules}
+                    drawer={narrow && side}
+                />
+                <FilterChips state={state} navigate={navigate} heading={headingId} />
+                <ViewerNotice
+                    group={group}
+                    items={result.items}
+                    shown={switchedOn === searchKey(state)}
+                    answered={answered}
+                    heard={switchHeard}
+                    onHeard={onSwitchHeard}
+                />
+                {alert ?? (
+                    <Answer
+                        result={result}
                         state={state}
                         navigate={navigate}
-                        categories={categories}
-                        result={result}
+                        previewing={previewing}
                         sortKey={sortKey}
-                        onCloseRules={closeRules}
-                        drawer={narrow && side}
+                        heading={headingId}
+                        onPage={toPage}
+                        onSortByRelevance={() => {
+                            const { sort: _sort, ...rest } = state;
+                            navigate({ ...rest, page: 1 });
+                        }}
                     />
-                    <FilterChips state={state} navigate={navigate} heading={headingId} />
-                    <ViewerNotice
-                        group={group}
-                        items={result.items}
-                        shown={switchedOn === searchKey(state)}
-                        answered={answered}
-                        heard={switchHeard}
-                        onHeard={onSwitchHeard}
-                    />
-                    {alert ?? (
-                        <Answer
-                            result={result}
-                            state={state}
-                            navigate={navigate}
-                            previewing={previewing}
-                            sortKey={sortKey}
-                            heading={headingId}
-                            onPage={toPage}
-                            onSortByRelevance={() => {
-                                const { sort: _sort, ...rest } = state;
-                                navigate({ ...rest, page: 1 });
-                            }}
-                        />
-                    )}
-                </section>
-            </div>
-        </>
+                )}
+            </section>
+        </div>
     );
 };
