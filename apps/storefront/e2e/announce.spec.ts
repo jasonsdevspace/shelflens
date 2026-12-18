@@ -95,3 +95,31 @@ test('says the results again when a sort brings back the same words', async ({ p
     expect(said).toHaveLength(1);
     expect(said[0]).toContain(before);
 });
+
+test("typing a rule's name says nothing of the results, and changing what it does says them", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('./?q=jacket&explain=1&rules=1');
+    const panel = page.getByRole('complementary', { name: 'Rules' });
+    await panel.getByRole('button', { name: 'Add a rule' }).click();
+    const sku = await page.locator('.results-main [data-sku]').last().getAttribute('data-sku');
+    await listen(page);
+    await panel.getByRole('combobox', { name: 'Product', exact: true }).fill(sku ?? '');
+    // The preview is said once, so the rule is sound before its name is typed.
+    const previewed = await quiet(page);
+    expect(previewed).toHaveLength(1);
+
+    const name = panel.getByRole('textbox', { name: 'Name', exact: true });
+    for (const letter of 'Top') {
+        await name.press(letter);
+        // Longer than the line waits to settle, as a slow typist pauses.
+        await page.waitForTimeout(1500);
+    }
+    await expect(name).toHaveValue('Top');
+    expect(await heard(page)).toEqual(previewed);
+
+    // A boost moves the product and finds as many, so the same words are said again.
+    await panel.getByRole('radio', { name: /^Boost/ }).check();
+    await expect.poll(() => heard(page), { timeout: 5000 }).toEqual([...previewed, ...previewed]);
+});

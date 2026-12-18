@@ -44,7 +44,10 @@ export interface RulesEditor {
      */
     readonly discarding: Discard;
     readonly fields: RefObject<HTMLFormElement | null>;
-    /** The whole set with the rule being typed in it, once that rule is sound, for the preview. */
+    /**
+     * The whole set with the rule being typed in it, once that rule is sound, for the preview. The
+     * rule keeps its saved name, or its search words where it has none, until it is saved.
+     */
     readonly draft: readonly Rule[] | undefined;
     /** Reads the rules again after a read failed. */
     readonly retry: () => void;
@@ -214,7 +217,7 @@ export const useRulesEditor = ({
     const problems = form ? problemsOf(form, knownFor(form.seen)) : {};
     const valid = form !== undefined && Object.keys(problems).length === 0;
 
-    /** The whole set with the form's rule in it, which is what the preview and the save use. */
+    /** The whole set with the form's rule in it, which is what the preview and the save are made of. */
     const setWith = (rule: Rule): readonly Rule[] => [
         ...rules.filter((kept) => kept.id !== rule.id),
         rule,
@@ -228,7 +231,10 @@ export const useRulesEditor = ({
         setMessage(undefined);
         if (!form) setMovedOn((n) => n + 1);
         const sound = Object.keys(problemsOf(merged, knownFor(seen))).length === 0;
-        setDraft(sound ? setWith(ruleOf(merged)) : undefined);
+        // The preview keeps the name the host has, since a name changes no result, and a letter typed
+        // into it would ask for the same results and have them said again.
+        const name = rules.find((rule) => rule.id === merged.id)?.name ?? '';
+        setDraft(sound ? setWith(ruleOf({ ...merged, name })) : undefined);
     };
     const close = () => {
         setForm(undefined);
