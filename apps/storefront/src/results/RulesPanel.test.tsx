@@ -211,8 +211,12 @@ describe('the rules panel', () => {
             'all-boots',
             expect.stringMatching(/^jacket-/),
         ]);
-        // Named by its search words until it is saved, so its name never asks for another preview.
-        expect(draft[2]).toMatchObject({ name: 'jacket', pin: ['SL-2'] });
+        // Without a name until it is saved, so typing one never asks for another preview.
+        expect(draft[2]).toEqual({
+            id: draft[2]?.id,
+            when: { queries: ['jacket'] },
+            pin: ['SL-2'],
+        });
         expect(screen.getByRole('combobox', { name: 'Product' })).toHaveAccessibleDescription(
             /Trail Jacket/
         );
@@ -364,10 +368,7 @@ describe('the rules panel', () => {
             hide: ['SL-7'],
         };
         const draft = lastDraft(onDraft);
-        expect(draft.find((rule) => rule.id === 'all-boots')).toEqual({
-            ...kept,
-            name: 'boot, boots',
-        });
+        expect(draft.find((rule) => rule.id === 'all-boots')).toEqual(kept);
         await user.click(screen.getByRole('button', { name: 'Save rule' }));
         await regionSaying('status', 'Rule saved');
         expect((await store.current())?.find((rule) => rule.id === 'all-boots')).toEqual({
