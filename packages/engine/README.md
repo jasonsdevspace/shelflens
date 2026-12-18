@@ -20,8 +20,8 @@ which reads and searches it in your browser and uploads nothing.
 npm install --save-exact @jasonsdevspace/shelflens
 ```
 
-It needs Node 22 or later, or a current browser. The install pins one exact version, since a minor
-version can change the public types until 1.0.0.
+It needs Node 22 or later, or a current browser. The install pins one exact version, since even a
+patch can change what a search finds.
 
 ```ts
 import { createEngine } from '@jasonsdevspace/shelflens';
