@@ -298,6 +298,33 @@ test('a rule opened from the keyboard puts focus on its name, and one closed lea
     await expect(title).toBeFocused();
 });
 
+test('Enter held down as a rule opens leaves the rule open, and a fresh press saves it', async ({
+    page,
+    isMobile,
+}) => {
+    await page.goto('/?q=jacket&explain=1&rules=1');
+    await expect(page.locator('.results-layout')).toHaveAttribute('aria-busy', 'false');
+    const panel = await rulesPanel(page, isMobile);
+    const name = panel.getByRole('textbox', { name: 'Name', exact: true });
+
+    await panel.getByRole('button', { name: /^Featured jackets/ }).focus();
+    await page.keyboard.down('Enter');
+    await expect(name).toBeFocused();
+    const form = panel.locator('.rules-form');
+    await form.evaluate((element) => {
+        element.addEventListener('submit', () => element.setAttribute('data-submitted', ''));
+    });
+    // Each further press with no release between is the key repeating, as a held one does.
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await expect(name).toBeFocused();
+    await expect(form).not.toHaveAttribute('data-submitted');
+
+    await name.press('Enter');
+    await expect(panel.getByRole('status')).toContainText('Rule saved');
+});
+
 test('draws the search box the same height in the store and on a page that is not the store’s', async ({
     page,
 }) => {
