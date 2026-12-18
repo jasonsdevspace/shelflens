@@ -1,16 +1,27 @@
 # @jasonsdevspace/shelflens
 
-A product search engine in plain TypeScript. Typo tolerance, synonyms, search as you type,
-filters, sorting, stable pagination, and an explanation for every result. No dependencies, no I/O,
-so it runs the same in Node, in a browser and in a test.
+[![npm version](https://img.shields.io/npm/v/@jasonsdevspace/shelflens)](https://www.npmjs.com/package/@jasonsdevspace/shelflens)
+[![checks](https://img.shields.io/github/actions/workflow/status/jasonsdevspace/shelflens/deploy.yml?branch=main&label=checks)](https://github.com/jasonsdevspace/shelflens/actions/workflows/deploy.yml)
+[![MIT license](https://img.shields.io/npm/l/@jasonsdevspace/shelflens)](https://github.com/jasonsdevspace/shelflens/blob/main/packages/engine/LICENSE)
+
+A product search engine with typo tolerance, synonyms, facets, merchandising rules and an
+explanation for every result. It has no dependencies and does no I/O, so it runs the same in Node,
+in a browser and in a test.
+
+[Live storefront](https://jasonsdevspace.com/shelflens/) ·
+[Changelog](https://github.com/jasonsdevspace/shelflens/blob/main/packages/engine/CHANGELOG.md) ·
+[Source](https://github.com/jasonsdevspace/shelflens/tree/main/packages/engine)
 
 To try it on your own products before you install it,
 [load a CSV or JSON file](https://jasonsdevspace.com/shelflens/try/) into the live storefront,
 which reads and searches it in your browser and uploads nothing.
 
-```bash
-npm install @jasonsdevspace/shelflens
+```sh
+npm install --save-exact @jasonsdevspace/shelflens
 ```
+
+It needs Node 22 or later, or a current browser. The install pins one exact version, since a minor
+version can change the public types until 1.0.0.
 
 ```ts
 import { createEngine } from '@jasonsdevspace/shelflens';
@@ -18,6 +29,7 @@ import { createEngine } from '@jasonsdevspace/shelflens';
 const engine = createEngine(documents, {
     fields: { name: { weight: 3 }, brand: { weight: 2 }, description: { weight: 1 } },
     attributes: { brand: 'keyword', color: 'keyword', price: 'number', inStock: 'boolean' },
+    facets: { brand: { kind: 'keyword', attribute: 'brand' } },
     synonyms: [{ kind: 'one-way', from: 'trainers', to: 'sneakers' }],
 });
 
@@ -29,29 +41,11 @@ const result = engine.search({
     page: 1,
     pageSize: 20,
 });
+// result.hits holds each match's id, score and matches. result.facets holds the filter counts.
 ```
 
 A document is an id, some searchable text by field, and some attributes to filter and sort by.
 The engine knows nothing about products. Whoever owns the catalog decides what becomes a document.
-
-## What it exports
-
-`createEngine(documents, config)` builds an engine, and its `search`, `recover` and
-`reconfigure` are the whole interface. Beside it, the package exports:
-
-- `EngineError`, the error the engine throws for a document, a config or a request it refuses,
-  with a `code` of the type `EngineErrorCode`.
-- `signalWeight`, `SIGNAL_CAP` and `SIGNAL_SATURATION`, so a host can show what a count of
-  choices does to a score.
-- `normalize`, `foldAccents`, `tokenize` and `stem`, the rules the engine applies to the catalog
-  and the query alike, for a host that has to match text the same way.
-- `withinEdits` and `withinOneEdit`, the edit-distance checks the fuzzy pass and the recovery use.
-
-And the types of everything it takes and gives: `Engine`, `EngineConfig`, `Document`, `TextField`,
-`AttributeKind`, `AttributeValue`, `SynonymRule`, `FacetConfig`, `Rule`, `RuleTrigger`,
-`RuleAdjustment`, `SearchRequest`, `Filter`, `SortClause`, `SearchResult`, `Hit`, `TermMatch`,
-`MatchKind`, `MatchMode`, `RuleEffect`, `SetAside`, `SignalEffect`, `Facet`, `ValueBucket`,
-`RangeBucket` and `Recovery`.
 
 ## How matching works
 
@@ -128,10 +122,35 @@ how many of each gave way, so a page can say which rules sorting by price switch
 each one lost. Every effect a rule has on a result is recorded on that hit, alongside its matches,
 for explain mode.
 
+## What it exports
+
+`createEngine(documents, config)` builds an engine, and its `search`, `recover` and
+`reconfigure` are the whole interface. Beside it, the package exports:
+
+- `EngineError`, the error the engine throws for a document, a config or a request it refuses,
+  with a `code` of the type `EngineErrorCode`.
+- `signalWeight`, `SIGNAL_CAP` and `SIGNAL_SATURATION`, so a host can show what a count of
+  choices does to a score.
+- `normalize`, `foldAccents`, `tokenize` and `stem`, the rules the engine applies to the catalog
+  and the query alike, for a host that has to match text the same way.
+- `withinEdits` and `withinOneEdit`, the edit-distance checks the fuzzy pass and the recovery use.
+
+And the types of everything it takes and gives: `Engine`, `EngineConfig`, `Document`, `TextField`,
+`AttributeKind`, `AttributeValue`, `SynonymRule`, `FacetConfig`, `Rule`, `RuleTrigger`,
+`RuleAdjustment`, `SearchRequest`, `Filter`, `SortClause`, `SearchResult`, `Hit`, `TermMatch`,
+`MatchKind`, `MatchMode`, `RuleEffect`, `SetAside`, `SignalEffect`, `Facet`, `ValueBucket`,
+`RangeBucket` and `Recovery`.
+
 ## Where it comes from
 
 This is the engine under [ShelfLens](https://github.com/jasonsdevspace/shelflens), a search demo
 whose [live storefront](https://jasonsdevspace.com/shelflens/) runs it in a service worker. The
 choices behind it, each with the alternative it rejected and the test behind it, are that
 repository's [decision records](https://github.com/jasonsdevspace/shelflens/tree/main/docs/decisions).
-Versions follow semantic versioning, and the [changelog](CHANGELOG.md) says what each one changed.
+
+## Versions and license
+
+Versions follow semantic versioning. Until 1.0.0, a minor version may change the public types, and
+the [changelog](https://github.com/jasonsdevspace/shelflens/blob/main/packages/engine/CHANGELOG.md)
+says what each version changed. The license is
+[MIT](https://github.com/jasonsdevspace/shelflens/blob/main/packages/engine/LICENSE).
