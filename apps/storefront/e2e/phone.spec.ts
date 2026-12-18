@@ -668,6 +668,15 @@ for (const { title, opener, path, choose } of [
     });
 }
 
+test('a drawer opened and closed with nothing chosen says nothing', async ({ page }) => {
+    await page.goto('/?category=shoes');
+    const lines = await listenToLines(page);
+    const drawer = await openFilters(page);
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    expect(await lines.sinceLast()).toEqual([]);
+});
+
 test('going back to the results the drawer opened on is said inside it too', async ({ page }) => {
     await page.goto('/?category=shoes');
     const lines = await listenToLines(page);

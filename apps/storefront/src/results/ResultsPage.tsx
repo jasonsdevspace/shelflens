@@ -167,7 +167,8 @@ const ANNOUNCE_SETTLE_MS = 750;
 
 /**
  * What the status line says: the heading once an answer has landed, nothing
- * while one is coming.
+ * while one is coming or when it failed, since the answer still drawn is then
+ * the one before it, and an alert says what went wrong.
  */
 const announcement = (
     {
@@ -183,9 +184,10 @@ const announcement = (
               readonly totalPages: number;
           }
         | undefined,
-    loading: boolean
+    loading: boolean,
+    failed: boolean
 ): string => {
-    if (!result || loading) return '';
+    if (!result || loading || failed) return '';
     const { text, note } = headingFor(state, categories, result, locale);
     const heading = `${text}${note ?? ''}`;
     // The page is said too, so a step through the pages, or back, is heard as one.
@@ -199,23 +201,33 @@ const announcement = (
  * page's own line, which nobody can hear behind the drawer, stays quiet. A drawer opens on its
  * title, which is what is read then, so this says nothing until the words change from those it
  * opened on. An answer on its way empties them, which is a change, so a choice that leaves the
- * results in the same words is still said. It is mounted only while a drawer is open, so a drawer
- * closed or taken away hands the words back to the page either way.
+ * results in the same words is still said. It takes the words from the page only from that change
+ * on, so a drawer closed with nothing chosen repeats nothing. It is mounted only while a drawer is
+ * open, so a drawer closed or taken away after a choice hands the words back to the page.
  */
 const DrawerSpeaker = ({
-    words,
+    results,
+    failed,
     onSpeaking,
 }: {
-    readonly words: string;
+    /** What the page's own line would say of the results. */
+    readonly results: string;
+    readonly failed: boolean;
     readonly onSpeaking: (speaking: boolean) => void;
 }) => {
+    // The alert and its Try again are on the page, out of reach until the drawer closes.
+    const words = failed
+        ? 'The products could not be loaded. Close this panel to try again.'
+        : results;
     const [openedOn, setOpenedOn] = useState<string | undefined>(words);
     if (openedOn !== undefined && openedOn !== words) setOpenedOn(undefined);
-    useSaid(openedOn === undefined ? words : '', { settle: ANNOUNCE_SETTLE_MS });
+    const changed = openedOn === undefined;
+    useSaid(changed ? words : '', { settle: ANNOUNCE_SETTLE_MS });
     useEffect(() => {
+        if (!changed) return undefined;
         onSpeaking(true);
         return () => onSpeaking(false);
-    }, [onSpeaking]);
+    }, [changed, onSpeaking]);
     return null;
 };
 
@@ -518,7 +530,7 @@ export const ResultsPage = ({
         turn();
         navigate({ ...state, page });
     };
-    const words = announcement({ state, categories, locale }, result, loading);
+    const words = announcement({ state, categories, locale }, result, loading, error !== undefined);
     const [drawerSpeaks, setDrawerSpeaks] = useState(false);
     useSaid(drawerSpeaks ? '' : words, { settle: ANNOUNCE_SETTLE_MS });
 
@@ -558,7 +570,9 @@ export const ResultsPage = ({
         const { rules: _rules, ...rest } = state;
         navigate(rest);
     };
-    const speaker = <DrawerSpeaker words={words} onSpeaking={setDrawerSpeaks} />;
+    const speaker = (
+        <DrawerSpeaker results={words} failed={error !== undefined} onSpeaking={setDrawerSpeaks} />
+    );
     const side = state.rules ? (
         <RulesColumn narrow={narrow} heading={headingId} speaker={speaker}>
             <RulesPanel

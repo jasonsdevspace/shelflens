@@ -109,6 +109,34 @@ describe('on a phone', () => {
         });
     });
 
+    it('says a preview that fails could not be loaded, never the results before it', async () => {
+        narrow();
+        const real = globalThis.fetch;
+        onTestFinished(() => {
+            vi.stubGlobal('fetch', real);
+        });
+        // The store answers until the test stops it.
+        let answering = true;
+        vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) =>
+            answering ? real(input, init) : Promise.reject(new TypeError('no answer'))
+        );
+        const user = await open('?q=jacket&explain=1&rules=1');
+        await settled();
+        const sku = cards()[0]?.getAttribute('data-sku') ?? '';
+        await user.click(screen.getByRole('button', { name: 'Edit rules' }));
+        const drawer = within(screen.getByRole('dialog', { name: 'Rules' }));
+        answering = false;
+        await user.click(drawer.getByRole('button', { name: 'Add a rule' }));
+        await user.type(drawer.getByRole('combobox', { name: 'Product' }), sku);
+        expect(await screen.findByText(/Try again, and if it keeps happening/)).toBeInTheDocument();
+        await waitFor(() => expect(drawer.getByRole('log')).not.toBeEmptyDOMElement(), {
+            timeout: 2000,
+        });
+        expect(drawer.getByRole('log')).toHaveTextContent(
+            /^The products could not be loaded\. Close this panel to try again\.$/
+        );
+    });
+
     it('keeps a half written rule while the drawer is closed to see the results', async () => {
         narrow();
         const user = await open('?q=jacket&explain=1&rules=1');
