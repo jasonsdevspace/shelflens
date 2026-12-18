@@ -528,15 +528,6 @@ select:not(:disabled),
     margin-top: var(--dk-space-5);
 }
 
-.pagination-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--dk-space-1);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
 .pagination-status {
     margin-left: auto;
     font-size: var(--dk-text-small);
