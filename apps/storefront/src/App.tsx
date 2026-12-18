@@ -21,7 +21,7 @@ import { ResultsPage } from './results/ResultsPage.jsx';
 import { DiscardRules } from './results/RulesPanel.jsx';
 import { useDiscard } from './results/useDiscard.js';
 import { SearchBox } from './search/SearchBox.jsx';
-import { TourPlace, TourToggle } from './tour/Tour.jsx';
+import type { GuidedTour } from './tour/guided.js';
 import { useTour } from './tour/useTour.js';
 
 export interface AppProps {
@@ -36,10 +36,10 @@ export interface AppProps {
      */
     readonly ready: Promise<void> | 'started';
     /**
-     * Whether the guided tour is offered. Its stops name the demo's own
+     * The guided tour, from a page that offers it. Its stops name the demo's own
      * products, so a store over a visitor's catalog leaves it out.
      */
-    readonly tour?: boolean;
+    readonly tour?: GuidedTour;
     /**
      * What the masthead holds while the store is on its way, to keep the room of the search box and
      * the categories. Only the store's own page brings one.
@@ -67,7 +67,8 @@ export interface AppProps {
  * page, whose masthead is the one the room fits, and only while the store
  * is on its way, not once it will never come.
  */
-const keepsRoom = (tour: boolean, readiness: Readiness): boolean => tour && readiness === 'waiting';
+const keepsRoom = (tour: GuidedTour | undefined, readiness: Readiness): boolean =>
+    tour !== undefined && readiness === 'waiting';
 
 /** What the page says while the store is not answering yet, or cannot. */
 const Standby = ({
@@ -196,8 +197,8 @@ const demoTools = ({
     readonly viewerSwitch: boolean;
     readonly group: CustomerGroup;
     readonly onGroup: (group: CustomerGroup) => void;
-    /** Whether the page offers the tour. */
-    readonly tour: boolean;
+    /** The tour, when the page offers it. */
+    readonly tour: GuidedTour | undefined;
     readonly touring: boolean;
     readonly onTour: () => void;
     readonly tourButton: RefObject<HTMLButtonElement | null>;
@@ -205,7 +206,7 @@ const demoTools = ({
     viewerSwitch || tour ? (
         <>
             {viewerSwitch && <ViewerSwitch group={group} onChange={onGroup} />}
-            {tour && <TourToggle touring={touring} onToggle={onTour} buttonRef={tourButton} />}
+            {tour && <tour.Toggle touring={touring} onToggle={onTour} buttonRef={tourButton} />}
         </>
     ) : null;
 
@@ -280,7 +281,7 @@ export const App = ({
     eventsUrl,
     rulesUrl,
     ready,
-    tour = true,
+    tour,
     room,
     toolsRoom,
     banner,
@@ -371,8 +372,8 @@ export const App = ({
                         />
                     )}
                 </PageTop>
-                {tourShown && (
-                    <TourPlace
+                {tour && tourShown && (
+                    <tour.Place
                         offering={offering}
                         index={tourStop}
                         onIndex={setTourStop}

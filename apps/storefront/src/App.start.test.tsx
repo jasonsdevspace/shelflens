@@ -14,6 +14,7 @@ import {
 } from './generated/operations.js';
 import { regionSaying } from './test/dom.js';
 import { catalog, featured, open, shopAs } from './test/store.jsx';
+import { GUIDED_TOUR } from './tour/guided.js';
 import { StoreDidNotStart, WorkerUnsupported } from './worker/register.js';
 
 /* How the store starts, what it says when something does not load or it cannot start, and whose work it is. */
@@ -42,6 +43,7 @@ describe('a store that starts', () => {
                 apiUrl="http://store.test/graphql"
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
+                tour={GUIDED_TOUR}
                 ready={new Promise<void>((resolve) => (start = resolve))}
             />,
             { wrapper: StatusProvider }
@@ -60,6 +62,7 @@ describe('a store that starts', () => {
                 apiUrl="http://store.test/graphql"
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
+                tour={GUIDED_TOUR}
                 ready={Promise.resolve()}
             />,
             { wrapper: StatusProvider }
@@ -89,6 +92,7 @@ describe('a store that starts', () => {
                 apiUrl="http://store.test/graphql"
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
+                tour={GUIDED_TOUR}
                 ready={Promise.resolve()}
             />,
             { wrapper: StatusProvider }
@@ -119,6 +123,7 @@ describe('a store that starts', () => {
                     apiUrl="http://store.test/graphql"
                     eventsUrl="http://store.test/events"
                     rulesUrl="http://store.test/rules"
+                    tour={GUIDED_TOUR}
                     ready={Promise.resolve()}
                 />,
                 { wrapper: StatusProvider }
@@ -162,6 +167,7 @@ describe('a store that starts', () => {
                 apiUrl="http://store.test/graphql"
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
+                tour={GUIDED_TOUR}
                 ready="started"
             />,
             { wrapper: StatusProvider }
@@ -186,6 +192,7 @@ describe('a store that starts', () => {
                 apiUrl="http://store.test/graphql"
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
+                tour={GUIDED_TOUR}
                 ready="started"
             />,
             { wrapper: StatusProvider }
@@ -249,6 +256,7 @@ describe('what did not load', () => {
                 apiUrl="http://store.test/graphql"
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
+                tour={GUIDED_TOUR}
                 ready={Promise.resolve()}
             />,
             { wrapper: StatusProvider }
@@ -270,6 +278,7 @@ describe('what did not load', () => {
                 apiUrl="http://store.test/graphql"
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
+                tour={GUIDED_TOUR}
                 ready={Promise.resolve()}
             />,
             { wrapper: StatusProvider }
@@ -304,6 +313,7 @@ describe('a store that does not start', () => {
                 apiUrl="http://store.test/graphql"
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
+                tour={GUIDED_TOUR}
                 ready={ready}
                 retry={retry}
                 room={<WaitingRoom />}
@@ -402,7 +412,6 @@ describe('a store that does not start', () => {
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
                 ready={new Promise<void>(() => undefined)}
-                tour={false}
                 room={<WaitingRoom />}
                 toolsRoom={<SwitchesRoom />}
             />,

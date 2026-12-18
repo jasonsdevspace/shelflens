@@ -7,6 +7,7 @@ import { hydrateRoot } from 'react-dom/client';
 import { startAnalytics } from './analytics.js';
 import { App } from './App.jsx';
 import { SwitchesRoom, WaitingRoom } from './app/WaitingRoom.jsx';
+import { GUIDED_TOUR } from './tour/guided.js';
 import { controlledByWorker } from './worker/register.js';
 
 startAnalytics();
@@ -27,6 +28,7 @@ const render = (ready: Promise<void>) => {
                     eventsUrl={`${base}events`}
                     rulesUrl={`${base}rules`}
                     ready={ready}
+                    tour={GUIDED_TOUR}
                     room={<WaitingRoom />}
                     toolsRoom={<SwitchesRoom />}
                 />

@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, expect, vi } from 'vitest';
 
 import { App } from '../App.jsx';
+import { GUIDED_TOUR } from '../tour/guided.js';
 import { createWorkerApi } from '../worker/handle.js';
 import { serving } from './serving.js';
 
@@ -78,6 +79,7 @@ export const open = async (search = '') => {
             eventsUrl="http://store.test/events"
             rulesUrl="http://store.test/rules"
             ready={Promise.resolve()}
+            tour={GUIDED_TOUR}
         />,
         { wrapper: StatusProvider }
     );
