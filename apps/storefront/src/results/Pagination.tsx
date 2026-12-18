@@ -1,11 +1,13 @@
 /**
  * Pages of results.
  *
- * Previous, next and a window of page numbers, with the current one marked
- * for assistive technology. The page lives in the URL, so each step is a
- * history entry and the back button walks back through them.
+ * Previous, next and the design kit's row of page numbers, which keeps the
+ * first and last pages in reach, with the current one marked for assistive
+ * technology. The page lives in the URL, so each step is a history entry and
+ * the back button walks back through them.
  */
 
+import { type PageGap, pageWindow } from '@jasonsdevspace/design-kit/controls';
 import { Button } from '@jasonsdevspace/design-kit/react';
 
 export interface PaginationProps {
@@ -14,37 +16,39 @@ export interface PaginationProps {
     readonly onPage: (page: number) => void;
 }
 
-/** Up to this many page numbers, centered on the current page. */
-const WINDOW = 5;
-
-const windowOf = (page: number, totalPages: number): number[] => {
-    const start = Math.max(1, Math.min(page - Math.floor(WINDOW / 2), totalPages - WINDOW + 1));
-    const end = Math.min(totalPages, start + WINDOW - 1);
-    return Array.from({ length: end - start + 1 }, (_, i) => start + i);
-};
+/** What a gap in the row says to a screen reader, which passes over the ellipsis drawn for it. */
+const skipped = ([from, to]: PageGap) =>
+    from === to ? `Page ${from} skipped` : `Pages ${from} to ${to} skipped`;
 
 export const Pagination = ({ page, totalPages, onPage }: PaginationProps) => {
     if (totalPages <= 1) return null;
+    // An address can ask for a page past the last, which the kit's window refuses. Its row is the
+    // last page's, with no number marked, since the visitor is on none of them.
+    const row = pageWindow(Math.min(page, totalPages), totalPages);
     return (
         <nav className="pagination" aria-label="Pages">
             <Button off={page <= 1} onClick={() => onPage(page - 1)}>
                 Previous
             </Button>
-            {/* Written out, since Safari drops a list's role where its markers are taken off. */}
-            <ul className="pagination-list" role="list">
-                {windowOf(page, totalPages).map((number) => (
-                    <li key={number}>
+            {/* Plain, since the nav around it is the landmark and names the pages. */}
+            <div className="dk-page-numbers">
+                {row.map((shown) =>
+                    typeof shown === 'number' ? (
                         <Button
-                            className="pagination-number"
-                            current={number === page ? 'page' : undefined}
-                            aria-label={`Page ${number}`}
-                            onClick={() => onPage(number)}
+                            key={shown}
+                            current={shown === page ? 'page' : undefined}
+                            aria-label={`Page ${shown}`}
+                            onClick={() => onPage(shown)}
                         >
-                            {number}
+                            {shown}
                         </Button>
-                    </li>
-                ))}
-            </ul>
+                    ) : (
+                        <span key={`gap-${shown[0]}`} className="dk-page-gap">
+                            <span className="dk-visually-hidden">{skipped(shown)}</span>
+                        </span>
+                    )
+                )}
+            </div>
             <Button off={page >= totalPages} onClick={() => onPage(page + 1)}>
                 Next
             </Button>
