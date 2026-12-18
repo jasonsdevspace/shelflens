@@ -20,6 +20,7 @@ import {
     WORKER_BUDGET_BYTES,
 } from './budgets.js';
 import { shippedRootsDefine } from './dev/shipped-roots.js';
+import { STOPS } from './tour/stops.js';
 
 /*
  * Each download's budget, as esbuild bundles each entry on its own, and the
@@ -112,6 +113,8 @@ describe('the page in a browser', () => {
 
     it('keeps the page for a visitor’s catalog within its own budget, with nothing from GraphQL or a test', async () => {
         const { code, compressed } = await bundled('./try/main.tsx');
+        // The page offers no tour, so it carries none of one.
+        expect(STOPS.filter((stop) => code.includes(stop.title))).toEqual([]);
         expect(code).not.toContain('GraphQLError');
         expect(code).not.toContain('buildSchema');
         expect(code).not.toContain(FIXTURE_PROBE);

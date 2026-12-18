@@ -10,6 +10,7 @@ import { at } from './test/answer.js';
 import { elementAs } from './test/dom.js';
 import { heard as heardOnLine } from './test/heard.js';
 import { cards, catalog, open, settled, shopAs, shownPrice } from './test/store.jsx';
+import { GUIDED_TOUR } from './tour/guided.js';
 
 /* What the viewer switch changes, for a guest and for a member. */
 
@@ -114,6 +115,7 @@ describe('as a member', () => {
                 apiUrl="http://store.test/graphql"
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
+                tour={GUIDED_TOUR}
                 ready={Promise.resolve()}
             />,
             { wrapper: StatusProvider }
@@ -164,6 +166,7 @@ describe('as a member', () => {
                 apiUrl="http://store.test/graphql"
                 eventsUrl="http://store.test/events"
                 rulesUrl="http://store.test/rules"
+                tour={GUIDED_TOUR}
                 ready={Promise.resolve()}
             />,
             { wrapper: StatusProvider }
