@@ -26,8 +26,6 @@ export interface RulesEditorOptions {
 
 /** What the panel holds and does. */
 export interface RulesEditor {
-    /** Where the rules are read and saved. */
-    readonly rulesUrl: string;
     readonly rules: readonly Rule[];
     readonly edited: boolean;
     readonly editable: boolean;
@@ -55,7 +53,6 @@ export interface RulesEditor {
     readonly close: () => void;
     readonly save: () => void;
     readonly remove: () => void;
-    readonly reset: () => void;
 }
 
 /**
@@ -294,23 +291,17 @@ export const useRulesEditor = ({
         }
     };
 
-    /**
-     * The host has its own rules back. Which those are is the host's to say, so
-     * the read follows.
-     */
-    const reset = () => {
-        changed('The store\u2019s own rules are back.');
-    };
-
     // Let go when a rule is taken up, the panel closes or the store changes.
     const discarding = useDiscard(
         rulesUrl,
-        () => reset(),
+        // The host has its own rules back. Which those are is the host's to say, so the read follows.
+        () => {
+            changed('The store\u2019s own rules are back.');
+        },
         `${String(storeRevision)}:${String(movedOn)}`
     );
 
     return {
-        rulesUrl,
         rules,
         edited: loaded?.edited ?? false,
         editable,
@@ -327,6 +318,5 @@ export const useRulesEditor = ({
         close,
         save,
         remove,
-        reset,
     };
 };

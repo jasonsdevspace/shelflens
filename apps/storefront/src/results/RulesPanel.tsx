@@ -1,4 +1,4 @@
-import { Button } from '@jasonsdevspace/design-kit/react';
+import { Button, useFocusAfterDraw, useKeptFocus } from '@jasonsdevspace/design-kit/react';
 import type { Rule } from '@jasonsdevspace/shelflens';
 import { useRef, useState } from 'react';
 
@@ -188,8 +188,16 @@ export const RulesPanel = ({
     const { rules, edited, editable, failed, form, tried, problems, message, fields } = editor;
     const edit = (next: Form) => editor.edit(next, products);
     const title = useRef<HTMLHeadingElement>(null);
+    // The list and the form take one another's place, and the button pressed goes with the one
+    // that leaves. Opening a rule goes on to its form, and closing it stays in the panel.
+    const focusAfterDraw = useFocusAfterDraw();
+    const open = (next: Form) => {
+        edit(next);
+        focusAfterDraw(() => fields.current?.querySelector('input') ?? null);
+    };
+    const kept = useKeptFocus<HTMLDivElement>(() => title.current);
     return (
-        <div className="rules">
+        <div className="rules" ref={kept}>
             {/* Takes focus from Try again, which goes while the rules are read. */}
             <h2 className="rules-title" tabIndex={-1} ref={title}>
                 {phrase ? `Rules for \u201c${phrase}\u201d` : 'Rules'}
@@ -233,10 +241,10 @@ export const RulesPanel = ({
                             applied={applied}
                             setAside={setAside}
                             phrase={phrase}
-                            onPick={(rule) => edit(formOf(rule))}
+                            onPick={(rule) => open(formOf(rule))}
                         />
                         <div className="dk-actions">
-                            <Button text small onClick={() => edit(fresh(phrase))}>
+                            <Button text small onClick={() => open(fresh(phrase))}>
                                 Add a rule
                             </Button>
                         </div>
