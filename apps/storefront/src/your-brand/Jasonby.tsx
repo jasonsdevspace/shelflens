@@ -34,20 +34,31 @@ export const JasonbyLogo = () => (
     </>
 );
 
+/** The store as ShelfLens, which the line and the footer both lead back to. */
+export const shelfLens: OtherLook = {
+    href: import.meta.env.BASE_URL,
+    words: 'See this page as ShelfLens',
+};
+
 /**
- * Jasonby's line above the results, which says the brand is made up and links to the same page as
- * ShelfLens, on the search the visitor is on. It is there when the store arrives and never changes
- * but for where its link leads, so it is read in its place and is no live region.
+ * Jasonby's line, which says the brand is made up and links to the same page as ShelfLens, on the
+ * search the visitor is on. It is there when the store arrives and never changes but for where its
+ * link leads, so it is read in its place and is no live region.
  */
-export const Banner = ({ otherLook }: { readonly otherLook: OtherLook }) => {
+const Line = () => {
     const [state] = useUrlState();
     return (
         <p className="jasonby-line">
-            Kit for wet fields and long walks. Jasonby is a{' '}
-            <span className="jasonby-whole">made-up</span> brand.{' '}
-            <a href={`${otherLook.href}${serializeSearchState(state)}`}>{otherLook.words}</a>
+            Jasonby is a <span className="jasonby-whole">made-up</span> brand.{' '}
+            <a href={`${shelfLens.href}${serializeSearchState(state)}`}>{shelfLens.words}</a>
         </p>
     );
+};
+
+/** The line above a product, since the results have it beside their heading. */
+export const Banner = () => {
+    const [state] = useUrlState();
+    return state.product === undefined ? null : <Line />;
 };
 
 type SuggestedProduct = Extract<Suggestion, { readonly kind: 'product' }>['product'];
@@ -131,4 +142,25 @@ export const jasonbyLayout: Layout = {
             {tour}
         </>
     ),
+    results: ({ trail, heading, filters, sort, chips, explain, rules, edit, products }) => (
+        <>
+            {trail}
+            <div className="jasonby-title">
+                {heading}
+                <Line />
+            </div>
+            <div className="jasonby-bar">
+                {filters}
+                {sort}
+                {chips}
+            </div>
+            <div className="jasonby-bar">
+                {explain}
+                {rules}
+                {edit}
+            </div>
+            <div className="jasonby-products">{products}</div>
+        </>
+    ),
+    drawers: 'end',
 };

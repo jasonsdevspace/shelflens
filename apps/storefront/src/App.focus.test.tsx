@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { facet, heading, open, settled } from './test/store.jsx';
+import { jasonbyLayout } from './your-brand/Jasonby.jsx';
 
 /*
  * Where focus goes when an answer takes away the control that had it, which the kit's kept focus
@@ -58,6 +59,12 @@ const phone = () => {
 afterEach(() => {
     vi.stubGlobal('matchMedia', undefined);
 });
+
+/** Where a page has its filters in the drawer: a phone, and any screen on a page that arranges its results. */
+const DRAWERS = [
+    ['on a phone', true, {}],
+    ["on a wide screen in Jasonby's layout", false, { parts: { layout: jasonbyLayout } }],
+] as const;
 
 /** The first link to a category under the one shown, in the column or the drawer given. */
 const childLink = (within_: HTMLElement) =>
@@ -120,10 +127,10 @@ describe('focus on the results while an answer is on its way', () => {
     });
 });
 
-describe('focus in the filters drawer on a phone', () => {
+describe.each(DRAWERS)('focus in the filters drawer, %s', (_, isPhone, look) => {
     it('goes to the drawer’s title when Clear all filters goes once the answer is in', async () => {
-        phone();
-        const user = await open('?category=shoes&brand=Ridgeback');
+        if (isPhone) phone();
+        const user = await open('?category=shoes&brand=Ridgeback', look);
         await settled();
         await user.click(screen.getByRole('button', { name: /Filters/ }));
         const drawer = screen.getByRole('dialog', { name: 'Filters' });
@@ -137,8 +144,8 @@ describe('focus in the filters drawer on a phone', () => {
     });
 
     it('goes to the drawer’s title when a category link gives way to its children', async () => {
-        phone();
-        const user = await open('?category=shoes');
+        if (isPhone) phone();
+        const user = await open('?category=shoes', look);
         await settled();
         await user.click(screen.getByRole('button', { name: /Filters/ }));
         const drawer = screen.getByRole('dialog', { name: 'Filters' });

@@ -1,8 +1,8 @@
 /*
- * What Jasonby's page draws itself: its header and where the pieces in it stand, its logo, its line
- * above the results, a product among the suggestions and the color of a field's hint. Everything else
- * on the page is the store's, drawn from the tokens beside this sheet, so no rule here names one of
- * the store's classes.
+ * What Jasonby's page draws itself: its header and its results and where the pieces in each stand,
+ * its logo, its line beside the results heading, a product among the suggestions and the color of a
+ * field's hint. Everything else on the page is the store's, drawn from the tokens beside this sheet,
+ * so no rule here names one of the store's classes.
  */
 
 /*
@@ -93,10 +93,81 @@
     fill: currentcolor;
 }
 
+/*
+ * The heading with the line at its end, level with it, and the line under it where the two do not
+ * fit. Then the filters, the sort and the chips on one line, and where the strip has no room for
+ * Explain ranking and Rules, those on a line of their own.
+ */
+.jasonby-title,
+.jasonby-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dk-space-2) var(--dk-space-3);
+    margin-bottom: var(--dk-space-2);
+}
+
+.jasonby-title {
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+/* Under the trail of a category, the smallest step from it, as on the store's own page. */
+.jasonby-title:not(:first-child) {
+    margin-top: var(--dk-space-1);
+}
+
+/* At the end of its line before the heading is there too, so it keeps its side as that comes. */
+.jasonby-title > .jasonby-line {
+    margin: 0 0 0 auto;
+}
+
+.jasonby-bar {
+    margin-bottom: var(--dk-space-4);
+}
+
+/* Two lines of controls stand closer to each other than to the products. */
+.jasonby-bar:has(+ .jasonby-bar:not(:empty)) {
+    margin-bottom: var(--dk-space-2);
+}
+
+/*
+ * Four products across on a laptop, three beside the Rules editor and on a tablet, two on a phone
+ * and one there at a large text size. The share grows with the room and the rest with the text.
+ */
+.jasonby-products {
+    --dk-tile-least: calc(6rem + 14%);
+    --dk-tile-gap: var(--dk-space-4);
+}
+
+/* With nothing in it, such as the buttons the strip has, a line takes no room. */
+.jasonby-bar:empty {
+    display: none;
+}
+
 .jasonby-line {
     margin: 0 0 var(--dk-space-4);
     color: var(--dk-muted);
     font-size: var(--dk-text-small);
+}
+
+/* A phone has the line under the heading and smaller, and less room between things. */
+@media (max-width: 48rem) {
+    .jasonby-title > .jasonby-line {
+        margin-inline-start: 0;
+    }
+
+    .jasonby-line {
+        font-size: var(--dk-text-caption);
+    }
+
+    .jasonby-bar {
+        margin-bottom: var(--dk-space-3);
+    }
+
+    .jasonby-products {
+        --dk-tile-gap: var(--dk-space-3);
+    }
 }
 
 /* A word with a hyphen, which a line would otherwise break at. */

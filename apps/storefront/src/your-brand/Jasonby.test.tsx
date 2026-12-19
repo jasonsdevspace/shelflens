@@ -1,12 +1,11 @@
 import { act, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { COLOR_VALUES } from '../search/Swatch.jsx';
 import type { Suggestion } from '../search/useSuggestions.js';
 import { Banner, JasonbyLogo, jasonbySuggestion } from './Jasonby.jsx';
 
-const shelfLens = { href: '/shelflens/', words: 'See this page as ShelfLens' };
-const linkBack = () => screen.getByRole('link', { name: shelfLens.words });
+const linkBack = () => screen.getByRole('link', { name: 'See this page as ShelfLens' });
 
 /** Goes to an address as the store does, by the history and the event the browser's back sends. */
 const goTo = (address: string) =>
@@ -32,33 +31,36 @@ describe("Jasonby's logo", () => {
     });
 });
 
-describe('the line above the results', () => {
+describe('the line above a product', () => {
+    beforeEach(() => goTo('/?q=jacket&product=SL-00141'));
+
+    it('is not there on the results, which have it beside their heading', () => {
+        goTo('/?q=jacket');
+        const { container } = render(<Banner />);
+        expect(container).toBeEmptyDOMElement();
+    });
+
     it("says the brand's line, that it is made up, and the way to ShelfLens", () => {
-        const { container } = render(<Banner otherLook={shelfLens} />);
+        const { container } = render(<Banner />);
         expect(container).toHaveTextContent(
-            /^Kit for wet fields and long walks\. Jasonby is a made-up brand\. See this page as ShelfLens$/
+            /^Jasonby is a made-up brand\. See this page as ShelfLens$/
         );
     });
 
     it('is read in its place, as no live region', () => {
-        const { container } = render(<Banner otherLook={shelfLens} />);
+        const { container } = render(<Banner />);
         expect(container.querySelector('[role], [aria-live]')).toBeNull();
     });
 
     it('leads back on the search in the address, and follows it as the visitor changes it', () => {
         goTo('/?q=jacket&brand=Ridgeback&product=SL-00141');
-        render(<Banner otherLook={shelfLens} />);
+        render(<Banner />);
+        expect(linkBack()).toHaveAttribute('href', '/?q=jacket&brand=Ridgeback&product=SL-00141');
+        goTo('/?q=boot&sort=price-asc&page=2&product=SL-00002&explain=1&rules=1');
         expect(linkBack()).toHaveAttribute(
             'href',
-            '/shelflens/?q=jacket&brand=Ridgeback&product=SL-00141'
+            '/?q=boot&sort=price-asc&page=2&product=SL-00002&explain=1&rules=1'
         );
-        goTo('/?q=boot&sort=price-asc&page=2&explain=1&rules=1');
-        expect(linkBack()).toHaveAttribute(
-            'href',
-            '/shelflens/?q=boot&sort=price-asc&page=2&explain=1&rules=1'
-        );
-        goTo('/');
-        expect(linkBack()).toHaveAttribute('href', '/shelflens/');
     });
 });
 

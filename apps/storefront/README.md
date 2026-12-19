@@ -86,11 +86,12 @@ the page.
 - **The store as another brand.** The page at `your-brand/`, in `src/your-brand`, draws the same
   store as Jasonby, a made-up brand. `tokens.css` there, loaded after the store's sheet, holds its
   colors, type and corners as values for design-kit's tokens and the store's. The page gives the
-  store a drawn logo, a `room` with the pieces it waits for, and a line above the results that says
-  the brand is made up, with a link to ShelfLens on the search in the address. Through the `parts`
-  setting `App` takes, it draws the products among the search box's suggestions its own way, sets
-  its header in a dark band with the search field last, and puts Explain ranking and Rules in the
-  strip on a wide screen. It uses the demo's worker, API and rules, and offers no tour. The same
+  store a drawn logo, a `room` with the pieces it waits for, and a line beside the results heading
+  that says the brand is made up, with a link to ShelfLens on the search in the address. Through the
+  `parts` setting `App` takes, it draws the products among the search box's suggestions its own way,
+  sets its header in a dark band with the search field last, and puts Explain ranking and Rules in
+  the strip on a wide screen. It gives its products the whole width, with every filter in a drawer
+  from the right. It uses the demo's worker, API and rules, and offers no tour. The same
   token test holds its palette to every pairing the store's is held to. [Decision record
   22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry and
   where a part takes over, and [decision record

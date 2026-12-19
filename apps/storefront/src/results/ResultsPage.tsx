@@ -9,6 +9,7 @@ import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 import { ancestry, type CategoryTree } from '../app/categories.js';
 import { LoadFailure } from '../app/LoadFailure.jsx';
+import type { Layout } from '../app/parts.js';
 import { SetApart } from '../app/SetApart.jsx';
 import { StateLink } from '../app/StateLink.jsx';
 import { useStoreInfo } from '../app/StoreContext.jsx';
@@ -25,16 +26,24 @@ import { NARROW, useMediaQuery } from '../app/useMediaQuery.js';
 import type { Navigate } from '../app/useUrlState.js';
 import type { CustomerGroup, GraphQLClient } from '../client/graphql.js';
 import { useRecord } from '../events/EventsContext.jsx';
+import { count } from '../format/count.js';
 import { CardList } from './CardList.jsx';
-import { Drawer } from './Drawer.jsx';
-import { FacetDrawer } from './FacetDrawer.jsx';
+import { Drawer, type DrawerProps, FiltersLabel } from './Drawer.jsx';
 import { Facets } from './Facets.jsx';
 import { FilterChips } from './FilterChips.jsx';
 import { NoResults } from './NoResults.jsx';
 import { Pagination } from './Pagination.jsx';
 import { RulesPanel } from './RulesPanel.jsx';
 import { setAsideBySort, type SetAsideRule } from './setAside.js';
-import { headingFor, sortIdOf, Toolbar } from './Toolbar.jsx';
+import {
+    ExplainSwitch,
+    headingFor,
+    ResultsHeading,
+    RulesSwitch,
+    SortField,
+    sortIdOf,
+    storeResults,
+} from './Toolbar.jsx';
 import { useFitsOnScreen } from './useFitsOnScreen.js';
 import { type Result, useAppliedRules, useRememberedSearch, useResults } from './useResults.js';
 import { useReturnFocus } from './useReturnFocus.js';
@@ -62,6 +71,8 @@ export interface ResultsPageProps {
     readonly switches: boolean;
     /** Told whether the first results did not load, so Explain ranking and Rules have none. */
     readonly onBare: (bare: boolean) => void;
+    /** Where the page puts the pieces of the results, and the side its drawers open from. */
+    readonly layout: Layout | undefined;
     readonly client: GraphQLClient;
     readonly state: SearchState;
     readonly navigate: Navigate;
@@ -104,34 +115,6 @@ const SkipToResults = ({ heading }: { readonly heading: string }) => (
         Skip to results
     </a>
 );
-
-/** The facets beside the results, or in a drawer where the column is not theirs. */
-const FacetColumn = ({
-    inDrawer,
-    active,
-    total,
-    heading,
-    speaker,
-    children,
-}: {
-    readonly inDrawer: boolean;
-    readonly active: number;
-    readonly total: number;
-    /** The results heading's id, for the link past the column and the way out of the drawer. */
-    readonly heading: string;
-    /** What says the results while the drawer is open. */
-    readonly speaker: ReactNode;
-    readonly children: ReactNode;
-}) =>
-    inDrawer ? (
-        <FacetDrawer active={active} total={total} heading={heading} speaker={speaker}>
-            {children}
-        </FacetDrawer>
-    ) : (
-        <SideColumn label="Filters" heading={heading}>
-            {children}
-        </SideColumn>
-    );
 
 /**
  * A column beside the results on a wide screen, with the way past it first. It scrolls with the
@@ -271,35 +254,13 @@ const Crumbs = ({
     );
 };
 
-/** The rules panel beside the results, or in a drawer where there is no room beside them. */
-const RulesColumn = ({
-    narrow,
-    heading,
-    speaker,
-    children,
-}: {
-    readonly narrow: boolean;
-    /** The results heading's id, for the link past the column. */
-    readonly heading: string;
-    /** What says the results while the drawer is open. */
-    readonly speaker: ReactNode;
-    readonly children: ReactNode;
-}) =>
-    narrow ? (
-        // Named apart from the Rules button beside it, which turns the panel off.
-        <Drawer
-            opener="Edit rules"
-            title="Rules"
-            done="Show the results"
-            keep
-            away={heading}
-            speaker={speaker}
-        >
-            {children}
-        </Drawer>
+/** A panel beside the results, or in a drawer where there is no column for it. */
+const Panel = ({ inDrawer, ...panel }: DrawerProps & { readonly inDrawer: boolean }) =>
+    inDrawer ? (
+        <Drawer {...panel} />
     ) : (
-        <SideColumn label="Rules" heading={heading}>
-            {children}
+        <SideColumn label={panel.title} heading={panel.away}>
+            {panel.children}
         </SideColumn>
     );
 
@@ -455,11 +416,47 @@ const DIM_AFTER_MS = 100;
  * filters, which are then in their drawer at every width. On a phone both are in drawers, and the
  * filters' stays the same one as the editor comes and goes.
  */
-const placed = (narrow: boolean, editing: boolean, filters: ReactNode, rules: ReactNode) => ({
-    column: !narrow && (editing ? rules : filters),
-    filtersDrawer: (narrow || editing) && filters,
+const placed = (
+    { narrow, editing, inDrawer }: Readonly<Record<'narrow' | 'editing' | 'inDrawer', boolean>>,
+    filters: ReactNode,
+    rules: ReactNode
+) => ({
+    column: !narrow && (editing ? rules : !inDrawer && filters),
+    filtersDrawer: inDrawer && filters,
     rulesDrawer: narrow && rules,
 });
+
+/** Nothing found and nothing ticked means nothing to narrow. */
+const nothingToNarrow = (result: Result, state: SearchState) =>
+    result.total === 0 && !hasFilters(state);
+
+/** Whether the filters have the column, which a page that arranges the results does not give. */
+const hasColumn = (narrow: boolean, editing: boolean, arrange: Layout['results']) =>
+    !(narrow || editing || arrange);
+
+/** The order the results are in: the one asked for, or the one the store answered with. */
+const orderOf = (state: SearchState, result: Result) => state.sort ?? sortKeyOf(result.sort);
+
+/**
+ * The controls of an answer. With nothing found there is nothing to explain or sort, so both step
+ * aside, unless explain mode is on, which keeps its switch so it can be turned off.
+ */
+const controlsOf = (
+    found: boolean,
+    switches: boolean,
+    heading: string,
+    sort: Omit<Parameters<typeof SortField>[0], 'id'>
+) => {
+    const { state, navigate } = sort;
+    return {
+        explain: switches && (found || state.explain === true) && (
+            <ExplainSwitch state={state} navigate={navigate} />
+        ),
+        rules: switches && <RulesSwitch state={state} navigate={navigate} />,
+        sort: found && <SortField id={sortIdOf(heading)} {...sort} />,
+        chips: <FilterChips state={state} navigate={navigate} heading={heading} />,
+    };
+};
 
 /** The layout's classes: dimmed while loading, and one column when there are no facets. */
 const layoutClass = (dimmed: boolean, empty: boolean) =>
@@ -523,6 +520,7 @@ export const ResultsPage = ({
     searched,
     switches,
     onBare,
+    layout: { results: arrange, drawers } = {},
 }: ResultsPageProps) => {
     const { locale } = useStoreInfo();
     const headingId = `${useId()}-heading`;
@@ -563,7 +561,8 @@ export const ResultsPage = ({
     const kept = useKeptFocus<HTMLDivElement>(headingId);
     const shownState = useAnsweredState(state, answered);
     const [cameBack] = useState(focusSku !== undefined);
-    const waiting = useArrivalFocus<HTMLElement>(0);
+    // A first failure goes as Try again is pressed, so the wait in its place is an arrival too.
+    const waiting = useArrivalFocus<HTMLElement>(bare);
     const { arrival, turn } = useTurnArrival(answered, cameBack);
     const toPage = (page: number) => {
         if (page === state.page) return;
@@ -589,31 +588,60 @@ export const ResultsPage = ({
             }}
         />
     ) : undefined;
+    // One frame for every state of a page that arranges the results, so what it adds itself, and
+    // focus on it, holds still as the results come and go.
+    const frame = (column: ReactNode, results: ReactNode, name?: string) => (
+        <div
+            className={layoutClass(dimmed && result !== undefined, !column)}
+            aria-busy={result !== undefined && loading}
+            ref={kept}
+        >
+            {column}
+            <section className="results-main" aria-labelledby={name} ref={main}>
+                {results}
+            </section>
+        </div>
+    );
     if (!result || (alert && !state.rules)) {
-        return (
-            alert ?? (
-                // On the kit's arrival, so a press that brings the results puts focus here while
-                // they load, and the heading drawn in its place takes it from here. An element of
-                // its own, so React draws the results as new rather than over the one with focus.
-                <section ref={waiting} aria-busy="true">
-                    <p className="dk-loading">Loading products.</p>
-                </section>
-            )
+        const standing = alert ?? (
+            // On the kit's arrival, so a press that brings the results puts focus here while
+            // they load, and the heading drawn in its place takes it from here. An element of
+            // its own, so React draws the results as new rather than over the one with focus.
+            <section ref={waiting} aria-busy="true">
+                <p className="dk-loading">Loading products.</p>
+            </section>
         );
+        return arrange ? frame(false, arrange({ products: standing })) : standing;
     }
 
-    const sortKey = state.sort ?? sortKeyOf(result.sort);
+    const sortKey = orderOf(state, result);
     const empty = result.total === 0;
     // Nothing found and nothing ticked means nothing to narrow. With a filter on, the
     // facets stay, since unticking it is the way out, and the drawer stays open mid-use.
-    const facetless = empty && !hasFilters(shownState);
-    const speaker = (
-        <DrawerSpeaker results={words} failed={error !== undefined} onSpeaking={setDrawerSpeaks} />
-    );
+    const facetless = nothingToNarrow(result, shownState);
+    const shared = {
+        away: headingId,
+        end: drawers === 'end',
+        speaker: (
+            <DrawerSpeaker
+                results={words}
+                failed={error !== undefined}
+                onSpeaking={setDrawerSpeaks}
+            />
+        ),
+    };
     const editing = state.rules === true;
-    const filtersInDrawer = narrow || editing;
+    const filtersInDrawer = !hasColumn(narrow, editing, arrange);
     const rules = editing && (
-        <RulesColumn narrow={narrow} heading={headingId} speaker={speaker}>
+        <Panel
+            {...shared}
+            inDrawer={narrow}
+            // Named apart from the Rules button beside it, which turns the panel off.
+            opener="Edit rules"
+            title="Rules"
+            done="Show the results"
+            keep
+        >
             <RulesPanel
                 editor={editor}
                 phrase={state.phrase}
@@ -625,15 +653,15 @@ export const ResultsPage = ({
                 brands={brandsOf(result)}
                 setAside={result.merchandising.setAside.map((rule) => rule.ruleId)}
             />
-        </RulesColumn>
+        </Panel>
     );
     const filters = !facetless && (
-        <FacetColumn
+        <Panel
+            {...shared}
             inDrawer={filtersInDrawer}
-            active={activeFilterCount(state)}
-            total={result.total}
-            heading={headingId}
-            speaker={speaker}
+            opener={<FiltersLabel active={activeFilterCount(state)} />}
+            title="Filters"
+            done={`Show ${count(result.total, 'result', 'results', locale)}`}
         >
             <Facets
                 facets={result.facets}
@@ -643,53 +671,57 @@ export const ResultsPage = ({
                 onChange={navigate}
                 offersClear={filtersInDrawer}
             />
-        </FacetColumn>
+        </Panel>
     );
-    const { column, filtersDrawer, rulesDrawer } = placed(narrow, editing, filters, rules);
-    const layout = layoutClass(dimmed, facetless && !editing);
+    const { column, filtersDrawer, rulesDrawer } = placed(
+        { narrow, editing, inDrawer: filtersInDrawer },
+        filters,
+        rules
+    );
 
-    return (
-        <div className={layout} aria-busy={loading} ref={kept}>
-            {column}
-            <section className="results-main" aria-labelledby={headingId} ref={main}>
-                <Crumbs state={state} navigate={navigate} categories={categories} />
-                <Toolbar
-                    id={headingId}
-                    arrival={arrival}
+    const products = (
+        <>
+            <ViewerNotice
+                group={group}
+                items={result.items}
+                shown={switchedOn === searchKey(state)}
+                answered={answered}
+                heard={switchHeard}
+                onHeard={onSwitchHeard}
+            />
+            {alert ?? (
+                <Answer
+                    result={result}
                     state={state}
                     navigate={navigate}
-                    categories={categories}
-                    result={result}
+                    previewing={previewing}
                     sortKey={sortKey}
-                    switches={switches}
-                    filtersDrawer={filtersDrawer}
-                    rulesDrawer={rulesDrawer}
+                    heading={headingId}
+                    onPage={toPage}
+                    onSortByRelevance={() => {
+                        const { sort: _sort, ...rest } = state;
+                        navigate({ ...rest, page: 1 });
+                    }}
                 />
-                <FilterChips state={state} navigate={navigate} heading={headingId} />
-                <ViewerNotice
-                    group={group}
-                    items={result.items}
-                    shown={switchedOn === searchKey(state)}
-                    answered={answered}
-                    heard={switchHeard}
-                    onHeard={onSwitchHeard}
+            )}
+        </>
+    );
+    return frame(
+        column,
+        (arrange ?? storeResults)({
+            trail: <Crumbs state={state} navigate={navigate} categories={categories} />,
+            heading: (
+                <ResultsHeading
+                    id={headingId}
+                    arrival={arrival}
+                    heading={headingFor(state, categories, result, locale)}
                 />
-                {alert ?? (
-                    <Answer
-                        result={result}
-                        state={state}
-                        navigate={navigate}
-                        previewing={previewing}
-                        sortKey={sortKey}
-                        heading={headingId}
-                        onPage={toPage}
-                        onSortByRelevance={() => {
-                            const { sort: _sort, ...rest } = state;
-                            navigate({ ...rest, page: 1 });
-                        }}
-                    />
-                )}
-            </section>
-        </div>
+            ),
+            filters: filtersDrawer,
+            ...controlsOf(!empty, switches, headingId, { state, navigate, sortKey }),
+            edit: rulesDrawer,
+            products: arrange ? <div className="results-products">{products}</div> : products,
+        }),
+        headingId
     );
 };

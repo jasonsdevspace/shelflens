@@ -39,6 +39,12 @@ test('the facets open in a drawer, narrow the results, and close back to them', 
     await expect(page.getByRole('button', { name: /Filters/ })).toContainText('1');
 });
 
+/** The store's own page and one that arranges its results, whose drawers open from the other side. */
+const LOOKS = [
+    { look: 'ShelfLens', at: '/', scrimAtEnd: true },
+    { look: 'Jasonby', at: '/your-brand/', scrimAtEnd: false },
+] as const;
+
 /** Opens the filters drawer and waits for it to finish sliding in, as a tap on its scrim asks. */
 const openFilters = async (page: Page) => {
     await page.getByRole('button', { name: /Filters/ }).click();
@@ -126,21 +132,26 @@ for (const [way, close] of [
     ],
     [
         'a tap on the scrim',
-        async (page: Page) => {
+        async (page: Page, scrimAtEnd: boolean) => {
             const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
-            // The panel opens from the start, so the strip of scrim is at the end of the screen.
-            await page.mouse.click(width - 10, height / 2);
+            await page.mouse.click(scrimAtEnd ? width - 10 : 10, height / 2);
         },
     ],
 ] as const) {
-    test(`the drawer closes on ${way} and hands focus back to its button`, async ({ page }) => {
-        await page.goto('/?category=shoes');
-        await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Shoes, \d+ products$/);
-        const drawer = await openFilters(page);
-        await close(page);
-        await expect(drawer).toBeHidden();
-        await expect(page.getByRole('button', { name: /Filters/ })).toBeFocused();
-    });
+    for (const { look, at, scrimAtEnd } of LOOKS) {
+        test(`the drawer closes on ${way} and hands focus back to its button, on ${look}`, async ({
+            page,
+        }) => {
+            await page.goto(`${at}?category=shoes`);
+            await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+                /^Shoes, \d+ products$/
+            );
+            const drawer = await openFilters(page);
+            await close(page, scrimAtEnd);
+            await expect(drawer).toBeHidden();
+            await expect(page.getByRole('button', { name: /Filters/ })).toBeFocused();
+        });
+    }
 }
 
 test('the popover opens under the box, fits the screen and works from the keyboard', async ({
@@ -671,7 +682,7 @@ for (const { title, opener, path, choose } of [
     {
         title: 'Filters',
         opener: /^Filters/,
-        path: '/?category=shoes',
+        path: '?category=shoes',
         choose: (drawer: Locator) =>
             drawer.getByRole('group', { name: 'Brand' }).getByRole('checkbox').first().check(),
     },
@@ -680,7 +691,7 @@ for (const { title, opener, path, choose } of [
         // still said.
         title: 'Rules',
         opener: 'Edit rules',
-        path: '/?q=jacket&explain=1&rules=1',
+        path: '?q=jacket&explain=1&rules=1',
         choose: async (drawer: Locator, page: Page) => {
             const sku = await page
                 .locator('.results-main [data-sku]')
@@ -692,25 +703,27 @@ for (const { title, opener, path, choose } of [
         },
     },
 ] as const) {
-    test(`a choice in the ${title} drawer is said inside it, and on the page's line once it closes`, async ({
-        page,
-    }) => {
-        await page.goto(path);
-        await expect(page.locator('.results-layout')).toHaveAttribute('aria-busy', 'false');
-        const lines = await listenToLines(page);
-        await page.getByRole('button', { name: opener }).click();
-        const drawer = page.getByRole('dialog', { name: title });
-        await expect(drawer.getByRole('heading', { name: title, exact: true })).toBeFocused();
-        // The title is what is read as the drawer opens, so no line speaks over it.
-        expect(await lines.sinceLast()).toEqual([]);
+    for (const { look, at } of LOOKS) {
+        test(`a choice in the ${title} drawer is said inside it, and on the page's line once it closes, on ${look}`, async ({
+            page,
+        }) => {
+            await page.goto(`${at}${path}`);
+            await expect(page.locator('.results-layout')).toHaveAttribute('aria-busy', 'false');
+            const lines = await listenToLines(page);
+            await page.getByRole('button', { name: opener }).click();
+            const drawer = page.getByRole('dialog', { name: title });
+            await expect(drawer.getByRole('heading', { name: title, exact: true })).toBeFocused();
+            // The title is what is read as the drawer opens, so no line speaks over it.
+            expect(await lines.sinceLast()).toEqual([]);
 
-        await choose(drawer, page);
-        expectSaidOnce(await lines.sinceLast(), 'drawer', await resultsHeading(page));
+            await choose(drawer, page);
+            expectSaidOnce(await lines.sinceLast(), 'drawer', await resultsHeading(page));
 
-        await page.keyboard.press('Escape');
-        await expect(drawer).toBeHidden();
-        expectSaidOnce(await lines.sinceLast(), 'page', await resultsHeading(page));
-    });
+            await page.keyboard.press('Escape');
+            await expect(drawer).toBeHidden();
+            expectSaidOnce(await lines.sinceLast(), 'page', await resultsHeading(page));
+        });
+    }
 }
 
 test('a filter changed with the editor open on a wide screen is said in the drawer, over a preview', async ({
@@ -764,26 +777,34 @@ test("typing a rule's name in the drawer says nothing of the results, and changi
     expectSaidOnce(await lines.sinceLast(), 'drawer', await resultsHeading(page));
 });
 
-test('a drawer opened and closed with nothing chosen says nothing', async ({ page }) => {
-    await page.goto('/?category=shoes');
-    const lines = await listenToLines(page);
-    const drawer = await openFilters(page);
-    await page.keyboard.press('Escape');
-    await expect(drawer).toBeHidden();
-    expect(await lines.sinceLast()).toEqual([]);
-});
+for (const { look, at } of LOOKS) {
+    test(`a drawer opened and closed with nothing chosen says nothing, on ${look}`, async ({
+        page,
+    }) => {
+        await page.goto(`${at}?category=shoes`);
+        const lines = await listenToLines(page);
+        const drawer = await openFilters(page);
+        await page.keyboard.press('Escape');
+        await expect(drawer).toBeHidden();
+        expect(await lines.sinceLast()).toEqual([]);
+    });
+}
 
-test('going back to the results the drawer opened on is said inside it too', async ({ page }) => {
-    await page.goto('/?category=shoes');
-    const lines = await listenToLines(page);
-    const before = await resultsHeading(page);
-    const drawer = await openFilters(page);
-    const brands = drawer.getByRole('group', { name: 'Brand' });
-    await brands.getByRole('checkbox').first().check();
-    await lines.sinceLast();
-    await brands.getByRole('checkbox', { checked: true }).click();
-    expectSaidOnce(await lines.sinceLast(), 'drawer', before);
-});
+for (const { look, at } of LOOKS) {
+    test(`going back to the results the drawer opened on is said inside it too, on ${look}`, async ({
+        page,
+    }) => {
+        await page.goto(`${at}?category=shoes`);
+        const lines = await listenToLines(page);
+        const before = await resultsHeading(page);
+        const drawer = await openFilters(page);
+        const brands = drawer.getByRole('group', { name: 'Brand' });
+        await brands.getByRole('checkbox').first().check();
+        await lines.sinceLast();
+        await brands.getByRole('checkbox', { checked: true }).click();
+        expectSaidOnce(await lines.sinceLast(), 'drawer', before);
+    });
+}
 
 test('widening the screen with the drawer open gives the words back to the page', async ({
     page,

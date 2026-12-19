@@ -74,6 +74,22 @@ shipped catalog waits for, and a page adds its own: the store its tour, and Jaso
 Explain ranking and Rules. The store hides the pieces while they wait, so a brand cannot leave a
 search box that takes focus and does nothing.
 
+**The results are a region too.** `results` is handed the category trail, the heading, the Filters
+button with its drawer, Sort, the chips, Explain ranking, Rules, Edit rules with its drawer, and the
+products. The notices, a failure, the loading line, a search that found nothing and the pages all
+come inside the products, so a brand cannot leave one out. The store keeps the status line, the
+notice of edited rules, the Rules editor's column and the frame around them all. It calls the
+function in every state, with the products alone while the first ones load and where they fail. What
+a brand adds, such as Jasonby's line, then holds still and keeps focus through all of them.
+
+**A page that arranges its results has every filter in the drawer, at every width,** so the products
+take the whole width. The editor keeps its column on a wide screen, with Filters still in reach
+beside it. `drawers` says which side the drawers open from, the start of the line unless it says the
+end. While the next results load, only the products dim, so a brand's own line keeps its color.
+
+**Jasonby's Sort stands beside Filters and not at the far end of the line.** There, the chips would
+be seen before it and read after it.
+
 **The band is dark by its scheme.** Jasonby's sheet sets `color-scheme: dark` on it, on screen
 alone, so every color design-kit draws in it takes its dark value, the quiet text and the focus ring
 included, and paper stays light. What opens from the band takes its scheme too, so the suggestions
@@ -90,6 +106,9 @@ its place would cost every visitor bytes, and would show a store that looks brok
 - The store's page went from 118,103 bytes to 118,567, Jasonby's from 114,511 to 115,068 and the
   page for a visitor's own catalog from 123,911 to 124,461, as the bundle test measures them. The
   widget is unchanged. No budget rose.
+- With the results region the store's page went from 118,567 bytes to 118,712, Jasonby's from 115,068
+  to 115,294 and the page for a visitor's own catalog from 124,461 to 124,597. The filters and the
+  rules now share one panel, in a column or a drawer, which paid for part of it. No budget rose.
 - From Rules in the strip, a keyboard passes the header and the line above the results before it
   reaches the editor, where in ShelfLens the editor follows the results' own buttons. In return the
   button stays where it was pressed as the editor opens.
@@ -109,6 +128,14 @@ its place would cost every visitor bytes, and would show a store that looks brok
 - `apps/storefront/src/App.start.test.tsx` holds focus on Rules in the strip when the products do
   not load, both buttons waiting there and not on until Try again brings results, and Explain
   ranking in the strip where nothing is found.
+- `apps/storefront/src/your-brand/results.test.tsx` holds focus on Jasonby's results through a failure
+  after each kind of change, a first failure and a chip removed, and that only the products dim.
+- `apps/storefront/e2e/your-brand-results.spec.ts` holds two whole rows of four at 1280 by 900, the
+  columns at 320 pixels, and the order read to the order seen with the chips and the editor's
+  buttons. It holds focus on the brand's line through every state, and in the drawer through two
+  choices and a zoom. It audits the drawer, nothing found and a failure in both themes.
+- `apps/storefront/e2e/phone.spec.ts` runs how the drawer closes, and what is said in it, on both
+  looks.
 - `apps/storefront/src/tokens.test.ts` holds the sheet to the width the script moves the buttons at.
 - `apps/storefront/e2e/start.spec.ts` holds the strip and the header to one height, and the strip's
   switches to one width, before and after the store is ready. It does so at each width and at twice

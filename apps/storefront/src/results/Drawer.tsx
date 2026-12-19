@@ -31,6 +31,8 @@ export interface DrawerProps {
     readonly away: string;
     /** What speaks on the drawer's own status line. It is mounted only while the drawer is open. */
     readonly speaker: ReactNode;
+    /** Whether it opens from the end of the line, the right in English, rather than the start. */
+    readonly end?: boolean | undefined;
     readonly children: ReactNode;
 }
 
@@ -41,6 +43,7 @@ export const Drawer = ({
     keep = false,
     away,
     speaker,
+    end = false,
     children,
 }: DrawerProps) => {
     const id = useId();
@@ -87,7 +90,7 @@ export const Drawer = ({
             {createPortal(
                 <dialog
                     ref={attach}
-                    className="dk-dialog dk-dialog-side"
+                    className={`dk-dialog dk-dialog-side${end ? '-end' : ''}`}
                     aria-labelledby={`${id}-title`}
                 >
                     <StatusProvider>
@@ -114,3 +117,20 @@ export const Drawer = ({
         </div>
     );
 };
+
+/** What the button of the filters' drawer says: how many facets are narrowing the results. */
+export const FiltersLabel = ({ active }: { readonly active: number }) => (
+    <>
+        Filters
+        {active > 0 && (
+            <>
+                {/* The badge is the number alone, so it is said in words. */}
+                <span className="drawer-badge" aria-hidden="true">
+                    {' '}
+                    {active}
+                </span>
+                <span className="dk-visually-hidden">, {active} on</span>
+            </>
+        )}
+    </>
+);
