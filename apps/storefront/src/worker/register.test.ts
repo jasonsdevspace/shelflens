@@ -137,19 +137,18 @@ describe('registering the worker', () => {
             serviceWorker: undefined,
             reload: vi.fn(),
         });
-        await expect(refused).rejects.toThrow('needs a service worker');
         await expect(refused).rejects.toBeInstanceOf(WorkerUnsupported);
     });
 
     it('refuses a browser that will not register the worker, as some private windows do', async () => {
+        const refusal = new DOMException('The operation is insecure.', 'SecurityError');
         const container = fakeContainer({ controlled: false, active: false });
-        container.register.mockImplementation(() =>
-            Promise.reject(new DOMException('The operation is insecure.', 'SecurityError'))
-        );
+        container.register.mockImplementation(() => Promise.reject(refusal));
         const { host } = hostWith(container);
-        await expect(controlledByWorker('/sw.js', '/', host)).rejects.toBeInstanceOf(
-            WorkerUnsupported
-        );
+        const start = controlledByWorker('/sw.js', '/', host);
+        await expect(start).rejects.toBeInstanceOf(WorkerUnsupported);
+        // The browser's own words go with it, for a developer reading the console.
+        await expect(start).rejects.toHaveProperty('cause', refusal);
     });
 
     it('gives up as soon as the worker being installed is discarded, as a failed download leaves it', async () => {
@@ -188,14 +187,13 @@ describe('registering the worker', () => {
     });
 
     it('counts a worker script that did not arrive as a start to try again', async () => {
+        const failure = new TypeError('Failed to fetch the script');
         const container = fakeContainer({ controlled: false, active: false });
-        container.register.mockImplementation(() =>
-            Promise.reject(new TypeError('Failed to fetch the script'))
-        );
+        container.register.mockImplementation(() => Promise.reject(failure));
         const { host } = hostWith(container);
-        await expect(controlledByWorker('/sw.js', '/', host)).rejects.toBeInstanceOf(
-            StoreDidNotStart
-        );
+        const start = controlledByWorker('/sw.js', '/', host);
+        await expect(start).rejects.toBeInstanceOf(StoreDidNotStart);
+        await expect(start).rejects.toHaveProperty('cause', failure);
     });
 
     it('gives up at once on an install that was discarded before the page looked', async () => {

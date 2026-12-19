@@ -63,5 +63,5 @@ Option C.
   aborted when a later one starts, and a canceled run is stale.
 - The popover: one request for a burst of keystrokes, nothing for one character, and the newest
   phrase's answer shown even when an older answer arrives after it.
-- The client: the document, the variables and the viewer header on the wire, errors with their
-  codes, and the abort signal passed through.
+- The client: the document, the variables and the viewer header on the wire, the errors
+  the API returned thrown with their message, and the abort signal passed through.

@@ -535,6 +535,10 @@ describe('the rules panel', () => {
         vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
         reopenPanel();
         await alertSaying('The rules could not be loaded.');
+        // In development, why, for whoever runs the host.
+        expect(
+            screen.getByText('the rules path did not answer with a set of rules')
+        ).toBeInTheDocument();
         vi.stubGlobal('fetch', live);
         await user.click(screen.getByRole('button', { name: 'Save rule' }));
         await waitFor(() =>
