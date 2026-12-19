@@ -35,6 +35,8 @@ export interface Form {
     readonly kept: Kept;
     /** The products the page has shown while this rule was open, which it may still name. */
     readonly seen: readonly Named[];
+    /** The products the rule named as it was opened, which it may still name once it is removed. */
+    readonly named: readonly string[];
 }
 
 export interface Named {
@@ -97,6 +99,7 @@ export const fresh = (phrase: string | undefined): Form => ({
     step: 1,
     kept: {},
     seen: [],
+    named: [],
 });
 
 /** Whether a rule names products or a brand, for the two kinds of adjustment. */
@@ -127,13 +130,14 @@ const productsOf = (rule: Rule, adjustment: RuleAdjustment | undefined): readonl
 export const formOf = (rule: Rule): Form => {
     const action = actionOf(rule);
     const adjustment = rule.boost?.[0] ?? rule.bury?.[0];
+    const skus = productsOf(rule, adjustment);
     return {
         id: rule.id,
         name: rule.name ?? '',
         words: (rule.when?.queries ?? []).join(', '),
         action,
         target: targetOf(adjustment),
-        skus: productsOf(rule, adjustment),
+        skus,
         brand: adjustment?.attribute?.value ?? '',
         step: stepOf(action, adjustment),
         kept: {
@@ -141,6 +145,7 @@ export const formOf = (rule: Rule): Form => {
             ...(rule.active && { active: rule.active }),
         },
         seen: [],
+        named: skus,
     };
 };
 

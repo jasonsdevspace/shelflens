@@ -6,8 +6,9 @@ import { alertSaying, nth, regionSaying } from './test/dom.js';
 import { cards, catalog, featured, heading, open, settled } from './test/store.jsx';
 
 /*
- * The filters while the Rules editor is open, and a rule kept while it is off, at both widths, and
- * where focus goes when the store cannot answer and the failure takes the results' place.
+ * The filters while the Rules editor is open and a rule that comes back with it, at both widths,
+ * what a rule kept while it is off never does, and where focus goes when the store cannot answer
+ * and the failure takes the results' place.
  */
 
 const EDITING = '?q=jacket&explain=1&rules=1';
@@ -113,7 +114,7 @@ afterEach(() => {
 describe.each([
     { where: 'on a wide screen', phone: false },
     { where: 'on a phone', phone: true },
-])('the filters while the Rules editor is open, $where', ({ phone }) => {
+])('the filters and the Rules editor, $where', ({ phone }) => {
     beforeEach(() => screenIs(phone));
 
     /** The editor, opened from its button where it is in a drawer. */
@@ -428,6 +429,30 @@ describe('a rule kept while the Rules editor is off', () => {
             await new Promise((resolve) => setTimeout(resolve, 50));
         });
         expect(cards().map((card) => card.getAttribute('data-sku'))).toEqual(own);
+        expect(screen.queryByText(/Previewing a draft/)).toBeNull();
+    });
+
+    it('is let go when Back goes to another search with the editor open', async () => {
+        const user = await open(EDITING);
+        await settled();
+        const box = screen.getByRole('combobox', { name: 'Search the store' });
+        await user.clear(box);
+        await user.type(box, 'boot{Enter}');
+        await settled();
+        await user.click(button('Rules'));
+        const panel = await openRule(user, 'Add a rule');
+        await user.type(
+            within(panel).getByRole('combobox', { name: 'Product' }),
+            nth(cards(), -1, 'a boot').getAttribute('data-sku') ?? ''
+        );
+        expect(await screen.findByText(/Previewing a draft/)).toBeInTheDocument();
+        act(() => window.history.back());
+        await waitFor(() => expect(button('Rules')).toHaveAttribute('aria-pressed', 'false'));
+        act(() => window.history.back());
+        await waitFor(() => expect(button('Rules')).toHaveAttribute('aria-pressed', 'true'));
+        expect(window.location.search).toBe(EDITING);
+        const again = await screen.findByRole('complementary', { name: 'Rules' });
+        expect(await within(again).findByRole('button', { name: 'Add a rule' })).toBeVisible();
         expect(screen.queryByText(/Previewing a draft/)).toBeNull();
     });
 

@@ -60,15 +60,19 @@ is tried, not while the rule is half typed.
 **Closing the editor keeps an unsaved rule.** One press of Rules closes it, and on a phone that
 button is beside the one that opens the rule, so a wrong press costs nothing. The rule comes back
 with every field as it was, over a question before closing, which would stop everyone with nothing
-to lose. Closed, the editor previews nothing, so the results are the store's own, and the preview
-starts again as it opens. The page alone holds the rule, so a reload starts clean. Cancel, a save
-and a removal let it go. So does another search or a store built again while the editor is closed.
+to lose. Closed, the editor previews nothing, so the results follow the saved rules alone, and the
+preview starts again as it opens. The results page alone holds the rule, so a reload starts clean,
+and so does coming back from a product. Cancel, a save and a removal let it go. So does another
+search or a store built again, unless the editor is open both before and after.
 
-The rules are read again on each opening, and a kept rule stands as it was typed over whatever they
-now are. If the saved rule it edits has changed, saving replaces it. If that rule is gone, there is
-nothing to remove, and saving adds it back. A kept rule can still name a product or a brand the
-results no longer hold, since the form remembers what the page has shown, and the host checks every
-product as a rule is saved.
+The rules are read again on each opening, and nothing is previewed, saved or removed until that read
+lands, since a save posts the whole set and would drop what another tab saved. If the read fails,
+the panel says so beside the kept rule, with a way to try again. A kept rule stands as it was typed
+over whatever the saved rules now are. If the saved rule it edits has changed, saving replaces it.
+If that rule is gone, there is nothing to remove, and saving adds it back. A kept rule can still
+name a product the results no longer hold, since the form remembers those the page has shown and
+those the rule named as it was opened, and a brand, since the list of brands always holds the rule's
+own. The host checks every product as a rule is saved.
 
 ## Consequences
 
@@ -100,13 +104,14 @@ product as a rule is saved.
   the new set, and a `DELETE` gives the shipped set back.
 - The worker: a save is a new store version, the search after it equals the preview before it,
   and every answer kept under the old version is gone.
-- The panel: the rules that apply to the search are listed, a draft goes up the moment the rule
-  is sound and not before, the weight steps mean the weight the engine sees, a failed save says
-  what is missing under the field and puts focus there, and the shipped rules come back only
-  after a second press.
+- The panel: the rules that apply to the search are listed, a draft goes up the moment the rule is
+  sound and not before, the weight steps mean the weight the engine sees, a failed save says what is
+  missing under the field and puts focus there, and the shipped rules come back only after a second
+  press. A kept rule opens over the rules as another tab left them.
 - The page: a pin is on the results while it is typed and the store is unchanged, saving it keeps
   the same results and says the edited set is in effect, closing the panel takes the draft off the
   page and opening it again brings the rule and its preview back, and the way back gives the shipped
-  order.
+  order. A preview that lands after the panel closes is never shown, and a kept rule goes with
+  another search or a store built again.
 - In a real browser: the same flow through the service worker, the saved set outliving a reload,
   and an audit of the page with the panel open.

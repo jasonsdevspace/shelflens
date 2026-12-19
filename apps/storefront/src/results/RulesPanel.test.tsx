@@ -449,7 +449,124 @@ describe('the rules panel', () => {
         expect(onDraft).toHaveBeenLastCalledWith(undefined);
         reopenPanel();
         expect(screen.getByRole('combobox', { name: 'Product' })).toHaveValue('SL-2');
-        expect(lastDraft(onDraft).at(-1)).toMatchObject({ pin: ['SL-2'] });
+        await waitFor(() => expect(lastDraft(onDraft).at(-1)).toMatchObject({ pin: ['SL-2'] }));
+    });
+
+    /** Holds every read of the rules until the test lets it go, with the rest served as before. */
+    const heldReads = () => {
+        const host = globalThis.fetch;
+        const reads: (() => void)[] = [];
+        vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+            if ((init?.method ?? 'GET') === 'GET') {
+                await new Promise<void>((land) => {
+                    reads.push(land);
+                });
+            }
+            return host(input, init);
+        });
+        return () => act(() => reads.splice(0).forEach((land) => land()));
+    };
+    /** A rule another tab saved, beside the ones the store ships. */
+    const theirs = { id: 'theirs', when: { queries: ['coat'] }, pin: ['SL-3'] };
+
+    it('saves and removes nothing from an opening until its read lands', async () => {
+        const { user, onDraft, closePanel, reopenPanel } = open();
+        await user.click(await screen.findByRole('button', { name: /Featured jackets/ }));
+        await user.type(screen.getByRole('textbox', { name: 'Name' }), '!');
+        closePanel();
+        await store.replace([...shipped, theirs]);
+        const land = heldReads();
+        onDraft.mockClear();
+        reopenPanel();
+        for (const name of ['Save rule', 'Remove rule']) {
+            await user.click(screen.getByRole('button', { name }));
+            await alertSaying('The rules are being read again. Try again in a moment.');
+        }
+        expect(posted).toEqual([]);
+        land();
+        await waitFor(() => expect(onDraft.mock.lastCall?.[0]).toBeDefined());
+        // Every preview asked for is of the rules as they are now.
+        for (const [draft] of onDraft.mock.calls) {
+            if (draft) expect(draft.map((rule) => rule.id)).toContain('theirs');
+        }
+        await user.click(screen.getByRole('button', { name: 'Save rule' }));
+        await regionSaying('status', /Rule saved/);
+        expect((await store.current())?.map((rule) => rule.id)).toEqual([
+            'all-boots',
+            'theirs',
+            'featured-jackets',
+        ]);
+    });
+
+    it('reads the rules on an opening after a save that landed while it was closed', async () => {
+        const { user, onStoreChanged, closePanel, reopenPanel } = open();
+        await user.click(await screen.findByRole('button', { name: 'Add a rule' }));
+        await user.type(screen.getByRole('combobox', { name: 'Product' }), 'SL-2');
+        const host = globalThis.fetch;
+        let land = () => {};
+        vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+            const answer = await host(input, init);
+            if (init?.method === 'POST') {
+                await new Promise<void>((resolve) => {
+                    land = resolve;
+                });
+            }
+            return answer;
+        });
+        await user.click(screen.getByRole('button', { name: 'Save rule' }));
+        closePanel();
+        expect(onStoreChanged).not.toHaveBeenCalled();
+        await waitFor(() => expect(posted).toHaveLength(1));
+        await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+        land();
+        await waitFor(() => expect(onStoreChanged).toHaveBeenCalled());
+        await store.replace([{ ...theirs, when: { queries: ['jacket'] }, id: 'featured-jackets' }]);
+        reopenPanel();
+        await user.click(await screen.findByRole('button', { name: /featured-jackets/ }));
+        expect(screen.getByRole('combobox', { name: 'Product' })).toHaveValue('SL-3');
+    });
+
+    it('says when the rules cannot be read for a kept rule, and saves it once they are', async () => {
+        const { user, closePanel, reopenPanel } = open();
+        await user.click(await screen.findByRole('button', { name: 'Add a rule' }));
+        await user.type(screen.getByRole('combobox', { name: 'Product' }), 'SL-2');
+        closePanel();
+        const live = globalThis.fetch;
+        vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
+        reopenPanel();
+        await alertSaying('The rules could not be loaded.');
+        vi.stubGlobal('fetch', live);
+        await user.click(screen.getByRole('button', { name: 'Save rule' }));
+        await waitFor(() =>
+            expect(
+                screen.getByText(/Nothing was saved\. Load the rules again first\./)
+            ).toBeInTheDocument()
+        );
+        expect(posted).toEqual([]);
+        await user.click(screen.getByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(screen.queryByText(/The rules could not be loaded/)).toBeNull());
+        expect(screen.getByRole('combobox', { name: 'Product' })).toHaveValue('SL-2');
+        await user.click(screen.getByRole('button', { name: 'Save rule' }));
+        await regionSaying('status', /Rule saved/);
+    });
+
+    it('adds back a removed rule whose product the page never showed', async () => {
+        const { user, closePanel, reopenPanel } = open();
+        await user.click(await screen.findByRole('button', { name: 'Show every rule' }));
+        await user.click(screen.getByRole('button', { name: /all-boots/ }));
+        expect(screen.getByRole('combobox', { name: 'Product' })).toHaveValue('SL-7');
+        closePanel();
+        await store.replace([nth(shipped, 0, 'a shipped rule')]);
+        reopenPanel();
+        await waitFor(() =>
+            expect(screen.queryByRole('button', { name: 'Remove rule' })).toBeNull()
+        );
+        await user.click(screen.getByRole('button', { name: 'Save rule' }));
+        await regionSaying('status', /Rule saved/);
+        expect(await store.current()).toMatchObject([
+            { id: 'featured-jackets' },
+            { id: 'all-boots', hide: ['SL-7'] },
+        ]);
     });
 
     it('opens a kept rule over the rules as they are now, where another tab changed them', async () => {
