@@ -262,7 +262,7 @@ const useDirectVisit = (product: string | undefined): boolean => {
 /**
  * Where the page puts the pieces at the top, and what Explain ranking and Rules work on where they
  * stand in the strip, as they do on the results of a wide screen where the page arranges the strip.
- * Where the first results do not load the two are off, since the strip stays and they have nothing
+ * Where a failure is all the page shows the two are off, since the strip stays and they have nothing
  * to work on.
  */
 const useArrangement = (parts: Parts | undefined, state: SearchState, navigate: Navigate) => {
