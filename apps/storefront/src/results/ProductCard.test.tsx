@@ -13,6 +13,7 @@ const product: CardFragment = {
         min: { amount: 34500, currency: 'USD' },
         max: { amount: 36000, currency: 'USD' },
         memberPrice: false,
+        listPrice: null,
     },
     rating: { average: 5, count: 544 },
     inStock: true,

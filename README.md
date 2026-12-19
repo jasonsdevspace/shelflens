@@ -248,6 +248,7 @@ is read again against the code before each release, and amended where the code h
     which replaces record 20
 22. [A brand is tokens first, and a part only where it moves or draws something](docs/decisions/0022-a-brand-is-tokens-first-then-parts.md)
 23. [A brand arranges the top of the store with a function for each region](docs/decisions/0023-a-brand-arranges-the-top-of-the-store.md)
+24. [A brand's card is one part, and the store picks the color it leads with](docs/decisions/0024-a-brands-card-is-one-part.md)
 
 ## Dev setup
 
@@ -389,7 +390,7 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
           page.
         - `try/` holds a visitor's own catalog.
         - `your-brand/` holds the second brand: its tokens, its logo, its header, its line
-          above the results and how it draws a suggested product.
+          beside the results heading, its cards and how it draws a suggested product.
         - `widget/` holds the search box for other pages.
         - `worker/` holds the API as a service worker, and the events, rules and catalog it keeps.
         - `dev/` holds the API inside the dev server, the first screen, each built page's policy and

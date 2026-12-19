@@ -20,5 +20,5 @@ export const metaLine = (
 /** The member line, with what a guest pays beside it, so a member sees what the price saves. */
 export const memberLine = (price: Product['price'], locale: string): string =>
     price.listPrice
-        ? `Member price, ${formatPriceRange(price.listPrice.min, price.listPrice.max, locale)} for guests`
+        ? `Member price, guests pay ${formatPriceRange(price.listPrice.min, price.listPrice.max, locale)}`
         : 'Member price';

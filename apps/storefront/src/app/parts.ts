@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import type { CardFragment } from '../generated/operations.js';
 import type { Suggestion } from '../search/useSuggestions.js';
 
 /**
@@ -75,6 +76,13 @@ export interface Layout {
     readonly drawers?: 'end';
 }
 
+/** What a page's card is drawn from. */
+export interface ShownCard {
+    readonly product: CardFragment;
+    /** The color to lead with: the first one filtered by that it comes in, or its own first. */
+    readonly lead: string | undefined;
+}
+
 /** The places a page may draw, each by its name. A page gives only the ones it draws. */
 export interface Parts {
     /**
@@ -84,6 +92,12 @@ export interface Parts {
      * the option.
      */
     readonly suggestion?: Part<Suggestion>;
+    /**
+     * Inside a product's card, which is one link, so it holds no link, button or field of its own.
+     * The link is named by the words drawn in it, the product's name first. Its first element is
+     * the picture, with `dk-row-picture`, which runs to the card's edges, and then the words.
+     */
+    readonly card?: Part<ShownCard>;
     /** Where the pieces at the top of the store go. */
     readonly layout?: Layout;
 }

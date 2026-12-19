@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import type { Parts } from '../app/parts.js';
+import { storeInfoOf, StoreProvider } from '../app/StoreContext.jsx';
 import { parseSearchState } from '../app/url.js';
 import type { CardFragment } from '../generated/operations.js';
 import { CardList } from './CardList.jsx';
@@ -14,6 +16,7 @@ const product = (sku: string): CardFragment => ({
         min: { amount: 34500, currency: 'USD' },
         max: { amount: 34500, currency: 'USD' },
         memberPrice: false,
+        listPrice: null,
     },
     rating: null,
     inStock: true,
@@ -62,5 +65,68 @@ describe('the cards', () => {
         const cards = screen.getByRole('list', { name: 'Products' });
         expect(cards).toHaveClass('dk-rows', 'dk-rows-tiles');
         expect(cards).not.toHaveClass('dk-rows-columns');
+    });
+});
+
+describe('a page that draws its own cards', () => {
+    const colored = (sku: string, colors: string[]) => ({ ...product(sku), colors });
+    const drawn = (
+        card: Parts['card'],
+        shown: readonly CardFragment[],
+        { address = '', colors }: { address?: string; colors?: string[] } = {}
+    ) =>
+        render(
+            <StoreProvider value={{ ...storeInfoOf(undefined), card }}>
+                <CardList
+                    label="Products"
+                    products={shown}
+                    state={parseSearchState(address)}
+                    navigate={() => undefined}
+                    {...(colors && { colors })}
+                />
+            </StoreProvider>
+        );
+
+    it.each([
+        ['its own first color, with none filtered by', '', undefined, 'Sand'],
+        ['the color filtered by', '?color=Navy', undefined, 'Navy'],
+        [
+            'the first in the address that it comes in',
+            '?color=Rust&color=Navy&color=Sand',
+            undefined,
+            'Navy',
+        ],
+        ['its own first, where it comes in none of them', '?color=Rust', undefined, 'Sand'],
+        ['the color the results answer, not the address', '?color=Navy', ['Black'], 'Black'],
+        ['its own first, where the results answer none', '?color=Navy', [], 'Sand'],
+    ])('hands the product, its content and %s', (_, address, colors, lead) => {
+        const card = vi.fn<NonNullable<Parts['card']>>(() => 'mine');
+        const shown = colored('SL-1', ['Sand', 'Black', 'Navy']);
+        drawn(card, [shown], { address, ...(colors && { colors }) });
+        expect(card.mock.lastCall?.[0]).toEqual({ product: shown, lead });
+        expect(screen.getByRole('link')).toHaveTextContent(/^mine$/);
+    });
+
+    it('hands no color for a product that has none', () => {
+        const card = vi.fn<NonNullable<Parts['card']>>(() => 'mine');
+        drawn(card, [colored('SL-1', [])], { address: '?color=Navy' });
+        expect(card.mock.lastCall?.[0].lead).toBeUndefined();
+    });
+
+    it('can add to what the store draws, and keeps it where it draws nothing', () => {
+        drawn(
+            ({ product: { sku } }, content) => (sku === 'SL-1' ? <>{content} and mine</> : null),
+            products
+        );
+        const [added, kept] = screen.getAllByRole('link');
+        expect(added).toHaveAccessibleName(/^Jacket SL-1, Ridgeback.* and mine$/);
+        expect(kept).toHaveAccessibleName(/^Jacket SL-2, Ridgeback/);
+    });
+
+    it('has each picture run to the card’s edges, and never beside the words as well', () => {
+        drawn(() => 'mine', products);
+        const list = screen.getByRole('list', { name: 'Products' });
+        expect(list).toHaveClass('dk-rows-columns', 'dk-rows-pictures-flush');
+        expect(list).not.toHaveClass('dk-rows-pictures-beside');
     });
 });

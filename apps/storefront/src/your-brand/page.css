@@ -6,6 +6,18 @@
  */
 
 /*
+ * Four products across on a laptop, three beside the Rules editor and on a tablet, two on a phone
+ * and one there at a large text size. The share grows with the room and the rest with the text.
+ */
+:root {
+    --dk-tile-least: calc(6rem + 14%);
+    --dk-tile-gap: var(--dk-space-4);
+    --dk-card-inset: var(--dk-space-4-held);
+    --dk-row-picture-size: 12rem;
+    --dk-row-picture-ratio: 2 / 1;
+}
+
+/*
  * The header, a dark band in both themes. The scheme gives every color in it its dark value, the
  * quiet text and the focus ring included. Paper keeps the page's own, since a browser prints no
  * ground.
@@ -131,13 +143,39 @@
     margin-bottom: var(--dk-space-2);
 }
 
-/*
- * Four products across on a laptop, three beside the Rules editor and on a tablet, two on a phone
- * and one there at a large text size. The share grows with the room and the rest with the text.
- */
-.jasonby-products {
-    --dk-tile-least: calc(6rem + 14%);
-    --dk-tile-gap: var(--dk-space-4);
+/* Things said on one line, each moving to the next whole where they do not fit. */
+.jasonby-said {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--dk-space-2);
+}
+
+/* The rating ends at the card's edge while it has the price's line, and starts the next below it. */
+.jasonby-cost {
+    justify-content: space-between;
+    max-width: 18rem;
+    font-weight: var(--dk-weight-medium);
+}
+
+.jasonby-rated {
+    font-size: var(--dk-text-small);
+    font-weight: var(--dk-weight-normal);
+}
+
+.jasonby-star {
+    color: var(--rating);
+}
+
+/* Top rated and the colors stand a little off the facts over them, and off each other in two lines. */
+.jasonby-last {
+    row-gap: var(--dk-space-1);
+    margin-top: var(--dk-space-1);
+}
+
+/* A line around each color, so a pale one shows on a light ground and a dark one on a dark one. */
+.jasonby-field {
+    stroke: var(--dk-control);
 }
 
 /* With nothing in it, such as the buttons the strip has, a line takes no room. */
@@ -165,7 +203,7 @@
         margin-bottom: var(--dk-space-3);
     }
 
-    .jasonby-products {
+    :root {
         --dk-tile-gap: var(--dk-space-3);
     }
 }

@@ -11,7 +11,14 @@ import { hydrateRoot } from 'react-dom/client';
 import { startAnalytics } from '../analytics.js';
 import { App } from '../App.jsx';
 import { controlledByWorker } from '../worker/register.js';
-import { Banner, jasonbyLayout, JasonbyLogo, jasonbySuggestion, shelfLens } from './Jasonby.jsx';
+import {
+    Banner,
+    jasonbyCard,
+    jasonbyLayout,
+    JasonbyLogo,
+    jasonbySuggestion,
+    shelfLens,
+} from './Jasonby.jsx';
 import { jasonbyRoom } from './Rooms.jsx';
 
 /**
@@ -40,7 +47,11 @@ const render = (ready: Promise<void>) => {
                     ready={ready}
                     brand={<JasonbyLogo />}
                     room={jasonbyRoom}
-                    parts={{ suggestion: jasonbySuggestion, layout: jasonbyLayout }}
+                    parts={{
+                        suggestion: jasonbySuggestion,
+                        card: jasonbyCard,
+                        layout: jasonbyLayout,
+                    }}
                     banner={<Banner />}
                     otherLook={shelfLens}
                 />

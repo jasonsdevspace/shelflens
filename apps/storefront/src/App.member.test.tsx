@@ -28,7 +28,7 @@ describe('as a member', () => {
         await waitFor(() => expect(shownPrice()).toBeLessThan(asGuest));
         // The product's own line, not a card's in the rail beneath it, with what a guest pays.
         expect(document.querySelector('.product-member')).toHaveTextContent(
-            /^Member price, \$[\d,.]+( to \$[\d,.]+)? for guests$/
+            /^Member price, guests pay \$[\d,.]+( to \$[\d,.]+)?$/
         );
         expect(screen.getByRole('table', { name: 'Sizes and colors' })).toBeInTheDocument();
         await shopAs(user, 'guest');

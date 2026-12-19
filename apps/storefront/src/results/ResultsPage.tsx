@@ -267,8 +267,12 @@ const Panel = ({ inDrawer, ...panel }: DrawerProps & { readonly inDrawer: boolea
 const Cards = ({
     result,
     state,
+    colors,
     navigate,
-}: Pick<ResultsPageProps, 'state' | 'navigate'> & { readonly result: Result }) => {
+}: Pick<ResultsPageProps, 'state' | 'navigate'> & {
+    readonly result: Result;
+    readonly colors: SearchState['color'];
+}) => {
     const record = useRecord();
     const rankOf = (index: number) => (result.page - 1) * result.pageSize + index + 1;
     const explainOf = (index: number) => {
@@ -280,6 +284,7 @@ const Cards = ({
             label="Products"
             products={result.items.map((hit) => hit.product)}
             state={state}
+            colors={colors}
             navigate={navigate}
             onOpened={(sku, index) => {
                 record({ kind: 'click', phrase: state.phrase, sku, position: rankOf(index) });
@@ -369,6 +374,7 @@ const Notices = ({
 const Answer = ({
     result,
     state,
+    colors,
     navigate,
     previewing,
     sortKey,
@@ -377,6 +383,7 @@ const Answer = ({
     onSortByRelevance,
 }: Pick<ResultsPageProps, 'state' | 'navigate'> & {
     readonly result: Result;
+    readonly colors: SearchState['color'];
     readonly previewing: boolean;
     readonly sortKey: SortKey;
     readonly heading: string;
@@ -392,7 +399,12 @@ const Answer = ({
             onSortByRelevance={onSortByRelevance}
         />
         {result.total === 0 && (
-            <NoResults state={state} navigate={navigate} offered={result.noResults} />
+            <NoResults
+                state={state}
+                colors={colors}
+                navigate={navigate}
+                offered={result.noResults}
+            />
         )}
         {result.total > 0 && result.items.length === 0 && (
             <p className="dk-muted past-last">
@@ -403,7 +415,9 @@ const Answer = ({
                 .
             </p>
         )}
-        {result.items.length > 0 && <Cards result={result} state={state} navigate={navigate} />}
+        {result.items.length > 0 && (
+            <Cards result={result} state={state} colors={colors} navigate={navigate} />
+        )}
         <Pagination page={result.page} totalPages={result.totalPages} onPage={onPage} />
     </>
 );
@@ -698,6 +712,7 @@ export const ResultsPage = ({
                 <Answer
                     result={result}
                     state={state}
+                    colors={shownState.color}
                     navigate={navigate}
                     previewing={previewing}
                     sortKey={sortKey}

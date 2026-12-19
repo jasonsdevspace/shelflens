@@ -1,14 +1,17 @@
-import type { Layout, Part } from '../app/parts.js';
+import type { Layout, Part, ShownCard } from '../app/parts.js';
 import type { OtherLook } from '../app/Portfolio.jsx';
 import { useStoreInfo } from '../app/StoreContext.jsx';
 import { serializeSearchState } from '../app/url.js';
 import { useUrlState } from '../app/useUrlState.js';
 import { formatCount } from '../format/count.js';
+import { listOf } from '../format/list.js';
 import { formatPriceRange } from '../format/money.js';
 import { formatAverage, ratingText } from '../format/rating.js';
+import { memberLine } from '../product/lines.js';
 import { Stars } from '../results/Stars.jsx';
 import { COLOR_VALUES } from '../search/Swatch.jsx';
 import type { Suggestion } from '../search/useSuggestions.js';
+import { topRated } from './top-rated.js';
 
 /**
  * Jasonby's logo, which the masthead draws inside its link home: a signpost that reads as a J on a
@@ -122,6 +125,120 @@ const JasonbyProduct = ({ product }: { readonly product: SuggestedProduct }) => 
 export const jasonbySuggestion: Part<Suggestion> = (suggestion, content) =>
     suggestion.kind === 'product' ? <JasonbyProduct product={suggestion.product} /> : content;
 
+/** How wide a color that does not lead is, where the field is 2 wide and 1 tall. */
+const BAND = 0.24;
+
+/** A product's colors as a field at 2 to 1, the first filling it and the rest in bands at its end. */
+const Field = ({ colors }: { readonly colors: readonly string[] }) => {
+    const wide = 2 - BAND * Math.max(colors.length - 1, 0);
+    return (
+        <svg className="dk-row-picture" viewBox="0 0 2 1" aria-hidden="true" focusable="false">
+            <g className="jasonby-field">
+                {(colors.length > 0 ? colors : ['']).map((color, index) => (
+                    <rect
+                        key={color}
+                        x={index === 0 ? 0 : wide + (index - 1) * BAND}
+                        width={index === 0 ? wide : BAND}
+                        height="1"
+                        fill={COLOR_VALUES[color] ?? 'none'}
+                        vectorEffect="non-scaling-stroke"
+                    />
+                ))}
+            </g>
+        </svg>
+    );
+};
+
+/** A pause for a screen reader between two things a card says. */
+const Pause = () => (
+    <>
+        <span className="dk-visually-hidden">,</span>{' '}
+    </>
+);
+
+/**
+ * What Jasonby draws in a product's card: its colors, led by the one filtered by, then its name, its
+ * price with its rating, and what else there is to say. The color it leads with is named and the
+ * rest are counted, and a screen reader hears them all.
+ */
+const JasonbyCard = ({ product, lead }: ShownCard) => {
+    const { locale } = useStoreInfo();
+    const { price, rating } = product;
+    const rest = product.colors.filter((color) => color !== lead);
+    const colors = lead === undefined ? rest : [lead, ...rest];
+    return (
+        <>
+            <Field colors={colors} />
+            <span className="dk-row-text">
+                <span className="dk-row-title">{product.name}</span>
+                <Pause />
+                <span className="jasonby-said jasonby-cost">
+                    <span>{formatPriceRange(price.min, price.max, locale)}</span>
+                    <Pause />
+                    <span className="jasonby-rated">
+                        {rating && rating.count > 0 ? (
+                            <>
+                                <span aria-hidden="true">
+                                    <span className="jasonby-star">★</span>&nbsp;
+                                    {formatAverage(rating.average, locale)}{' '}
+                                    <span className="dk-row-detail">
+                                        ({formatCount(rating.count, locale)})
+                                    </span>
+                                </span>
+                                <span className="dk-visually-hidden">
+                                    {ratingText(rating.average, rating.count, locale)}
+                                </span>
+                            </>
+                        ) : (
+                            <span className="dk-row-detail">No ratings yet</span>
+                        )}
+                    </span>
+                </span>
+                {price.memberPrice && (
+                    <>
+                        <Pause />
+                        <span className="dk-row-detail">{memberLine(price, locale)}</span>
+                    </>
+                )}
+                {!product.inStock && (
+                    <>
+                        <Pause />
+                        <span>Out of stock</span>
+                    </>
+                )}
+                {(topRated(rating) || colors.length > 0) && (
+                    <>
+                        <Pause />
+                        <span className="jasonby-said jasonby-last">
+                            {topRated(rating) && (
+                                <>
+                                    <span className="dk-badge">Top rated</span>
+                                    {colors.length > 0 && <Pause />}
+                                </>
+                            )}
+                            {colors.length > 0 && (
+                                <span className="dk-row-detail">
+                                    <span aria-hidden="true">
+                                        {lead}
+                                        {rest.length > 0 &&
+                                            ` +\u00a0${String(rest.length)}\u00a0more`}
+                                    </span>
+                                    <span className="dk-visually-hidden">
+                                        Comes in {listOf(colors)}
+                                    </span>
+                                </span>
+                            )}
+                        </span>
+                    </>
+                )}
+            </span>
+        </>
+    );
+};
+
+/** What Jasonby draws in every card: the results, what is offered when nothing matches and the rail. */
+export const jasonbyCard: Part<ShownCard> = (card) => <JasonbyCard {...card} />;
+
 /**
  * Where Jasonby puts the pieces at the top of the store: the logo, the categories and the search
  * field in a dark band, and who the visitor shops as beside the demo's two buttons in the strip.
@@ -159,7 +276,7 @@ export const jasonbyLayout: Layout = {
                 {rules}
                 {edit}
             </div>
-            <div className="jasonby-products">{products}</div>
+            {products}
         </>
     ),
     drawers: 'end',

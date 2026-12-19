@@ -8,6 +8,16 @@ fragment Card on Product {
     membersOnly
     price {
         memberPrice
+        listPrice {
+            min {
+                amount
+                currency
+            }
+            max {
+                amount
+                currency
+            }
+        }
         min {
             amount
             currency

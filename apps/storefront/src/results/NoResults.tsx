@@ -19,6 +19,8 @@ import { CardList } from './CardList.jsx';
  */
 
 export interface NoResultsProps {
+    /** The colors the results shown were filtered by, where the address is already ahead. */
+    readonly colors: SearchState['color'];
     readonly state: SearchState;
     readonly navigate: Navigate;
     readonly offered: SearchQuery['search']['noResults'];
@@ -64,10 +66,12 @@ type Relaxation = NonNullable<NonNullable<NoResultsProps['offered']>['relaxed']>
 const Relaxed = ({
     relaxed,
     state,
+    colors,
     navigate,
 }: {
     readonly relaxed: Relaxation;
     readonly state: SearchState;
+    readonly colors: SearchState['color'];
     readonly navigate: Navigate;
 }) => {
     const { locale } = useStoreInfo();
@@ -88,6 +92,7 @@ const Relaxed = ({
                 label={`Results for "${relaxed.phrase}"`}
                 products={relaxed.result.items.map((hit) => hit.product)}
                 state={state}
+                colors={colors}
                 navigate={navigate}
             />
         </>
@@ -107,7 +112,7 @@ const Empty = ({ lines }: { readonly lines: readonly (string | undefined)[] }) =
     );
 };
 
-export const NoResults = ({ state, navigate, offered }: NoResultsProps) => {
+export const NoResults = ({ state, colors, navigate, offered }: NoResultsProps) => {
     const { locale } = useStoreInfo();
     const relaxed = offered?.relaxed;
     const sentence = lead(state);
@@ -136,7 +141,9 @@ export const NoResults = ({ state, navigate, offered }: NoResultsProps) => {
                     to see {count(offered.foundWithoutFilters, 'result', 'results', locale)}.
                 </p>
             )}
-            {relaxed && <Relaxed relaxed={relaxed} state={state} navigate={navigate} />}
+            {relaxed && (
+                <Relaxed relaxed={relaxed} state={state} colors={colors} navigate={navigate} />
+            )}
             {!relaxed && offered && offered.popular.length > 0 && (
                 <>
                     <h2 className="no-results-heading">Popular products</h2>
@@ -144,6 +151,7 @@ export const NoResults = ({ state, navigate, offered }: NoResultsProps) => {
                         label="Popular products"
                         products={offered.popular}
                         state={state}
+                        colors={colors}
                         navigate={navigate}
                     />
                 </>

@@ -88,15 +88,16 @@ the page.
   colors, type and corners as values for design-kit's tokens and the store's. The page gives the
   store a drawn logo, a `room` with the pieces it waits for, and a line beside the results heading
   that says the brand is made up, with a link to ShelfLens on the search in the address. Through the
-  `parts` setting `App` takes, it draws the products among the search box's suggestions its own way,
-  sets its header in a dark band with the search field last, and puts Explain ranking and Rules in
-  the strip on a wide screen. It gives its products the whole width, with every filter in a drawer
-  from the right. It uses the demo's worker, API and rules, and offers no tour. The same
-  token test holds its palette to every pairing the store's is held to. [Decision record
-  22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry and
-  where a part takes over, and [decision record
+  `parts` setting `App` takes, it draws the products among the search box's suggestions and the
+  product cards its own way, sets its header in a dark band with the search field last, and puts
+  Explain ranking and Rules in the strip on a wide screen. It gives its products the whole width,
+  with every filter in a drawer from the right. It uses the demo's worker, API and rules, and offers
+  no tour. The same token test holds its palette to every pairing the store's is held to. [Decision
+  record 22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry
+  and where a part takes over, [decision record
   23](../../docs/decisions/0023-a-brand-arranges-the-top-of-the-store.md) how a brand arranges the
-  top of the page, with [an example below](#arranging-the-top-of-the-page).
+  top of the page, with [an example below](#arranging-the-top-of-the-page), and [decision record
+  24](../../docs/decisions/0024-a-brands-card-is-one-part.md) how it draws a card.
 - **What this browser searched before.** The box offers the phrases this browser searched
   before, filtered as you type, under a visible heading with a "Clear" button beside it. They
   are kept in local storage and never sent anywhere, so Global Privacy Control, which is about

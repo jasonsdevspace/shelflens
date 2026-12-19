@@ -74,3 +74,7 @@ work they describe, from the code, its tests and the pull requests that made it.
     a brand's function is handed the finished pieces of the header or of the strip and returns where
     they go, while they wait and once they arrive. The store keeps what each does, what is announced
     and where focus goes.
+24. [A brand's card is one part, and the store picks the color it leads with](0024-a-brands-card-is-one-part.md):
+    a brand draws all that is inside a card, in every list of cards, and the store keeps the link
+    and what it does. The color is the one the results on the page were filtered by, so a card never
+    changes before its results do.

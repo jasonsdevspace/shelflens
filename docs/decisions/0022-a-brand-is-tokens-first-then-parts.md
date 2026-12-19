@@ -77,6 +77,10 @@ wide screen. Its sheet draws the band and where the pieces stand, and still name
 store's classes. On the band the focus ring and the line under the current category are yellow in
 both themes.
 
+**Amended when a brand drew its own cards.** `parts` takes `card` too, for all that is drawn inside
+a product's card, with the color to lead with picked by the store
+([record 24](0024-a-brands-card-is-one-part.md)).
+
 **The logo is drawn.** It is a signpost that reads as a J on a yellow tile, with the name beside it
 in capitals drawn for this page from straight lines and arcs, so no font's license applies and it is
 the same on every device. The word itself is there for a screen reader. In forced colors the name
@@ -112,8 +116,8 @@ same catalog as the store.
   `Bahnschrift`, and nothing is downloaded. Android and Linux draw the headings in their own face.
 - A page's title size holds at every width, so the sheet sets a phone's in a media query. On a
   narrow phone at a large text size it follows the screen's width, so a long word stays whole.
-- Cards keep the store's least width. A narrower one gives a phone two columns, where a card's
-  swatch stands over its words.
+- Cards kept the store's least width until Jasonby drew its own. The picture is above the words on
+  those, so two stand side by side on a phone.
 - The browser's gray for a field's hint falls short of 4.5 to 1 on Jasonby's grounds, and no token
   sets it, so the page's own sheet draws it in the quiet text.
 - Who the visitor shops as is not in the address, so the other look starts as a guest, as any load
