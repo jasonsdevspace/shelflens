@@ -501,6 +501,51 @@ test('widening the screen with the drawer open puts focus on the results heading
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 });
 
+test('the filters stay open with the editor on as the screen turns, with focus where it was', async ({
+    page,
+}) => {
+    await page.goto('/?q=jacket&explain=1&rules=1');
+    await expect(page.locator('.results-layout')).toHaveAttribute('aria-busy', 'false');
+    await page.getByRole('button', { name: 'Edit rules' }).tap();
+    const rules = page.getByRole('dialog', { name: 'Rules' });
+    await rules.getByRole('button', { name: 'Add a rule' }).tap();
+    await rules.getByRole('textbox', { name: 'Name', exact: true }).fill('Last first');
+    await page.keyboard.press('Escape');
+
+    const drawer = await openFilters(page);
+    const brand = drawer.getByRole('group', { name: 'Brand' }).getByRole('checkbox').first();
+    await brand.focus();
+    const column = page.locator('aside[aria-label="Rules"]');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(column.locator('input').first()).toHaveValue('Last first');
+    await expect(brand).toBeFocused();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(column).toHaveCount(0);
+    await expect(brand).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Filters' })).toBeFocused();
+    await page.getByRole('button', { name: 'Edit rules' }).tap();
+    await expect(rules.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(
+        'Last first'
+    );
+});
+
+test('turning Rules on leaves its button where it was, so a second tap turns it off', async ({
+    page,
+}) => {
+    const rules = page.getByRole('button', { name: 'Rules', exact: true });
+    for (const width of [320, 390, 768]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto('/?q=jacket');
+        await expect(page.locator('.results-layout')).toHaveAttribute('aria-busy', 'false');
+        const before = await rules.boundingBox();
+        await rules.tap();
+        await expect(page.getByRole('button', { name: 'Edit rules' })).toBeVisible();
+        expect(await rules.boundingBox(), `${String(width)} pixels`).toEqual(before);
+    }
+});
+
 test('a drawer that goes while focus waits to leave a link an answer took puts focus on the results heading', async ({
     page,
 }) => {
@@ -667,6 +712,32 @@ for (const { title, opener, path, choose } of [
         expectSaidOnce(await lines.sinceLast(), 'page', await resultsHeading(page));
     });
 }
+
+test('a filter changed with the editor open on a wide screen is said in the drawer, over a preview', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/?q=jacket&explain=1&rules=1');
+    await expect(page.locator('.results-layout')).toHaveAttribute('aria-busy', 'false');
+    const sku = await page.locator('.results-main [data-sku]').last().getAttribute('data-sku');
+    const editor = page.getByRole('complementary', { name: 'Rules' });
+    const lines = await listenToLines(page);
+    await editor.getByRole('button', { name: 'Add a rule' }).click();
+    await editor.getByRole('combobox', { name: 'Product', exact: true }).fill(sku ?? '');
+    await expect(page.getByText('Previewing a draft')).toBeVisible();
+    expectSaidOnce(await lines.sinceLast(), 'page', await resultsHeading(page));
+
+    const drawer = await openFilters(page);
+    await drawer.getByRole('group', { name: 'Brand' }).getByRole('checkbox').first().check();
+    expectSaidOnce(await lines.sinceLast(), 'drawer', await resultsHeading(page));
+
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    expectSaidOnce(await lines.sinceLast(), 'page', await resultsHeading(page));
+    await expect(editor.getByRole('combobox', { name: 'Product', exact: true })).toHaveValue(
+        sku ?? ''
+    );
+});
 
 test("typing a rule's name in the drawer says nothing of the results, and changing what it does says them", async ({
     page,

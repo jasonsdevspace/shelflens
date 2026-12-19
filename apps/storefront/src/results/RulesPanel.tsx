@@ -1,6 +1,6 @@
 import { Button, useFocusAfterDraw, useKeptFocus } from '@jasonsdevspace/design-kit/react';
 import type { Rule } from '@jasonsdevspace/shelflens';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Ask } from '../app/Ask.jsx';
 import { LoadFailure } from '../app/LoadFailure.jsx';
@@ -187,6 +187,11 @@ export const RulesPanel = ({
 }: RulesPanelProps) => {
     const { rules, edited, editable, failed, form, tried, problems, message, fields } = editor;
     const edit = (next: Form) => editor.edit(next, products);
+    // A filter changes what the page shows with the rule left as it is, so each answer is taken in as
+    // it is drawn, and not only as a field changes.
+    useEffect(() => {
+        editor.see(products);
+    });
     const title = useRef<HTMLHeadingElement>(null);
     // The list and the form take one another's place, and the button pressed goes with the one
     // that leaves. Opening a rule goes on to its form, and closing it stays in the panel.

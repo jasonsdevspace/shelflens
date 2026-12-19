@@ -4,7 +4,7 @@ import { type ReactNode, useCallback, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 /**
- * A panel over the results, for a phone: the design kit's panel from the side.
+ * A panel over the results, for what has no column beside them: design-kit's panel from the side.
  *
  * A button opens it as a modal dialog, so the browser holds focus inside it and makes the page
  * behind it inert, and Escape, its Close, its button at the bottom and a tap on the scrim each close
@@ -49,8 +49,8 @@ export const Drawer = ({
     /*
      * A later answer can take away the control that had focus inside, such as a category's link
      * replaced by its children, and the kit then moves focus to the drawer's title. A screen
-     * widened past the drawer's width, as a tablet turned on its side is, takes the whole drawer
-     * away, title and all, so focus goes on to the place named by `away`.
+     * widened until what the drawer holds has a column, as a tablet turned on its side can be,
+     * takes the whole drawer away, title and all, so focus goes on to the place named by `away`.
      */
     const kept = useKeptFocus<HTMLDialogElement>(`${id}-title`, { fallbacks: [away] });
     const attach = useCallback(

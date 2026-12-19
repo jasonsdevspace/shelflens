@@ -205,19 +205,19 @@ rose to 111 KB. The page for a visitor's own catalog measured 117,967 bytes befo
 with the empty state and loading line, and 124,088 with the hooks as well, so its budget rose to 122
 KB. Every other budget held.
 
-**Amended with the kit's side dialog.** The filter drawer on a phone is the kit's panel from the
-side, and so is the rules panel drawn the same way, a `dk-dialog dk-dialog-side` opened with
-`attachDialog`, with the kit's `dk-close` in its corner and its button at the bottom in a
-`dk-dialog-actions`. It opens as a modal dialog, so the browser holds focus inside it and makes the
-page behind it inert, and Escape, its Close, that button and a tap on the scrim each close it and
-hand focus back to the button that opened it. The store's own focus trap, Escape handling, backdrop
-and the CSS that drew its frame are gone. The facets are drawn only while their drawer is open, as
-before, and the rules form stays drawn while its drawer is closed, so it keeps what was typed. What
-the drawer holds stays the store's, the facet rows at a thumb's height and the count on the button
-that opens it, since the kit has no piece for either. The kit's dialog took both budgets past their limits. The page measured
-113,597 bytes before and 114,616 after, so its budget rose to 113 KB. The page for a visitor's own
-catalog measured 124,088 bytes before and 125,170 after, so its budget rose to 124 KB. Every other
-budget held.
+**Amended with the kit's side dialog.** The filter drawer, which a phone has and a wide screen has
+while the Rules editor is open, is the kit's panel from the side, and so is the rules panel on a
+phone, a `dk-dialog dk-dialog-side` opened with `attachDialog`, with the kit's `dk-close` in its
+corner and its button at the bottom in a `dk-dialog-actions`. It opens as a modal dialog, so the
+browser holds focus inside it and makes the page behind it inert, and Escape, its Close, that button
+and a tap on the scrim each close it and hand focus back to the button that opened it. The store's
+own focus trap, Escape handling, backdrop and the CSS that drew its frame are gone. The facets are
+drawn only while their drawer is open, as before, and the rules form stays drawn while its drawer is
+closed, so it keeps what was typed. What the drawer holds stays the store's, the facet rows at a
+thumb's height and the count on the button that opens it, since the kit has no piece for either. The
+kit's dialog took both budgets past their limits. The page measured 113,597 bytes before and 114,616
+after, so its budget rose to 113 KB. The page for a visitor's own catalog measured 124,088 bytes
+before and 125,170 after, so its budget rose to 124 KB. Every other budget held.
 
 **Amended with design kit 0.9.11.** The kit took every gap the store had filed but three, and the
 store's workaround for each went with it.
@@ -369,11 +369,13 @@ away whole with focus inside it, so the drawer no longer asks for focus itself a
 Each drawer holds its whole dialog with the kit's `useKeptFocus`, with the drawer's title as the
 target and the results heading as the fallback. A control an answer takes away inside the drawer
 still sends focus to the title. A screen widened past the drawer's width, as a tablet turned on its
-side is, takes the drawer away with its title, so focus goes on to the results heading. It goes
-there too when the drawer goes while the kit is still waiting to move focus off a control an answer
-took. The drawer's own `moveFocus` call missed that case and left focus on the page's body, and a
-browser test now holds it. The dialog's `returnTo` names the results heading too, so a drawer that
-closes once the button that opened it is gone hands focus there rather than to the main content.
+side is, takes the drawer away with its title, so focus goes on to the results heading. The filters'
+drawer stays, with focus where it was, while the Rules editor is open, since the editor has their
+column. Focus goes to the heading too when the drawer goes while the kit is still waiting to move
+focus off a control an answer took. The drawer's own `moveFocus` call missed that case and left
+focus on the page's body, and a browser test now holds it. The dialog's `returnTo` names the results
+heading too, so a drawer that closes once the button that opened it is gone hands focus there rather
+than to the main content.
 
 The kit sets the footer's links on lines at least 24 pixels apart on a phone through
 `dk-footer-links` on the links paragraph. The kit's `DemoFooter` writes it, and the explainer, the

@@ -4,7 +4,7 @@ import { useCallback, useSyncExternalStore } from 'react';
  * Whether a media query matches, kept current as the viewport changes.
  *
  * The layout decides most things in CSS. This is for the few places where
- * the markup itself has to differ, such as facets that are a sidebar on a
+ * the markup itself has to differ, such as the rules panel, a column on a
  * wide screen and a drawer on a phone. Without `matchMedia`, as in a test
  * document, nothing matches.
  */
@@ -28,5 +28,7 @@ export const useMediaQuery = (query: string): boolean => {
     return useSyncExternalStore(subscribe, read, atStart);
 };
 
-/** The width below which the results page stacks and the facets become a drawer. */
+/**
+ * The width up to which the results page stacks, with the facets and the Rules editor in drawers.
+ */
 export const NARROW = '(max-width: 48rem)';

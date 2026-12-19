@@ -40,7 +40,7 @@ export interface FacetsProps {
     readonly answered: SearchState;
     readonly categories: CategoryTree;
     readonly onChange: (next: SearchState) => void;
-    /** Whether the column offers to clear every filter, as the drawer on a phone does, where no chips show. */
+    /** Whether the facets offer to clear every filter, as in a drawer, which covers the chips. */
     readonly offersClear?: boolean;
 }
 

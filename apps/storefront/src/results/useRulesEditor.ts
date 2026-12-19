@@ -50,6 +50,8 @@ export interface RulesEditor {
     /** Reads the rules again after a read failed. */
     readonly retry: () => void;
     readonly edit: (next: Form, products: readonly Named[]) => void;
+    /** Takes in the products the page shows while a rule is open, which the rule may then name. */
+    readonly see: (products: readonly Named[]) => void;
     readonly close: () => void;
     readonly save: () => void;
     readonly remove: () => void;
@@ -220,13 +222,12 @@ export const useRulesEditor = ({
         rule,
     ];
 
-    const edit = (next: Form, products: readonly Named[]) => {
+    /** Holds a rule as it now is, with the products shown added to those it has seen. */
+    const hold = (next: Form, products: readonly Named[]) => {
         const shown = new Set(next.seen.map((product) => product.sku));
         const seen = [...next.seen, ...products.filter((product) => !shown.has(product.sku))];
         const merged = { ...next, seen };
         setForm(merged);
-        setMessage(undefined);
-        if (!form) setMovedOn((n) => n + 1);
         const sound = Object.keys(problemsOf(merged, knownFor(seen))).length === 0;
         // The preview keeps the name the host has, since a name changes no result, and a letter typed
         // into it would ask for the same results and have them said again. A rule with none goes by
@@ -234,6 +235,15 @@ export const useRulesEditor = ({
         const { name: _typed, ...rule } = ruleOf(merged);
         const name = rules.find((saved) => saved.id === rule.id)?.name;
         setDraft(sound ? setWith(name === undefined ? rule : { ...rule, name }) : undefined);
+    };
+    const edit = (next: Form, products: readonly Named[]) => {
+        hold(next, products);
+        setMessage(undefined);
+        if (!form) setMovedOn((n) => n + 1);
+    };
+    const see = (products: readonly Named[]) => {
+        const seen = new Set(form?.seen.map((product) => product.sku));
+        if (form && products.some((product) => !seen.has(product.sku))) hold(form, products);
     };
     const close = () => {
         setForm(undefined);
@@ -315,6 +325,7 @@ export const useRulesEditor = ({
         draft,
         retry,
         edit,
+        see,
         close,
         save,
         remove,
