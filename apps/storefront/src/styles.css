@@ -535,7 +535,7 @@ select:not(:disabled),
     color: var(--dk-muted);
 }
 
-/* The facets as a drawer, on a phone or beside the Rules editor. */
+/* The facets as a drawer, on a phone or while the Rules editor is open. */
 .drawer-badge {
     font-weight: var(--dk-weight-strong);
     color: var(--dk-accent);

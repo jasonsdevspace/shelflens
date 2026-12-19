@@ -154,8 +154,8 @@ the page.
   screen and no more height than the on-screen keyboard leaves.
 - **The filters stay within reach while the Rules editor is open.** On a wide screen the editor
   takes their column, beside the results a rule changes, and a Filters button opens them in the
-  same drawer a phone has. On a phone, Filters and Edit rules both show. A filter changed there
-  leaves the editor open, with the rule being written as it was.
+  same drawer a phone has. On a phone, Filters and Edit rules both show. At either width, a
+  filter changed in the drawer leaves the editor open, with the rule being written as it was.
 - **The popover is a combobox.** `src/search` holds the search box, the suggestions hook with its
   debounce and minimum length, and the results list. The tests drive the popover against a
   network shim that answers requests out of order, and run an axe audit over it.

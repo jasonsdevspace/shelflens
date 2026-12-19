@@ -124,10 +124,11 @@ const BrandField = ({
         value={form.brand}
         onChange={(event) => onChange({ ...form, brand: event.target.value })}
     >
-        <option value="">Choose a brand</option>
-        {brands.map((brand) => (
+        {/* The rule's own brand stays in the list where the results no longer hold it, as a
+            filter can leave it out. */}
+        {[...new Set(['', ...brands, form.brand])].map((brand) => (
             <option key={brand} value={brand}>
-                {brand}
+                {brand || 'Choose a brand'}
             </option>
         ))}
     </SelectField>

@@ -501,7 +501,7 @@ test('widening the screen with the drawer open puts focus on the results heading
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 });
 
-test('the filters stay open beside the editor as the screen turns, with focus where it was', async ({
+test('the filters stay open with the editor on as the screen turns, with focus where it was', async ({
     page,
 }) => {
     await page.goto('/?q=jacket&explain=1&rules=1');
@@ -713,7 +713,7 @@ for (const { title, opener, path, choose } of [
     });
 }
 
-test('a filter changed beside the editor on a wide screen is said in the drawer, over a preview', async ({
+test('a filter changed with the editor open on a wide screen is said in the drawer, over a preview', async ({
     page,
 }) => {
     await page.setViewportSize({ width: 1280, height: 800 });

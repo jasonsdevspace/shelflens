@@ -23,8 +23,8 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
   suggestion list is a combobox, worked with the arrow keys and Escape. Opening a product moves
   focus to its name, going back returns focus to the card it was opened from, and Escape closes the
   filters drawer, which a phone has and a wide screen has while the Rules editor is open. Where a
-  failed request takes the place of the results, "Try again" takes focus if the control that had it
-  went with them.
+  failed request takes the place of the results, "Try again" takes focus unless it is somewhere else
+  on the page, such as in the search box.
 - **Announcements.** Each page says what changed on design-kit's status line, which is in the
   page from its first screen. The results' count is said once the visitor pauses, so stepping
   through a filter's options with the arrow keys does not bury the one they stop on. The

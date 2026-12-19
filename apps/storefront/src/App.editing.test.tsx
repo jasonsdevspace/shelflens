@@ -1,12 +1,12 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { alertSaying, nth, regionSaying } from './test/dom.js';
-import { cards, featured, heading, open, settled } from './test/store.jsx';
+import { cards, catalog, featured, heading, open, settled } from './test/store.jsx';
 
 /*
- * The filters beside an open Rules editor, at both widths, and where focus goes when the store
+ * The filters while the Rules editor is open, at both widths, and where focus goes when the store
  * cannot answer and the failure takes the results' place.
  */
 
@@ -35,18 +35,19 @@ const variablesOf = (input: RequestInfo | URL, init?: RequestInit): unknown => {
 
 /**
  * The store's network, which a test can take down for every request or for the searches alone, and
- * the variables each request carried. It is set before the store opens, since its client keeps the
+ * the variables each search carried. It is set before the store opens, since its client keeps the
  * fetch it was made with.
  */
 const network = () => {
     const served = globalThis.fetch;
+    /** The results asked for, without the search box's own requests, which can land between them. */
     const asked: unknown[] = [];
     const net = { up: true, searches: true, asked };
     vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
         const variables = variablesOf(input, init);
-        net.asked.push(variables);
         const searching =
             typeof variables === 'object' && variables !== null && 'input' in variables;
+        if (searching) net.asked.push(variables);
         return net.up && (net.searches || !searching)
             ? served(input, init)
             : Promise.reject(new TypeError('no answer'));
@@ -69,6 +70,29 @@ const firstBrand = (drawer: HTMLElement) =>
         0,
         'a brand'
     );
+
+/** A facet's checkbox for a value, whatever count it shows. */
+const optionOf = (group: HTMLElement, value: string) => {
+    const option = within(group)
+        .getAllByRole('checkbox')
+        .find((box) => box.getAttribute('value') === value);
+    if (!option) throw new Error(`expected ${value} in the facet`);
+    return option;
+};
+
+/** A jacket's brand and a color none of that brand's jackets come in, though another's do. */
+const brandWithout = () => {
+    const jackets = catalog.products.filter((product) => /jacket/i.test(product.name));
+    const colorsOf = (brand: string) =>
+        jackets.filter((jacket) => jacket.brand === brand).flatMap((jacket) => jacket.colors);
+    for (const { brand } of jackets) {
+        const color = jackets
+            .flatMap((jacket) => jacket.colors)
+            .find((one) => !colorsOf(brand).includes(one));
+        if (color !== undefined) return { brand, color };
+    }
+    throw new Error('expected a brand with no jacket in some color');
+};
 
 afterEach(() => {
     vi.stubGlobal('matchMedia', undefined);
@@ -195,6 +219,67 @@ describe.each([
         expect(await typed(user, 'Name')).toHaveValue('Last first');
     });
 
+    it('keep the brand of an open rule that the filtered results do not hold', async () => {
+        const net = network();
+        const user = await open(EDITING);
+        await settled();
+        const panel = await editor(user);
+        await user.click(await within(panel).findByRole('button', { name: 'Add a rule' }));
+        await user.click(within(panel).getByRole('radio', { name: /^Boost/ }));
+        await user.selectOptions(within(panel).getByRole('combobox', { name: 'On' }), 'brand');
+        const brands = within(panel).getByRole<HTMLSelectElement>('combobox', { name: 'Brand' });
+        const { brand, color } = brandWithout();
+        await user.selectOptions(brands, brand);
+        await leave(user);
+
+        const drawer = await openFilters(user);
+        const colors = within(drawer).getByRole('group', { name: 'Color' });
+        await user.click(within(colors).getByRole('button', { name: /^Show all/ }));
+        await user.click(optionOf(colors, color));
+        await settled();
+        await user.click(within(drawer).getByRole('button', { name: /^Show \d+ results?$/ }));
+        const kept = within(await editor(user)).getByRole('combobox', { name: 'Brand' });
+        expect(kept).toHaveValue(brand);
+        expect(kept).toHaveDisplayValue(brand);
+        expect(net.asked.at(-1)).toMatchObject({
+            rules: [{}, { boost: [{ attribute: { value: brand } }] }],
+        });
+    });
+
+    it('count a product seen only under a filter as one the results have shown', async () => {
+        const brand = nth(
+            catalog.products.filter((product) => /jacket/i.test(product.name)),
+            0,
+            'a jacket'
+        ).brand;
+        const user = await open(`${EDITING}&brand=${encodeURIComponent(brand)}`);
+        await settled();
+        await addRule(user, 'Name', 'Found by a filter');
+        const shown = () => cards().map((card) => card.getAttribute('data-sku') ?? '');
+        const before = shown();
+        // Another brand is ticked to find a product, then unticked.
+        const drawer = await openFilters(user);
+        const another = within(within(drawer).getByRole('group', { name: 'Brand' }))
+            .getAllByRole<HTMLInputElement>('checkbox')
+            .find((box) => !box.checked);
+        if (!another) throw new Error('expected another brand');
+        await user.click(another);
+        await settled();
+        const found = shown().find((sku) => !before.includes(sku));
+        if (found === undefined) throw new Error('expected a product of the other brand');
+        await user.click(another);
+        await settled();
+        expect(shown()).not.toContain(found);
+        await user.click(within(drawer).getByRole('button', { name: /^Show \d+ results?$/ }));
+
+        const field = await typed(user, 'Product');
+        await user.type(field, found);
+        await settled();
+        expect(await screen.findByText(/Previewing a draft/)).toBeInTheDocument();
+        await user.click(button('Save rule'));
+        expect(screen.queryByText(/The results have not shown a product/)).toBeNull();
+    });
+
     it('say in the drawer that a filter could not be applied, and keep the editor', async () => {
         const net = network();
         const user = await open(EDITING);
@@ -305,6 +390,19 @@ describe('focus when a failure takes the results’ place', () => {
         await failed();
         expect(screen.queryByRole('dialog')).toBeNull();
         await waitFor(async () => expect(await tryAgain()).toHaveFocus());
+    });
+
+    it('stays where it was with the editor open, where only the cards give way', async () => {
+        const { net } = await downWith(EDITING);
+        net.up = false;
+        // Some browsers leave focus on the page's body as a control is pressed, as this does.
+        fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), {
+            target: { value: 'price-asc' },
+        });
+        await failed();
+        await tryAgain();
+        expect(button('Rules')).toBeInTheDocument();
+        expect(document.body).toHaveFocus();
     });
 
     it('stays in the search box', async () => {

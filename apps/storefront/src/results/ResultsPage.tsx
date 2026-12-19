@@ -495,6 +495,10 @@ const takeFreeFocus = (button: HTMLButtonElement | null) => {
     if (document.activeElement === document.body) button?.focus();
 };
 
+/** With the editor closed, a failure takes the results' place, and the control that had focus. */
+const retryRefFor = (came: boolean, editing: boolean) =>
+    came && !editing ? takeFreeFocus : undefined;
+
 export const ResultsPage = ({
     client,
     state,
@@ -555,15 +559,15 @@ export const ResultsPage = ({
     const [drawerSpeaks, setDrawerSpeaks] = useState(false);
     useSaid(drawerSpeaks ? '' : words, { settle: ANNOUNCE_SETTLE_MS });
 
-    // An error is the page, except with the panel open: the answer before it stays
-    // shown, the error takes the place of the cards, and the panel stays with whatever
-    // is typed in it. A new search closes the panel, so what stays is for this search.
+    // An error is the page, except with the panel open: the answer before it stays shown, the error
+    // takes the place of the cards, and the panel stays with whatever is typed in it. A new phrase
+    // closes the panel, but a filter, a category or a sort leaves it open, so what stays can be the
+    // answer to the search before.
     const alert = error ? (
         <LoadFailure
             what="The products"
             reason={error}
-            // A failure that takes the results' place takes the control that had focus with them.
-            retryRef={result ? takeFreeFocus : undefined}
+            retryRef={retryRefFor(result !== undefined, state.rules === true)}
             onRetry={() => {
                 turn();
                 retry();
