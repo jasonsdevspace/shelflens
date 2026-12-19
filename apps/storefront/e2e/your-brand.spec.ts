@@ -4,6 +4,7 @@ import {
     audit,
     cards,
     expect,
+    type Locator,
     type Page,
     setTextSize,
     settle,
@@ -56,6 +57,25 @@ const drawn = (page: Page, tokens: readonly string[]) =>
         probe.remove();
         return colors;
     }, tokens);
+
+/**
+ * The words of an element that are on more than one line, each broken to fit. A line may end after a
+ * hyphen, so a word with one is read in its halves.
+ */
+const brokenWords = (element: Locator) =>
+    element.evaluate((title) => {
+        const texts = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+        const found: string[] = [];
+        for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+            for (const word of (text.textContent ?? '').matchAll(/[^\s-]+-?/g)) {
+                const range = document.createRange();
+                range.setStart(text, word.index);
+                range.setEnd(text, word.index + word[0].length);
+                if (range.getClientRects().length > 1) found.push(word[0]);
+            }
+        }
+        return found;
+    });
 
 test('the page opens ShelfLens on the same search, filters and product, as the visitor changes them', async ({
     page,
@@ -215,6 +235,49 @@ test('in forced colors the name takes the link’s color and the mark keeps its 
     expect(drawn.link).not.toBe('rgb(23, 24, 18)');
 });
 
+/** Opens the list on a phrase, and waits for a product in it. */
+const suggest = async (page: Page, phrase: string) => {
+    await page.getByRole('combobox', { name: 'Search the store' }).fill(phrase);
+    const list = page.getByRole('listbox', { name: 'Suggestions' });
+    await expect(list.locator('.jasonby-product').first()).toBeVisible();
+    return list;
+};
+
+test("a suggested product's color keeps an edge and its own fill in both themes and in forced colors", async ({
+    page,
+}) => {
+    const edge = colorsIn('your-brand/tokens.css').get('--dk-control');
+    for (const theme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme: theme });
+        await page.goto('/your-brand/');
+        const color = (await suggest(page, 'boot')).locator('.jasonby-color').first();
+        await expect(color, theme).toHaveCSS('border-top-color', edge?.[theme] ?? '');
+        await expect(color, theme).toHaveCSS('border-top-width', '1px');
+        await audit(page);
+    }
+    const fill = page.locator('.jasonby-color rect').first();
+    const own = await fill.evaluate((rect) => getComputedStyle(rect).fill);
+    await page.emulateMedia({ forcedColors: 'active' });
+    await expect(fill).toHaveCSS('fill', own);
+});
+
+test('at 320 pixels with text at twice its size, every word of a suggestion is whole', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/your-brand/');
+    await setTextSize(page, 2);
+    await expect(page.locator('html')).toHaveCSS('font-size', '32px');
+    // Brands with the longest words, beside member prices and products with no rating.
+    await page.getByRole('combobox', { name: 'Shopping as' }).selectOption('member');
+    for (const phrase of ['brightwater', 'quillfeather']) {
+        const list = await suggest(page, phrase);
+        await settle(page);
+        expect(await brokenWords(list), phrase).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    }
+});
+
 test('at 320 pixels with text at twice its size, the logo and the headings fit whole', async ({
     page,
     request,
@@ -233,21 +296,7 @@ test('at 320 pixels with text at twice its size, the logo and the headings fit w
         await settle(page);
         const wide = await page.evaluate(() => document.documentElement.scrollWidth);
         expect(wide, search).toBeLessThanOrEqual(320);
-        // Every word is on one line, so none is broken to fit.
-        const broken = await heading(page).evaluate((title) => {
-            const texts = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
-            const found: string[] = [];
-            for (let text = texts.nextNode(); text; text = texts.nextNode()) {
-                for (const word of (text.textContent ?? '').matchAll(/\S+/g)) {
-                    const range = document.createRange();
-                    range.setStart(text, word.index);
-                    range.setEnd(text, word.index + word[0].length);
-                    if (range.getClientRects().length > 1) found.push(word[0]);
-                }
-            }
-            return found;
-        });
-        expect(broken, search).toEqual([]);
+        expect(await brokenWords(heading(page)), search).toEqual([]);
         const logo = await brand(page, 'Jasonby').locator('svg').boundingBox();
         expect(logo, search).not.toBeNull();
         expect((logo?.x ?? 0) + (logo?.width ?? 0), search).toBeLessThanOrEqual(320);

@@ -47,10 +47,27 @@ both set the root with the same weight and the later wins.
 **A part takes over where a brand moves things or draws its own content.** The order of the header,
 what a card shows and where the filters sit are not values, and a token cannot change them. The rule
 for each is that the page gives what to draw, and the component keeps its link, its keyboard use and
-what it announces. The store takes no parts as it stands, since this page needs none, and a place
-for one is added with the design that needs it, never ahead of it. The page is drawn from tokens and
-from what `App` takes from any page: the name in the masthead, the room kept while the store starts,
-a line above the results and the link to the other look.
+what it announces. A place for a part is added with the design that needs it, never ahead of it.
+
+**A suggestion in the search box is the first part.** `App` takes `parts`, one setting with a name
+for each place a page may draw, and `suggestion` is the one name in it. A part is a function the
+component calls with what the place shows and with the content the store draws there. The page can
+return that content as it is, add to it or draw its own, so one mechanism does all three. What it
+returns is drawn inside the option. The search box keeps the option itself, with its role, its
+highlight, the count it announces and what a press or Enter does, and the option is named by the
+words drawn in it. So a part holds nothing to press or to focus, and whatever a visitor needs from
+it is in words.
+
+Jasonby's part draws a product as a block of its first color, its whole name, its price, its rating
+and a member price in words. A phrase keeps what the store draws. The rest of the page is drawn from
+tokens and from what `App` takes from any page: the name in the masthead, the room kept while the
+store starts, a line above the results and the link to the other look.
+
+Three other ways for a design to reach a place lost. A setting of its own for each place, handed
+down from the page, gives a brand as many places to look as it has parts. A shared context the
+components read their parts from saves handing them down, and took the widget past its size limit
+when both were measured, since the widget carries the search box and draws no part. Named slots that
+a page fills with finished elements cannot see the product each option is for.
 
 **The logo is drawn.** It is a signpost that reads as a J on a yellow tile, with the name beside it
 in capitals drawn for this page from straight lines and arcs, so no font's license applies and it is
@@ -70,9 +87,16 @@ same catalog as the store.
 ## Consequences
 
 - A change to the store reaches both looks at once, and a component never asks which it is drawn in.
-- The store's script, the script of the page for a visitor's own catalog and the widget are the size
-  they were. The bundle test measured Jasonby's page at 113,862 bytes and the build at 109.0 KB,
-  and its budget is 114 KB.
+- Tokens cost the other pages nothing. The suggestion part costs each page with the search box a few
+  dozen bytes. The bundle test measured the store's page at 117,750 bytes before it and 117,791
+  after, the page for a visitor's own catalog at 123,595 and 123,671, and the widget at 97,231 and
+  97,271, which leaves it 9 bytes under its limit of 95 KB. The store's budget rose to 116 KB with
+  it.
+- Jasonby's page was 113,862 bytes before it drew its own suggestion and 114,217 after, and the
+  build measured it at 109.0 KB and 109.4 KB. Its budget is 114 KB.
+- The suggestions are asked for with each product's rating and whether its price is a member's,
+  which the store and the widget do not show. Every page sends the one request, so an answer is kept
+  once for all of them.
 - The page draws the room it keeps for the search box, the categories and the viewer switch from a
   small module of its own. A module that only this page and the store's share would be a file of its
   own in the build, one more request on the store's first visit. A test holds each room to the
@@ -100,14 +124,19 @@ same catalog as the store.
   its own tokens set.
 - `apps/storefront/src/app/shell.test.tsx` holds the first screen in the page's HTML to what its
   script draws first.
+- `apps/storefront/src/search/SearchBox.test.tsx` gives the search box a part and holds the options
+  to their role and count, the highlighted one to its name, and the announcement and Enter to what
+  they are without it. `apps/storefront/src/App.start.test.tsx` holds `App` to handing the part on.
 - `apps/storefront/src/your-brand/Jasonby.test.tsx` holds the logo to the one word a screen reader
-  hears, and the line above the results to its words, to no live region and to a link that follows
-  the address.
+  hears, the line above the results to its words, to no live region and to a link that follows the
+  address, and a suggested product to what is read for it, its rating once.
 - `apps/storefront/e2e/your-brand.spec.ts` follows the links to ShelfLens with a search, a filter
   and an open product, and after the search has changed. It holds every other page to no link to
   this one. It reads every design-kit color both looks set, from their sheets, so loading the two in
   the wrong order fails. It holds the logo and the headings whole at 320 pixels with text at twice
-  its size, a store that does not start to Jasonby's name, and the logo in forced colors.
+  its size, a store that does not start to Jasonby's name, and the logo in forced colors. It holds
+  every word of a suggestion whole at that width and size, and its color to its edge in both themes
+  and to its own fill in forced colors.
 - The bundle test refuses Jasonby's name in the store's script and in that of the page for a
   visitor's own catalog, and `npm run budget` refuses its ground in the stylesheets of either.
 - The page is in the axe, reflow, control, footer, policy and masthead checks, the Lighthouse audit

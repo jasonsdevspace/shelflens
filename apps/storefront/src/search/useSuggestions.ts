@@ -26,6 +26,12 @@ const SUGGESTION_LIMIT = 5;
 
 export type Suggestions = SuggestQuery['suggest'];
 
+/** One line of the list: a phrase this browser searched before, a phrase to search, or a product. */
+export type Suggestion =
+    | { readonly kind: 'recent'; readonly phrase: string }
+    | { readonly kind: 'query'; readonly phrase: string }
+    | { readonly kind: 'product'; readonly product: Suggestions['products'][number]['product'] };
+
 export interface SuggestionState {
     /** The suggestions last received, and the phrase they answer. */
     readonly answered: { readonly phrase: string; readonly suggestions: Suggestions } | undefined;

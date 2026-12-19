@@ -1,4 +1,5 @@
-const COLOR_VALUES: Readonly<Record<string, string>> = {
+/** The fill each color of the catalog draws in. */
+export const COLOR_VALUES: Readonly<Record<string, string>> = {
     Black: '#1a1a1a',
     White: '#f4f4f4',
     Navy: '#1f2a44',

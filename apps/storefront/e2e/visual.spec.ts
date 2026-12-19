@@ -8,9 +8,10 @@ import { expect, type Page, test } from './support.js';
  * the light and the dark theme. A part, not the page, so a change to the
  * catalog or the copy elsewhere does not move every picture.
  *
- * Each test is tagged with the screens it is taken on: the suggestions and
- * the widget on the desktop, the filters drawer on the phone, and the
- * masthead, the toolbar, the cards, the product, the tour and Jasonby's page on both.
+ * Each test is tagged with the screens it is taken on: the store's suggestions
+ * and the widget on the desktop, the filters drawer on the phone, and the
+ * masthead, the toolbar, the cards, the product, the tour and Jasonby's page,
+ * its suggestions among them, on both.
  * Both mastheads and the suggestions are taken in forced colors as well.
  *
  * These run only in CI's screenshot job, which sets VISUAL. A run with no
@@ -149,6 +150,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
             await settle(page, popover.getByRole('option').first());
             await expect(popover).toHaveScreenshot(`suggestions-${colorScheme}.png`);
         });
+
+        test(
+            "the suggestions on Jasonby's page",
+            { tag: ['@desktop', '@phone'] },
+            async ({ page }) => {
+                await page.goto('/your-brand/');
+                await page.getByRole('combobox', { name: 'Search the store' }).fill('jack');
+                const popover = page.locator('.searchbox-popover');
+                await settle(page, popover.getByRole('option').first());
+                await expect(popover).toHaveScreenshot(`jasonby-suggestions-${colorScheme}.png`);
+            }
+        );
 
         test('the widget on a host page', { tag: '@desktop' }, async ({ page }) => {
             await page.goto('widget/');

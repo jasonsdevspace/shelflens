@@ -4,6 +4,7 @@ import { type ReactNode, type RefObject, useCallback, useEffect, useMemo, useSta
 import type { CategoryTree } from './app/categories.js';
 import { CategoryNav } from './app/CategoryNav.jsx';
 import { PageTop } from './app/PageTop.jsx';
+import type { Parts } from './app/parts.js';
 import { Footer, type OtherLook } from './app/Portfolio.jsx';
 import { Preparing } from './app/Preparing.jsx';
 import { SetApart } from './app/SetApart.jsx';
@@ -54,6 +55,8 @@ export interface AppProps {
      * masthead.
      */
     readonly toolsRoom?: ReactNode;
+    /** The places the page draws with content of its own, such as a suggestion in the search box. */
+    readonly parts?: Parts;
     /** Shown above the results, such as what a visitor's catalog is and the way to change it. */
     readonly banner?: ReactNode;
     /**
@@ -228,9 +231,18 @@ interface MastheadProps {
     readonly categories: CategoryTree;
     /** The shopper submitted a search, whether or not it changed the page. */
     readonly onSearched: () => void;
+    readonly parts: Parts | undefined;
 }
 
-const Masthead = ({ client, state, fresh, onSearched, navigate, categories }: MastheadProps) => (
+const Masthead = ({
+    client,
+    state,
+    fresh,
+    onSearched,
+    navigate,
+    categories,
+    parts,
+}: MastheadProps) => (
     <>
         <SearchBox
             client={client}
@@ -240,6 +252,7 @@ const Masthead = ({ client, state, fresh, onSearched, navigate, categories }: Ma
                 onSearched();
             }}
             onPick={(sku) => navigate({ ...state, product: sku })}
+            suggestion={parts?.suggestion}
         />
         <CategoryNav categories={categories} state={state} navigate={navigate} />
     </>
@@ -294,6 +307,7 @@ export const App = ({
     brand,
     room,
     toolsRoom,
+    parts,
     banner,
     onTry,
     otherLook,
@@ -381,6 +395,7 @@ export const App = ({
                             onSearched={() => setSearched((n) => n + 1)}
                             navigate={navigate}
                             categories={tree}
+                            parts={parts}
                         />
                     )}
                 </PageTop>

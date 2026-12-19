@@ -43,6 +43,23 @@ const urls = {
 } as const;
 
 describe('a store that starts', () => {
+    it("draws a page's own suggestions in the search box", async () => {
+        render(
+            <App
+                {...urls}
+                ready={Promise.resolve()}
+                parts={{ suggestion: ({ kind }, content) => <b title={kind}>{content}</b> }}
+            />,
+            { wrapper: StatusProvider }
+        );
+        const user = userEvent.setup();
+        await user.type(await screen.findByRole('combobox', { name: 'Search the store' }), 'jack');
+        const list = await screen.findByRole('listbox', { name: 'Suggestions' });
+        const drawn = await within(list).findAllByTitle('product');
+        for (const content of drawn) expect(content.parentElement).toHaveRole('option');
+        expect(drawn[0]?.querySelector('.searchbox-product-name')).not.toBeNull();
+    });
+
     it('arrives in one step, the masthead, the content and the footer together', async () => {
         let start: () => void = () => undefined;
         render(

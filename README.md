@@ -154,7 +154,7 @@ version, the tour's stops name them, and the table links each test file.
 | ------------------------------------ | ------------------- |
 | The catalog                          | 400 KB              |
 | The API, bundled for a browser       | 90 KB               |
-| The page                             | 115 KB              |
+| The page                             | 116 KB              |
 | The page for a visitor's own catalog | 125 KB              |
 | The store as another brand           | 114 KB              |
 | The widget                           | 95 KB               |
