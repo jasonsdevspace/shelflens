@@ -107,6 +107,7 @@ const Host = ({
         onStoreChanged: changed,
         storeRevision: announced + elsewhere,
         enabled,
+        phrase: 'jacket',
     });
     const { draft } = editor;
     useEffect(() => {
@@ -438,14 +439,36 @@ describe('the rules panel', () => {
         expect(draft.find((rule) => rule.id === 'all-boots')?.hide).toEqual(['SL-7']);
     });
 
-    it('lets the draft and the rule go when the page closes the panel', async () => {
-        const { user, onDraft, closePanel } = open();
+    it('hands on no draft while the panel is closed, and the rule again as it opens', async () => {
+        const { user, onDraft, closePanel, reopenPanel } = open();
         await screen.findByRole('list', { name: 'Rules that apply' });
         await user.click(screen.getByRole('button', { name: 'Add a rule' }));
         await user.type(screen.getByRole('combobox', { name: 'Product' }), 'SL-2');
         expect(onDraft.mock.lastCall?.[0]).toBeDefined();
         closePanel();
         expect(onDraft).toHaveBeenLastCalledWith(undefined);
+        reopenPanel();
+        expect(screen.getByRole('combobox', { name: 'Product' })).toHaveValue('SL-2');
+        expect(lastDraft(onDraft).at(-1)).toMatchObject({ pin: ['SL-2'] });
+    });
+
+    it('opens a kept rule over the rules as they are now, where another tab changed them', async () => {
+        const { user, onDraft, closePanel, reopenPanel } = open();
+        await user.click(await screen.findByRole('button', { name: /Featured jackets/ }));
+        await user.type(screen.getByRole('textbox', { name: 'Name' }), '!');
+        expect(screen.getByRole('button', { name: 'Remove rule' })).toBeInTheDocument();
+        closePanel();
+        // Another tab removed the saved rule the kept one edits, and changed the other.
+        await store.replace([{ ...nth(shipped, 1, 'a second shipped rule'), hide: ['SL-3'] }]);
+        reopenPanel();
+        await waitFor(() =>
+            expect(screen.queryByRole('button', { name: 'Remove rule' })).toBeNull()
+        );
+        expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Featured jackets!');
+        expect(lastDraft(onDraft)).toMatchObject([
+            { id: 'all-boots', hide: ['SL-3'] },
+            { id: 'featured-jackets', pin: ['SL-1'] },
+        ]);
     });
 
     it('says the same failure again when a second save fails the same way', async () => {
@@ -483,7 +506,8 @@ describe('the rules panel', () => {
             await new Promise((resolve) => setTimeout(resolve, 0));
         });
         reopenPanel();
-        await screen.findByRole('list', { name: 'Rules that apply' });
+        // The rule was not saved, so it is still in the form.
+        expect(screen.getByRole('combobox', { name: 'Product' })).toHaveValue('SL-2');
         await new Promise((resolve) => setTimeout(resolve, 20));
         expect(screen.queryByText(/could not be saved/)).toBeNull();
     });

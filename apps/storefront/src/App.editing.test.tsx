@@ -6,8 +6,8 @@ import { alertSaying, nth, regionSaying } from './test/dom.js';
 import { cards, catalog, featured, heading, open, settled } from './test/store.jsx';
 
 /*
- * The filters while the Rules editor is open, at both widths, and where focus goes when the store
- * cannot answer and the failure takes the results' place.
+ * The filters while the Rules editor is open, and a rule kept while it is off, at both widths, and
+ * where focus goes when the store cannot answer and the failure takes the results' place.
  */
 
 const EDITING = '?q=jacket&explain=1&rules=1';
@@ -42,12 +42,24 @@ const network = () => {
     const served = globalThis.fetch;
     /** The results asked for, without the search box's own requests, which can land between them. */
     const asked: unknown[] = [];
-    const net = { up: true, searches: true, asked };
+    const net = {
+        up: true,
+        searches: true,
+        asked,
+        holds: (_variables: object) => false,
+        landed: () => {},
+    };
     vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
         const variables = variablesOf(input, init);
         const searching =
             typeof variables === 'object' && variables !== null && 'input' in variables;
         if (searching) net.asked.push(variables);
+        if (searching && net.holds(variables)) {
+            // Held past its abort, as an answer already on its way is.
+            return new Promise<void>((land) => {
+                net.landed = land;
+            }).then(() => served(input));
+        }
         return net.up && (net.searches || !searching)
             ? served(input, init)
             : Promise.reject(new TypeError('no answer'));
@@ -301,6 +313,83 @@ describe.each([
         expect(await editor(user)).toBeInTheDocument();
     });
 
+    it('come back with a finished rule, previewed only while the editor is open', async () => {
+        const net = network();
+        const user = await open('?q=jacket&explain=1');
+        await settled();
+        const skus = () => cards().map((card) => card.getAttribute('data-sku'));
+        const own = skus();
+        const count = heading().textContent;
+        const sku = own.at(-1) ?? '';
+        button('Rules').focus();
+        await user.keyboard('{Enter}');
+        await addRule(user, 'Product', sku);
+        expect(await screen.findByText(/Previewing a draft/)).toBeInTheDocument();
+        await settled();
+        const previewed = skus();
+        expect(previewed).not.toEqual(own);
+
+        const off = net.asked.length;
+        button('Rules').focus();
+        await user.keyboard('{Enter}');
+        await settled();
+        expect(button('Rules')).toHaveFocus();
+        expect(screen.queryByText(/Previewing a draft/)).toBeNull();
+        expect(skus()).toEqual(own);
+        expect(heading().textContent).toBe(count);
+        await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), 'price-asc');
+        await settled();
+        await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), 'relevance');
+        await settled();
+        for (const asked of net.asked.slice(off)) expect(asked).not.toHaveProperty('rules');
+
+        button('Rules').focus();
+        await user.keyboard('{Enter}');
+        expect(await screen.findByText(/Previewing a draft/)).toBeInTheDocument();
+        await settled();
+        expect(button('Rules')).toHaveFocus();
+        expect(skus()).toEqual(previewed);
+        expect(await typed(user, 'Product')).toHaveValue(sku);
+    });
+
+    it('come back with every field of a half typed rule, by the button, Back and Forward', async () => {
+        const user = await open('?q=jacket&explain=1');
+        await settled();
+        await user.click(button('Rules'));
+        const panel = await editor(user);
+        await user.click(await within(panel).findByRole('button', { name: 'Add a rule' }));
+        await user.type(within(panel).getByRole('textbox', { name: 'Name' }), 'Half');
+        await user.type(within(panel).getByRole('textbox', { name: 'Search words' }), ', coats');
+        await user.click(within(panel).getByRole('radio', { name: /^Bury/ }));
+        await user.selectOptions(within(panel).getByRole('combobox', { name: 'How much' }), '2');
+        await user.type(within(panel).getByRole('combobox', { name: 'Product' }), 'SL-');
+        await leave(user);
+        const held = async () => {
+            const shown = within(await editor(user));
+            expect(shown.getByRole('textbox', { name: 'Name' })).toHaveValue('Half');
+            expect(shown.getByRole('textbox', { name: 'Search words' })).toHaveValue(
+                'jacket, coats'
+            );
+            expect(shown.getByRole('radio', { name: /^Bury/ })).toBeChecked();
+            expect(shown.getByRole('combobox', { name: 'How much' })).toHaveValue('2');
+            expect(shown.getByRole('combobox', { name: 'Product' })).toHaveValue('SL-');
+            await leave(user);
+        };
+        const is = (on: boolean) =>
+            waitFor(() => expect(button('Rules')).toHaveAttribute('aria-pressed', String(on)));
+        act(() => window.history.back());
+        await is(false);
+        act(() => window.history.forward());
+        await is(true);
+        await held();
+        await user.click(button('Rules'));
+        await is(false);
+        await user.click(button('Rules'));
+        await is(true);
+        await held();
+        expect(screen.queryByText(/Previewing a draft/)).toBeNull();
+    });
+
     it('leave focus on Rules as the editor is turned on and off from the keyboard', async () => {
         const user = await open('?q=jacket');
         await settled();
@@ -311,6 +400,60 @@ describe.each([
             expect(button('Rules')).toHaveAttribute('aria-pressed', on);
             expect(button('Rules')).toHaveFocus();
         }
+    });
+});
+
+describe('a rule kept while the Rules editor is off', () => {
+    const openRule = async (user: User, name: RegExp | string) => {
+        const panel = await screen.findByRole('complementary', { name: 'Rules' });
+        await user.click(await within(panel).findByRole('button', { name }));
+        return panel;
+    };
+
+    it('never shows a preview that lands after the editor is turned off', async () => {
+        const net = network();
+        const user = await open(EDITING);
+        await settled();
+        const own = cards().map((card) => card.getAttribute('data-sku'));
+        const panel = await openRule(user, 'Add a rule');
+        net.holds = (variables) => 'rules' in variables;
+        fireEvent.change(within(panel).getByRole('combobox', { name: 'Product' }), {
+            target: { value: own.at(-1) },
+        });
+        await waitFor(() => expect(net.asked.at(-1)).toHaveProperty('rules'));
+        await user.click(button('Rules'));
+        await settled();
+        await act(async () => {
+            net.landed();
+            await new Promise((resolve) => setTimeout(resolve, 50));
+        });
+        expect(cards().map((card) => card.getAttribute('data-sku'))).toEqual(own);
+        expect(screen.queryByText(/Previewing a draft/)).toBeNull();
+    });
+
+    it('is let go when the store is built again without it', async () => {
+        const user = await open(EDITING);
+        await settled();
+        const sku = nth(cards(), -1, 'a jacket').getAttribute('data-sku') ?? '';
+        const panel = await openRule(user, 'Add a rule');
+        await user.type(within(panel).getByRole('combobox', { name: 'Product' }), sku);
+        await user.click(within(panel).getByRole('button', { name: 'Save rule' }));
+        await regionSaying('status', /Rule saved/, panel);
+        await settled();
+        await openRule(user, 'Add a rule');
+        await user.type(within(panel).getByRole('textbox', { name: 'Name' }), 'Unsaved');
+        await user.click(button('Rules'));
+        // With the editor off, the banner's way back is the only one on the page.
+        await user.click(button('Discard your rules'));
+        await user.click(button('Yes, discard'));
+        await waitFor(() =>
+            expect(screen.queryByText(/Your edited rules are in effect/)).toBeNull()
+        );
+        await settled();
+        await user.click(button('Rules'));
+        const again = await screen.findByRole('complementary', { name: 'Rules' });
+        expect(await within(again).findByRole('button', { name: 'Add a rule' })).toBeVisible();
+        expect(within(again).queryByRole('textbox', { name: 'Name' })).toBeNull();
     });
 });
 

@@ -523,6 +523,7 @@ export const ResultsPage = ({
         onStoreChanged,
         storeRevision,
         enabled: state.rules === true,
+        phrase: state.phrase,
     });
     const draft = editor.draft;
     const { result, loading, error, retry, previewing, answered, own } = useResults(
@@ -592,7 +593,7 @@ export const ResultsPage = ({
     // Nothing found and nothing ticked means nothing to narrow. With a filter on, the
     // facets stay, since unticking it is the way out, and the drawer stays open mid-use.
     const facetless = empty && !hasFilters(shownState);
-    // The panel clears its draft as it goes, so closing is leaving the URL.
+    // The editor previews nothing once it is closed, so closing is leaving the URL.
     const closeRules = () => {
         const { rules: _rules, ...rest } = state;
         navigate(rest);

@@ -229,6 +229,7 @@ describe('as a merchandiser', () => {
         expect(window.location.search).toBe('?q=boot&explain=1');
         await user.click(screen.getByRole('button', { name: 'Rules' }));
         await settled();
+        expect(await screen.findByRole('button', { name: 'Add a rule' })).toBeInTheDocument();
         expect(screen.queryByText(/Previewing a draft/)).toBeNull();
     });
 });

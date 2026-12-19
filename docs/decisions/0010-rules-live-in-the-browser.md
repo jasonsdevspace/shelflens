@@ -57,6 +57,19 @@ happened agree. A product is picked from the results beside the panel, which is 
 merchandiser has in front of them, and the panel says what is wrong under the field once a save
 is tried, not while the rule is half typed.
 
+**Closing the editor keeps an unsaved rule.** One press of Rules closes it, and on a phone that
+button is beside the one that opens the rule, so a wrong press costs nothing. The rule comes back
+with every field as it was, over a question before closing, which would stop everyone with nothing
+to lose. Closed, the editor previews nothing, so the results are the store's own, and the preview
+starts again as it opens. The page alone holds the rule, so a reload starts clean. Cancel, a save
+and a removal let it go. So does another search or a store built again while the editor is closed.
+
+The rules are read again on each opening, and a kept rule stands as it was typed over whatever they
+now are. If the saved rule it edits has changed, saving replaces it. If that rule is gone, there is
+nothing to remove, and saving adds it back. A kept rule can still name a product or a brand the
+results no longer hold, since the form remembers what the page has shown, and the host checks every
+product as a rule is saved.
+
 ## Consequences
 
 - A saved set is in effect on every page, so every page says so while it is, with the way back
@@ -92,7 +105,8 @@ is tried, not while the rule is half typed.
   what is missing under the field and puts focus there, and the shipped rules come back only
   after a second press.
 - The page: a pin is on the results while it is typed and the store is unchanged, saving it keeps
-  the same results and says the edited set is in effect, closing the panel takes the draft off
-  the page, and the way back gives the shipped order.
+  the same results and says the edited set is in effect, closing the panel takes the draft off the
+  page and opening it again brings the rule and its preview back, and the way back gives the shipped
+  order.
 - In a real browser: the same flow through the service worker, the saved set outliving a reload,
   and an audit of the page with the panel open.
