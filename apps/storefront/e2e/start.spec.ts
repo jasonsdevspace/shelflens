@@ -84,10 +84,14 @@ test('the strip and the brand are in the page itself, and a browser without Java
     // Turning scripts off here leaves the browser parsing as though they ran, so the
     // line for a browser without JavaScript is checked in the markup.
     const noScript = page.locator('noscript');
-    for (const path of ['/', '/try/']) {
+    for (const [path, brand] of [
+        ['/', 'ShelfLens'],
+        ['/try/', 'ShelfLens'],
+        ['/your-brand/', 'Tarrowby'],
+    ] as const) {
         await page.goto(path);
         await expect(page.getByRole('navigation', { name: 'Portfolio' })).toBeVisible();
-        await expect(page.getByRole('link', { name: 'ShelfLens' })).toBeVisible();
+        await expect(page.getByRole('link', { name: brand, exact: true })).toBeVisible();
         expect(await noScript.textContent()).toContain('ShelfLens needs JavaScript.');
     }
     await page.goto('/widget/');
@@ -241,15 +245,19 @@ test('the store links to the explainer from its strip and its footer', async ({ 
  * reader's text at twice that size on the narrowest phone, a wider one, a tablet and a wide screen.
  * At that size the first three take the phone's layout, and on a phone the search box drops below
  * the brand and the categories wrap onto more rows. The wide screen keeps the switches beside the
- * strip's links.
+ * strip's links. Both looks of the store are measured, since Tarrowby's logo is wider than the
+ * store's name, which wraps its masthead at widths of its own, and its strip holds one switch.
  */
 const ROOMS = [
     ...[320, 412, 768, 769, 1024, 1440].map((width) => ({ width, scale: 1 })),
     ...[320, 375, 768, 1920].map((width) => ({ width, scale: 2 })),
-];
+].flatMap((room) => [
+    { ...room, path: '' },
+    { ...room, path: 'your-brand/' },
+]);
 
-for (const { width, scale } of ROOMS) {
-    const at = `${String(width)} at ${String(scale * 100)}%`;
+for (const { width, scale, path } of ROOMS) {
+    const at = `${String(width)} at ${String(scale * 100)}%${path && ` on ${path}`}`;
     test(`the strip and the masthead keep the room what arrives takes, ${at}`, async ({
         browser,
         baseURL,
@@ -264,7 +272,7 @@ for (const { width, scale } of ROOMS) {
                 // The worker fetches the catalog while it installs, so the store waits on it.
                 if (stage === 'waiting') await context.route('**/catalog.json', () => undefined);
                 const page = await context.newPage();
-                await page.goto(`${baseURL ?? ''}?q=jacket`);
+                await page.goto(`${baseURL ?? ''}${path}?q=jacket`);
                 await setTextSize(page, scale);
                 if (stage === 'waiting') {
                     await expect(page.getByText('Preparing the store.')).toBeVisible();
@@ -328,15 +336,17 @@ test.describe('before the script runs', () => {
         request,
     }) => {
         const { categories } = await shippedCatalog(request);
-        await page.goto('/');
-        const kept = await page
-            .locator('.masthead .dk-room-copy .dk-tab')
-            .evaluateAll((tabs) => tabs.map((tab) => tab.textContent));
-        expect(kept).toEqual(
-            categories
-                .filter((category) => category.path.length === 1)
-                .map((category) => category.name)
-        );
+        for (const path of ['/', '/your-brand/']) {
+            await page.goto(path);
+            const kept = await page
+                .locator('.masthead .dk-room-copy .dk-tab')
+                .evaluateAll((tabs) => tabs.map((tab) => tab.textContent));
+            expect(kept, path).toEqual(
+                categories
+                    .filter((category) => category.path.length === 1)
+                    .map((category) => category.name)
+            );
+        }
     });
 });
 

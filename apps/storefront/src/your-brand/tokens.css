@@ -1,0 +1,64 @@
+/*
+ * Tarrowby's look, as values for design-kit's tokens and the store's own, and nothing else. The
+ * page loads this after the store's sheet, so each value here wins over design-kit's and the
+ * store's, and what it leaves alone stays theirs. Every color holds its light and its dark value,
+ * and a test holds them to the pairings the store's palette is held to.
+ *
+ * Signal yellow stands at 1.55 to 1 on white, so in the light theme it is only ever the tile in the
+ * logo, and what a visitor presses, reads or finds their place by is ink. The dark theme keeps
+ * yellow for the focus ring, the stars and the current category, so it stays an accent there too.
+ */
+:root {
+    --dk-bg: light-dark(#fafaf7, #121310);
+    --dk-surface: light-dark(#ffffff, #1b1d18);
+    --dk-raised: light-dark(#ffffff, #24261f);
+    --dk-fg: light-dark(#171812, #f7f5ea);
+    --dk-muted: light-dark(#5b5e54, #b8baae);
+    --dk-line: light-dark(#d8dad2, #3b3e35);
+    --dk-control: light-dark(#74786d, #85897b);
+    --dk-accent: light-dark(#171812, #f7f5ea);
+    --dk-on-accent: light-dark(#ffffff, #171812);
+    --dk-focus: light-dark(#171812, #ffc82e);
+    --dk-highlight: light-dark(#fff4c2, #3b3212);
+    --dk-danger: light-dark(#a5281b, #ff9d7d);
+    --rating: light-dark(#171812, #ffc82e);
+
+    /*
+     * The results heading and the product's name in a sign face that Apple's devices and Windows
+     * each have one of, so no font is downloaded. Elsewhere they take the device's own.
+     */
+    --dk-display-font: 'DIN Alternate', Bahnschrift, sans-serif;
+    --dk-display-weight: 700;
+    --dk-page-title-size: 2.25rem;
+
+    /* Cards, then controls, then small labels. */
+    --dk-radius-large: 1rem;
+    --dk-radius: 0.75rem;
+    --dk-radius-small: 0.25rem;
+
+    /* Room for a card's name on two lines and its rating on one, beside the filters. */
+    --dk-column: 78rem;
+}
+
+/*
+ * A page's title size holds at every width, so a phone's is set here. At a large text size on a
+ * narrow phone it follows the screen instead, so a long word of a search stays whole on its line.
+ */
+@media (max-width: 48rem) {
+    :root {
+        --dk-page-title-size: min(1.5rem, 11vw);
+    }
+}
+
+/* The line under the current category, which design-kit draws in the accent of the row it is in. */
+.dk-tabs {
+    --dk-accent: light-dark(#171812, #ffc82e);
+}
+
+/*
+ * A card's swatch is a drawing with corners of its own, which design-kit's usual corner fits. A
+ * control's larger one would cut the line around it short at each corner.
+ */
+.dk-row-picture {
+    --dk-radius: 0.375rem;
+}

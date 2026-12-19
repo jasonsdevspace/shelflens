@@ -49,6 +49,7 @@
                 "src/about/main.ts",
                 "src/privacy-page/main.ts",
                 "src/try/main.tsx",
+                "src/your-brand/main.tsx",
                 "src/widget/demo.tsx",
                 "src/widget/index.tsx",
                 "src/worker/sw.ts",

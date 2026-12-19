@@ -83,6 +83,14 @@ the page.
   both themes and on a phone. [Decision record
   19](../../docs/decisions/0019-the-pages-are-drawn-from-the-design-kit.md) has what moved to
   design-kit and what stayed the store's.
+- **The store as another brand.** The page at `your-brand/`, in `src/your-brand`, draws the same
+  store as Tarrowby, a made-up brand. `tokens.css` there, loaded after the store's sheet, holds its
+  colors, type and corners as values for design-kit's tokens and the store's. The page gives the
+  store a drawn logo, the room of its masthead and a line above the results that says the brand is
+  made up, with a link to ShelfLens on the search in the address. It uses the demo's worker, API and
+  rules, and offers no tour. The same token test holds its palette to every pairing the store's is
+  held to. [Decision record 22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md)
+  says what tokens carry and where a part takes over.
 - **What this browser searched before.** The box offers the phrases this browser searched
   before, filtered as you type, under a visible heading with a "Clear" button beside it. They
   are kept in local storage and never sent anywhere, so Global Privacy Control, which is about
@@ -168,23 +176,24 @@ the page.
   [docs/benchmarks](../../docs/benchmarks/cold-visit.md).
 - **Lighthouse audits every page the demo serves.** `npm run lighthouse` runs in a CI job of its
   own, beside the browser tests, over the pages `src/bench/pages.ts` lists: the home page, a results
-  page in explain mode, a category, a product, the explainer, the widget's host page, the page for a
-  visitor's own catalog empty and with the sample loaded, and the widget's host page over that
-  catalog. Each must score a hundred for accessibility, and on a first visit at least ninety for
-  performance, with the largest paint inside two and a half seconds and a layout shift of no more
-  than a tenth.
+  page in explain mode, a category, a product, the store as another brand with and without a search,
+  the explainer, the privacy page, the widget's host page, the page for a visitor's own catalog
+  empty and with the sample loaded, and the widget's host page over that catalog. Each must score a
+  hundred for accessibility, and on a first visit at least ninety for performance, with the largest
+  paint inside two and a half seconds and a layout shift of no more than a tenth.
 - **A real browser in CI.** `npm run e2e` builds the production page, serves it, and runs
   Playwright against it on a desktop and a phone profile with the service worker answering, with
   an axe audit of each page it reaches. Nothing is mocked.
-- **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 114 KB, the
-  page for a visitor's own catalog under 124 KB, the widget under 95 KB, the service worker under
-  85 KB and the catalog under 400 KB. A test bundles each entry and generates the catalog, and
-  `npm run budget` measures what the build ships. Both fail past a budget, on anything from GraphQL
-  in a page or the widget, and on a test fixture in a script, and `npm run budget` also refuses a
-  fixture in the catalog. The API package holds its browser bundle under 90 KB. Another test times
-  every suggestion on the demo catalog and fails past the popover's share of its 150 ms budget, and
-  `npm run bench:popover` records the measurement in
-  [docs/benchmarks](../../docs/benchmarks/popover.md).
+- **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 115 KB, the
+  page for a visitor's own catalog under 125 KB, the store as another brand under 114 KB, the widget
+  under 95 KB, the service worker under 85 KB and the catalog under 400 KB. A test bundles each
+  entry and generates the catalog, and `npm run budget` measures what the build ships. Both fail
+  past a budget, on anything from GraphQL in a page or the widget, and on a test fixture in a
+  script, and `npm run budget` also refuses a fixture in the catalog and a color of the second
+  brand's in the stylesheets of the store and of the page for a visitor's own catalog. The API
+  package holds its browser bundle under 90 KB. Another test times every suggestion on the demo
+  catalog and fails past the popover's share of its 150 ms budget, and `npm run bench:popover`
+  records the measurement in [docs/benchmarks](../../docs/benchmarks/popover.md).
 
 ```bash
 npm run dev          # the page with hot reloading, API answered by the dev server

@@ -2,9 +2,10 @@ import { StatusProvider } from '@jasonsdevspace/design-kit/react';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+import { TarrowbyLogo } from '../your-brand/Tarrowby.jsx';
 import { PageTop } from './PageTop.jsx';
 import { NoScript, Preparing } from './Preparing.jsx';
-import { SwitchesRoom, WaitingRoom } from './WaitingRoom.jsx';
+import { SwitchesRoom, ViewerRoom, WaitingRoom } from './WaitingRoom.jsx';
 
 /** What a page's first screen holds. Its script has to draw the same, so the two are given alike. */
 interface FirstScreen {
@@ -30,12 +31,20 @@ interface FirstScreen {
  * JavaScript turned off sees the line that says so.
  */
 const PAGES: Readonly<Record<string, FirstScreen>> = {
-    // The store's masthead fills in once the store is ready, the try page's never does.
+    // The store's masthead fills in once the store is ready, as Tarrowby's does, which is the same
+    // store with no tour. The try page's never does.
     '/index.html': {
         home: './',
         main: 'content dk-padded',
         room: <WaitingRoom />,
         toolsRoom: <SwitchesRoom />,
+    },
+    '/your-brand/index.html': {
+        home: './',
+        main: 'content dk-padded',
+        brand: <TarrowbyLogo />,
+        room: <WaitingRoom />,
+        toolsRoom: <ViewerRoom />,
     },
     '/try/index.html': { home: '../', main: 'content try' },
 };

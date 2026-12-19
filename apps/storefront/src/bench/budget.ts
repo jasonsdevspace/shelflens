@@ -6,6 +6,7 @@ import {
     BUDGET_BYTES,
     CATALOG_BUDGET_BYTES,
     FIXTURE_PROBE,
+    TARROWBY_BUDGET_BYTES,
     TRY_BUDGET_BYTES,
     WIDGET_BUDGET_BYTES,
     WORKER_BUDGET_BYTES,
@@ -24,9 +25,11 @@ import {
  * the store's first visit indexes. Each is compressed as a server sends it. A
  * file past its budget, or with anything from GraphQL in it, fails the run, and
  * so does any file that carries the golden queries, the tests' own fixture. The
- * worker carries GraphQL by design. The test beside the budgets measures each
- * entry as esbuild bundles it, and the catalog as the generator writes it,
- * which catches a change in the source before anything is built.
+ * worker carries GraphQL by design. The stylesheets of the store and of the page for
+ * a visitor's catalog are searched for a color of Tarrowby's, so another look costs
+ * their visitors nothing. The test beside the budgets measures each entry as esbuild
+ * bundles it, and the catalog as the generator writes it, which catches a change in
+ * the source before anything is built.
  */
 
 const DIST = new URL('../../dist/', import.meta.url);
@@ -36,15 +39,14 @@ if (!existsSync(DIST)) {
     process.exit(1);
 }
 
-/** The scripts a built page loads at once: its entry and what it preloads. */
-const scriptsOf = (page: string): readonly string[] => {
+/** The files a built page names by the patterns given, as paths in the build. */
+const loadedBy = (page: string, patterns: readonly RegExp[]): readonly string[] => {
     const html = readFileSync(new URL(page, DIST), 'utf8');
-    const found = [
-        ...html.matchAll(/<script[^>]*\ssrc="([^"]+\.js)"/g),
-        ...html.matchAll(/<link rel="modulepreload"[^>]*\shref="([^"]+\.js)"/g),
-    ].map((match) => match[1] ?? '');
+    const found = patterns
+        .flatMap((pattern) => [...html.matchAll(pattern)])
+        .map((match) => match[1] ?? '');
     // Served under the site's base, which the build may have set, so the path is
-    // read from the assets folder down. A script from anywhere else is one this
+    // read from the assets folder down. A file from anywhere else is one this
     // check does not know how to measure, and says so.
     return [...new Set(found)].map((src) => {
         const at = src.indexOf('assets/');
@@ -52,6 +54,26 @@ const scriptsOf = (page: string): readonly string[] => {
         return src.slice(at);
     });
 };
+
+/** The scripts a built page loads at once: its entry and what it preloads. */
+const scriptsOf = (page: string): readonly string[] =>
+    loadedBy(page, [
+        /<script[^>]*\ssrc="([^"]+\.js)"/g,
+        /<link rel="modulepreload"[^>]*\shref="([^"]+\.js)"/g,
+    ]);
+
+/** The stylesheets a built page loads. */
+const sheetsOf = (page: string): readonly string[] =>
+    loadedBy(page, [/<link rel="stylesheet"[^>]*\shref="([^"]+\.css)"/g]);
+
+/**
+ * The ground Tarrowby's page sets, as the build writes it in the sheet that page loads and the store
+ * does not, so a change to the look needs none here. Nothing where that sheet sets none.
+ */
+const TARROWBY_GROUND = sheetsOf('your-brand/index.html')
+    .filter((file) => !sheetsOf('index.html').includes(file))
+    .map((file) => /--dk-bg:[^;}]+/.exec(readFileSync(new URL(file, DIST), 'utf8'))?.[0])
+    .find((ground) => ground !== undefined);
 
 const SHIPPED: readonly {
     readonly what: string;
@@ -65,6 +87,11 @@ const SHIPPED: readonly {
         what: 'the page for a visitor’s catalog',
         files: scriptsOf('try/index.html'),
         budget: TRY_BUDGET_BYTES,
+    },
+    {
+        what: 'Tarrowby’s page',
+        files: scriptsOf('your-brand/index.html'),
+        budget: TARROWBY_BUDGET_BYTES,
     },
     { what: 'the widget', files: ['widget.js'], budget: WIDGET_BUDGET_BYTES },
     { what: 'the service worker', files: ['sw.js'], budget: WORKER_BUDGET_BYTES, graphql: true },
@@ -96,6 +123,22 @@ for (const { what, files, budget, graphql } of SHIPPED) {
         budget,
         problems: failures.slice(before).map((failure) => failure.replace(`${what} `, '')),
     });
+}
+if (TARROWBY_GROUND === undefined) {
+    failures.push('Tarrowby’s page loads no sheet of its own that sets its ground');
+} else {
+    for (const [what, page] of [
+        ['the page', 'index.html'],
+        ['the page for a visitor’s catalog', 'try/index.html'],
+    ] as const) {
+        const sheets = sheetsOf(page);
+        if (sheets.length === 0) failures.push(`${what} loads no stylesheet the build wrote`);
+        for (const file of sheets) {
+            if (readFileSync(new URL(file, DIST), 'utf8').includes(TARROWBY_GROUND)) {
+                failures.push(`${what} carries Tarrowby’s colors in ${file}`);
+            }
+        }
+    }
 }
 writeSummary(budgetSummary(parts));
 

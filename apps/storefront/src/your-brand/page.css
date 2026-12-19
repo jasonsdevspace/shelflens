@@ -1,0 +1,30 @@
+/*
+ * What Tarrowby's page draws itself: its logo, its line above the results and the color of a field's
+ * hint. Everything else on the page is the store's, drawn from the tokens beside this sheet, so no
+ * rule here names one of the store's classes.
+ */
+
+/* Sized in the visitor's own text, and never wider than the room the masthead has. */
+.tarrowby-logo {
+    display: block;
+    width: 9rem;
+    max-width: 100%;
+    height: auto;
+}
+
+/* The name takes the color of the text around it, so forced colors draw it as the link it is. */
+.tarrowby-name {
+    fill: currentcolor;
+}
+
+.tarrowby-line {
+    margin: 0 0 var(--dk-space-4);
+    color: var(--dk-muted);
+    font-size: var(--dk-text-small);
+}
+
+/* The browser's own gray for a hint falls short of 4.5 to 1 on either theme's ground here. */
+::placeholder {
+    color: var(--dk-muted);
+    opacity: 1;
+}

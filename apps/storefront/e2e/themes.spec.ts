@@ -31,31 +31,35 @@ for (const colorScheme of ['light', 'dark'] as const) {
  * theme color the page names for each scheme, so the bar follows the saved choice and not only the
  * system's scheme.
  */
-test("the browser's bar follows the theme the page draws", async ({ page }) => {
-    // Both metas name the ground the page draws, whatever the theme, read as the browser draws it.
-    const barOf = async (theme: 'light' | 'dark') => {
-        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-        const bars = page.locator('meta[name="theme-color"]');
-        await expect(bars).toHaveCount(2);
-        const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-        const contents = await bars.evaluateAll((metas) =>
-            metas.map((meta) => meta.getAttribute('content') ?? '')
-        );
-        for (const content of contents) {
-            const [r, g, b] = [1, 3, 5].map((at) => parseInt(content.slice(at, at + 2), 16));
-            expect(content).toMatch(/^#[\da-f]{6}$/i);
-            expect(`rgb(${String(r)}, ${String(g)}, ${String(b)})`).toBe(ground);
-        }
-        return contents[0];
-    };
-    await page.emulateMedia({ colorScheme: 'dark' });
-    await page.goto('/');
-    const dark = await barOf('dark');
-    await page.evaluate(() => localStorage.setItem('theme', 'light'));
-    await page.reload();
-    const light = await barOf('light');
-    expect(light).not.toBe(dark);
-});
+for (const path of ['/', '/your-brand/']) {
+    test(`the browser's bar follows the theme the page draws at ${path}`, async ({ page }) => {
+        // Both metas name the ground the page draws, whatever the theme, read as the browser draws it.
+        const barOf = async (theme: 'light' | 'dark') => {
+            await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+            const bars = page.locator('meta[name="theme-color"]');
+            await expect(bars).toHaveCount(2);
+            const ground = await page.evaluate(
+                () => getComputedStyle(document.body).backgroundColor
+            );
+            const contents = await bars.evaluateAll((metas) =>
+                metas.map((meta) => meta.getAttribute('content') ?? '')
+            );
+            for (const content of contents) {
+                const [r, g, b] = [1, 3, 5].map((at) => parseInt(content.slice(at, at + 2), 16));
+                expect(content).toMatch(/^#[\da-f]{6}$/i);
+                expect(`rgb(${String(r)}, ${String(g)}, ${String(b)})`).toBe(ground);
+            }
+            return contents[0];
+        };
+        await page.emulateMedia({ colorScheme: 'dark' });
+        await page.goto(path);
+        const dark = await barOf('dark');
+        await page.evaluate(() => localStorage.setItem('theme', 'light'));
+        await page.reload();
+        const light = await barOf('light');
+        expect(light).not.toBe(dark);
+    });
+}
 
 /*
  * Paper is light and the browser drops backgrounds, so the kit prints the light theme whatever the

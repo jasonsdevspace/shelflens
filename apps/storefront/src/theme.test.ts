@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 import { THEME_KEY, themeScript } from '@jasonsdevspace/design-kit/theme';
@@ -27,26 +27,29 @@ const PAGES = Object.values(typeof inputs === 'object' && !Array.isArray(inputs)
 const built = (html: string) =>
     withPolicy(html.replace(THEME_PLACEHOLDER, () => `<script>${themeScript}</script>`));
 
+/** The ground of each theme a sheet of tokens sets, if it sets one. */
+const groundIn = (sheet: URL | string) =>
+    /--dk-bg:\s*light-dark\((#[\da-f]{6}), (#[\da-f]{6})\)/i.exec(
+        readFileSync(sheet, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    );
+
 /**
- * The ground of each theme the store's pages draw: the store's own where its tokens set it over
- * the kit's, and the kit's otherwise.
+ * The ground of each theme a page draws: its own where a sheet of tokens beside its entry sets it,
+ * the store's where the store's tokens set it over design-kit's, and design-kit's otherwise.
  */
-const GROUNDS = (() => {
-    const ground = /--dk-bg:\s*light-dark\((#[\da-f]{6}), (#[\da-f]{6})\)/i;
-    const own = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8').replace(
-        /\/\*[\s\S]*?\*\//g,
-        ''
-    );
-    const kit = readFileSync(
-        createRequire(import.meta.url).resolve('@jasonsdevspace/design-kit/tokens.css'),
-        'utf8'
-    );
-    const found = ground.exec(own) ?? ground.exec(kit);
+const groundsOf = (html: string) => {
+    const entry = /<script type="module" src="\/src\/([^"]+)"/.exec(html)?.[1];
+    if (entry === undefined) throw new Error('a page names no entry to find its tokens beside');
+    const beside = new URL('./tokens.css', new URL(entry, import.meta.url));
+    const found =
+        (existsSync(beside) ? groundIn(beside) : undefined) ??
+        groundIn(new URL('./tokens.css', import.meta.url)) ??
+        groundIn(createRequire(import.meta.url).resolve('@jasonsdevspace/design-kit/tokens.css'));
     return [
         ['light', found?.[1] ?? ''],
         ['dark', found?.[2] ?? ''],
     ] as const;
-})();
+};
 
 const policyOf = (html: string) =>
     /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)?.[1] ?? '';
@@ -65,10 +68,12 @@ describe('the theme the portfolio saved', () => {
     });
 
     it("names the ground of each theme before the kit's script, so the browser's bar can follow the theme", () => {
-        for (const [, color] of GROUNDS) expect(color).toMatch(/^#/);
+        const drawn = new Set<string>();
         for (const page of PAGES) {
             const html = readFileSync(page, 'utf8');
-            for (const [scheme, color] of GROUNDS) {
+            for (const [scheme, color] of groundsOf(html)) {
+                expect(color, `${page} ${scheme}`).toMatch(/^#/);
+                drawn.add(color);
                 const meta = `<meta name="theme-color" content="${color}" media="(prefers-color-scheme: ${scheme})" />`;
                 expect(html.split(meta), `${page} ${scheme}`).toHaveLength(2);
                 expect(html.indexOf(meta), `${page} ${scheme}`).toBeLessThan(
@@ -76,6 +81,8 @@ describe('the theme the portfolio saved', () => {
                 );
             }
         }
+        // More than one look's two grounds, so a page with its own was read against them.
+        expect(drawn.size).toBeGreaterThan(2);
     });
 
     it("reads the key the portfolio saves under, as the kit's script does", () => {

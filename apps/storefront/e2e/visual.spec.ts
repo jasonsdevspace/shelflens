@@ -10,8 +10,8 @@ import { expect, type Page, test } from './support.js';
  *
  * Each test is tagged with the screens it is taken on: the suggestions and
  * the widget on the desktop, the filters drawer on the phone, and the
- * masthead, the toolbar, the cards, the product and the tour on both.
- * The masthead and the suggestions are taken in forced colors as well.
+ * masthead, the toolbar, the cards, the product, the tour and Tarrowby's page on both.
+ * Both mastheads and the suggestions are taken in forced colors as well.
  *
  * These run only in CI's screenshot job, which sets VISUAL. A run with no
  * picture to compare with fails and keeps what it took, to look at and
@@ -108,6 +108,40 @@ for (const colorScheme of ['light', 'dark'] as const) {
             }
         );
 
+        test(
+            "Tarrowby's masthead, its line, its heading over the toolbar and its first card",
+            { tag: ['@desktop', '@phone'] },
+            async ({ page }) => {
+                await page.goto('/your-brand/?category=shoes');
+                await settle(page, page.getByRole('heading', { level: 1, name: /^Shoes, / }));
+                // Soft, so a run that finds the first changed still takes the others.
+                for (const [part, name] of [
+                    [page.locator('.masthead'), 'masthead'],
+                    [page.locator('.tarrowby-line'), 'line'],
+                    [page.locator('.results-toolbar'), 'toolbar'],
+                    [
+                        page.getByRole('list', { name: 'Products' }).getByRole('listitem').first(),
+                        'card',
+                    ],
+                ] as const) {
+                    await expect.soft(part).toHaveScreenshot(`tarrowby-${name}-${colorScheme}.png`);
+                }
+            }
+        );
+
+        test(
+            "a product's name and lines on Tarrowby's page",
+            { tag: ['@desktop', '@phone'] },
+            async ({ page }) => {
+                await page.goto('/your-brand/?product=SL-00241');
+                await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+                await settle(page, page.getByRole('table', { name: 'Sizes and colors' }));
+                await expect(page.locator('.product-head')).toHaveScreenshot(
+                    `tarrowby-product-head-${colorScheme}.png`
+                );
+            }
+        );
+
         test('the suggestions', { tag: '@desktop' }, async ({ page }) => {
             await page.goto('/');
             await page.getByRole('combobox', { name: 'Search the store' }).fill('jack');
@@ -179,6 +213,12 @@ test.describe('in forced colors', () => {
             await expect(page.locator('.masthead')).toHaveScreenshot('masthead-forced.png');
         }
     );
+
+    test("Tarrowby's masthead", { tag: ['@desktop', '@phone'] }, async ({ page }) => {
+        await page.goto('/your-brand/?category=shoes');
+        await settle(page, page.getByRole('heading', { level: 1, name: /^Shoes, / }));
+        await expect(page.locator('.masthead')).toHaveScreenshot('tarrowby-masthead-forced.png');
+    });
 
     test(
         'the suggestions, with the one the arrows reached',

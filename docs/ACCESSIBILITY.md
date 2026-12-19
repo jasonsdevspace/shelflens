@@ -2,8 +2,8 @@
 
 The ShelfLens demo at [jasonsdevspace.com/shelflens](https://jasonsdevspace.com/shelflens/) is built
 to meet the Web Content Accessibility Guidelines, WCAG 2.2, at level AA, in the light theme and the
-dark one alike. That takes in the store, the page on how it works, the page that searches a
-visitor's own products, and the search box on another site's page.
+dark one alike. That takes in the store, the store as another brand, the page on how it works, the
+page that searches a visitor's own products, and the search box on another site's page.
 
 ## How it is checked
 
@@ -13,15 +13,16 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
   page for a visitor's own products both empty and with a file loaded. It audits every page again
   at 320 pixels wide with text at twice its size, and again partway through the browser tests that
   walk the store, the tour, the rules editor and the drawers.
-- **Contrast.** Every pairing of the store's palette is measured in both themes: text at 4.5 to 1
-  on every ground and tint it sits on, and the edge of a control and the stars of a rating at 3
-  to 1. In the browser, every control that is not unavailable stands out from what is behind it by
-  3 to 1, through its edge or its fill. That holds on every page, in both themes, on a desktop and
-  a phone.
+- **Contrast.** Every pairing of the store's palette, and of the second brand's, is measured in both
+  themes: text at 4.5 to 1 on every ground and tint it sits on, and the edge of a control, the focus
+  ring and the stars of a rating at 3 to 1. In the browser, every control that is not unavailable
+  stands out from what is behind it by 3 to 1, through its edge or its fill. That holds on every
+  page, in both themes, on a desktop and a phone.
 - **Keyboard and focus.** Tab reaches every control on every page and comes back around, and each
-  control draws the same focus ring, in the accent color. The suggestion list is a combobox, worked
-  with the arrow keys and Escape. Opening a product moves focus to its name, going back returns
-  focus to the card it was opened from, and Escape closes the filters drawer on a phone.
+  control draws the same focus ring, in the accent color or the one a brand sets for it. The
+  suggestion list is a combobox, worked with the arrow keys and Escape. Opening a product moves
+  focus to its name, going back returns focus to the card it was opened from, and Escape closes the
+  filters drawer on a phone.
 - **Announcements.** Each page says what changed on design-kit's status line, which is in the
   page from its first screen. The results' count is said once the visitor pauses, so stepping
   through a filter's options with the arrow keys does not bury the one they stop on. On a phone
@@ -32,15 +33,16 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
   the tour can be tapped with nothing over it, and the page is never zoomed out.
 - **Reflow.** No page scrolls sideways and no text is cut off at 320, 360, 375, 390, 412, 768 or
   1280 pixels wide. That holds with text at the browser's size and at one and a quarter, one and a
-  half and twice that size. The store, the page on how it works and the page for a visitor's own
-  products are also checked before their script runs. Only a block of code and a product's table
-  of sizes and colors may scroll sideways, each in a frame of its own the keyboard can reach.
+  half and twice that size. The store, the store as another brand, the page on how it works and the
+  page for a visitor's own products are also checked before their script runs. Only a block of code
+  and a product's table of sizes and colors may scroll sideways, each in a frame of its own the
+  keyboard can reach.
 - **Text spacing.** The filters column fits every filter with the letter, word and line spacing WCAG
   asks a page to allow.
 - **Screenshots.** The results toolbar, a product's heading and its table, a card in explain mode
-  and a card with focus, the suggestions, the search box on another site's page and the filters
-  drawer are compared with screenshots in both themes, so a change to a focus ring, an edge or a
-  color fails the comparison.
+  and a card with focus, the second brand's masthead, toolbar, product heading and first card, the
+  suggestions, the search box on another site's page and the filters drawer are compared with
+  screenshots in both themes, so a change to a focus ring, an edge or a color fails the comparison.
 - **Lighthouse.** Every page scores a hundred for accessibility.
 
 ## Where it works
