@@ -569,11 +569,33 @@ test('the header is a dark band in both themes, its focus ring seen on it, and p
         await audit(page);
 
         await page.emulateMedia({ colorScheme: theme, media: 'print' });
-        await expect(header, theme).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+        await expect(header, theme).toHaveCSS(
+            'background-color',
+            colors.get('--dk-bg')?.light ?? ''
+        );
         await expect(brand(page, 'Jasonby'), theme).toHaveCSS(
             'color',
             colors.get('--dk-fg')?.light ?? ''
         );
+    }
+});
+
+test("the suggestions open from the dark header in the page's own colors", async ({ page }) => {
+    const colors = colorsIn('your-brand/tokens.css');
+    for (const theme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme: theme });
+        await page.goto('/your-brand/');
+        const list = await suggest(page, 'boot');
+        const own = (token: string) => colors.get(token)?.[theme] ?? '';
+        const popover = page.locator('[popover]', { has: list });
+        await expect(popover, theme).toHaveCSS('background-color', own('--dk-raised'));
+        await expect(popover, theme).toHaveCSS('border-top-color', own('--dk-line'));
+        await expect(popover, theme).toHaveCSS('color', own('--dk-fg'));
+        await expect(list.locator('.jasonby-facts').first(), theme).toHaveCSS(
+            'color',
+            own('--dk-muted')
+        );
+        await audit(page);
     }
 });
 
