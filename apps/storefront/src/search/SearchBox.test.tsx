@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { Parts } from '../app/parts.js';
 import { createClient, type GraphQLClient } from '../client/graphql.js';
 import type { SuggestQuery } from '../generated/operations.js';
 import { heard, toHaveHeardOnly, toHear } from '../test/heard.js';
@@ -35,9 +36,11 @@ const product = (sku: string, name: string): Suggestions['products'][number] => 
         colors: ['Navy'],
         brand: { name: 'Ostara' },
         price: {
+            memberPrice: false,
             min: { amount: 4900, currency: 'USD' },
             max: { amount: 5900, currency: 'USD' },
         },
+        rating: { average: 4.4, count: 587 },
     },
 });
 
@@ -86,12 +89,18 @@ const createNetwork = ({ late = false }: { readonly late?: boolean } = {}) => {
     return { pending, client: createClient({ url: '/graphql', fetch: fetchImpl }) };
 };
 
-const renderBox = (client: GraphQLClient) => {
+const renderBox = (client: GraphQLClient, suggestion?: Parts['suggestion']) => {
     const onSearch = vi.fn();
     const onPick = vi.fn();
-    render(<SearchBox client={client} onSearch={onSearch} onPick={onPick} />, {
-        wrapper: StatusProvider,
-    });
+    render(
+        <SearchBox
+            client={client}
+            onSearch={onSearch}
+            onPick={onPick}
+            {...(suggestion && { suggestion })}
+        />,
+        { wrapper: StatusProvider }
+    );
     return { onSearch, onPick, input: screen.getByRole('combobox') };
 };
 
@@ -280,6 +289,81 @@ describe('the popover as a combobox', () => {
         expect(option).toHaveTextContent('Ostara');
         expect(option).toHaveTextContent('$49 to $59');
         expect(option.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    });
+});
+
+describe("the popover with a page's own content in its options", () => {
+    beforeEach(() => {
+        localStorage.clear();
+        clearRecentSearches();
+    });
+
+    /** A product drawn anew, and a phrase with a word added after what the box draws. */
+    const part: Parts['suggestion'] = (suggestion, content) =>
+        suggestion.kind === 'product' ? (
+            <b>
+                {suggestion.product.name}, rated {suggestion.product.rating?.average}
+            </b>
+        ) : (
+            <>
+                {content} <i>{suggestion.kind}</i>
+            </>
+        );
+
+    const openWith = async (phrase: string, drawn = part) => {
+        const network = createNetwork();
+        const box = renderBox(network.client, drawn);
+        const user = userEvent.setup();
+        await user.type(box.input, phrase);
+        await answerWith(network, phrase, suggestionsFor(phrase), `${phrase} one`);
+        return { ...box, user };
+    };
+
+    it('draws each inside its option, given what it is and what the box would draw', async () => {
+        rememberSearch('trail mix');
+        await openWith('trail');
+        expect(screen.getAllByRole('option').map((option) => option.innerHTML)).toEqual([
+            '<span class="searchbox-query">trail mix</span> <i>recent</i>',
+            '<span class="searchbox-query">trail runner</span> <i>query</i>',
+            '<span class="searchbox-query">trail jacket</span> <i>query</i>',
+            '<b>trail one, rated 4.4</b>',
+            '<b>trail two, rated 4.4</b>',
+        ]);
+    });
+
+    it("keeps the store's words where a part returns nothing", async () => {
+        await openWith(
+            'trail',
+            (suggestion) => suggestion.kind === 'product' && <b>{suggestion.product.name}</b>
+        );
+        expect(screen.getByRole('option', { name: 'trail runner' })).toHaveTextContent(
+            /^trail runner$/
+        );
+        expect(screen.getByRole('option', { name: 'trail one' }).innerHTML).toBe(
+            '<b>trail one</b>'
+        );
+    });
+
+    it('keeps the list, its count, the highlight and what Enter does its own', async () => {
+        const { input, user, onPick } = await openWith('trail');
+        const listbox = screen.getByRole('listbox', { name: 'Suggestions' });
+        expect(input).toHaveAttribute('aria-controls', listbox.id);
+        expect(within(listbox).getAllByRole('option')).toHaveLength(4);
+        await toHear('4 suggestions');
+
+        await user.keyboard('{ArrowUp}');
+        const last = screen.getByRole('option', { name: 'trail two, rated 4.4' });
+        expect(input).toHaveAttribute('aria-activedescendant', last.id);
+        expect(last).toHaveAttribute('aria-selected', 'true');
+        expect(screen.getAllByRole('option', { selected: true })).toEqual([last]);
+
+        const audit = await axe.run(document.body, {
+            rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
+        });
+        expect(audit.violations).toEqual([]);
+
+        await user.keyboard('{Enter}');
+        expect(onPick).toHaveBeenCalledWith('trail-2');
     });
 });
 

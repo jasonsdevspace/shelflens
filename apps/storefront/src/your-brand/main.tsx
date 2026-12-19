@@ -11,13 +11,14 @@ import { hydrateRoot } from 'react-dom/client';
 import { startAnalytics } from '../analytics.js';
 import { App } from '../App.jsx';
 import { controlledByWorker } from '../worker/register.js';
-import { Banner, JasonbyLogo } from './Jasonby.jsx';
+import { Banner, JasonbyLogo, jasonbySuggestion } from './Jasonby.jsx';
 import { MastheadRoom, ViewerRoom } from './Rooms.jsx';
 
 /**
  * The page at your-brand/, the same store as another brand. It is the store's own App over the
- * demo's worker, API and rules, and what makes it Jasonby is its tokens, its logo and its line
- * above the results. It offers no tour, since the tour's stops tell ShelfLens's story.
+ * demo's worker, API and rules, and what makes it Jasonby is its tokens, its logo, its line
+ * above the results and how it draws a suggested product. It offers no tour, since the tour's stops
+ * tell ShelfLens's story.
  */
 startAnalytics();
 
@@ -43,6 +44,7 @@ const render = (ready: Promise<void>) => {
                     brand={<JasonbyLogo />}
                     room={<MastheadRoom />}
                     toolsRoom={<ViewerRoom />}
+                    parts={{ suggestion: jasonbySuggestion }}
                     banner={<Banner otherLook={shelfLens} />}
                     otherLook={shelfLens}
                 />

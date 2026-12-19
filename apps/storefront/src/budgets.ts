@@ -31,9 +31,12 @@
  * focus moves focus on from a part taken away whole, which let the drawer
  * drop its own request for focus as it goes: the bundle test measured the
  * page at 116,210 bytes before and 116,837 after, and the build at
- * 111.4 KB before and 111.9 KB after.
+ * 111.4 KB before and 111.9 KB after. Raised to 116 KB when the search box
+ * took a part, which lets a page draw a suggestion's content: the bundle
+ * test measured the page at 117,750 bytes before and 117,796 after, and the
+ * build at 113.2 KB before and after.
  */
-export const BUDGET_BYTES = 115 * 1024;
+export const BUDGET_BYTES = 116 * 1024;
 
 /**
  * The widget's budget. It carries the box, the client, a React of its own
@@ -73,8 +76,9 @@ export const TRY_BUDGET_BYTES = 125 * 1024;
 
 /**
  * Jasonby's page at your-brand/: the store's page in another brand's look, without the tour, and
- * with a logo and a line above the results. When the budget was set the bundle test measured the page at
- * 113,862 bytes and the build at 109.0 KB.
+ * with a logo, a line above the results and its own drawing of a suggested product. When the budget
+ * was set, before that drawing, the bundle test measured the page at 113,862 bytes and the build at
+ * 109.0 KB.
  */
 export const JASONBY_BUDGET_BYTES = 114 * 1024;
 

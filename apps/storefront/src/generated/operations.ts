@@ -658,9 +658,11 @@ export type SuggestQuery = {
                 readonly colors: ReadonlyArray<string>;
                 readonly brand: { readonly name: string };
                 readonly price: {
+                    readonly memberPrice: boolean;
                     readonly min: { readonly amount: number; readonly currency: string };
                     readonly max: { readonly amount: number; readonly currency: string };
                 };
+                readonly rating: { readonly average: number; readonly count: number } | null;
             };
         }>;
     };
@@ -709,5 +711,5 @@ export const StoreDocument = new TypedDocumentString('', {
     hash: 'eb7c84d125b3ed0449afca358e642b6a548fa289c526332c9e9ad0564d5397d0',
 }) as unknown as TypedDocumentString<StoreQuery, StoreQueryVariables>;
 export const SuggestDocument = new TypedDocumentString('', {
-    hash: '731d13d2ca8459eba1de835dc3f7c739878280e52319d26aa64680f88b443116',
+    hash: 'ac205148671487621c9e62c1d02851707ddffc2a863526ffe3376b3fb4c98a8f',
 }) as unknown as TypedDocumentString<SuggestQuery, SuggestQueryVariables>;

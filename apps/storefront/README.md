@@ -87,10 +87,12 @@ the page.
   store as Jasonby, a made-up brand. `tokens.css` there, loaded after the store's sheet, holds its
   colors, type and corners as values for design-kit's tokens and the store's. The page gives the
   store a drawn logo, the room of its masthead and a line above the results that says the brand is
-  made up, with a link to ShelfLens on the search in the address. It uses the demo's worker, API and
-  rules, and offers no tour. The same token test holds its palette to every pairing the store's is
-  held to. [Decision record 22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md)
-  says what tokens carry and where a part takes over.
+  made up, with a link to ShelfLens on the search in the address. It draws the products among
+  the search box's suggestions its own way, through the `parts` setting `App` takes. It uses the
+  demo's worker, API and rules, and offers no tour. The same token test holds its palette to every
+  pairing the store's is held to. [Decision record
+  22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry and
+  where a part takes over.
 - **What this browser searched before.** The box offers the phrases this browser searched
   before, filtered as you type, under a visible heading with a "Clear" button beside it. They
   are kept in local storage and never sent anywhere, so Global Privacy Control, which is about
@@ -184,7 +186,7 @@ the page.
 - **A real browser in CI.** `npm run e2e` builds the production page, serves it, and runs
   Playwright against it on a desktop and a phone profile with the service worker answering, with
   an axe audit of each page it reaches. Nothing is mocked.
-- **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 115 KB, the
+- **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 116 KB, the
   page for a visitor's own catalog under 125 KB, the store as another brand under 114 KB, the widget
   under 95 KB, the service worker under 85 KB and the catalog under 400 KB. A test bundles each
   entry and generates the catalog, and `npm run budget` measures what the build ships. Both fail

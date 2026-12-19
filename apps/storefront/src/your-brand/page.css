@@ -1,7 +1,7 @@
 /*
- * What Jasonby's page draws itself: its logo, its line above the results and the color of a field's
- * hint. Everything else on the page is the store's, drawn from the tokens beside this sheet, so no
- * rule here names one of the store's classes.
+ * What Jasonby's page draws itself: its logo, its line above the results, a product among the
+ * suggestions and the color of a field's hint. Everything else on the page is the store's, drawn
+ * from the tokens beside this sheet, so no rule here names one of the store's classes.
  */
 
 /* Sized in the visitor's own text, and never wider than the room the masthead has. */
@@ -26,6 +26,54 @@
 /* A word with a hyphen, which a line would otherwise break at. */
 .jasonby-whole {
     white-space: nowrap;
+}
+
+/*
+ * A suggested product, its color beside its words. Where the words would have less than seven times
+ * their size, the color moves above them, as design-kit's rows move a picture, so a long word of a
+ * name stays whole on a narrow phone at a large text size.
+ */
+.jasonby-product {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dk-space-1) var(--dk-space-3);
+    min-width: 0;
+}
+
+.jasonby-words {
+    flex: 1 1 7em;
+}
+
+/*
+ * A suggested product's color, with an edge in the gray of a control's edge. A pale color needs it
+ * on a light ground, and a dark color on a dark ground. It grows with the visitor's text, up to a
+ * share of the screen's width that leaves the words room on a narrow phone.
+ */
+.jasonby-color {
+    flex: none;
+    box-sizing: border-box;
+    width: min(3.5rem, 17.5vw);
+    height: min(2.75rem, 13.75vw);
+    border: 1px solid var(--dk-control);
+    border-radius: var(--dk-radius-small);
+}
+
+.jasonby-facts,
+.jasonby-rating {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--dk-space-2);
+}
+
+.jasonby-rating {
+    gap: 0 var(--dk-space-1);
+}
+
+.jasonby-price {
+    color: var(--dk-fg);
 }
 
 /* The browser's own gray for a hint falls short of 4.5 to 1 on either theme's ground here. */

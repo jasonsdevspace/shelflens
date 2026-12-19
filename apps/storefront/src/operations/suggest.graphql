@@ -10,6 +10,7 @@ query Suggest($phrase: String!, $limit: Int!) {
                     name
                 }
                 price {
+                    memberPrice
                     min {
                         amount
                         currency
@@ -18,6 +19,10 @@ query Suggest($phrase: String!, $limit: Int!) {
                         amount
                         currency
                     }
+                }
+                rating {
+                    average
+                    count
                 }
             }
         }

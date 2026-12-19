@@ -11,6 +11,7 @@ import {
     useState,
 } from 'react';
 
+import type { Parts } from '../app/parts.js';
 import { useStoreInfo } from '../app/StoreContext.jsx';
 import type { GraphQLClient } from '../client/graphql.js';
 import { count } from '../format/count.js';
@@ -24,7 +25,7 @@ import {
     useRecentSearches,
 } from './recent.js';
 import { Swatch } from './Swatch.jsx';
-import { isAskable, type Suggestions, useSuggestions } from './useSuggestions.js';
+import { isAskable, type Suggestion, type Suggestions, useSuggestions } from './useSuggestions.js';
 
 /**
  * The search box and its popover, as one combobox.
@@ -47,12 +48,9 @@ export interface SearchBoxProps {
     readonly placeholder?: string;
     /** What the box starts with, when the page already has a phrase. */
     readonly initialPhrase?: string;
+    /** Draws the content of each option, given the suggestion and what the box would draw there. */
+    readonly suggestion?: Parts['suggestion'];
 }
-
-type Option =
-    | { readonly kind: 'recent'; readonly phrase: string }
-    | { readonly kind: 'query'; readonly phrase: string }
-    | { readonly kind: 'product'; readonly product: Suggestions['products'][number]['product'] };
 
 /** How many recent phrases sit above the suggestions once there are suggestions to show. */
 const RECENT_BESIDE_SUGGESTIONS = 3;
@@ -62,23 +60,23 @@ const optionsOf = (
     recent: readonly string[],
     askable: boolean,
     suggestions: Suggestions | undefined
-): readonly Option[] => {
+): readonly Suggestion[] => {
     // Capped from the moment the store is asked, so the list holds still through the wait.
     const shown = askable ? recent.slice(0, RECENT_BESIDE_SUGGESTIONS) : recent;
     const seen = new Set(shown.map(fold));
     return [
-        ...shown.map((phrase): Option => ({ kind: 'recent', phrase })),
+        ...shown.map((phrase): Suggestion => ({ kind: 'recent', phrase })),
         ...(suggestions?.queries ?? [])
             .filter((phrase) => !seen.has(fold(phrase)))
-            .map((phrase): Option => ({ kind: 'query', phrase })),
-        ...(suggestions?.products ?? []).map(({ product }): Option => ({
+            .map((phrase): Suggestion => ({ kind: 'query', phrase })),
+        ...(suggestions?.products ?? []).map(({ product }): Suggestion => ({
             kind: 'product',
             product,
         })),
     ];
 };
 
-const keyOf = (option: Option): string =>
+const keyOf = (option: Suggestion): string =>
     option.kind === 'product' ? `p:${option.product.sku}` : `${option.kind[0]}:${option.phrase}`;
 
 /**
@@ -106,7 +104,7 @@ const usePopover = (
 };
 
 /** The highlight is an index into the list, so it starts over when the list is another. */
-const useHighlight = (options: readonly Option[]) => {
+const useHighlight = (options: readonly Suggestion[]) => {
     const [active, setActive] = useState(-1);
     const keys = options.map(keyOf).join('\n');
     const [listed, setListed] = useState(keys);
@@ -118,7 +116,7 @@ const useHighlight = (options: readonly Option[]) => {
 };
 
 interface Choosing {
-    readonly options: readonly Option[];
+    readonly options: readonly Suggestion[];
     readonly active: number;
     readonly phrase: string;
     readonly onSearch: (phrase: string) => void;
@@ -139,7 +137,7 @@ const useChoosing = ({
     setOpen,
     setActive,
 }: Choosing) => {
-    const choose = (option: Option) => {
+    const choose = (option: Suggestion) => {
         setOpen(false);
         setActive(() => -1);
         if (option.kind === 'product') {
@@ -390,29 +388,20 @@ const OptionRow = ({
     id,
     active,
     locale,
+    draw,
     onChoose,
     onHover,
 }: {
-    readonly option: Option;
+    readonly option: Suggestion;
     readonly id: string;
     readonly active: boolean;
     readonly locale: string;
-    readonly onChoose: (option: Option) => void;
+    readonly draw: Parts['suggestion'];
+    readonly onChoose: (option: Suggestion) => void;
     readonly onHover: () => void;
-}) => (
-    <li
-        id={id}
-        role="option"
-        aria-selected={active}
-        className={`searchbox-option searchbox-option-${option.kind}${active ? ' is-active' : ''}`}
-        onMouseDown={(event) => {
-            // Before the input's blur, so the choice is not lost to the close.
-            event.preventDefault();
-            onChoose(option);
-        }}
-        onMouseEnter={onHover}
-    >
-        {option.kind === 'product' ? (
+}) => {
+    const content =
+        option.kind === 'product' ? (
             <>
                 <Swatch color={option.product.colors[0]} brand={option.product.brand.name} />
                 <span className="searchbox-product">
@@ -430,9 +419,25 @@ const OptionRow = ({
             </>
         ) : (
             <span className="searchbox-query">{option.phrase}</span>
-        )}
-    </li>
-);
+        );
+    return (
+        <li
+            id={id}
+            role="option"
+            aria-selected={active}
+            className={`searchbox-option searchbox-option-${option.kind}${active ? ' is-active' : ''}`}
+            onMouseDown={(event) => {
+                // Before the input's blur, so the choice is not lost to the close.
+                event.preventDefault();
+                onChoose(option);
+            }}
+            onMouseEnter={onHover}
+        >
+            {/* A part's false is nothing to draw, as its null is. */}
+            {(draw?.(option, content) ?? '') || content}
+        </li>
+    );
+};
 
 /** A group within the list, named by an element of its own or by one already on the page. */
 const Group = ({
@@ -507,6 +512,7 @@ export const SearchBox = ({
     onPick,
     placeholder,
     initialPhrase = '',
+    suggestion,
 }: SearchBoxProps) => {
     const { locale } = useStoreInfo();
     const id = useId();
@@ -603,13 +609,14 @@ export const SearchBox = ({
     });
     useSpoken(status, notice);
 
-    const renderOption = (option: Option, index: number) => (
+    const renderOption = (option: Suggestion, index: number) => (
         <OptionRow
             key={keyOf(option)}
             option={option}
             id={optionId(index)}
             active={index === active}
             locale={locale}
+            draw={suggestion}
             onChoose={choose}
             onHover={() => {
                 byKeys.current = false;

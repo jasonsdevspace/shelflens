@@ -1,6 +1,14 @@
+import type { Part } from '../app/parts.js';
 import type { OtherLook } from '../app/Portfolio.jsx';
+import { useStoreInfo } from '../app/StoreContext.jsx';
 import { serializeSearchState } from '../app/url.js';
 import { useUrlState } from '../app/useUrlState.js';
+import { formatCount } from '../format/count.js';
+import { formatPriceRange } from '../format/money.js';
+import { formatAverage, ratingText } from '../format/rating.js';
+import { Stars } from '../results/Stars.jsx';
+import { COLOR_VALUES } from '../search/Swatch.jsx';
+import type { Suggestion } from '../search/useSuggestions.js';
 
 /**
  * Jasonby's logo, which the masthead draws inside its link home: a signpost that reads as a J on a
@@ -41,3 +49,64 @@ export const Banner = ({ otherLook }: { readonly otherLook: OtherLook }) => {
         </p>
     );
 };
+
+type SuggestedProduct = Extract<Suggestion, { readonly kind: 'product' }>['product'];
+
+/**
+ * A product among the suggestions: a block of its first color, its whole name, then its price, its
+ * rating and whether the price is a member's, on a line that wraps where it must. The block is a
+ * drawing, so forced colors leave it its color. The words are read in the order they are seen, with
+ * a pause between them, and the rating once, in words.
+ */
+const JasonbyProduct = ({ product }: { readonly product: SuggestedProduct }) => {
+    const { locale } = useStoreInfo();
+    const { price, rating } = product;
+    return (
+        <span className="jasonby-product">
+            <svg className="jasonby-color" aria-hidden="true" focusable="false">
+                <rect
+                    width="100%"
+                    height="100%"
+                    fill={COLOR_VALUES[product.colors[0] ?? ''] ?? 'none'}
+                />
+            </svg>
+            <span className="dk-row-text jasonby-words">
+                <span className="dk-row-title">{product.name}</span>
+                <span className="dk-visually-hidden">,</span>{' '}
+                <span className="dk-row-detail jasonby-facts">
+                    <span className="jasonby-price">
+                        {formatPriceRange(price.min, price.max, locale)}
+                    </span>
+                    <span className="dk-visually-hidden">,</span>{' '}
+                    {rating && rating.count > 0 ? (
+                        <>
+                            <span className="jasonby-rating" aria-hidden="true">
+                                <Stars average={rating.average} />
+                                {formatAverage(rating.average, locale)} (
+                                {formatCount(rating.count, locale)})
+                            </span>
+                            <span className="dk-visually-hidden">
+                                {ratingText(rating.average, rating.count, locale)}
+                            </span>
+                        </>
+                    ) : (
+                        <span>No ratings yet</span>
+                    )}
+                    {price.memberPrice && (
+                        <>
+                            <span className="dk-visually-hidden">,</span>{' '}
+                            <span className="jasonby-price">Member price</span>
+                        </>
+                    )}
+                </span>
+            </span>
+        </span>
+    );
+};
+
+/**
+ * What Jasonby draws in the search box's list: a product its own way, and a phrase as the store
+ * does.
+ */
+export const jasonbySuggestion: Part<Suggestion> = (suggestion, content) =>
+    suggestion.kind === 'product' ? <JasonbyProduct product={suggestion.product} /> : content;

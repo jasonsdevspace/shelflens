@@ -1,7 +1,9 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { Banner, JasonbyLogo } from './Jasonby.jsx';
+import { COLOR_VALUES } from '../search/Swatch.jsx';
+import type { Suggestion } from '../search/useSuggestions.js';
+import { Banner, JasonbyLogo, jasonbySuggestion } from './Jasonby.jsx';
 
 const shelfLens = { href: '/shelflens/', words: 'See this page as ShelfLens' };
 const linkBack = () => screen.getByRole('link', { name: shelfLens.words });
@@ -57,5 +59,64 @@ describe('the line above the results', () => {
         );
         goTo('/');
         expect(linkBack()).toHaveAttribute('href', '/shelflens/');
+    });
+});
+
+describe('a suggestion in the search box', () => {
+    type Product = Extract<Suggestion, { readonly kind: 'product' }>['product'];
+
+    const boot: Product = {
+        sku: 'SL-1',
+        name: 'Ostara Voyager Rain Boot',
+        colors: ['Sand', 'Navy'],
+        brand: { name: 'Ostara' },
+        price: {
+            memberPrice: false,
+            min: { amount: 11500, currency: 'USD' },
+            max: { amount: 13000, currency: 'USD' },
+        },
+        rating: { average: 4.4, count: 587 },
+    };
+
+    /** Drawn in an option of a list, as the search box draws it. */
+    const draw = (suggestion: Suggestion) => {
+        render(
+            <ul role="listbox" aria-label="Suggestions">
+                <li role="option" aria-selected={false}>
+                    {jasonbySuggestion(suggestion, 'what the store draws')}
+                </li>
+            </ul>
+        );
+        return screen.getByRole('option');
+    };
+
+    it.each([
+        [
+            'a rating once, in words',
+            {},
+            'Ostara Voyager Rain Boot, $115 to $130, 4.4 out of 5, from 587 ratings',
+        ],
+        ['no rating', { rating: null }, 'Ostara Voyager Rain Boot, $115 to $130, No ratings yet'],
+        [
+            'a member price',
+            { price: { ...boot.price, memberPrice: true } },
+            'Ostara Voyager Rain Boot, $115 to $130, 4.4 out of 5, from 587 ratings, Member price',
+        ],
+    ])('reads a product by its name, its price and %s', (_, change, words) => {
+        const option = draw({ kind: 'product', product: { ...boot, ...change } });
+        expect(option).toHaveAccessibleName(words);
+    });
+
+    it("draws the product's first color, as a drawing that is not read", () => {
+        const option = draw({ kind: 'product', product: boot });
+        expect(option.querySelector('.jasonby-color')).toHaveAttribute('aria-hidden', 'true');
+        expect(option.querySelector('.jasonby-color rect')).toHaveAttribute(
+            'fill',
+            COLOR_VALUES['Sand']
+        );
+    });
+
+    it.each(['recent', 'query'] as const)('leaves a %s phrase as the store draws it', (kind) => {
+        expect(draw({ kind, phrase: 'boot' })).toHaveTextContent(/^what the store draws$/);
     });
 });
