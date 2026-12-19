@@ -6,7 +6,9 @@ import type { ReactNode, Ref } from 'react';
  * design kit's callout for something that went wrong: what failed, what to
  * do, and a button that asks again. The reason itself is for a developer,
  * so it is shown only in development, outside the callout. Only the message
- * is the alert, so the buttons below it are not read as part of it.
+ * is the alert, so the buttons below it are not read as part of it. Where the
+ * failure stands in for the whole page, what failed is the page's heading. It
+ * takes no focus, so whatever sends focus to a page's heading passes it by.
  */
 export const LoadFailure = ({
     what,
@@ -14,6 +16,7 @@ export const LoadFailure = ({
     onRetry,
     retryRef,
     announce = true,
+    heading = false,
     children,
 }: {
     /** What could not be loaded, as the start of a sentence, such as "The products". */
@@ -24,27 +27,31 @@ export const LoadFailure = ({
     readonly retryRef?: Ref<HTMLButtonElement> | undefined;
     /** Whether the message is announced. Off where focus moves to it, which reads it already. */
     readonly announce?: boolean;
+    /** Whether what failed is the page's heading, where the page has no other. */
+    readonly heading?: boolean;
     /** Another way on, beside trying again. */
     readonly children?: ReactNode;
-}) => (
-    <>
-        <Callout
-            tone="danger"
-            {...(announce ? { live: 'alert' as const } : {})}
-            actions={
-                <>
-                    <Button ref={retryRef} onClick={onRetry}>
-                        Try again
-                    </Button>
-                    {children}
-                </>
-            }
-        >
-            <p>
-                {what} could not be loaded. Try again, and if it keeps happening, reload the page.
-            </p>
-        </Callout>
-        {/* Outside the callout, so a developer's reason is never read as part of the alert. */}
-        {import.meta.env.DEV && <p className="dk-muted">{reason}</p>}
-    </>
-);
+}) => {
+    const failed = `${what} could not be loaded.`;
+    return (
+        <>
+            <Callout
+                tone="danger"
+                {...(announce ? { live: 'alert' as const } : {})}
+                actions={
+                    <>
+                        <Button ref={retryRef} onClick={onRetry}>
+                            Try again
+                        </Button>
+                        {children}
+                    </>
+                }
+            >
+                {heading && <h1 className="dk-callout-title">{failed}</h1>}
+                <p>{!heading && failed} Try again, and if it keeps happening, reload the page.</p>
+            </Callout>
+            {/* Outside the callout, so a developer's reason is never read as part of the alert. */}
+            {import.meta.env.DEV && <p className="dk-muted">{reason}</p>}
+        </>
+    );
+};

@@ -157,7 +157,7 @@ version, the tour's stops name them, and the table links each test file.
 | The page                             | 116 KB              |
 | The page for a visitor's own catalog | 125 KB              |
 | The store as another brand           | 114 KB              |
-| The widget                           | 95 KB               |
+| The widget                           | 84 KB               |
 | The service worker                   | 85 KB               |
 
 The API's budget is held by a test that bundles it for a browser, the rest by `npm run budget` over
@@ -392,7 +392,8 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
           above the results and how it draws a suggested product.
         - `widget/` holds the search box for other pages.
         - `worker/` holds the API as a service worker, and the events, rules and catalog it keeps.
-        - `dev/` holds the API inside the dev server, the first screen and each built page's policy.
+        - `dev/` holds the API inside the dev server, the first screen, each built page's policy and
+          the cut to the widget's sheets.
         - `bench/` holds the measurements and the audit.
         - `operations/` and `generated/` hold the storefront's operations and their generated types.
 - `docs/` holds the accessibility statement in `ACCESSIBILITY.md`, the recorded measurements in

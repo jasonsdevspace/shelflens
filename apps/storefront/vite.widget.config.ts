@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { defaultClientConditions, defineConfig } from 'vite';
 
 import { SOURCE_CONDITION } from '../../source-condition.js';
+import { widgetSheets } from './src/dev/widget-sheets.js';
 
 /**
  * The widget as one file, beside the page, for a host page to load.
@@ -16,7 +17,7 @@ import { SOURCE_CONDITION } from '../../source-condition.js';
 export default defineConfig({
     // Each workspace package's source, by the condition its exports name.
     resolve: { conditions: [SOURCE_CONDITION, ...defaultClientConditions] },
-    plugins: [react()],
+    plugins: [widgetSheets(), react()],
     build: {
         outDir: 'dist',
         emptyOutDir: false,

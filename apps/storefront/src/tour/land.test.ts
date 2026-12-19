@@ -59,8 +59,20 @@ describe('landing on a stop', () => {
     });
 
     it('lands on the heading when what the stop points at is out of sight', () => {
-        page('<h1>Results</h1><div hidden><fieldset data-facet="brand"></fieldset></div>');
+        page(
+            '<h1 tabindex="-1">Results</h1><div hidden><fieldset data-facet="brand"></fieldset></div>'
+        );
         land(to, 'fieldset[data-facet="brand"]');
+        frames(4);
+        expect(document.activeElement).toBe(document.querySelector('h1'));
+    });
+
+    it('waits past the heading of a failure, which takes no focus, for the page’s own', () => {
+        page('<h1>The products could not be loaded.</h1>');
+        land(to, '.set-aside');
+        frames(10);
+        expect(document.activeElement?.id).toBe('try');
+        document.querySelector('h1')?.setAttribute('tabindex', '-1');
         frames(4);
         expect(document.activeElement).toBe(document.querySelector('h1'));
     });

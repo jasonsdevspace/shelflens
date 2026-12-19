@@ -142,7 +142,9 @@ const Notices = ({
                 <EditedRulesNotice
                     rulesUrl={rulesUrl}
                     onReset={onReset}
-                    onAnswered={() => focusAfterDraw(() => document.querySelector('main h1'))}
+                    onAnswered={() =>
+                        focusAfterDraw(() => document.querySelector('main h1[tabindex]'))
+                    }
                 />
             )}
         </>

@@ -85,8 +85,6 @@ interface QueryOptions {
 
 export interface GraphQLErrorShape {
     readonly message: string;
-    readonly path?: readonly (string | number)[];
-    readonly extensions?: { readonly code?: string };
 }
 
 export class GraphQLClientError extends Error {
@@ -103,8 +101,6 @@ export interface GraphQLClient {
     readonly group: CustomerGroup;
     /** The store version the last answer came from, once one has arrived. */
     readonly version: string | undefined;
-    /** How many answers are remembered. */
-    readonly remembered: number;
     query<Result, Variables extends QueryVariables>(
         document: TypedDocumentString<Result, Variables>,
         variables: Variables,
@@ -113,27 +109,20 @@ export interface GraphQLClient {
 }
 
 /**
- * An entry of an answer's errors, kept to its message, path and code, or nothing when it has
- * no message to show.
+ * An entry of an answer's errors, kept to its message, which is all the page reads of one and
+ * shows only in development, or nothing when it has none.
  */
 const errorOf = (value: unknown): GraphQLErrorShape | undefined => {
     if (!isRecord(value) || typeof value['message'] !== 'string') return undefined;
-    const { path, extensions } = value;
-    const code = isRecord(extensions) ? extensions['code'] : undefined;
-    return {
-        message: value['message'],
-        ...(isList(path) && {
-            path: path.filter((step) => typeof step === 'string' || typeof step === 'number'),
-        }),
-        ...(typeof code === 'string' && { extensions: { code } }),
-    };
+    return { message: value['message'] };
 };
 
 /**
  * The errors an answer carries, read as far as they can be, or nothing when it carries none. Any
  * error fails the query, even one that cannot be read, or an errors field that is not a list, so
- * the data beside it is never taken. Each entry is read on its own, since its message reaches the
- * page. A null field, which some servers send beside their data, says there were none.
+ * the data beside it is never taken. Each entry is read on its own, so one that cannot be read does
+ * not hide the message of another. A null field, which some servers send beside their data, says
+ * there were none.
  */
 const errorsIn = (errors: unknown): GraphQLErrorShape[] | undefined => {
     if (errors === undefined || errors === null) return undefined;
@@ -223,9 +212,6 @@ export const createClient = ({
         group,
         get version() {
             return memory.version;
-        },
-        get remembered() {
-            return memory.answers.size;
         },
         query: async <Result, Variables extends QueryVariables>(
             document: TypedDocumentString<Result, Variables>,

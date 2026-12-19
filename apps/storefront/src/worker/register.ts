@@ -79,15 +79,15 @@ const VISIT_TIMEOUT_MS = 3000;
  */
 const START_TIMEOUT_MS = 30_000;
 
-/** The browser cannot run the store, so trying again in it will not help. */
-export class WorkerUnsupported extends Error {
-    override readonly name = 'WorkerUnsupported';
-}
+/**
+ * The browser cannot run the store, so trying again in it will not help. The page picks its words
+ * by the kind of failure, so neither kind carries any, only the browser's own error where there is
+ * one.
+ */
+export class WorkerUnsupported extends Error {}
 
 /** The store did not start this time, so trying again may. */
-export class StoreDidNotStart extends Error {
-    override readonly name = 'StoreDidNotStart';
-}
+export class StoreDidNotStart extends Error {}
 
 /**
  * A visitor's own catalog lives in the worker, which the dev server does not run, so a page over
@@ -108,13 +108,13 @@ export const startFailure = (error: unknown): StartFailureKind =>
     error instanceof WorkerUnsupported ? 'unsupported' : 'unavailable';
 
 /**
- * Settles with a reason once the worker being installed is discarded, which
- * is what a failed install comes to, or at once when it already has been.
- * Never settles for one that installs.
+ * Fails once the worker being installed is discarded, which is what a failed
+ * install comes to, or at once when it already has been. Never settles for
+ * one that installs.
  */
 const discarded = (registration: WorkerRegistration): Promise<never> =>
     new Promise((_, reject) => {
-        const failed = () => reject(new StoreDidNotStart('the store could not be prepared'));
+        const failed = () => reject(new StoreDidNotStart());
         const incoming = registration.installing ?? registration.waiting;
         if (!incoming) {
             failed();
@@ -140,11 +140,10 @@ const registerWorker = async (
     try {
         return await serviceWorker.register(scriptUrl, { type: 'module', scope });
     } catch (error) {
-        const reason = error instanceof Error ? error.message : String(error);
         if (error instanceof DOMException && error.name === 'SecurityError') {
-            throw new WorkerUnsupported(`this browser would not run the demo: ${reason}`);
+            throw new WorkerUnsupported('', { cause: error });
         }
-        throw new StoreDidNotStart(`the store could not be fetched: ${reason}`);
+        throw new StoreDidNotStart('', { cause: error });
     }
 };
 
@@ -193,9 +192,7 @@ export const controlledByWorker = async (
 ): Promise<void> => {
     const { serviceWorker } = host;
     if (!serviceWorker) {
-        throw new WorkerUnsupported(
-            'this browser cannot run the demo, which needs a service worker'
-        );
+        throw new WorkerUnsupported();
     }
     let controlled = isOwnController(serviceWorker.controller, scriptUrl);
     let reloaded = false;
@@ -240,10 +237,7 @@ export const controlledByWorker = async (
     // One deadline for the whole start, from fetching the script to the claim.
     let timer: ReturnType<typeof setTimeout> | undefined;
     const deadline = new Promise<never>((_, reject) => {
-        timer = setTimeout(
-            () => reject(new StoreDidNotStart('the store took too long to start')),
-            startTimeoutMs
-        );
+        timer = setTimeout(() => reject(new StoreDidNotStart()), startTimeoutMs);
     });
     try {
         await Promise.race([start(), deadline]);

@@ -12,8 +12,11 @@ import { parseSearchState, type SearchState, serializeSearchState } from '../app
  * page makes itself, onto a product's heading as it opens, is not theirs.
  */
 
-/** The page's own heading, for a stop whose target is not on the page or not in sight. */
-const HEADING = 'h1';
+/**
+ * The page's own heading, for a stop whose target is not on the page or not in sight. One that
+ * takes focus, which the heading of a failure does not.
+ */
+const HEADING = 'h1[tabindex]';
 
 /** How long the page may take to settle before the tour lands on whatever it shows. */
 const BUDGET_MS = 5000;

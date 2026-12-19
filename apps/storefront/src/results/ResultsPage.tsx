@@ -578,10 +578,13 @@ export const ResultsPage = ({
     // takes the place of the cards, and the panel stays with whatever is typed in it. A new phrase
     // closes the panel, but a filter, a category or a sort leaves it open, so what stays can be the
     // answer to the search before.
+    const alone = !result || !state.rules;
     const alert = error ? (
         <LoadFailure
             what="The products"
             reason={error}
+            // With the Rules editor open, the results keep their heading over the failure.
+            heading={alone}
             retryRef={retryRefFor(result !== undefined, state.rules === true)}
             onRetry={() => {
                 turn();
@@ -589,16 +592,15 @@ export const ResultsPage = ({
             }}
         />
     ) : undefined;
-    if (!result || (alert && !state.rules)) {
+    if (alert && alone) return alert;
+    if (!result) {
         return (
-            alert ?? (
-                // On the kit's arrival, so a press that brings the results puts focus here while
-                // they load, and the heading drawn in its place takes it from here. An element of
-                // its own, so React draws the results as new rather than over the one with focus.
-                <section ref={waiting} aria-busy="true">
-                    <p className="dk-loading">Loading products.</p>
-                </section>
-            )
+            // On the kit's arrival, so a press that brings the results puts focus here while
+            // they load, and the heading drawn in its place takes it from here. An element of
+            // its own, so React draws the results as new rather than over the one with focus.
+            <section ref={waiting} aria-busy="true">
+                <p className="dk-loading">Loading products.</p>
+            </section>
         );
     }
 

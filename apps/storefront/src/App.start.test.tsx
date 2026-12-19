@@ -291,6 +291,9 @@ describe('what did not load', () => {
             'alert',
             'The products could not be loaded. Try again, and if it keeps happening, reload the page.'
         );
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+            /^The products could not be loaded\.$/
+        );
         await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }));
         // The button went with the message, so the results heading takes focus.
         await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
@@ -318,6 +321,9 @@ describe('what did not load', () => {
         // Focus moves to the message, which reads it, so it is not announced as well.
         expect(message).not.toHaveAttribute('role', 'alert');
         await waitFor(() => expect(message.closest('section')).toHaveFocus());
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+            /^This product could not be loaded\.$/
+        );
         await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }));
         expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(featured.name);
         expect(screen.queryByText(/could not be loaded/)).not.toBeInTheDocument();
