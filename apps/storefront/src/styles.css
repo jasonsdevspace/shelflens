@@ -379,11 +379,14 @@ select:not(:disabled),
     margin-bottom: var(--dk-space-4);
 }
 
-/* The results heading. */
+/* The results heading. It and the product's name take the size, the face and the weight a page sets
+   for its own titles through design-kit, so a brand can draw both its own way without moving the
+   store's other text. */
 
 .results-heading {
-    font-size: var(--dk-text-title);
-    font-weight: var(--dk-weight-strong);
+    font-family: var(--dk-display-font, inherit);
+    font-size: var(--dk-page-title-size, var(--dk-text-title));
+    font-weight: var(--dk-display-weight, var(--dk-weight-strong));
 }
 
 .results-note {
@@ -599,8 +602,9 @@ select:not(:disabled),
 }
 
 .product-name {
-    font-size: var(--dk-text-display);
-    font-weight: var(--dk-weight-strong);
+    font-family: var(--dk-display-font, inherit);
+    font-size: var(--dk-page-title-size, var(--dk-text-display));
+    font-weight: var(--dk-display-weight, var(--dk-weight-strong));
     line-height: var(--dk-leading-tight);
     margin: 0 0 var(--dk-space-1);
 }
@@ -639,7 +643,7 @@ select:not(:disabled),
     }
 
     .product-name {
-        font-size: var(--dk-text-heading);
+        font-size: var(--dk-page-title-size, var(--dk-text-heading));
     }
 }
 

@@ -32,11 +32,17 @@ const RELATIVE = 'search/searchbox.css';
 const sheet = (name: string) =>
     readFileSync(join(__dirname, name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-/** Each declaration of a property in the sheets, with where it is. */
+/** The design kit's properties for a page's own title, which nothing sets until a page does. */
+const TITLE_PROPERTIES = /^var\(--dk-(?:page-title-size|display-font|display-weight), (.+)\)$/;
+
+/** A value as the store draws it, what a title's property falls back to where a page sets none. */
+const whereUnset = (value: string) => TITLE_PROPERTIES.exec(value)?.[1] ?? value;
+
+/** Each declaration of a property in the sheets, as the store draws it, with where it is. */
 const declarations = (property: string) =>
     SHEETS.flatMap((at) =>
         [...sheet(at).matchAll(new RegExp(`(?<![-\\w])${property}:\\s*([^;{}]+);`, 'g'))].map(
-            (match) => ({ at, value: (match[1] ?? '').trim().replace(/\s+/g, ' ') })
+            (match) => ({ at, value: whereUnset((match[1] ?? '').trim().replace(/\s+/g, ' ')) })
         )
     );
 
@@ -355,6 +361,26 @@ describe('the design tokens', () => {
                 /^(inherit|medium\/var\(--dk-leading-[a-z]+\) var\(--dk-font-sans\))$/
             ),
         ]).toEqual([]);
+    });
+
+    it.each([
+        ['.results-heading', ['--dk-text-title']],
+        // The second is the phone's.
+        ['.product-name', ['--dk-text-display', '--dk-text-heading']],
+    ])('let a page set the size, the face and the weight of %s', (selector, sizes) => {
+        const body = [...sheet('styles.css').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+            .filter(([, head]) => (head ?? '').trim() === selector)
+            .map(([, , declared]) => declared ?? '')
+            .join('');
+        const set = (property: string) =>
+            [...body.matchAll(new RegExp(`${property}:\\s*([^;]+);`, 'g'))].map(
+                ([, value]) => value
+            );
+        expect(set('font-size')).toEqual(
+            sizes.map((size) => `var(--dk-page-title-size, var(${size}))`)
+        );
+        expect(set('font-family')).toEqual(['var(--dk-display-font, inherit)']);
+        expect(set('font-weight')).toEqual(['var(--dk-display-weight, var(--dk-weight-strong))']);
     });
 
     it('name every corner and every shadow', () => {
