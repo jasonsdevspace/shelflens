@@ -174,8 +174,8 @@ the page.
   browser can run it at all. The widget's page at `widget/` also logs that to the console, with the
   browser's own error where there is one.
 - **In development the dev server answers instead.** `src/dev/api-plugin.ts` is a Vite plugin that
-  Node handler from `@shelflens/server` on the paths the Node server serves, over the same store
-  host, so `npm run dev` needs no second process and no worker fighting hot reloading.
+  mounts the Node handler from `@shelflens/server` on the paths the Node server serves, over the
+  same store host, so `npm run dev` needs no second process and no worker fighting hot reloading.
 - **Deployed by CI.** Once every check has passed on main, the workflow builds the page, the
   catalog, the rules and the worker for the path the project site is served under and publishes
   them to GitHub Pages at jasonsdevspace.com/shelflens/. A merge that fails a check is never
