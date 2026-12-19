@@ -101,8 +101,8 @@ visitor bytes, and would show a store that looks broken in another way.
   not load, and Explain ranking in the strip where nothing is found.
 - `apps/storefront/src/tokens.test.ts` holds the sheet to the width the script moves the buttons at.
 - `apps/storefront/e2e/start.spec.ts` holds the strip and the header to one height, and the strip's
-  switches to one width, before and after the store is ready, at each width and at twice the text, on the store, on Jasonby's results and on
-  one of its products.
+  switches to one width, before and after the store is ready. It does so at each width and at twice
+  the text, on the store, on Jasonby's results and on one of its products.
 - `apps/storefront/e2e/your-brand.spec.ts` holds the order read to the order seen at 320, 800 and
   1280 pixels. It narrows and widens the page over a rule half typed, with focus on each button. It
   holds a whole product above a phone's keyboard, the hint whole at 320 pixels with twice the text,
