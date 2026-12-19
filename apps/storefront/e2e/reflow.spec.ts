@@ -213,12 +213,13 @@ test('the table of sizes and colors is a region the keyboard reaches where it fi
     await expect(frame.getByRole('table', { name: 'Sizes and colors' })).toBeVisible();
 });
 
-test('audits clean at a phone width with text at twice its size', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 640 });
-    await setTextSize(page, 2);
-    for (const [, path] of PAGES) {
+// A test for each page, so a page added here brings time of its own.
+for (const [name, path] of PAGES) {
+    test(`${name} audits clean at a phone width with text at twice its size`, async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 640 });
+        await setTextSize(page, 2);
         await page.goto(path);
         await expect(page.locator('h1').first()).toBeVisible();
         await audit(page);
-    }
-});
+    });
+}
