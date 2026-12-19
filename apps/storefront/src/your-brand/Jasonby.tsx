@@ -267,7 +267,7 @@ export const jasonbyCard: Part<ShownCard> = (card) => <JasonbyCard {...card} />;
  */
 export const jasonbyLayout: Layout = {
     masthead: ({ brand, categories, search }) => (
-        <div className="jasonby-band">
+        <div className="dk-look dk-look-dark jasonby-band">
             {brand}
             <div className="jasonby-categories">{categories}</div>
             <div className="jasonby-search">{search}</div>

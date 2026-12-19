@@ -60,8 +60,8 @@ cards and on the product page of both looks.
 
 ## Consequences
 
-- The store's page went from 118,576 bytes to 118,722, Jasonby's from 115,164 to 115,809 and the
-  page for a visitor's own catalog from 124,448 to 124,571, as the bundle test measures them. No
+- The store's page went from 118,576 bytes to 118,722, Jasonby's from 115,178 to 115,824 and the
+  page for a visitor's own catalog from 124,448 to 124,572, as the bundle test measures them. No
   budget rose.
 - A card's request asks for the price guests pay, which the store's own card does not show. Every
   page sends the one request, so an answer is kept once for all of them.
