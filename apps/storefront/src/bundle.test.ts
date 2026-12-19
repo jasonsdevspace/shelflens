@@ -21,6 +21,7 @@ import {
     WORKER_BUDGET_BYTES,
 } from './budgets.js';
 import { shippedRootsDefine } from './dev/shipped-roots.js';
+import { DESIGN_KIT_SHEET, sheetCutter } from './dev/widget-sheets.js';
 import { STOPS } from './tour/stops.js';
 
 /*
@@ -30,14 +31,16 @@ import { STOPS } from './tour/stops.js';
  */
 
 /**
- * A stylesheet imported as text, as Vite answers a `?inline` import, minified by esbuild for the
- * design kit's browser floor, the widget build's CSS target. The build minifies with Lightning CSS,
- * so the figure is close to what ships rather than the same. A sheet from a package, such as the
- * kit's, is found as the package exports it.
+ * A stylesheet imported as text, as Vite answers a `?inline` import, minified by esbuild for
+ * design-kit's browser floor, the widget build's CSS target. The build minifies with Lightning CSS,
+ * so the figure is close to what ships rather than the same. A sheet from a package is found as the
+ * package exports it, and design-kit's are cut by the step the widget's build uses.
  */
 const inlineCss: Plugin = {
     name: 'inline-css',
     setup(build) {
+        const cutter = sheetCutter();
+        const toCut = new Set<string>();
         build.onResolve({ filter: /\.css\?inline$/ }, async (args) => {
             const path = args.path.replace(/\?inline$/, '');
             if (path.startsWith('.')) {
@@ -52,18 +55,18 @@ const inlineCss: Plugin = {
                     `${path} could not be found: ${found.errors.map((error) => error.text).join(', ')}`
                 );
             }
+            if (DESIGN_KIT_SHEET.test(args.path)) toCut.add(found.path);
             return { path: found.path, namespace: 'inline-css' };
         });
-        build.onLoad({ filter: /.*/, namespace: 'inline-css' }, async (args) => ({
-            contents: (
-                await transform(await readFile(args.path, 'utf8'), {
-                    loader: 'css',
-                    minify: true,
-                    target: browserFloor(),
-                })
-            ).code,
-            loader: 'text',
-        }));
+        build.onLoad({ filter: /.*/, namespace: 'inline-css' }, async (args) => {
+            const css = await readFile(args.path, 'utf8');
+            const { code } = await transform(toCut.has(args.path) ? await cutter.cut(css) : css, {
+                loader: 'css',
+                minify: true,
+                target: browserFloor(),
+            });
+            return { contents: code, loader: 'text' };
+        });
     },
 };
 

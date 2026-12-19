@@ -37,23 +37,23 @@ questions this record exists to answer stop being questions. What a shadow root 
 inheritance, so the widget's container sets the font at the reader's own default size, `medium`,
 which a host's root size cannot scale. It also sets the color, the line height and the cursor, and
 wears the design kit's `dk-widget`, which starts the letter spacing, the text transform and the rest
-of the text a host hands down again. The widget loads the kit's three sheets and the store's
-`apps/storefront/src/tokens.css` into its root, so the kit's tokens and the store's colors are set
-on the frame, and `dk-widget` keeps a host's own `--dk-` values out. The frame sets the kit's steps,
-corners, targets, type and the room above and below a button's words again in em, at the kit's
-numbers, since a rem inside the root is the host's, so the Clear button keeps its size whatever the
-host's root size. It takes its colors from the one standard property a host sets to theme it,
-`color-scheme`, through `light-dark()`, with the same colors the store's pages draw. The widget's
-build takes the kit's browser floor as its CSS target, so each `light-dark()` reaches the browser as
-written, where a wider target would rewrite it into switches on the page's root, which no host's
-page has, and the widget would draw no color. The pages the widget runs on are not the store's to
-hold to that floor, so in a browser without `light-dark()` the frame takes each role's light value
-from `apps/storefront/src/widget/light-colors.css`, behind a feature check, and draws its light
-colors. The design kit's theme script sets the page's theme and the kit's tokens set that property
-from it, so on the demo's host page the widget switches with the portfolio and the store.
-Layout and the stacking context sit on that inner container rather than on `:host`, where a host
-rule on the element would win, and the element is given `display: block` as an inline style at
-mount, which only an `!important` could beat.
+of the text a host hands down again. The widget loads design-kit's three sheets, cut as set out
+below, and the store's `apps/storefront/src/tokens.css` into its root, so design-kit's tokens and
+the store's colors are set on the frame, and `dk-widget` keeps a host's own `--dk-` values out. The
+frame sets the kit's steps, corners, targets, type and the room above and below a button's words
+again in em, at the kit's numbers, since a rem inside the root is the host's, so the Clear button
+keeps its size whatever the host's root size. It takes its colors from the one standard property a
+host sets to theme it, `color-scheme`, through `light-dark()`, with the same colors the store's
+pages draw. The widget's build takes the kit's browser floor as its CSS target, so each
+`light-dark()` reaches the browser as written, where a wider target would rewrite it into switches
+on the page's root, which no host's page has, and the widget would draw no color. The pages the
+widget runs on are not the store's to hold to that floor, so in a browser without `light-dark()` the
+frame takes each role's light value from `apps/storefront/src/widget/light-colors.css`, behind a
+feature check, and draws its light colors. The design kit's theme script sets the page's theme and
+the kit's tokens set that property from it, so on the demo's host page the widget switches with the
+portfolio and the store. Layout and the stacking context sit on that inner container rather than on
+`:host`, where a host rule on the element would win, and the element is given `display: block` as an
+inline style at mount, which only an `!important` could beat.
 
 **The top layer.** A stacking context of its own makes the popover's order private but leaves the
 widget in the host's order at `auto`, so a fixed banner at a high z-index paints over the list
@@ -68,15 +68,26 @@ still focus within the popover, and a screen reader hears the same list. The sto
 uses the same placement. A browser without a top layer gets the list as it always was, under the
 box and as wide as it, which no host can promise to keep in view.
 
-**A React of its own.** The widget's file carries React and nothing in it reads or sets a global
-the host's React depends on, so any version on the host is left alone, and a host built on React
-mounts the widget from an effect and calls the returned function from the cleanup. That costs the
-widget's size: React was nine tenths of the file when this was decided, which shipped minified at
-76 KB compressed, the figure the bundle test recorded, as an ordinary build with one entry rather
-than library mode, which leaves whitespace in an ES file. The design kit's sheets, loaded into the
-widget's root since, take the file to 93.0 KB. A lighter runtime with React's shape would take most of that out,
-and does carry the hooks the box uses. It was not taken because the repo then has two frameworks
-and two sets of behavior to test, and one search box has to look the same in both.
+**A React of its own.** The widget's file carries React and nothing in it reads or sets a global the
+host's React depends on, so any version on the host is left alone, and a host built on React mounts
+the widget from an effect and calls the returned function from the cleanup. That costs the widget's
+size: React was nine tenths of the file when this was decided, which shipped minified at 76 KB
+compressed, the figure the bundle test recorded, as an ordinary build with one entry rather than
+library mode, which leaves whitespace in an ES file. With design-kit's sheets loaded into the
+widget's root whole, the file had reached 93.4 KB, and with them cut it is 80.6 KB. A lighter
+runtime with React's shape would take most of that out, and does carry the hooks the box uses. It
+was not taken because the repo then has two frameworks and two sets of behavior to test, and one
+search box has to look the same in both.
+
+**No design-kit rule for a class it never writes.** The widget's build leaves out each rule that
+asks for a `dk-` class the widget never writes, so a piece design-kit gains costs the widget little
+until the widget uses it. `apps/storefront/src/dev/widget-sheets.ts` reads the classes from the
+widget's own script, design-kit's components included, so a piece added to the widget brings its
+rules with it. A name the script adds to, in a template or with a `+`, keeps every class that starts
+the same way. The store's pages load the sheets whole. Having design-kit ship its sheet in parts
+would save less, by an estimate, need a release first, and leave a piece without its rules when
+someone forgot one. Custom properties nothing reads stay, since dropping them would save about 900
+bytes more and need a second rule to trust. Keyframes nothing runs stay too.
 
 **To the store, unless the host says otherwise.** A host hands the widget the API's address and
 the store's, and a search or a product opens the store's page. A host with a page of its own for
@@ -104,7 +115,15 @@ either passes a callback instead.
 
 ## How it is tested
 
-- The bundle: the widget's file stays under its budget with nothing from GraphQL in it.
+- The bundle: the widget's file stays under its budget with nothing from GraphQL in it, its sheets
+  cut by the same step its build uses. A build that cut no rule fails.
+- The cut sheets: in a browser, every element and its `::before`, `::after`, `::placeholder` and
+  `::selection` compute the same styles with the sheet the widget ships as with the whole one. That
+  is checked at rest, over recent searches, with Clear under the pointer, pressed and focused, over
+  suggestions, with nothing found and after a failure, on a wide and a narrow screen and in forced
+  colors. Taking away the rules of `dk-button` changes them, so the comparison can fail. It cannot
+  see a rule kept for nothing, which only the budget holds. Unit tests hold how a selector and a
+  class name are read.
 - The box in a shadow root: the highlighted option is found and scrolled through the box's own
   tree, and Enter searches it.
 - The widget: it mounts into a shadow root with its own sheet and nothing in the host's document,
