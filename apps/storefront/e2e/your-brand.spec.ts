@@ -17,7 +17,8 @@ import {
  * The store as Jasonby, the page at your-brand/. It opens ShelfLens on the search the visitor is
  * on, and no other page links to it. It draws its own tokens over the store's, and its logo, its
  * line and its headings hold when the store does not start, in forced colors and at a phone's width
- * with large text.
+ * with large text. Its header is a dark band in both themes, read in the order it is seen, and
+ * Explain ranking and Rules move between the strip and the results with focus kept.
  */
 
 const SHELFLENS = 'See this page as ShelfLens';
@@ -206,7 +207,9 @@ test('in the dark theme the ring, the stars and the current category are yellow,
     await expect(lineLink(page)).toHaveCSS('color', 'rgb(247, 245, 234)');
 });
 
-test("the search field's hint is in the quiet text in both themes", async ({ page }) => {
+test("the search field's hint is in the quiet text of the dark header in both themes", async ({
+    page,
+}) => {
     const quiet = colorsIn('your-brand/tokens.css').get('--dk-muted');
     for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme });
@@ -217,7 +220,7 @@ test("the search field's hint is in the quiet text in both themes", async ({ pag
                 const { color, opacity } = getComputedStyle(field, '::placeholder');
                 return { color, opacity };
             });
-        expect(hint, theme).toEqual({ color: quiet?.[theme], opacity: '1' });
+        expect(hint, theme).toEqual({ color: quiet?.dark, opacity: '1' });
     }
 });
 
@@ -253,12 +256,20 @@ const suggest = async (page: Page, phrase: string) => {
 test("a suggested product's color keeps an edge and its own fill in both themes and in forced colors", async ({
     page,
 }) => {
-    const edge = colorsIn('your-brand/tokens.css').get('--dk-control');
     for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme });
         await page.goto('/your-brand/');
         const color = (await suggest(page, 'boot')).locator('.jasonby-color').first();
-        await expect(color, theme).toHaveCSS('border-top-color', edge?.[theme] ?? '');
+        // A control's edge, in the colors the list itself is drawn in.
+        const edge = await color.evaluate((drawn) => {
+            const probe = document.createElement('i');
+            probe.style.color = 'var(--dk-control)';
+            drawn.parentElement?.append(probe);
+            const { color: control } = getComputedStyle(probe);
+            probe.remove();
+            return control;
+        });
+        await expect(color, theme).toHaveCSS('border-top-color', edge);
         await expect(color, theme).toHaveCSS('border-top-width', '1px');
         await audit(page);
     }
@@ -317,8 +328,303 @@ test('at 320 pixels with text at twice its size, the logo and the headings fit w
         // The whole drawing, scaled to the room it has.
         expect((logo?.width ?? 0) / (logo?.height ?? 1), search).toBeCloseTo(124 / 32, 1);
         await expect(lineLink(page)).toBeVisible();
-        expect(await smallTargets(page, '.masthead'), search).toEqual([]);
+        expect(await smallTargets(page, '#root > header'), search).toEqual([]);
         expect(await smallTargets(page, '.jasonby-line'), search).toEqual([]);
         await setTextSize(page, 1);
     }
+});
+
+test('the strip and the header are read in the order they are seen, at each width', async ({
+    page,
+}) => {
+    // What the keyboard stops at in the strip and the header, in the order it is written, and
+    // whether each is seen further along the line of the one before it, or on a line below.
+    const stops = () =>
+        page.evaluate(() => {
+            const found = [
+                ...document.querySelectorAll<HTMLElement>(
+                    ['.dk-strip', '#root > header']
+                        .map((part) => `${part} :is(a, button, select, input)`)
+                        .join()
+                ),
+            ].filter((stop) => stop.checkVisibility({ visibilityProperty: true }));
+            return found.map((stop, i) => {
+                const name = stop.matches('select, input')
+                    ? (stop.getAttribute('placeholder') ??
+                      stop.closest('label')?.firstChild?.textContent ??
+                      stop.tagName)
+                    : stop.textContent.trim();
+                const before = found[i - 1]?.getBoundingClientRect();
+                const box = stop.getBoundingClientRect();
+                const follows =
+                    !before || box.top >= before.bottom - 1 || box.left >= before.right - 1;
+                return { name, follows };
+            });
+        });
+    const strip = ['Jason Poteet', 'How it works', 'Source on GitHub', 'Shopping as'];
+    const header = ['Jasonby', 'Clothing', 'Shoes', 'Accessories', 'Search the store'];
+    for (const [width, switches] of [
+        [320, []],
+        [800, []],
+        [1280, ['Explain ranking', 'Rules']],
+    ] as const) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto('/your-brand/?q=jacket');
+        await expect(cards(page).first()).toBeVisible();
+        const seen = await stops();
+        expect(
+            seen.map(({ name }) => name),
+            String(width)
+        ).toEqual([...strip, ...switches, ...header]);
+        expect(
+            seen.filter(({ follows }) => !follows),
+            String(width)
+        ).toEqual([]);
+    }
+});
+
+test('Rules keeps focus as the editor opens, and a zoom in and back keeps a half typed rule', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/your-brand/?q=jacket');
+    await expect(cards(page).first()).toBeVisible();
+    const strip = page.getByRole('region', { name: 'Demo' });
+    const column = page.locator('aside[aria-label="Rules"]');
+    const name = column.getByRole('textbox', { name: 'Name', exact: true });
+    const rules = strip.getByRole('button', { name: 'Rules', exact: true });
+    await rules.press('Enter');
+    await expect(column).toBeVisible();
+    await expect(rules).toBeFocused();
+    await expect(rules).toHaveAttribute('aria-pressed', 'true');
+    await column.getByRole('button', { name: 'Add a rule' }).click();
+    await name.fill('Last first');
+
+    const main = page.getByRole('main');
+    for (const button of ['Rules', 'Explain ranking']) {
+        // Half the width is what a zoom to twice the size leaves, and takes both buttons with it.
+        await strip.getByRole('button', { name: button, exact: true }).focus();
+        await page.setViewportSize({ width: 640, height: 400 });
+        await expect(strip.getByRole('button', { name: button, exact: true })).toHaveCount(0);
+        await expect(heading(page)).toBeFocused();
+        await expect(main.getByRole('button', { name: 'Edit rules' })).toBeVisible();
+
+        await main.getByRole('button', { name: button, exact: true }).focus();
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await expect(main.getByRole('button', { name: button, exact: true })).toHaveCount(0);
+        await expect(heading(page)).toBeFocused();
+        await expect(name).toHaveValue('Last first');
+    }
+
+    // The editor goes into a drawer, and what was typed in it with it.
+    await name.focus();
+    await page.setViewportSize({ width: 640, height: 400 });
+    await expect(column).toHaveCount(0);
+    await expect(heading(page)).toBeFocused();
+    await main.getByRole('button', { name: 'Edit rules' }).click();
+    await expect(
+        page
+            .getByRole('dialog', { name: 'Rules' })
+            .getByRole('textbox', { name: 'Name', exact: true })
+    ).toHaveValue('Last first');
+});
+
+test('a zoom with focus on a button of the strip leaves focus on the page where there are no results', async ({
+    page,
+}) => {
+    // The products' first answer fails, or never comes.
+    await page.addInitScript(() => {
+        const answer = window.fetch.bind(window);
+        window.fetch = (input, init) => {
+            const url =
+                typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+            if (!decodeURIComponent(url).includes('"pageSize"')) return answer(input, init);
+            return window.location.hash === '#failed'
+                ? Promise.resolve(new Response('unavailable', { status: 503 }))
+                : new Promise<Response>(() => undefined);
+        };
+    });
+    const main = page.getByRole('main');
+    const strip = page.getByRole('region', { name: 'Demo' });
+    const retry = main.getByRole('button', { name: 'Try again' });
+    for (const [stage, drawn, goes] of [
+        ['failed', retry, retry],
+        ['loading', main.getByText('Loading products.'), brand(page, 'Jasonby')],
+    ] as const) {
+        await page.goto('about:blank');
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto(`/your-brand/?q=jacket#${stage}`);
+        await expect(drawn, stage).toBeVisible();
+        const rules = strip.getByRole('button', { name: 'Rules', exact: true });
+        await rules.focus();
+        await page.setViewportSize({ width: 640, height: 400 });
+        await expect(rules, stage).toHaveCount(0);
+        await expect(goes, stage).toBeFocused();
+    }
+});
+
+test('a whole product shows among the suggestions above a phone\u2019s keyboard', async ({
+    page,
+}) => {
+    // The height each phone leaves over its keyboard.
+    for (const [width, height] of [
+        [320, 315],
+        [390, 508],
+    ] as const) {
+        await page.setViewportSize({ width, height });
+        await page.goto('/your-brand/');
+        const list = await suggest(page, 'jacket');
+        await settle(page);
+        await expect(list.getByRole('option').first()).toBeInViewport({ ratio: 1 });
+    }
+});
+
+test('at 320 pixels with text at twice its size, the hint is whole and the arrows reach every suggestion', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 320, height: 315 });
+    await page.goto('/your-brand/');
+    await setTextSize(page, 2);
+    await expect(page.locator('html')).toHaveCSS('font-size', '32px');
+    const field = page.getByRole('combobox', { name: 'Search the store' });
+    const room = await field.evaluate((input) => {
+        if (!(input instanceof HTMLInputElement)) throw new Error('expected a field');
+        const style = getComputedStyle(input);
+        const { font } = getComputedStyle(input, '::placeholder');
+        const hint = document.createElement('span');
+        hint.textContent = input.placeholder;
+        hint.style.cssText = `position: fixed; white-space: nowrap; font: ${font}`;
+        document.body.append(hint);
+        const needs = hint.getBoundingClientRect().width;
+        hint.remove();
+        const has =
+            input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        return has - needs;
+    });
+    expect(room).toBeGreaterThanOrEqual(0);
+
+    // Pressed first, as a visitor does, which brings the field to where the list opens under it.
+    await field.click();
+    const options = (await suggest(page, 'jacket')).getByRole('option');
+    await settle(page);
+    // The field and a keyboard leave too little for a whole product at this size. The first shows
+    // the first line of its name whole, and its price scrolls into view with the rest.
+    const first = options.first();
+    const line = await first.locator('.dk-row-title').evaluate((name) => {
+        const range = document.createRange();
+        range.selectNodeContents(name);
+        const [box] = range.getClientRects();
+        // What scrolls the suggestions cuts a line off at its foot, before the screen does.
+        let scrolls = name.parentElement;
+        while (scrolls && getComputedStyle(scrolls).overflowY === 'visible') {
+            scrolls = scrolls.parentElement;
+        }
+        if (!box || !scrolls) throw new Error('expected the name in a list that scrolls');
+        const foot = Math.min(scrolls.getBoundingClientRect().bottom, window.innerHeight);
+        return { bottom: box.bottom, foot };
+    });
+    expect(line.bottom).toBeLessThanOrEqual(line.foot);
+    const price = first.locator('.jasonby-price').first();
+    await price.evaluate((drawn) => drawn.scrollIntoView({ block: 'nearest' }));
+    await expect(price).toBeInViewport({ ratio: 0.9 });
+    // The arrows bring each into view in turn.
+    for (let i = 0; i < (await options.count()); i += 1) {
+        await page.keyboard.press('ArrowDown');
+        await expect(options.nth(i)).toHaveAttribute('aria-selected', 'true');
+        await expect(options.nth(i).locator('.dk-row-title')).toBeInViewport();
+    }
+});
+
+test('the header is a dark band in both themes, its focus ring seen on it, and paper stays light', async ({
+    page,
+}) => {
+    const colors = colorsIn('your-brand/tokens.css');
+    const band = 'rgb(23, 24, 18)';
+    for (const theme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme: theme, media: 'screen' });
+        await page.goto('/your-brand/?category=shoes');
+        await expect(heading(page)).toContainText('Shoes');
+        const header = page.getByRole('banner').locator('> *');
+        await expect(header, theme).toHaveCSS('background-color', band);
+        await expect(brand(page, 'Jasonby'), theme).toHaveCSS(
+            'color',
+            colors.get('--dk-fg')?.dark ?? ''
+        );
+        // The resting categories draw no line, and the current one's is yellow.
+        const tabs = page.getByRole('navigation', { name: 'Categories' });
+        await expect(tabs.getByRole('link', { name: 'Shoes' }), theme).toHaveCSS(
+            'border-bottom-color',
+            'rgb(255, 200, 46)'
+        );
+        await expect(tabs.getByRole('link', { name: 'Clothing' }), theme).toHaveCSS(
+            'border-bottom-color',
+            'rgba(0, 0, 0, 0)'
+        );
+        const field = page.getByRole('combobox', { name: 'Search the store' });
+        await field.focus();
+        await expect(field, theme).toHaveCSS('outline-color', 'rgb(255, 200, 46)');
+        await audit(page);
+
+        await page.emulateMedia({ colorScheme: theme, media: 'print' });
+        await expect(header, theme).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+        await expect(brand(page, 'Jasonby'), theme).toHaveCSS(
+            'color',
+            colors.get('--dk-fg')?.light ?? ''
+        );
+    }
+});
+
+test('the header lines up: the names level with the logo and the field, the line on its foot, the field to the column', async ({
+    page,
+}) => {
+    const box = async (part: Locator) => {
+        const drawn = await part.boundingBox();
+        if (!drawn) throw new Error('expected the part to be drawn');
+        return { ...drawn, middle: drawn.y + drawn.height / 2, bottom: drawn.y + drawn.height };
+    };
+    const field = page.getByRole('combobox', { name: 'Search the store' });
+    const shoes = page.getByRole('navigation', { name: 'Categories' }).getByRole('link', {
+        name: 'Shoes',
+    });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/your-brand/?category=shoes');
+    await expect(heading(page)).toContainText('Shoes');
+    const logo = await box(brand(page, 'Jasonby').locator('svg'));
+    const word = await box(shoes.locator('.dk-tab-label'));
+    expect(Math.abs(word.middle - logo.middle)).toBeLessThanOrEqual(1.5);
+    expect(Math.abs((await box(field)).middle - logo.middle)).toBeLessThanOrEqual(1.5);
+    const header = await box(page.getByRole('banner'));
+    expect(Math.abs((await box(shoes)).bottom - header.bottom)).toBeLessThanOrEqual(1);
+
+    // Where the header is a line for each piece, the field runs to both edges of the column.
+    for (const width of [390, 700, 768]) {
+        await page.setViewportSize({ width, height: 800 });
+        await settle(page);
+        const drawn = await box(field);
+        const link = await box(brand(page, 'Jasonby'));
+        expect(drawn.x, String(width)).toBeCloseTo(link.x, 0);
+        expect(width - (drawn.x + drawn.width), String(width)).toBeCloseTo(drawn.x, 0);
+    }
+});
+
+test('the N and the B of the logo stand as far apart as they are drawn', async ({ page }) => {
+    await page.goto('/your-brand/');
+    const gap = await page.locator('.jasonby-name').evaluate((name) => {
+        if (!(name instanceof SVGGeometryElement)) throw new Error('expected a drawing');
+        const svg = name.ownerSVGElement;
+        if (!svg) throw new Error('expected the drawing in an svg');
+        // Along the foot of the letters, where both have an upright stem.
+        const inside = (x: number) => {
+            const point = svg.createSVGPoint();
+            point.x = x;
+            point.y = 22;
+            return name.isPointInFill(point);
+        };
+        let from = 96;
+        while (inside(from)) from += 0.01;
+        let to = from;
+        while (!inside(to) && to < 110) to += 0.01;
+        return to - from;
+    });
+    expect(gap).toBeCloseTo(2.9, 1);
 });

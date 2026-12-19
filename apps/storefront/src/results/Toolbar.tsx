@@ -98,6 +98,39 @@ const SortField = ({
     </label>
 );
 
+export interface Switch {
+    readonly state: SearchState;
+    readonly navigate: Navigate;
+    /** With no results to work on, the button reads as unavailable and not on, and keeps focus. */
+    readonly off?: boolean;
+}
+
+/** Turns the line under each card that says why it ranks where it does on and off. */
+export const ExplainSwitch = ({ state, navigate, off = false }: Switch) => (
+    <Button
+        off={off}
+        pressed={!off && state.explain === true}
+        onClick={() => navigate({ ...state, explain: !state.explain })}
+    >
+        Explain ranking
+    </Button>
+);
+
+/** Turns the Rules editor on, with the explanations, and off. */
+export const RulesSwitch = ({ state, navigate, off = false }: Switch) => (
+    <Button
+        off={off}
+        pressed={!off && state.rules === true}
+        onClick={() => {
+            // The editor previews nothing once it is closed, so closing is leaving the URL.
+            const { rules, ...rest } = state;
+            navigate(rules ? rest : { ...state, rules: true, explain: true });
+        }}
+    >
+        Rules
+    </Button>
+);
+
 /**
  * The results heading with its buttons and the sort beside it, a title row that opens with the
  * heading, so the category trail above it sits the kit's step from it, as above a heading alone.
@@ -110,7 +143,7 @@ export const Toolbar = ({
     categories,
     result,
     sortKey,
-    onCloseRules,
+    switches,
     filtersDrawer,
     rulesDrawer,
 }: {
@@ -122,7 +155,8 @@ export const Toolbar = ({
     readonly categories: CategoryTree;
     readonly result: Result;
     readonly sortKey: SortKey;
-    readonly onCloseRules: () => void;
+    /** Whether Explain ranking and Rules stand here, rather than where the page put them. */
+    readonly switches: boolean;
     /** The filters' button, wherever they are in a drawer. */
     readonly filtersDrawer: ReactNode;
     /** On a phone, the button that opens the editor, after the one that turns it on. */
@@ -139,24 +173,10 @@ export const Toolbar = ({
             {filtersDrawer}
             {/* With nothing found there is nothing to explain or sort, so both step aside,
             unless explain mode is on, which keeps its switch so it can be turned off. */}
-            {(result.total > 0 || state.explain === true) && (
-                <Button
-                    pressed={state.explain ?? false}
-                    onClick={() => navigate({ ...state, explain: !state.explain })}
-                >
-                    Explain ranking
-                </Button>
+            {switches && (result.total > 0 || state.explain === true) && (
+                <ExplainSwitch state={state} navigate={navigate} />
             )}
-            <Button
-                pressed={state.rules ?? false}
-                onClick={() =>
-                    state.rules
-                        ? onCloseRules()
-                        : navigate({ ...state, rules: true, explain: true })
-                }
-            >
-                Rules
-            </Button>
+            {switches && <RulesSwitch state={state} navigate={navigate} />}
             {rulesDrawer}
             {result.total > 0 && (
                 <SortField id={sortIdOf(id)} sortKey={sortKey} state={state} navigate={navigate} />

@@ -10,6 +10,44 @@ import type { Suggestion } from '../search/useSuggestions.js';
  */
 export type Part<Shown> = (shown: Shown, content: ReactNode) => ReactNode;
 
+/**
+ * A region at the top of the store, as a page arranges it: a function handed the region's finished
+ * pieces, which returns where each goes. A piece the page has nothing for at the time is empty
+ * and draws nothing. The order written is the order read.
+ */
+type Region<Pieces> = (pieces: Pieces) => ReactNode;
+
+export interface MastheadPieces {
+    /** The link home, with the brand in it. */
+    readonly brand: ReactNode;
+    readonly search?: ReactNode;
+    readonly categories?: ReactNode;
+}
+
+export interface ToolPieces {
+    /** Who the visitor shops as, where the store has groups to choose between. */
+    readonly viewer?: ReactNode;
+    /** Explain ranking and Rules, on the results of a wide screen. */
+    readonly explain?: ReactNode;
+    readonly rules?: ReactNode;
+    /** The tour, where the page offers one. */
+    readonly tour?: ReactNode;
+}
+
+/** Every piece but the brand, all of which arrive with the store. */
+export type Arriving = Omit<MastheadPieces, 'brand'> & ToolPieces;
+
+export interface Layout {
+    /** What the header holds, its ground and its sides included. */
+    readonly masthead?: Region<MastheadPieces>;
+    /**
+     * What the strip holds at its end. On a wide screen Explain ranking and Rules are only here, so
+     * a function that leaves one out takes it off the page. A narrower screen has them in the
+     * results.
+     */
+    readonly tools?: Region<ToolPieces>;
+}
+
 /** The places a page may draw, each by its name. A page gives only the ones it draws. */
 export interface Parts {
     /**
@@ -19,4 +57,6 @@ export interface Parts {
      * the option.
      */
     readonly suggestion?: Part<Suggestion>;
+    /** Where the pieces at the top of the store go. */
+    readonly layout?: Layout;
 }

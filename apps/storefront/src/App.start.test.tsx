@@ -4,8 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { App } from './App.jsx';
+import { roomFor } from './app/PageTop.jsx';
+import { STORE_ROOM } from './app/StoreRoom.jsx';
 import { REVEAL_WITHIN_MS } from './app/useStore.js';
-import { SwitchesRoom, ViewerRoom, WaitingRoom } from './app/WaitingRoom.jsx';
 import {
     CategoriesDocument,
     ProductDocument,
@@ -16,6 +17,7 @@ import { regionSaying } from './test/dom.js';
 import { catalog, featured, open, shopAs } from './test/store.jsx';
 import { GUIDED_TOUR } from './tour/guided.js';
 import { StoreDidNotStart, WorkerUnsupported } from './worker/register.js';
+import { jasonbyLayout } from './your-brand/Jasonby.jsx';
 
 /* How the store starts, what it says when something does not load or it cannot start, and whose work it is. */
 
@@ -321,6 +323,50 @@ describe('what did not load', () => {
         expect(screen.queryByText(/could not be loaded/)).not.toBeInTheDocument();
     });
 
+    it('leaves Rules where it stands in the strip, with focus, when the products do not load', async () => {
+        failOnce(SearchDocument);
+        render(<App {...urls} ready={Promise.resolve()} parts={{ layout: jasonbyLayout }} />, {
+            wrapper: StatusProvider,
+        });
+        const rules = await screen.findByRole('button', { name: 'Rules' });
+        act(() => rules.focus());
+        await regionSaying(
+            'alert',
+            'The products could not be loaded. Try again, and if it keeps happening, reload the page.'
+        );
+        expect(rules).toHaveFocus();
+        expect(screen.getByRole('region', { name: 'Demo' })).toContainElement(rules);
+    });
+
+    it('keeps Explain ranking and Rules in the strip, unavailable and not on, until Try again brings results', async () => {
+        failOnce(SearchDocument);
+        // An address that asks for both, so neither may say it is on with nothing to show.
+        window.history.replaceState(null, '', '/?q=jacket&explain=1&rules=1');
+        render(<App {...urls} ready={Promise.resolve()} parts={{ layout: jasonbyLayout }} />, {
+            wrapper: StatusProvider,
+        });
+        await regionSaying('alert', 'The products could not be loaded.');
+        const user = userEvent.setup();
+        const both = ['Explain ranking', 'Rules'].map((name) =>
+            screen.getByRole('button', { name })
+        );
+        for (const button of both) {
+            expect(button).toHaveAttribute('aria-pressed', 'false');
+            expect(button).toHaveAttribute('aria-disabled', 'true');
+            await user.click(button);
+            expect(button).toHaveFocus();
+        }
+        expect(window.location.search).toBe('?q=jacket&explain=1&rules=1');
+        expect(screen.queryByRole('complementary', { name: 'Rules' })).toBeNull();
+
+        await user.click(screen.getByRole('button', { name: 'Try again' }));
+        expect(await screen.findByRole('complementary', { name: 'Rules' })).toBeVisible();
+        for (const button of both) {
+            expect(button).toHaveAttribute('aria-pressed', 'true');
+            expect(button).not.toHaveAttribute('aria-disabled', 'true');
+        }
+    });
+
     it('leaves a product that did not load for the store', async () => {
         failOnce(ProductDocument);
         await openProduct();
@@ -340,8 +386,7 @@ describe('a store that does not start', () => {
                 tour={GUIDED_TOUR}
                 ready={ready}
                 retry={retry}
-                room={<WaitingRoom />}
-                toolsRoom={<SwitchesRoom />}
+                room={STORE_ROOM}
             />,
             { wrapper: StatusProvider }
         );
@@ -447,8 +492,7 @@ describe('a store that does not start', () => {
                         start = resolve;
                     })
                 }
-                room={<WaitingRoom />}
-                toolsRoom={<ViewerRoom />}
+                room={roomFor()}
             />,
             { wrapper: StatusProvider }
         );
@@ -481,6 +525,22 @@ describe('what a page gives the store', () => {
         // The same link, so nothing is drawn again as the store arrives.
         expect(name).toBeInTheDocument();
         expect(within(banner()).queryByText('ShelfLens')).toBeNull();
+    });
+
+    it('keeps Explain ranking in the strip where nothing is found, though the results drop theirs', async () => {
+        window.history.replaceState(null, '', '/?q=zzzzzz');
+        const explain = () => screen.queryByRole('button', { name: 'Explain ranking' });
+        const { unmount } = render(<App {...urls} ready={Promise.resolve()} />, {
+            wrapper: StatusProvider,
+        });
+        await screen.findByRole('heading', { level: 1, name: /^0 results/ });
+        expect(explain()).toBeNull();
+        unmount();
+        render(<App {...urls} ready={Promise.resolve()} parts={{ layout: jasonbyLayout }} />, {
+            wrapper: StatusProvider,
+        });
+        await screen.findByRole('heading', { level: 1, name: /^0 results/ });
+        expect(screen.getByRole('region', { name: 'Demo' })).toContainElement(explain());
     });
 
     it('links to the same store in another look from the footer, on the search the visitor is on', async () => {

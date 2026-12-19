@@ -117,7 +117,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
                 await settle(page, page.getByRole('heading', { level: 1, name: /^Shoes, / }));
                 // Soft, so a run that finds the first changed still takes the others.
                 for (const [part, name] of [
-                    [page.locator('.masthead'), 'masthead'],
+                    [page.getByRole('banner'), 'masthead'],
                     [page.locator('.jasonby-line'), 'line'],
                     [page.locator('.results-toolbar'), 'toolbar'],
                     [
@@ -230,7 +230,7 @@ test.describe('in forced colors', () => {
     test("Jasonby's masthead", { tag: ['@desktop', '@phone'] }, async ({ page }) => {
         await page.goto('/your-brand/?category=shoes');
         await settle(page, page.getByRole('heading', { level: 1, name: /^Shoes, / }));
-        await expect(page.locator('.masthead')).toHaveScreenshot('jasonby-masthead-forced.png');
+        await expect(page.getByRole('banner')).toHaveScreenshot('jasonby-masthead-forced.png');
     });
 
     test(

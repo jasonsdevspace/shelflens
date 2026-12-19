@@ -1,0 +1,121 @@
+# 23. A brand arranges the top of the store with a function for each region
+
+**Status:** accepted
+
+## Context
+
+Jasonby's look is tokens, with one part that draws a suggestion
+([record 22](0022-a-brand-is-tokens-first-then-parts.md)). Its design wants more than values at the
+top of the page: a dark band with the logo, then the categories, then the search field, where
+ShelfLens puts the search box before the categories. It also wants Explain ranking and Rules in the
+strip beside who the visitor shops as, since they show how the demo works and are no part of the
+shop.
+
+The store keeps the room of everything there while it starts
+([record 16](0016-the-first-screen-is-in-the-page.md)), so whatever arranges the pieces has to
+arrange their room as well. The order on screen also has to stay the order a keyboard and a screen
+reader take.
+
+## Options
+
+**Areas in CSS.** The store names an area for each piece and a brand's sheet places them. It costs
+no script. The order seen then parts from the order read, which is what record 22 turned down for
+the same reason.
+
+**One function for the whole page.** A brand could move anything, and would have to place the status
+line, the alerts and the notices too, and could leave one out.
+
+**A function for each region.** A brand is handed the finished pieces of one region and returns
+where they go.
+
+## Decision
+
+**`parts` takes `layout`, which holds a function for each region.** `masthead` is handed the link
+home with the logo in it, the search box and the categories. `tools` is handed who the visitor shops
+as, Explain ranking, Rules and the tour. A piece the page has nothing for at the time is handed over
+empty and draws nothing, so an element written around it is written only where the piece is there,
+if an empty one would show. The order a function writes is the order read. A page that gives no
+`layout` draws the store's own order.
+
+**The store keeps everything a piece does.** It keeps the header and the strip as landmarks, the
+address, the requests, what each control does, what is announced and where focus goes. A region's
+function holds no hooks and no state, and returns a component where it needs either.
+
+**Explain ranking and Rules stand in the strip on the results of a screen wider than 56rem,** for a
+page that arranges the strip. On a narrower one they are in the results, where a phone's Edit rules
+follows Rules, and a product page has neither. The rest of the page changes at 48rem. Between
+48rem and 54rem, in a wide face, the two buttons would take the strip onto a second line. A product
+page has neither button, so it would lose that line as it loads and move. The script and the store's
+sheet each write the width, and a test holds them to one value.
+
+In the strip, Explain ranking stays where nothing is found, so the row holds still from search to
+search. Both buttons also stay where the first products do not load. There each reads as unavailable
+and not on, whatever the address asks for, and keeps focus, until Try again is pressed. While
+products load a press counts, and the editor opens with the answer. The alternative, an editor with
+no results beside it, would need a way past it and a place for focus of its own.
+
+**Focus is never left behind.** A button that moves between the strip and the results is drawn again
+in its new place, so focus on it goes to the results heading, whichever way the screen changes.
+
+| Step                                                       | Focus                                                                |
+| ---------------------------------------------------------- | -------------------------------------------------------------------- |
+| Rules or Explain ranking is pressed in the strip           | Stays on it                                                          |
+| The screen narrows past 56rem with focus on either         | The results heading                                                  |
+| The same, where the products did not load                  | Try again                                                            |
+| The same, while the first products load                    | The brand, the next stop after the strip                             |
+| The screen widens past 56rem with focus on either          | The results heading                                                  |
+| The screen narrows past 48rem with focus in the editor     | The results heading, and the rule half typed waits behind Edit rules |
+| The products do not load, with focus on Rules in the strip | Stays on Rules                                                       |
+
+**One `room` on `App` holds the pieces as they will be drawn,** in place of one setting for the
+masthead and another for the strip. The same functions place it, so a brand writes its arrangement
+once. `roomFor` in `apps/storefront/src/app/PageTop.tsx` gives the pieces every page over the
+shipped catalog waits for, and a page adds its own: the store its tour, and Jasonby the store's own
+Explain ranking and Rules. The store hides the pieces while they wait, so a brand cannot leave a
+search box that takes focus and does nothing.
+
+**The band is dark by its scheme.** Jasonby's sheet sets `color-scheme: dark` on it, on screen
+alone, so every color design-kit draws in it takes its dark value, the quiet text and the focus ring
+included, and paper stays light. What opens from the band takes its scheme too, so the suggestions
+are drawn dark in the light theme.
+
+**No check runs on a visitor's page, and no fallback.** A function that throws on the pieces it
+waits for stops the build, which draws the first screen through it. Drawing the store's own order in
+its place would cost every visitor bytes, and would show a store that looks broken in another way.
+
+## Consequences
+
+- The room is the store's own pieces or held to them, so a brand has no copy of its own to keep in
+  step. Record 22's copy for Jasonby is gone, and the store's first visit fetches no more files.
+- The store's page went from 118,103 bytes to 118,567, Jasonby's from 114,511 to 115,068 and the
+  page for a visitor's own catalog from 123,911 to 124,461, as the bundle test measures them. The
+  widget is unchanged. No budget rose.
+- From Rules in the strip, a keyboard passes the header and the line above the results before it
+  reaches the editor, where in ShelfLens the editor follows the results' own buttons. In return the
+  button stays where it was pressed as the editor opens.
+- At 320 pixels with text at twice its size, the field and a phone's keyboard leave too little for a
+  whole suggestion. There the first shows no color, so the first line of its name is whole, and a
+  drag or the arrow keys bring the rest into view.
+- A region that places a piece twice, or leaves one out, is the brand's mistake. The test below
+  finds it in Jasonby's, and a new brand's layout is added there.
+
+## How it is tested
+
+- `apps/storefront/src/app/layout.test.tsx` hands each of Jasonby's regions every piece it can be
+  given, and each in turn absent, and reads back what was drawn and in what order. Its list of
+  pieces does not compile until it names every one. It holds that nothing but the links can be
+  reached while the store is on its way, that a page with no switch offers no empty section, and
+  the room of the viewer switch to the switch.
+- `apps/storefront/src/App.start.test.tsx` holds focus on Rules in the strip when the products do
+  not load, both buttons waiting there and not on until Try again brings results, and Explain
+  ranking in the strip where nothing is found.
+- `apps/storefront/src/tokens.test.ts` holds the sheet to the width the script moves the buttons at.
+- `apps/storefront/e2e/start.spec.ts` holds the strip and the header to one height, and the strip's
+  switches to one width, before and after the store is ready. It does so at each width and at twice
+  the text, on the store, on Jasonby's results and on one of its products.
+- `apps/storefront/e2e/your-brand.spec.ts` holds the order read to the order seen at 320, 800 and
+  1280 pixels. It narrows and widens the page over a rule half typed, with focus on each button, and
+  narrows it with focus in the editor, after the products fail and while they load. It holds a whole
+  product above a phone's keyboard. At 320 pixels with twice the text it holds the hint and the
+  first line of a product's name whole. It holds the band's colors in both themes and on paper, and
+  the header's pieces level with one another.

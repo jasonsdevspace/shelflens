@@ -6,7 +6,7 @@ import { hydrateRoot } from 'react-dom/client';
 
 import { startAnalytics } from './analytics.js';
 import { App } from './App.jsx';
-import { SwitchesRoom, WaitingRoom } from './app/WaitingRoom.jsx';
+import { STORE_ROOM } from './app/StoreRoom.jsx';
 import { GUIDED_TOUR } from './tour/guided.js';
 import { controlledByWorker } from './worker/register.js';
 
@@ -29,8 +29,7 @@ const render = (ready: Promise<void>) => {
                     rulesUrl={`${base}rules`}
                     ready={ready}
                     tour={GUIDED_TOUR}
-                    room={<WaitingRoom />}
-                    toolsRoom={<SwitchesRoom />}
+                    room={STORE_ROOM}
                 />
             </StatusProvider>
         </StrictMode>

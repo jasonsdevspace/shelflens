@@ -1,6 +1,65 @@
+import { useKeptFocus } from '@jasonsdevspace/design-kit/react';
 import type { MouseEvent, ReactNode } from 'react';
 
+import { SearchBoxRoom } from '../search/SearchBox.jsx';
+import { CategoryRoom } from './CategoryNav.jsx';
+import type { Arriving, Layout } from './parts.js';
 import { Strip } from './Portfolio.jsx';
+import { ViewerRoom } from './ViewerSwitch.jsx';
+
+/**
+ * The pieces every page over the shipped catalog waits for, drawn as the ones that arrive. The
+ * browser lays them out by the same rules, so at any width and text size they wrap as the real ones
+ * do and nothing below them moves when they come. The tabs are named for the root categories of the
+ * catalog the build ships, so a page over another catalog gives no room.
+ */
+export const roomFor = (): Arriving => ({
+    search: <SearchBoxRoom />,
+    categories: <CategoryRoom names={__SHIPPED_ROOTS__.split('\n')} />,
+    viewer: <ViewerRoom />,
+});
+
+/** A piece of the masthead on its way, which takes its room and is out of sight and out of reach. */
+const unseen = (piece: ReactNode) => (
+    <div className="dk-room-copy" aria-hidden="true" inert>
+        {piece}
+    </div>
+);
+
+/** The room of a button that a narrower screen has in the results, where it has none in the strip. */
+const wide = (piece: ReactNode) => piece && <span className="strip-wide">{piece}</span>;
+
+/**
+ * Holds what a page arranges in the strip. Explain ranking and Rules leave it for the results as
+ * the screen narrows, so focus on either goes to the results heading, or to Try again where the
+ * results did not load. While they load there is neither, and the brand is the next stop on.
+ */
+const Tools = ({ children }: { readonly children: ReactNode }) => {
+    const kept = useKeptFocus<HTMLDivElement>(
+        () => document.querySelector('main :is(h1, .dk-callout-danger button)'),
+        { fallbacks: [() => document.querySelector('.brand')] }
+    );
+    return (
+        <div className="tools" ref={kept}>
+            {children}
+        </div>
+    );
+};
+
+/** What the strip holds at its end, or nothing, so a page with no switch offers no empty landmark. */
+const toolsOf = (
+    { viewer, explain, rules, tour }: Arriving,
+    arrange: Layout['tools']
+): ReactNode => {
+    if (!(viewer || explain || rules || tour)) return null;
+    if (arrange) return <Tools>{arrange({ viewer, explain, rules, tour })}</Tools>;
+    return (
+        <>
+            {viewer}
+            {tour}
+        </>
+    );
+};
 
 /**
  * The top of the store's pages: the portfolio strip, with the demo's own switches in a section of
@@ -16,42 +75,62 @@ export const PageTop = ({
     onHome,
     waiting = false,
     room,
-    tools,
-    toolsRoom,
-    children,
+    pieces,
+    layout,
 }: {
-    /** The demo's own switches, in the strip's own section, once the store is ready. */
-    readonly tools?: ReactNode;
     /** Where the brand leads, relative to the page. */
     readonly home: string;
     /** What the masthead calls the store, inside the link home. */
     readonly brand?: ReactNode;
     readonly onHome?: ((event: MouseEvent<HTMLAnchorElement>) => void) | undefined;
-    /**
-     * Whether the masthead is waiting for the search box and the links the
-     * store puts beside the brand, and the strip for the demo's
-     * switches, so each keeps the room they take and nothing below it moves
-     * when they arrive.
-     */
+    /** Whether the store is on its way, rather than here or never coming. */
     readonly waiting?: boolean;
-    /** What the masthead holds while it waits, to keep the room of what arrives. */
-    readonly room?: ReactNode;
-    /** What the strip holds unseen while it waits, to keep the room of the switches. */
-    readonly toolsRoom?: ReactNode;
-    readonly children?: ReactNode;
-}) => (
-    <>
-        {/* The strip draws the switches in a landmark of their own, named for them, so a screen
-        reader finds them. While it only keeps their room, the section is unnamed, so no landmark
-        is offered for it. */}
-        <Strip tools={tools} toolsWaiting={waiting} toolsRoom={toolsRoom} />
-        <header className="masthead">
-            <div className="masthead-row">
-                <a className="brand" href={home} onClick={onHome}>
-                    {brand}
-                </a>
-                {waiting ? room : children}
-            </div>
-        </header>
-    </>
-);
+    /**
+     * The pieces as they will be drawn, which the masthead and the strip hold unseen while the
+     * store is on its way, so each keeps its room and nothing below it moves when they arrive.
+     */
+    readonly room?: Arriving | undefined;
+    /** The pieces, once the store is ready. */
+    readonly pieces?: Arriving | undefined;
+    /** Where the pieces go, on a page that arranges them. */
+    readonly layout?: Layout | undefined;
+}) => {
+    const held = waiting ? room : undefined;
+    const { search, categories } = held
+        ? { search: unseen(held.search), categories: unseen(held.categories) }
+        : { ...pieces };
+    const link = (
+        <a className="brand" href={home} onClick={onHome}>
+            {brand}
+        </a>
+    );
+    return (
+        <>
+            {/* The strip draws the switches in a landmark of their own, named for them, so a screen
+                reader finds them. While it only keeps their room, the section is unnamed, so no
+                landmark is offered for it. */}
+            <Strip
+                tools={toolsOf({ ...pieces }, layout?.tools)}
+                toolsWaiting={held !== undefined}
+                toolsRoom={
+                    held &&
+                    toolsOf(
+                        { ...held, explain: wide(held.explain), rules: wide(held.rules) },
+                        layout?.tools
+                    )
+                }
+            />
+            {layout?.masthead ? (
+                <header>{layout.masthead({ brand: link, search, categories })}</header>
+            ) : (
+                <header className="masthead">
+                    <div className="masthead-row">
+                        {link}
+                        {search}
+                        {categories}
+                    </div>
+                </header>
+            )}
+        </>
+    );
+};

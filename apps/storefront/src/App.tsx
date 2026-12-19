@@ -4,15 +4,17 @@ import { type ReactNode, type RefObject, useCallback, useEffect, useMemo, useSta
 import type { CategoryTree } from './app/categories.js';
 import { CategoryNav } from './app/CategoryNav.jsx';
 import { PageTop } from './app/PageTop.jsx';
-import type { Parts } from './app/parts.js';
+import type { Arriving, Parts } from './app/parts.js';
 import { Footer, type OtherLook } from './app/Portfolio.jsx';
 import { Preparing } from './app/Preparing.jsx';
 import { SetApart } from './app/SetApart.jsx';
 import { StartFailure } from './app/StartFailure.jsx';
 import { type StoreInfo, storeInfoOf, StoreProvider } from './app/StoreContext.jsx';
 import { EMPTY_STATE, searchKey, type SearchState, serializeSearchState } from './app/url.js';
+import { STRIP_NARROW, useMediaQuery } from './app/useMediaQuery.js';
 import { type Readiness, startOf, useStore, useStoreClient } from './app/useStore.js';
 import { type Navigate, useUrlState } from './app/useUrlState.js';
+import { ViewerSwitch } from './app/ViewerSwitch.jsx';
 import type { CustomerGroup, GraphQLClient } from './client/graphql.js';
 import { createCollector } from './events/collector.js';
 import { EventsProvider } from './events/EventsContext.jsx';
@@ -20,6 +22,7 @@ import { sessionId } from './events/session.js';
 import { ProductPage } from './product/ProductPage.jsx';
 import { ResultsPage } from './results/ResultsPage.jsx';
 import { DiscardRules } from './results/RulesPanel.jsx';
+import { ExplainSwitch, RulesSwitch, type Switch } from './results/Toolbar.jsx';
 import { useDiscard } from './results/useDiscard.js';
 import { SearchBox } from './search/SearchBox.jsx';
 import type { GuidedTour } from './tour/guided.js';
@@ -44,17 +47,11 @@ export interface AppProps {
     /** What the masthead calls the store, such as a name beside a mark. ShelfLens unless given. */
     readonly brand?: ReactNode;
     /**
-     * What the masthead holds while the store is on its way, to keep the room of the search box and
-     * the categories. Only a page over the shipped catalog brings one, since it is drawn from that
-     * catalog's categories.
+     * The pieces at the top of the page, as they will be drawn, held unseen while the store is on
+     * its way. Only a page over the shipped catalog brings them, since the categories are drawn from
+     * that catalog's.
      */
-    readonly room?: ReactNode;
-    /**
-     * What the strip holds unseen while the store is on its way, to keep the room of the demo's
-     * switches. It is drawn only where the page gives `room` too, since the strip waits with the
-     * masthead.
-     */
-    readonly toolsRoom?: ReactNode;
+    readonly room?: Arriving;
     /** What the page draws in place of the store's own content, by the names in `Parts`. */
     readonly parts?: Parts;
     /** Shown above the results, such as what a visitor's catalog is and the way to change it. */
@@ -72,15 +69,6 @@ export interface AppProps {
     /** Starts the store again after it did not start. A fresh load of the page unless a test passes its own. */
     readonly retry?: (() => void) | undefined;
 }
-
-/**
- * Whether the masthead keeps the room its search box and links will take,
- * and the strip the room of the demo's switches: only on a page that gives
- * the masthead's room, and only while the store is on its way, not once it
- * will never come.
- */
-const keepsRoom = (room: ReactNode, readiness: Readiness): boolean =>
-    room !== undefined && readiness === 'waiting';
 
 /** What the page says while the store is not answering yet, or cannot. */
 const Standby = ({
@@ -161,27 +149,6 @@ const Notices = ({
     );
 };
 
-/** Who the reviewer is shopping as. A real store would take this from the session. */
-const ViewerSwitch = ({
-    group,
-    onChange,
-}: {
-    readonly group: CustomerGroup;
-    readonly onChange: (group: CustomerGroup) => void;
-}) => (
-    <label className="viewer">
-        Shopping as
-        <select
-            className="dk-select"
-            value={group}
-            onChange={(event) => onChange(event.target.value === 'member' ? 'member' : 'guest')}
-        >
-            <option value="guest">Guest</option>
-            <option value="member">Member</option>
-        </select>
-    </label>
-);
-
 /**
  * Whether the shopper may switch between guest and member: only where the
  * switch changes something the store says it has, a member price or a
@@ -204,7 +171,10 @@ const demoTools = ({
     touring,
     onTour,
     tourButton,
+    switches,
 }: {
+    /** What Explain ranking and Rules work on, where they stand in the strip. */
+    readonly switches: Switch | false;
     /** Whether the store has groups to choose between. */
     readonly viewerSwitch: boolean;
     readonly group: CustomerGroup;
@@ -214,49 +184,44 @@ const demoTools = ({
     readonly touring: boolean;
     readonly onTour: () => void;
     readonly tourButton: RefObject<HTMLButtonElement | null>;
-}): ReactNode =>
-    viewerSwitch || tour ? (
-        <>
-            {viewerSwitch && <ViewerSwitch group={group} onChange={onGroup} />}
-            {tour && <tour.Toggle touring={touring} onToggle={onTour} buttonRef={tourButton} />}
-        </>
-    ) : null;
+}): Arriving => ({
+    viewer: viewerSwitch && <ViewerSwitch group={group} onChange={onGroup} />,
+    tour: tour && <tour.Toggle touring={touring} onToggle={onTour} buttonRef={tourButton} />,
+    explain: switches && <ExplainSwitch {...switches} />,
+    rules: switches && <RulesSwitch {...switches} />,
+});
 
-/** The masthead once the store is ready: the search box and the categories. */
-interface MastheadProps {
+/** The masthead's pieces once the store is ready: the search box and the categories. */
+const mastheadPieces = ({
+    client,
+    state,
+    navigate,
+    categories,
+    onSearched,
+    parts,
+}: {
     readonly client: GraphQLClient;
     readonly state: SearchState;
-    readonly fresh: SearchState;
     readonly navigate: Navigate;
     readonly categories: CategoryTree;
     /** The shopper submitted a search, whether or not it changed the page. */
     readonly onSearched: () => void;
     readonly parts: Parts | undefined;
-}
-
-const Masthead = ({
-    client,
-    state,
-    fresh,
-    onSearched,
-    navigate,
-    categories,
-    parts,
-}: MastheadProps) => (
-    <>
+}): Arriving => ({
+    search: (
         <SearchBox
             client={client}
             initialPhrase={state.phrase ?? ''}
             onSearch={(phrase) => {
-                navigate({ ...fresh, phrase });
+                navigate({ ...freshFrom(state), phrase });
                 onSearched();
             }}
             onPick={(sku) => navigate({ ...state, product: sku })}
             suggestion={parts?.suggestion}
         />
-        <CategoryNav categories={categories} state={state} navigate={navigate} />
-    </>
-);
+    ),
+    categories: <CategoryNav categories={categories} state={state} navigate={navigate} />,
+});
 
 /**
  * The product opened from the results, once every product since has
@@ -292,6 +257,20 @@ const useDirectVisit = (product: string | undefined): boolean => {
     return direct;
 };
 
+/**
+ * Where the page puts the pieces at the top, and what Explain ranking and Rules work on where they
+ * stand in the strip, as they do on the results of a wide screen where the page arranges the strip.
+ * Where the first results do not load the two are off, since the strip stays and they have nothing
+ * to work on.
+ */
+const useArrangement = (parts: Parts | undefined, state: SearchState, navigate: Navigate) => {
+    const layout = parts?.layout;
+    const narrow = useMediaQuery(STRIP_NARROW);
+    const [bare, setBare] = useState(false);
+    const inStrip = layout?.tools !== undefined && !narrow && state.product === undefined;
+    return { layout, switches: inStrip && { state, navigate, off: bare }, setBare };
+};
+
 /** A new search starts over, except that explain mode is a way of looking, not a filter. */
 const freshFrom = (state: SearchState): SearchState => ({
     ...EMPTY_STATE,
@@ -306,7 +285,6 @@ export const App = ({
     tour,
     brand,
     room,
-    toolsRoom,
     parts,
     banner,
     onTry,
@@ -344,6 +322,7 @@ export const App = ({
     const isReady = readiness === 'ready';
     const tourShown = isReady && touring;
     const fresh = freshFrom(state);
+    const { layout, switches, setBare } = useArrangement(parts, state, navigate);
 
     const info = useMemo(() => storeInfoOf(store.data), [store.data]);
 
@@ -367,38 +346,38 @@ export const App = ({
                 <PageTop
                     home="./"
                     brand={brand}
-                    waiting={keepsRoom(room, readiness)}
+                    waiting={readiness === 'waiting'}
                     room={room}
-                    toolsRoom={toolsRoom}
-                    tools={
-                        isReady &&
-                        demoTools({
-                            viewerSwitch: switchesViewer(info),
-                            group,
-                            onGroup: switchGroup,
-                            tour,
-                            touring: sheetOpen,
-                            onTour: sheetOpen ? closeTour : openTour,
-                            tourButton,
-                        })
-                    }
                     onHome={(event) => {
                         event.preventDefault();
                         navigate(fresh);
                     }}
-                >
-                    {isReady && (
-                        <Masthead
-                            client={client}
-                            state={state}
-                            fresh={fresh}
-                            onSearched={() => setSearched((n) => n + 1)}
-                            navigate={navigate}
-                            categories={tree}
-                            parts={parts}
-                        />
-                    )}
-                </PageTop>
+                    layout={layout}
+                    pieces={
+                        isReady
+                            ? {
+                                  ...mastheadPieces({
+                                      client,
+                                      state,
+                                      navigate,
+                                      categories: tree,
+                                      onSearched: () => setSearched((n) => n + 1),
+                                      parts,
+                                  }),
+                                  ...demoTools({
+                                      viewerSwitch: switchesViewer(info),
+                                      group,
+                                      onGroup: switchGroup,
+                                      tour,
+                                      touring: sheetOpen,
+                                      onTour: sheetOpen ? closeTour : openTour,
+                                      tourButton,
+                                      switches,
+                                  }),
+                              }
+                            : undefined
+                    }
+                />
                 {tour && tourShown && (
                     <tour.Place
                         offering={offering}
@@ -447,6 +426,8 @@ export const App = ({
                             onStoreChanged={storeChanged}
                             storeRevision={revision}
                             searched={searched}
+                            switches={!switches}
+                            onBare={setBare}
                         />
                     )}
                 </main>

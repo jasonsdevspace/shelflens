@@ -1,12 +1,13 @@
 /*
- * Jasonby's look, as values for design-kit's tokens and the store's own, and nothing else. The
- * page loads this after the store's sheet, so each value here wins over design-kit's and the
- * store's, and what it leaves alone stays theirs. Every color holds its light and its dark value,
- * and a test holds them to the pairings the store's palette is held to.
+ * Jasonby's look, as values for design-kit's tokens, the store's own and the header's band, and
+ * nothing else. The page loads this after the store's sheet, so each value here wins over
+ * design-kit's and the store's, and what it leaves alone stays theirs. Every color holds its light
+ * and its dark value, and a test holds them to the pairings the store's palette is held to.
  *
- * Signal yellow stands at 1.55 to 1 on white, so in the light theme it is only ever the tile in the
+ * Signal yellow stands at 1.55 to 1 on white, so on a light ground it is only ever the tile in the
  * logo, and buttons, links, the focus ring, the stars and the line under the current category are
- * ink. The dark theme keeps yellow for the last three, so it stays an accent there too.
+ * ink. The dark theme keeps yellow for the last three, so it stays an accent there too. The
+ * header's band is dark in both themes and takes the dark values in each.
  */
 :root {
     --dk-bg: light-dark(#fafaf7, #121310);
@@ -22,6 +23,7 @@
     --dk-highlight: light-dark(#fff4c2, #3b3212);
     --dk-danger: light-dark(#a5281b, #ff9d7d);
     --rating: light-dark(#171812, #ffc82e);
+    --jasonby-band: light-dark(#171812, #171812);
 
     /*
      * The results heading and the product's name in a sign face that Apple's devices and Windows

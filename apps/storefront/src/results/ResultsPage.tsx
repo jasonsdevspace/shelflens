@@ -55,6 +55,13 @@ import { ViewerNotice } from './ViewerNotice.jsx';
  */
 
 export interface ResultsPageProps {
+    /**
+     * Whether Explain ranking and Rules stand beside the sort, as they do in every layout up to
+     * 56rem.
+     */
+    readonly switches: boolean;
+    /** Told whether the first results did not load, so Explain ranking and Rules have none. */
+    readonly onBare: (bare: boolean) => void;
     readonly client: GraphQLClient;
     readonly state: SearchState;
     readonly navigate: Navigate;
@@ -514,6 +521,8 @@ export const ResultsPage = ({
     onStoreChanged,
     storeRevision,
     searched,
+    switches,
+    onBare,
 }: ResultsPageProps) => {
     const { locale } = useStoreInfo();
     const headingId = `${useId()}-heading`;
@@ -531,6 +540,11 @@ export const ResultsPage = ({
         state,
         draft
     );
+    const bare = !result && error !== undefined;
+    useEffect(() => {
+        onBare(bare);
+        return () => onBare(false);
+    }, [bare, onBare]);
     // Dimmed only once the next results have taken a moment, so a quick answer never flickers.
     const dimmed = useHeld(loading, DIM_AFTER_MS);
     const narrow = useMediaQuery(NARROW);
@@ -593,11 +607,6 @@ export const ResultsPage = ({
     // Nothing found and nothing ticked means nothing to narrow. With a filter on, the
     // facets stay, since unticking it is the way out, and the drawer stays open mid-use.
     const facetless = empty && !hasFilters(shownState);
-    // The editor previews nothing once it is closed, so closing is leaving the URL.
-    const closeRules = () => {
-        const { rules: _rules, ...rest } = state;
-        navigate(rest);
-    };
     const speaker = (
         <DrawerSpeaker results={words} failed={error !== undefined} onSpeaking={setDrawerSpeaks} />
     );
@@ -652,7 +661,7 @@ export const ResultsPage = ({
                     categories={categories}
                     result={result}
                     sortKey={sortKey}
-                    onCloseRules={closeRules}
+                    switches={switches}
                     filtersDrawer={filtersDrawer}
                     rulesDrawer={rulesDrawer}
                 />
