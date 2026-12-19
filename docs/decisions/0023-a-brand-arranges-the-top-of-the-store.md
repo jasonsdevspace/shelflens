@@ -32,9 +32,10 @@ where they go.
 
 **`parts` takes `layout`, which holds a function for each region.** `masthead` is handed the link
 home with the logo in it, the search box and the categories. `tools` is handed who the visitor shops
-as, Explain ranking, Rules and the tour. A piece the page has nothing for at the time is left out of
-what is handed over. The order a function writes is the order read. A page that gives no `layout`
-draws the store's own order.
+as, Explain ranking, Rules and the tour. A piece the page has nothing for at the time is handed over
+empty and draws nothing, so an element written around it is written only where the piece is there,
+if an empty one would show. The order a function writes is the order read. A page that gives no
+`layout` draws the store's own order.
 
 **The store keeps everything a piece does.** It keeps the header and the strip as landmarks, the
 address, the requests, what each control does, what is announced and where focus goes. A region's
@@ -42,11 +43,16 @@ function holds no hooks and no state, and returns a component where it needs eit
 
 **Explain ranking and Rules stand in the strip on the results of a screen wider than 56rem,** for a
 page that arranges the strip. On a narrower one they are in the results, where a phone's Edit rules
-follows Rules, and a product page has neither. The rest of the page changes at 48rem. From
-there to 54rem in a wide face the two buttons would take the strip onto a second line, whose room a product page would then
-give up as it loads. The script and the store's sheet each write the width, and a test holds them to
-one value. In the strip, Explain ranking stays where nothing is found, so the row holds still from
-search to search.
+follows Rules, and a product page has neither. The rest of the page changes at 48rem. Between
+48rem and 54rem, in a wide face, the two buttons would take the strip onto a second line. A product
+page has neither button, so it would lose that line as it loads and move. The script and the store's
+sheet each write the width, and a test holds them to one value.
+
+In the strip, Explain ranking stays where nothing is found, so the row holds still from search to
+search. Both buttons also stay where the first products do not load. There each reads as unavailable
+and not on, whatever the address asks for, and keeps focus, until Try again is pressed. While
+products load a press counts, and the editor opens with the answer. The alternative, an editor with
+no results beside it, would need a way past it and a place for focus of its own.
 
 **Focus is never left behind.** A button that moves between the strip and the results is drawn again
 in its new place, so focus on it goes to the results heading, whichever way the screen changes.
@@ -55,6 +61,8 @@ in its new place, so focus on it goes to the results heading, whichever way the 
 | ---------------------------------------------------------- | -------------------------------------------------------------------- |
 | Rules or Explain ranking is pressed in the strip           | Stays on it                                                          |
 | The screen narrows past 56rem with focus on either         | The results heading                                                  |
+| The same, where the products did not load                  | Try again                                                            |
+| The same, while the first products load                    | The brand, the next stop after the strip                             |
 | The screen widens past 56rem with focus on either          | The results heading                                                  |
 | The screen narrows past 48rem with focus in the editor     | The results heading, and the rule half typed waits behind Edit rules |
 | The products do not load, with focus on Rules in the strip | Stays on Rules                                                       |
@@ -71,24 +79,25 @@ alone, so every color design-kit draws in it takes its dark value, the quiet tex
 included, and paper stays light. What opens from the band takes its scheme too, so the suggestions
 are drawn dark in the light theme.
 
-**No check runs on a visitor's page, and no fallback.** A function that throws stops the build,
-which draws the first screen through it. Drawing the store's own order in its place would cost every
-visitor bytes, and would show a store that looks broken in another way.
+**No check runs on a visitor's page, and no fallback.** A function that throws on the pieces it
+waits for stops the build, which draws the first screen through it. Drawing the store's own order in
+its place would cost every visitor bytes, and would show a store that looks broken in another way.
 
 ## Consequences
 
 - The room is the store's own pieces or held to them, so a brand has no copy of its own to keep in
   step. Record 22's copy for Jasonby is gone, and the store's first visit fetches no more files.
-- The store's page went from 118,103 bytes to 118,467, Jasonby's from 114,511 to 114,984 and the page
-  for a visitor's own catalog from 123,911 to 124,345, as the bundle test measures them. The widget is
-  unchanged. No budget rose.
+- The store's page went from 118,103 bytes to 118,567, Jasonby's from 114,511 to 115,068 and the
+  page for a visitor's own catalog from 123,911 to 124,461, as the bundle test measures them. The
+  widget is unchanged. No budget rose.
 - From Rules in the strip, a keyboard passes the header and the line above the results before it
   reaches the editor, where in ShelfLens the editor follows the results' own buttons. In return the
   button stays where it was pressed as the editor opens.
 - At 320 pixels with text at twice its size, the field and a phone's keyboard leave too little for a
-  whole suggestion. The first shows where its name begins, and the arrow keys bring each into view.
-- A region that places a piece twice, or leaves one out, is the brand's mistake, which the test
-  below finds.
+  whole suggestion. There the first shows no color, so the first line of its name is whole, and a
+  drag or the arrow keys bring the rest into view.
+- A region that places a piece twice, or leaves one out, is the brand's mistake. The test below
+  finds it in Jasonby's, and a new brand's layout is added there.
 
 ## How it is tested
 
@@ -98,12 +107,15 @@ visitor bytes, and would show a store that looks broken in another way.
   reached while the store is on its way, that a page with no switch offers no empty section, and
   the room of the viewer switch to the switch.
 - `apps/storefront/src/App.start.test.tsx` holds focus on Rules in the strip when the products do
-  not load, and Explain ranking in the strip where nothing is found.
+  not load, both buttons waiting there and not on until Try again brings results, and Explain
+  ranking in the strip where nothing is found.
 - `apps/storefront/src/tokens.test.ts` holds the sheet to the width the script moves the buttons at.
 - `apps/storefront/e2e/start.spec.ts` holds the strip and the header to one height, and the strip's
   switches to one width, before and after the store is ready. It does so at each width and at twice
   the text, on the store, on Jasonby's results and on one of its products.
 - `apps/storefront/e2e/your-brand.spec.ts` holds the order read to the order seen at 320, 800 and
-  1280 pixels. It narrows and widens the page over a rule half typed, with focus on each button. It
-  holds a whole product above a phone's keyboard, the hint whole at 320 pixels with twice the text,
-  the band's colors in both themes and on paper, and the header's pieces level with one another.
+  1280 pixels. It narrows and widens the page over a rule half typed, with focus on each button, and
+  narrows it with focus in the editor, after the products fail and while they load. It holds a whole
+  product above a phone's keyboard. At 320 pixels with twice the text it holds the hint and the
+  first line of a product's name whole. It holds the band's colors in both themes and on paper, and
+  the header's pieces level with one another.

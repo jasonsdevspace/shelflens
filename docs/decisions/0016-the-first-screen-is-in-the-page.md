@@ -87,10 +87,10 @@ name, in its first screen and in its script alike, and `PageTop` draws both.
 in `firstScreen`, the store's with Jasonby's logo in the masthead
 ([record 22](0022-a-brand-is-tokens-first-then-parts.md)). A page over the shipped catalog gives the
 masthead's room, since its tabs are named for that catalog's roots, so this page gives one as the
-store's does. The strip's room holds who the visitor shops as alone, since the page offers no tour.
-The page's script draws both rooms from a copy of its own, for the reason record 22 gives, and the
-first screen draws them from the store's, so a test holds the two to the same markup. The line for a
-browser with JavaScript turned off still names ShelfLens, which is the store that needs it.
+store's does. The strip's room held who the visitor shops as alone, since the page offers no tour.
+Until record 23 the page's script drew both rooms from a copy of its own, and a test held it to the
+store's. The line for a browser with JavaScript turned off still names ShelfLens, which is the store
+that needs it.
 
 **Amended when a brand arranged the top of the store.** A page gives one `room`, the pieces as they
 will be drawn, in place of one setting for the masthead and one for the strip

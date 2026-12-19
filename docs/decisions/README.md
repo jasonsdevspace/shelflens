@@ -71,6 +71,6 @@ work they describe, from the code, its tests and the pull requests that made it.
     its own content. A part is a function the component calls, such as the one that draws a
     suggestion in the search box.
 23. [A brand arranges the top of the store with a function for each region](0023-a-brand-arranges-the-top-of-the-store.md):
-    the page is handed the finished pieces of the header and of the strip and returns where they go,
-    while they wait and once they arrive. The store keeps what each does, what is announced and
-    where focus goes.
+    a brand's function is handed the finished pieces of the header or of the strip and returns where
+    they go, while they wait and once they arrive. The store keeps what each does, what is announced
+    and where focus goes.

@@ -34,6 +34,8 @@
  *   or larger text, leaves the stop the room instead.
  * - the strip, up to 56rem, where a page puts Explain ranking and Rules in it. A
  *   narrower screen has them in the results, so the strip keeps to one line.
+ * - the narrowest phone at a large text size, up to 12rem, where a suggestion
+ *   has room for a product's name and not for a drawing over it.
  */
 
 /*

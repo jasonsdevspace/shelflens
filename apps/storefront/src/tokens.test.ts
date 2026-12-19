@@ -483,7 +483,12 @@ const PIXEL_ALLOWED = [
 ];
 
 /** The breakpoints the tokens name, as a media query writes them. */
-const BREAKPOINTS = [NARROW, `${NARROW} and (min-height: 34rem)`, STRIP_NARROW];
+const BREAKPOINTS = [
+    NARROW,
+    `${NARROW} and (min-height: 34rem)`,
+    STRIP_NARROW,
+    '(max-width: 12rem)',
+];
 
 describe('the focus ring', () => {
     it("reads the kit's focus role, falling back to the accent as the kit's own rings do", () => {

@@ -101,12 +101,15 @@ const SortField = ({
 export interface Switch {
     readonly state: SearchState;
     readonly navigate: Navigate;
+    /** With no results to work on, the button reads as unavailable and not on, and keeps focus. */
+    readonly off?: boolean;
 }
 
 /** Turns the line under each card that says why it ranks where it does on and off. */
-export const ExplainSwitch = ({ state, navigate }: Switch) => (
+export const ExplainSwitch = ({ state, navigate, off = false }: Switch) => (
     <Button
-        pressed={state.explain ?? false}
+        off={off}
+        pressed={!off && state.explain === true}
         onClick={() => navigate({ ...state, explain: !state.explain })}
     >
         Explain ranking
@@ -114,9 +117,10 @@ export const ExplainSwitch = ({ state, navigate }: Switch) => (
 );
 
 /** Turns the Rules editor on, with the explanations, and off. */
-export const RulesSwitch = ({ state, navigate }: Switch) => (
+export const RulesSwitch = ({ state, navigate, off = false }: Switch) => (
     <Button
-        pressed={state.rules ?? false}
+        off={off}
+        pressed={!off && state.rules === true}
         onClick={() => {
             // The editor previews nothing once it is closed, so closing is leaving the URL.
             const { rules, ...rest } = state;

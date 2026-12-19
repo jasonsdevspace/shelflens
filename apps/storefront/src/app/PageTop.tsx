@@ -31,10 +31,14 @@ const wide = (piece: ReactNode) => piece && <span className="strip-wide">{piece}
 
 /**
  * Holds what a page arranges in the strip. Explain ranking and Rules leave it for the results as
- * the screen narrows, so focus on either goes to the results heading.
+ * the screen narrows, so focus on either goes to the results heading, or to Try again where the
+ * results did not load. While they load there is neither, and the brand is the next stop on.
  */
 const Tools = ({ children }: { readonly children: ReactNode }) => {
-    const kept = useKeptFocus<HTMLDivElement>(() => document.querySelector('main h1'));
+    const kept = useKeptFocus<HTMLDivElement>(
+        () => document.querySelector('main :is(h1, .dk-callout-danger button)'),
+        { fallbacks: [() => document.querySelector('.brand')] }
+    );
     return (
         <div className="tools" ref={kept}>
             {children}

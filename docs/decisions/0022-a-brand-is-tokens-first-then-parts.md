@@ -82,7 +82,7 @@ in capitals drawn for this page from straight lines and arcs, so no font's licen
 the same on every device. The word itself is there for a screen reader. In forced colors the name
 takes the link's color and the tile keeps its own two.
 
-**Yellow is an accent.** `#FFC82E` stands at 1.55 to 1 on white, so in the light theme it is never
+**Yellow is an accent.** `#FFC82E` stands at 1.55 to 1 on white, so on a light ground it is never
 the only sign of anything, and buttons, links and focus are ink. In the dark theme the focus ring,
 the stars and the line under the current category are yellow, and buttons and links are pale.
 
@@ -126,7 +126,7 @@ same catalog as the store.
 - `apps/storefront/src/tokens.test.ts` holds both palettes to 4.5 to 1 for text and 3 to 1 for a
   control's edge, the focus ring, the stars and the line under the current category, in both
   themes. It holds Jasonby's sheet to the root and the two pieces above, with nothing in it but
-  names design-kit or the store reads.
+  names design-kit, the store or the page's own sheet reads.
 - `apps/storefront/src/theme.test.ts` holds each page's color for the browser's bar to the ground
   its own tokens set.
 - `apps/storefront/src/app/shell.test.tsx` holds the first screen in the page's HTML to what its

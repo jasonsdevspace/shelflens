@@ -260,12 +260,15 @@ const useDirectVisit = (product: string | undefined): boolean => {
 /**
  * Where the page puts the pieces at the top, and what Explain ranking and Rules work on where they
  * stand in the strip, as they do on the results of a wide screen where the page arranges the strip.
+ * Where the first results do not load the two are off, since the strip stays and they have nothing
+ * to work on.
  */
 const useArrangement = (parts: Parts | undefined, state: SearchState, navigate: Navigate) => {
     const layout = parts?.layout;
     const narrow = useMediaQuery(STRIP_NARROW);
+    const [bare, setBare] = useState(false);
     const inStrip = layout?.tools !== undefined && !narrow && state.product === undefined;
-    return { layout, switches: inStrip && { state, navigate } };
+    return { layout, switches: inStrip && { state, navigate, off: bare }, setBare };
 };
 
 /** A new search starts over, except that explain mode is a way of looking, not a filter. */
@@ -319,7 +322,7 @@ export const App = ({
     const isReady = readiness === 'ready';
     const tourShown = isReady && touring;
     const fresh = freshFrom(state);
-    const { layout, switches } = useArrangement(parts, state, navigate);
+    const { layout, switches, setBare } = useArrangement(parts, state, navigate);
 
     const info = useMemo(() => storeInfoOf(store.data), [store.data]);
 
@@ -424,6 +427,7 @@ export const App = ({
                             storeRevision={revision}
                             searched={searched}
                             switches={!switches}
+                            onBare={setBare}
                         />
                     )}
                 </main>

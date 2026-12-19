@@ -12,8 +12,8 @@ export type Part<Shown> = (shown: Shown, content: ReactNode) => ReactNode;
 
 /**
  * A region at the top of the store, as a page arranges it: a function handed the region's finished
- * pieces, which returns where each goes. A piece the page has nothing for at the time is left out.
- * The order written is the order read.
+ * pieces, which returns where each goes. A piece the page has nothing for at the time is empty
+ * and draws nothing. The order written is the order read.
  */
 type Region<Pieces> = (pieces: Pieces) => ReactNode;
 
@@ -41,7 +41,8 @@ export interface Layout {
     /** What the header holds, its ground and its sides included. */
     readonly masthead?: Region<MastheadPieces>;
     /**
-     * What the strip holds at its end. A narrower screen has Explain ranking and Rules in the
+     * What the strip holds at its end. On a wide screen Explain ranking and Rules are only here, so
+     * a function that leaves one out takes it off the page. A narrower screen has them in the
      * results.
      */
     readonly tools?: Region<ToolPieces>;

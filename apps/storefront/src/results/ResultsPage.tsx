@@ -55,8 +55,13 @@ import { ViewerNotice } from './ViewerNotice.jsx';
  */
 
 export interface ResultsPageProps {
-    /** Whether Explain ranking and Rules stand beside the sort, as on a phone in every layout. */
+    /**
+     * Whether Explain ranking and Rules stand beside the sort, as they do in every layout up to
+     * 56rem.
+     */
     readonly switches: boolean;
+    /** Told whether the first results did not load, so Explain ranking and Rules have none. */
+    readonly onBare: (bare: boolean) => void;
     readonly client: GraphQLClient;
     readonly state: SearchState;
     readonly navigate: Navigate;
@@ -517,6 +522,7 @@ export const ResultsPage = ({
     storeRevision,
     searched,
     switches,
+    onBare,
 }: ResultsPageProps) => {
     const { locale } = useStoreInfo();
     const headingId = `${useId()}-heading`;
@@ -534,6 +540,11 @@ export const ResultsPage = ({
         state,
         draft
     );
+    const bare = !result && error !== undefined;
+    useEffect(() => {
+        onBare(bare);
+        return () => onBare(false);
+    }, [bare, onBare]);
     // Dimmed only once the next results have taken a moment, so a quick answer never flickers.
     const dimmed = useHeld(loading, DIM_AFTER_MS);
     const narrow = useMediaQuery(NARROW);

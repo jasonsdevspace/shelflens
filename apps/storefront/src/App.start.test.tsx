@@ -338,6 +338,35 @@ describe('what did not load', () => {
         expect(screen.getByRole('region', { name: 'Demo' })).toContainElement(rules);
     });
 
+    it('keeps Explain ranking and Rules in the strip, unavailable and not on, until Try again brings results', async () => {
+        failOnce(SearchDocument);
+        // An address that asks for both, so neither may say it is on with nothing to show.
+        window.history.replaceState(null, '', '/?q=jacket&explain=1&rules=1');
+        render(<App {...urls} ready={Promise.resolve()} parts={{ layout: jasonbyLayout }} />, {
+            wrapper: StatusProvider,
+        });
+        await regionSaying('alert', 'The products could not be loaded.');
+        const user = userEvent.setup();
+        const both = ['Explain ranking', 'Rules'].map((name) =>
+            screen.getByRole('button', { name })
+        );
+        for (const button of both) {
+            expect(button).toHaveAttribute('aria-pressed', 'false');
+            expect(button).toHaveAttribute('aria-disabled', 'true');
+            await user.click(button);
+            expect(button).toHaveFocus();
+        }
+        expect(window.location.search).toBe('?q=jacket&explain=1&rules=1');
+        expect(screen.queryByRole('complementary', { name: 'Rules' })).toBeNull();
+
+        await user.click(screen.getByRole('button', { name: 'Try again' }));
+        expect(await screen.findByRole('complementary', { name: 'Rules' })).toBeVisible();
+        for (const button of both) {
+            expect(button).toHaveAttribute('aria-pressed', 'true');
+            expect(button).not.toHaveAttribute('aria-disabled', 'true');
+        }
+    });
+
     it('leaves a product that did not load for the store', async () => {
         failOnce(ProductDocument);
         await openProduct();

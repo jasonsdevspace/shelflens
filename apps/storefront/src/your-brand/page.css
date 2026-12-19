@@ -136,6 +136,13 @@
     border-radius: var(--dk-radius-small);
 }
 
+/* On the narrowest phone at a large text size the name takes the color's room. */
+@media (max-width: 12rem) {
+    .jasonby-color {
+        display: none;
+    }
+}
+
 .jasonby-facts,
 .jasonby-rating {
     display: flex;

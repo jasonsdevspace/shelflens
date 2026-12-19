@@ -15,7 +15,8 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
   walk the store, the tour, the rules editor and the drawers.
 - **Contrast.** Every pairing of the store's palette, and of the second brand's, is measured in both
   themes: text at 4.5 to 1 on every ground and tint it sits on, and the edge of a control, the focus
-  ring and the stars of a rating at 3 to 1. In the browser, every control that is not unavailable
+  ring and the stars of a rating at 3 to 1. The second brand's dark header is a ground of its own,
+  checked in the browser in both themes. In the browser, every control that is not unavailable
   stands out from what is behind it by 3 to 1, through its edge or its fill. That holds on every
   page, in both themes, on a desktop and a phone.
 - **Keyboard and focus.** Tab reaches every control on every page and comes back around, and each

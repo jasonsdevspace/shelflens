@@ -17,7 +17,8 @@ import {
  * The store as Jasonby, the page at your-brand/. It opens ShelfLens on the search the visitor is
  * on, and no other page links to it. It draws its own tokens over the store's, and its logo, its
  * line and its headings hold when the store does not start, in forced colors and at a phone's width
- * with large text.
+ * with large text. Its header is a dark band in both themes, read in the order it is seen, and
+ * Explain ranking and Rules move between the strip and the results with focus kept.
  */
 
 const SHELFLENS = 'See this page as ShelfLens';
@@ -414,6 +415,52 @@ test('Rules keeps focus as the editor opens, and a zoom in and back keeps a half
         await expect(heading(page)).toBeFocused();
         await expect(name).toHaveValue('Last first');
     }
+
+    // The editor goes into a drawer, and what was typed in it with it.
+    await name.focus();
+    await page.setViewportSize({ width: 640, height: 400 });
+    await expect(column).toHaveCount(0);
+    await expect(heading(page)).toBeFocused();
+    await main.getByRole('button', { name: 'Edit rules' }).click();
+    await expect(
+        page
+            .getByRole('dialog', { name: 'Rules' })
+            .getByRole('textbox', { name: 'Name', exact: true })
+    ).toHaveValue('Last first');
+});
+
+test('a zoom with focus on a button of the strip leaves focus on the page where there are no results', async ({
+    page,
+}) => {
+    // The products' first answer fails, or never comes.
+    await page.addInitScript(() => {
+        const answer = window.fetch.bind(window);
+        window.fetch = (input, init) => {
+            const url =
+                typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+            if (!decodeURIComponent(url).includes('"pageSize"')) return answer(input, init);
+            return window.location.hash === '#failed'
+                ? Promise.resolve(new Response('unavailable', { status: 503 }))
+                : new Promise<Response>(() => undefined);
+        };
+    });
+    const main = page.getByRole('main');
+    const strip = page.getByRole('region', { name: 'Demo' });
+    const retry = main.getByRole('button', { name: 'Try again' });
+    for (const [stage, drawn, goes] of [
+        ['failed', retry, retry],
+        ['loading', main.getByText('Loading products.'), brand(page, 'Jasonby')],
+    ] as const) {
+        await page.goto('about:blank');
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto(`/your-brand/?q=jacket#${stage}`);
+        await expect(drawn, stage).toBeVisible();
+        const rules = strip.getByRole('button', { name: 'Rules', exact: true });
+        await rules.focus();
+        await page.setViewportSize({ width: 640, height: 400 });
+        await expect(rules, stage).toHaveCount(0);
+        await expect(goes, stage).toBeFocused();
+    }
 });
 
 test('a whole product shows among the suggestions above a phone\u2019s keyboard', async ({
@@ -456,11 +503,31 @@ test('at 320 pixels with text at twice its size, the hint is whole and the arrow
     });
     expect(room).toBeGreaterThanOrEqual(0);
 
+    // Pressed first, as a visitor does, which brings the field to where the list opens under it.
+    await field.click();
     const options = (await suggest(page, 'jacket')).getByRole('option');
     await settle(page);
-    // The field and a keyboard leave too little for a whole product at this size, so the first shows
-    // where its name begins, and the arrows bring each into view in turn.
-    await expect(options.first().locator('.dk-row-title')).toBeInViewport();
+    // The field and a keyboard leave too little for a whole product at this size. The first shows
+    // the first line of its name whole, and its price scrolls into view with the rest.
+    const first = options.first();
+    const line = await first.locator('.dk-row-title').evaluate((name) => {
+        const range = document.createRange();
+        range.selectNodeContents(name);
+        const [box] = range.getClientRects();
+        // What scrolls the suggestions cuts a line off at its foot, before the screen does.
+        let scrolls = name.parentElement;
+        while (scrolls && getComputedStyle(scrolls).overflowY === 'visible') {
+            scrolls = scrolls.parentElement;
+        }
+        if (!box || !scrolls) throw new Error('expected the name in a list that scrolls');
+        const foot = Math.min(scrolls.getBoundingClientRect().bottom, window.innerHeight);
+        return { bottom: box.bottom, foot };
+    });
+    expect(line.bottom).toBeLessThanOrEqual(line.foot);
+    const price = first.locator('.jasonby-price').first();
+    await price.evaluate((drawn) => drawn.scrollIntoView({ block: 'nearest' }));
+    await expect(price).toBeInViewport({ ratio: 0.9 });
+    // The arrows bring each into view in turn.
     for (let i = 0; i < (await options.count()); i += 1) {
         await page.keyboard.press('ArrowDown');
         await expect(options.nth(i)).toHaveAttribute('aria-selected', 'true');
