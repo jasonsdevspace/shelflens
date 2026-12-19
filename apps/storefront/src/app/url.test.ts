@@ -108,14 +108,14 @@ describe('the URL as the page state', () => {
         });
     });
 
-    it('counts each list, the price band and the rating once as a filter that is on', () => {
+    it('counts every value of each list, and the price band and the rating once each', () => {
         expect(activeFilterCount(EMPTY_STATE)).toBe(0);
         expect(activeFilterCount(parseSearchState('?rating=4'))).toBe(1);
         expect(
             activeFilterCount(
                 parseSearchState('?brand=A&brand=B&color=Navy&size=M&price=-50&rating=4')
             )
-        ).toBe(5);
+        ).toBe(6);
     });
 
     it('goes back to the first page when one value, the price or the rating is dropped', () => {

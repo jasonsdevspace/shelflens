@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
-import { regionSaying } from './test/dom.js';
+import { nth, regionSaying } from './test/dom.js';
 import { cards, open, settled } from './test/store.jsx';
 
 /* The store on a phone: the facets and the rules in drawers. */
@@ -80,6 +80,35 @@ describe('on a phone', () => {
         expect(screen.getByRole('button', { name: /Filters/ })).toHaveFocus();
         // The badge's number is said as how many filters are on.
         expect(screen.getByRole('button', { name: 'Filters, 1 on' })).toHaveTextContent('1');
+    });
+
+    it('counts as many filters on the button as there are chips, down to none', async () => {
+        narrow();
+        // Every kind of filter, with two values in each that takes more than one.
+        const user = await open(
+            '?brand=Ostara&brand=Northwind&color=Navy&color=Black&size=M&size=L&price=-50&rating=4'
+        );
+        const chips = () => screen.queryAllByRole('button', { name: /^Remove / });
+        expect(chips().map((chip) => chip.textContent.split(' ')[1])).toEqual([
+            'brand',
+            'brand',
+            'color',
+            'color',
+            'size',
+            'size',
+            'price',
+            'rating',
+        ]);
+        for (let left = chips().length; left > 0; left -= 1) {
+            expect(chips()).toHaveLength(left);
+            // The number a screen reader hears, then the one the badge shows.
+            const opener = screen.getByRole('button', { name: `Filters, ${left} on` });
+            expect(opener.querySelector('.drawer-badge')).toHaveTextContent(`${left}`);
+            await user.click(nth(chips(), 0, 'a chip'));
+            await settled();
+        }
+        expect(chips()).toEqual([]);
+        expect(screen.getByRole('button', { name: 'Filters' })).toHaveTextContent(/^Filters$/);
     });
 
     it('says an answer still on its way as the drawer opens inside the drawer', async () => {
