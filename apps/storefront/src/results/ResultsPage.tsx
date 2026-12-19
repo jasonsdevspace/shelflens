@@ -568,6 +568,8 @@ export const ResultsPage = ({
         <LoadFailure
             what="The products"
             reason={error}
+            // With the Rules editor open, the results keep their heading over the failure.
+            heading={!result || !state.rules}
             retryRef={retryRefFor(result !== undefined, state.rules === true)}
             onRetry={() => {
                 turn();
