@@ -1,8 +1,8 @@
 # Decision records
 
-The decisions in this project that had a real alternative, with the option rejected, what the
-choice costs, and the test or measurement behind it. Records 1 to 15, 18, 20 and 21 were written when
-the decision was made, so the evidence was still fresh. Records 16, 17 and 19 were written after the
+The decisions in this project that had a real alternative, with the option rejected, what the choice
+costs, and the test or measurement behind it. Records 1 to 15, 18 and 20 to 22 were written when the
+decision was made, so the evidence was still fresh. Records 16, 17 and 19 were written after the
 work they describe, from the code, its tests and the pull requests that made it.
 
 1. [An engine of our own, rather than a library](0001-an-engine-of-our-own.md): the parts a
@@ -65,3 +65,7 @@ work they describe, from the code, its tests and the pull requests that made it.
 21. [Installs follow npm's own settings](0021-installs-follow-npms-own-settings.md):
     a root `.npmrc` turns install scripts and git or address dependencies off for every install,
     held by the shared repo check, with the hooks and the engine's build run by name.
+22. [A brand is tokens first, and a part only where it moves or draws something](0022-a-brand-is-tokens-first-then-parts.md):
+    Tarrowby's page draws the same store from its own values for design-kit's tokens and the
+    store's, loaded after the store's sheet, and a part is only for a brand that changes an order or
+    draws its own content.

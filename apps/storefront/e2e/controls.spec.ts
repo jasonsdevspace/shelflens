@@ -7,7 +7,8 @@ import { expect, rulesPanel, test } from './support.js';
  * Every control on every page, in both themes, on the desktop and the
  * phone. A control's edge stands out from what is behind it by 3 to 1, as
  * WCAG asks of anything a visitor has to find to use, and every control
- * draws the one accent focus ring. axe checks text, not edges or rings.
+ * draws the one focus ring, in the accent unless the page sets a color for
+ * it. axe checks text, not edges or rings.
  *
  * Each select is drawn alike: its caret as far in from the right as its
  * text from the left, room kept so a long value never runs under it, and
@@ -161,15 +162,17 @@ const rings = async (page: Page): Promise<string[]> => {
             }
             const style = getComputedStyle(active);
             const probe = document.createElement('i');
-            probe.style.color = style.getPropertyValue('--dk-accent').trim();
+            // As design-kit draws the ring: in the focus color a page sets, or else the accent.
+            const focus = style.getPropertyValue('--dk-focus').trim();
+            probe.style.color = focus || style.getPropertyValue('--dk-accent').trim();
             document.body.append(probe);
-            const accent = getComputedStyle(probe).color;
+            const color = getComputedStyle(probe).color;
             probe.remove();
             const width = style.getPropertyValue('--dk-ring-width').trim();
             return {
                 id: `${active.tagName.toLowerCase()} "${active.textContent.trim().slice(0, 30)}"`,
                 ring: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`,
-                expected: `solid ${width} ${accent}`,
+                expected: `solid ${width} ${color}`,
                 // A file input draws its ring on the box around it.
                 around:
                     active.matches('input[type="file"]') && active.parentElement

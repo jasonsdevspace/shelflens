@@ -7,6 +7,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { App } from '../App.jsx';
 import { GUIDED_TOUR } from '../tour/guided.js';
 import { TryPage } from '../try/TryPage.jsx';
+import { MastheadRoom, ViewerRoom as TarrowbyViewerRoom } from '../your-brand/Rooms.jsx';
+import { TarrowbyLogo } from '../your-brand/Tarrowby.jsx';
 import { Preparing } from './Preparing.jsx';
 import { drawFirst, firstScreen, WIDGET_WAITING } from './shell.jsx';
 import { SwitchesRoom, ViewerRoom, WaitingRoom } from './WaitingRoom.jsx';
@@ -40,6 +42,22 @@ const store = (
         tour={GUIDED_TOUR}
         room={<WaitingRoom />}
         toolsRoom={<SwitchesRoom />}
+    />
+);
+
+/**
+ * Tarrowby's page as its script draws it, without what shows only once the store is ready. Its rooms
+ * are its own, and the first screen is drawn with the store's, so the two cannot come to differ.
+ */
+const tarrowby = (
+    <App
+        apiUrl="http://store.test/graphql"
+        eventsUrl="http://store.test/events"
+        rulesUrl="http://store.test/rules"
+        ready={waiting}
+        brand={<TarrowbyLogo />}
+        room={<MastheadRoom />}
+        toolsRoom={<TarrowbyViewerRoom />}
     />
 );
 
@@ -88,6 +106,14 @@ describe('the first screen in the page', () => {
         expect(container.innerHTML).toBe(asRead(firstScreen('/try/index.html')));
     });
 
+    it("is what Tarrowby's page draws first, under its own name", () => {
+        const html = firstScreen('/your-brand/index.html');
+        const { container } = render(tarrowby, { wrapper: StatusProvider });
+        expect(container.innerHTML).toBe(asRead(html));
+        expect(screen.getByRole('link', { name: 'Tarrowby' })).toHaveAttribute('href', './');
+        expect(screen.queryByText('ShelfLens')).toBeNull();
+    });
+
     it('is hydrated by the store, which keeps its waiting lines', async () => {
         const hydrated = await hydrate(
             firstScreen('/index.html'),
@@ -102,6 +128,16 @@ describe('the first screen in the page', () => {
         const hydrated = await hydrate(
             firstScreen('/try/index.html'),
             <TryPage ready={waiting} base="/try/" />
+        );
+        expect(hydrated.problems).toEqual([]);
+        expect(hydrated.lines).toBe(3);
+        expect(hydrated.kept).toBe(true);
+    });
+
+    it("is hydrated by Tarrowby's page, which keeps its waiting lines", async () => {
+        const hydrated = await hydrate(
+            firstScreen('/your-brand/index.html'),
+            <StatusProvider>{tarrowby}</StatusProvider>
         );
         expect(hydrated.problems).toEqual([]);
         expect(hydrated.lines).toBe(3);

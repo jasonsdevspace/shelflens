@@ -20,6 +20,9 @@ const PAGES = [
     ['a second page of results', '/?q=boot&page=2'],
     ['a product', '/?product=SL-00001'],
     ['a search that found nothing', '/?q=zzqx%20jacket'],
+    ["Tarrowby's page", '/your-brand/'],
+    ["a search on Tarrowby's page with Explain ranking on", '/your-brand/?q=jacket&explain=1'],
+    ["a product on Tarrowby's page", '/your-brand/?product=SL-00001'],
     ['the about page', '/about/'],
     ['the privacy page', '/privacy/'],
     ["the page for a visitor's own catalog", '/try/'],
@@ -30,6 +33,7 @@ const PAGES = [
 /** The pages served as a document of their own, which are what a visit before the script sees. */
 const SHELLS = [
     ['the store', '/'],
+    ["Tarrowby's page", '/your-brand/'],
     ['the about page', '/about/'],
     ['the privacy page', '/privacy/'],
     ["the page for a visitor's own catalog", '/try/'],
@@ -209,12 +213,13 @@ test('the table of sizes and colors is a region the keyboard reaches where it fi
     await expect(frame.getByRole('table', { name: 'Sizes and colors' })).toBeVisible();
 });
 
-test('audits clean at a phone width with text at twice its size', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 640 });
-    await setTextSize(page, 2);
-    for (const [, path] of PAGES) {
+// A test for each page, so a page added here brings time of its own.
+for (const [name, path] of PAGES) {
+    test(`${name} audits clean at a phone width with text at twice its size`, async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 640 });
+        await setTextSize(page, 2);
         await page.goto(path);
         await expect(page.locator('h1').first()).toBeVisible();
         await audit(page);
-    }
-});
+    });
+}

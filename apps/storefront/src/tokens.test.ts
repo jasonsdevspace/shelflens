@@ -14,10 +14,15 @@ import { describe, expect, it } from 'vitest';
  */
 
 /**
- * The sheets that hold the values, the widget's light colors among them, and the host pages' own,
- * which are no store sheet.
+ * The sheets that hold the values, Tarrowby's and the widget's light colors among them, and the host
+ * pages' own, which are no store sheet.
  */
-const NOT_STORE_SHEETS = new Set(['tokens.css', 'widget/light-colors.css', 'widget/host.css']);
+const NOT_STORE_SHEETS = new Set([
+    'tokens.css',
+    'your-brand/tokens.css',
+    'widget/light-colors.css',
+    'widget/host.css',
+]);
 
 /** Every other sheet under src, so a sheet split off is read without being listed. */
 const SHEETS = readdirSync(__dirname, { recursive: true, encoding: 'utf8' })
@@ -234,16 +239,37 @@ const contrast = (a: string, b: string) => {
  */
 const PALETTE_KIT = rulesFor(KIT_TOKENS, ':where(:root, :host, .dk-widget)');
 
-/** The palette the store's pages draw: the kit's roles, with the store's own set over them. */
-const PALETTE = new Map([...PALETTE_KIT, ...PAGE]);
+/** Tarrowby's sheet, and the tokens it sets on the root and on the row of categories. */
+const TARROWBY_TOKENS = values(join(__dirname, 'your-brand', 'tokens.css'));
+const TARROWBY = rulesFor(TARROWBY_TOKENS, ':root');
+const TARROWBY_TABS = rulesFor(TARROWBY_TOKENS, '.dk-tabs');
+
+/** Where the palettes keep the accent a row of tabs sets for itself, which no sheet names. */
+const INDICATOR = 'the accent of a row of tabs';
+
+/**
+ * The palette each look draws: design-kit's roles, with the store's own set over them, and on
+ * Tarrowby's page its own over both, in the order the pages load the sheets.
+ */
+const PALETTES = {
+    'the store': new Map([...PALETTE_KIT, ...PAGE]),
+    Tarrowby: new Map([
+        ...PALETTE_KIT,
+        ...PAGE,
+        ...TARROWBY,
+        [INDICATOR, TARROWBY_TABS.get('--dk-accent') ?? ''],
+    ]),
+} as const;
 
 const GROUNDS = ['bg', 'surface', 'raised'];
 const TONES = ['highlight', 'success-bg', 'danger-bg'];
 
 /**
- * The pairings the kit holds its own palette to, at their ratios, so the store's colors pass what
- * the kit's components drawn on them expect, and the stars of a rating at 3 to 1 on what a card
- * sits on and on its hover.
+ * The pairings design-kit holds its own palette to, at their ratios, so the store's colors pass
+ * what design-kit's components drawn on them expect, and the stars of a rating at 3 to 1 on what a
+ * card sits on and on its hover. The focus ring is held to 3 to 1 on each ground a control sits on,
+ * and the line under the current category on each a row of tabs does. Every look is held to all of
+ * them.
  */
 const PAIRS: readonly (readonly [string, string, number])[] = [
     ...GROUNDS.flatMap((ground): (readonly [string, string, number])[] => [
@@ -251,6 +277,8 @@ const PAIRS: readonly (readonly [string, string, number])[] = [
             (front) => [front, ground, 4.5] as const
         ),
         ['control', ground, 3],
+        ['focus', ground, 3],
+        ['indicator', ground, 3],
     ]),
     ['on-accent', 'accent', 4.5],
     ...TONES.flatMap((ground) => [
@@ -258,6 +286,7 @@ const PAIRS: readonly (readonly [string, string, number])[] = [
         ['muted', ground, 4.5] as const,
         ['accent', ground, 4.5] as const,
         ['control', ground, 3] as const,
+        ['focus', ground, 3] as const,
     ]),
     ['success', 'success-bg', 4.5],
     ['danger', 'danger-bg', 4.5],
@@ -265,12 +294,20 @@ const PAIRS: readonly (readonly [string, string, number])[] = [
 ];
 
 /** The property each role in the pairings is read from, the kit's own roles under its prefix. */
-const OWN_NAMES: Readonly<Record<string, string>> = { rating: '--rating' };
-const valueOf = (role: string) => PALETTE.get(OWN_NAMES[role] ?? `--dk-${role}`) ?? '';
+const OWN_NAMES: Readonly<Record<string, string>> = {
+    rating: '--rating',
+    indicator: INDICATOR,
+};
+const valueOf = (palette: ReadonlyMap<string, string>, role: string): string =>
+    palette.get(OWN_NAMES[role] ?? `--dk-${role}`) ??
+    // design-kit draws the ring and the current tab's line in the accent where a page sets neither.
+    (role === 'focus' || role === 'indicator' ? valueOf(palette, 'accent') : '');
 
 describe('the design tokens', () => {
     it('read every store sheet, the ones split off included', () => {
-        expect(SHEETS).toEqual(expect.arrayContaining(['styles.css', 'widget/page.css']));
+        expect(SHEETS).toEqual(
+            expect.arrayContaining(['styles.css', 'widget/page.css', 'your-brand/page.css'])
+        );
     });
 
     it('write the palette once, so no sheet writes a color of its own', () => {
@@ -329,22 +366,53 @@ describe('the design tokens', () => {
         expect([...FRAME.keys()].filter((name) => !IN_EM.includes(name))).toEqual([]);
     });
 
-    for (const [theme, side] of [
-        ['light', 0],
-        ['dark', 1],
-    ] as const) {
-        it(`holds every pairing the kit measures to its ratio in the ${theme} theme`, () => {
-            const short = PAIRS.flatMap(([front, back, ratio]) => {
-                const [a, b] = [pair(valueOf(front)), pair(valueOf(back))];
-                if (!a || !b) return [`${front} on ${back}: not a light-dark() of two colors`];
-                const measured = contrast(a[side], b[side]);
-                return measured < ratio
-                    ? [`${front} on ${back}: ${measured.toFixed(2)}, needs ${String(ratio)}`]
-                    : [];
+    for (const [look, palette] of Object.entries(PALETTES)) {
+        for (const [theme, side] of [
+            ['light', 0],
+            ['dark', 1],
+        ] as const) {
+            it(`holds every pairing design-kit measures to its ratio for ${look} in the ${theme} theme`, () => {
+                const short = PAIRS.flatMap(([front, back, ratio]) => {
+                    const [a, b] = [pair(valueOf(palette, front)), pair(valueOf(palette, back))];
+                    if (!a || !b) return [`${front} on ${back}: not a light-dark() of two colors`];
+                    const measured = contrast(a[side], b[side]);
+                    return measured < ratio
+                        ? [`${front} on ${back}: ${measured.toFixed(2)}, needs ${String(ratio)}`]
+                        : [];
+                });
+                expect(short).toEqual([]);
             });
-            expect(short).toEqual([]);
-        });
+        }
     }
+
+    it("sets Tarrowby's look in tokens on the root and on design-kit's own pieces, and in nothing else", () => {
+        const rules = [...TARROWBY_TOKENS.matchAll(/([^{};]+)\{([^{}]*)\}/g)].map(
+            ([, head = '', body = '']) => ({ on: head.trim(), body })
+        );
+        // A rule on a class of the store's would break in silence as a component renames it.
+        expect([...new Set(rules.map(({ on }) => on))]).toEqual([
+            ':root',
+            '.dk-tabs',
+            '.dk-row-picture',
+        ]);
+        // A name neither design-kit nor the store reads would change nothing the page draws.
+        const known = new Set([
+            ...[...KIT_TOKENS.matchAll(/(--dk-[\w-]+):/g)].map(([, name = '']) => name),
+            ...reads(KIT_COMPONENTS),
+            ...PAGE.keys(),
+        ]);
+        const set = rules.flatMap(({ body }) =>
+            body
+                .split(';')
+                .map((line) => line.trim())
+                .filter((line) => line !== '')
+        );
+        expect(set.filter((line) => !known.has(line.split(':')[0] ?? ''))).toEqual([]);
+        // A color by scheme, so neither theme is left with the other's.
+        const colored = set.filter((line) => line.includes('#'));
+        expect(colored.length).toBeGreaterThan(0);
+        expect(colored.filter((line) => !pair(line.replace(/^[^:]+:\s*/, '')))).toEqual([]);
+    });
 
     it('name every type size, weight and line height', () => {
         expect([

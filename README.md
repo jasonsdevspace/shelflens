@@ -156,6 +156,7 @@ version, the tour's stops name them, and the table links each test file.
 | The API, bundled for a browser       | 90 KB               |
 | The page                             | 115 KB              |
 | The page for a visitor's own catalog | 125 KB              |
+| The store as another brand           | 114 KB              |
 | The widget                           | 95 KB               |
 | The service worker                   | 85 KB               |
 
@@ -166,8 +167,9 @@ accessibility audit of every page it reaches, and every control's edge, focus ri
 held to the design in both themes. Lighthouse must score a hundred for accessibility, and at least
 ninety for performance with the largest paint inside two and a half seconds and a layout shift of no
 more than a tenth on a first visit, on the home page, a results page in explain mode, a category, a
-product, the explainer, the privacy page, the widget's host page, and the page for a visitor's own
-catalog, both empty and with a file loaded, and the widget on a store's page over that file.
+product, the store as another brand with and without a search, the explainer, the privacy page, the
+widget's host page, and the page for a visitor's own catalog, both empty and with a file loaded, and
+the widget on a store's page over that file.
 
 ## How the parts fit
 
@@ -244,6 +246,7 @@ is read again against the code before each release, and amended where the code h
 20. [Dependencies install without their scripts](docs/decisions/0020-dependencies-install-without-their-scripts.md)
 21. [Installs follow npm's own settings](docs/decisions/0021-installs-follow-npms-own-settings.md),
     which replaces record 20
+22. [A brand is tokens first, and a part only where it moves or draws something](docs/decisions/0022-a-brand-is-tokens-first-then-parts.md)
 
 ## Dev setup
 
@@ -366,8 +369,8 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
   the operation naming step.
 - `apps/server/` holds the API behind HTTP, with a rate limit and a request id.
 - `apps/storefront/` holds the demo page and the widget's hosts, with design-kit's theme script.
-    - `about/`, `privacy/`, `try/` and `widget/` hold the pages built beside the store's, the last
-      two with the search box on another store's page.
+    - `about/`, `privacy/`, `your-brand/`, `try/` and `widget/` hold the pages built beside the
+      store's, the last two with the search box on another store's page.
     - `public/` holds the rules file, and the catalog the build writes beside it.
     - `src/` holds `tokens.css`, the store's values over design-kit's, and `styles.css`, and
       these folders:
@@ -384,6 +387,7 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
         - `about/` and `privacy-page/` hold the scripts of the page on how it works and the privacy
           page.
         - `try/` holds a visitor's own catalog.
+        - `your-brand/` holds the second brand: its tokens, its logo and its line above the results.
         - `widget/` holds the search box for other pages.
         - `worker/` holds the API as a service worker, and the events, rules and catalog it keeps.
         - `dev/` holds the API inside the dev server, the first screen and each built page's policy.
