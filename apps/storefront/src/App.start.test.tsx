@@ -3,7 +3,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { App } from './App.jsx';
+import { App, type AppProps } from './App.jsx';
 import { roomFor } from './app/PageTop.jsx';
 import { STORE_ROOM } from './app/StoreRoom.jsx';
 import { REVEAL_WITHIN_MS } from './app/useStore.js';
@@ -371,6 +371,87 @@ describe('what did not load', () => {
             expect(button).toHaveAttribute('aria-pressed', 'true');
             expect(button).not.toHaveAttribute('aria-disabled', 'true');
         }
+    });
+
+    /** The store over a network whose searches a test can fail once the first results are in. */
+    const openThenFail = async (search: string, parts?: AppProps['parts']) => {
+        const op = `op=${String(SearchDocument.__meta__?.['hash'])}`;
+        const answer = globalThis.fetch;
+        const searches = { fail: false };
+        vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) =>
+            searches.fail && new Request(input, init).url.includes(op)
+                ? Promise.resolve(new Response('unavailable', { status: 503 }))
+                : answer(input, init)
+        );
+        window.history.replaceState(null, '', search);
+        render(<App {...urls} ready={Promise.resolve()} {...(parts && { parts })} />, {
+            wrapper: StatusProvider,
+        });
+        await screen.findByRole('list', { name: 'Products' });
+        searches.fail = true;
+        return { searches, user: userEvent.setup() };
+    };
+    const searchFor = (user: ReturnType<typeof userEvent.setup>, phrase: string) => {
+        const box = screen.getByRole('combobox', { name: 'Search the store' });
+        return user.clear(box).then(() => user.type(box, `${phrase}{Enter}`));
+    };
+    const failure = () => regionSaying('alert', 'The products could not be loaded.');
+    const stripButton = (name: string) => screen.getByRole('button', { name });
+
+    it('has both unavailable where a later search fails, and as they were after Try again', async () => {
+        const { searches, user } = await openThenFail('/?q=jacket&explain=1', {
+            layout: jasonbyLayout,
+        });
+        expect(stripButton('Explain ranking')).toHaveAttribute('aria-pressed', 'true');
+        await searchFor(user, 'boot');
+        await failure();
+        const asked = window.location.search;
+        expect(asked).toBe('?q=boot&explain=1');
+        for (const name of ['Explain ranking', 'Rules']) {
+            expect(stripButton(name)).toHaveAttribute('aria-pressed', 'false');
+            expect(stripButton(name)).toHaveAttribute('aria-disabled', 'true');
+            await user.click(stripButton(name));
+            expect(stripButton(name)).toHaveFocus();
+        }
+        // Neither brings the last search's products back under this one's address.
+        expect(window.location.search).toBe(asked);
+        expect(screen.queryByRole('list', { name: 'Products' })).toBeNull();
+
+        searches.fail = false;
+        await user.click(screen.getByRole('button', { name: 'Try again' }));
+        expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('"boot"');
+        expect(stripButton('Explain ranking')).toHaveAttribute('aria-pressed', 'true');
+        expect(stripButton('Rules')).toHaveAttribute('aria-pressed', 'false');
+        for (const name of ['Explain ranking', 'Rules']) {
+            expect(stripButton(name)).not.toHaveAttribute('aria-disabled', 'true');
+        }
+    });
+
+    it('lets Rules close the editor over a later failure, and keeps focus on it', async () => {
+        const { user } = await openThenFail('/?q=jacket&rules=1', { layout: jasonbyLayout });
+        await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), 'price-asc');
+        await failure();
+        expect(screen.getByRole('complementary', { name: 'Rules' })).toBeVisible();
+        const rules = stripButton('Rules');
+        expect(rules).toHaveAttribute('aria-pressed', 'true');
+        expect(rules).not.toHaveAttribute('aria-disabled', 'true');
+        await user.click(rules);
+        await waitFor(() =>
+            expect(screen.queryByRole('complementary', { name: 'Rules' })).toBeNull()
+        );
+        expect(await screen.findByRole('button', { name: 'Try again' })).toBeVisible();
+        await waitFor(() => expect(rules).toHaveAttribute('aria-disabled', 'true'));
+        expect(rules).toHaveAttribute('aria-pressed', 'false');
+        expect(rules).toHaveFocus();
+    });
+
+    it('takes both away with the results where the page keeps them there', async () => {
+        const { user } = await openThenFail('/?q=jacket&explain=1');
+        expect(stripButton('Rules')).toBeVisible();
+        await searchFor(user, 'boot');
+        await failure();
+        expect(screen.queryByRole('button', { name: 'Rules' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Explain ranking' })).toBeNull();
     });
 
     it('leaves a product that did not load for the store', async () => {

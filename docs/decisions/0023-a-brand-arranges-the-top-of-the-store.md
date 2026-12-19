@@ -49,10 +49,13 @@ page has neither button, so it would lose that line as it loads and move. The sc
 sheet each write the width, and a test holds them to one value.
 
 In the strip, Explain ranking stays where nothing is found, so the row holds still from search to
-search. Both buttons also stay where the first products do not load. There each reads as unavailable
-and not on, whatever the address asks for, and keeps focus, until Try again is pressed. While
-products load a press counts, and the editor opens with the answer. The alternative, an editor with
-no results beside it, would need a way past it and a place for focus of its own.
+search. Both buttons also stay where the products do not load and the failure is all the page shows,
+on the first search or a later one. There each reads as unavailable and not on, whatever the address
+asks for, and keeps focus, until Try again is pressed. While products load a press counts, and the
+editor opens with the answer. The alternative, an editor with no results beside it, would need a way
+past it and a place for focus of its own. With the editor open already, a later failure takes the
+place of the products alone and both buttons work. Rules closes the editor, keeps focus, and is then
+unavailable with the failure alone on the page.
 
 **Focus is never left behind.** A button that moves between the strip and the results is drawn again
 in its new place, so focus on it goes to the results heading, whichever way the screen changes.
@@ -103,12 +106,12 @@ its place would cost every visitor bytes, and would show a store that looks brok
 
 - The room is the store's own pieces or held to them, so a brand has no copy of its own to keep in
   step. Record 22's copy for Jasonby is gone, and the store's first visit fetches no more files.
-- The store's page went from 117,946 bytes to 118,445, Jasonby's from 114,361 to 114,958 and the
-  page for a visitor's own catalog from 123,742 to 124,303, as the bundle test measures them. The
+- The store's page went from 117,946 bytes to 118,446, Jasonby's from 114,361 to 114,962 and the
+  page for a visitor's own catalog from 123,742 to 124,300, as the bundle test measures them. The
   widget has none of this, and design-kit 0.9.17, which the band needs, took it from 84,181 to
   84,289. No budget rose.
-- With the results region the store's page went from 118,445 bytes to 118,576, Jasonby's from 114,958
-  to 115,178 and the page for a visitor's own catalog from 124,303 to 124,448. The filters and the
+- With the results region the store's page went from 118,446 bytes to 118,556, Jasonby's from 114,962
+  to 115,183 and the page for a visitor's own catalog from 124,300 to 124,462. The filters and the
   rules now share one panel, in a column or a drawer, which paid for part of it. No budget rose.
 - From Rules in the strip, a keyboard passes the header and the line above the results before it
   reaches the editor, where in ShelfLens the editor follows the results' own buttons. In return the
@@ -127,8 +130,9 @@ its place would cost every visitor bytes, and would show a store that looks brok
   reached while the store is on its way, that a page with no switch offers no empty section, and
   the room of the viewer switch to the switch.
 - `apps/storefront/src/App.start.test.tsx` holds focus on Rules in the strip when the products do
-  not load, both buttons waiting there and not on until Try again brings results, and Explain
-  ranking in the strip where nothing is found.
+  not load, both buttons waiting there and not on until Try again brings results, after a first
+  failure and a later one, Rules closing the editor over a failure, and Explain ranking in the strip
+  where nothing is found.
 - `apps/storefront/src/your-brand/results.test.tsx` holds focus on Jasonby's results through a failure
   after each kind of change, a first failure and a chip removed, and that only the products dim.
 - `apps/storefront/e2e/your-brand-results.spec.ts` holds two whole rows of four at 1280 by 900, the

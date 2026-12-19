@@ -69,7 +69,7 @@ export interface ResultsPageProps {
      * 56rem.
      */
     readonly switches: boolean;
-    /** Told whether the first results did not load, so Explain ranking and Rules have none. */
+    /** Told whether a failure is all the page shows, so Explain ranking and Rules have no results. */
     readonly onBare: (bare: boolean) => void;
     /** Where the page puts the pieces of the results, and the side its drawers open from. */
     readonly layout: Layout | undefined;
@@ -538,7 +538,13 @@ export const ResultsPage = ({
         state,
         draft
     );
-    const bare = !result && error !== undefined;
+    const failed = error !== undefined;
+    // An error is the page, except with the panel open: the answer before it stays shown, the error
+    // takes the place of the cards, and the panel stays with whatever is typed in it. A new phrase
+    // closes the panel, but a filter, a category or a sort leaves it open, so what stays can be the
+    // answer to the search before.
+    const alone = !result || !state.rules;
+    const bare = failed && alone;
     useEffect(() => {
         onBare(bare);
         return () => onBare(false);
@@ -569,16 +575,11 @@ export const ResultsPage = ({
         turn();
         navigate({ ...state, page });
     };
-    const words = announcement({ state, categories, locale }, result, loading, error !== undefined);
+    const words = announcement({ state, categories, locale }, result, loading, failed);
     const [drawerSpeaks, setDrawerSpeaks] = useState(false);
     useSaid(drawerSpeaks ? '' : words, { settle: ANNOUNCE_SETTLE_MS });
 
-    // An error is the page, except with the panel open: the answer before it stays shown, the error
-    // takes the place of the cards, and the panel stays with whatever is typed in it. A new phrase
-    // closes the panel, but a filter, a category or a sort leaves it open, so what stays can be the
-    // answer to the search before.
-    const alone = !result || !state.rules;
-    const alert = error ? (
+    const alert = failed ? (
         <LoadFailure
             what="The products"
             reason={error}
@@ -607,7 +608,7 @@ export const ResultsPage = ({
     );
     // What stands where the results would, with nothing else of theirs beside it.
     const standing = (it: ReactNode) => (arrange ? frame(false, arrange({ products: it })) : it);
-    if (alert && alone) return standing(alert);
+    if (bare) return standing(alert);
     if (!result) {
         return standing(
             // On the kit's arrival, so a press that brings the results puts focus here while
@@ -627,13 +628,7 @@ export const ResultsPage = ({
     const shared = {
         away: headingId,
         end: drawers === 'end',
-        speaker: (
-            <DrawerSpeaker
-                results={words}
-                failed={error !== undefined}
-                onSpeaking={setDrawerSpeaks}
-            />
-        ),
+        speaker: <DrawerSpeaker results={words} failed={failed} onSpeaking={setDrawerSpeaks} />,
     };
     const editing = state.rules === true;
     const filtersInDrawer = !hasColumn(narrow, editing, arrange);
