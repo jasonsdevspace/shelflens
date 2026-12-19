@@ -20,8 +20,13 @@ export interface RulesEditorOptions {
      * so a change made elsewhere is read.
      */
     readonly storeRevision: number;
-    /** Whether the panel is open. Closed, nothing is read, and a rule being typed is let go. */
+    /**
+     * Whether the panel is open. Closed, nothing is read or previewed, and a rule being typed is
+     * kept for the next opening.
+     */
     readonly enabled: boolean;
+    /** The search the page is for. A rule kept while the panel is closed goes with it. */
+    readonly phrase: string | undefined;
 }
 
 /** What the panel holds and does. */
@@ -44,7 +49,8 @@ export interface RulesEditor {
     readonly fields: RefObject<HTMLFormElement | null>;
     /**
      * The whole set with the rule being typed in it, once that rule is sound, for the preview. The
-     * rule has its saved name, or none where it has never had one, until it is saved.
+     * rule has its saved name, or none where it has never had one, until it is saved. A closed panel
+     * has none, whatever rule it keeps.
      */
     readonly draft: readonly Rule[] | undefined;
     /** Reads the rules again after a read failed. */
@@ -73,8 +79,11 @@ const NOT_READ = 'Nothing was saved. Load the rules again first.';
 const NOT_YET = 'The rules are being read again. Try again in a moment.';
 
 interface Loaded extends RulesBody {
-    /** The store revision this set is the rules of. Another revision means another set. */
-    readonly revision: number;
+    /**
+     * The store revision this set is the rules of, or nothing from an opening until its read lands,
+     * since another tab may have saved meanwhile. Another revision means another set.
+     */
+    readonly revision: number | undefined;
 }
 
 /**
@@ -101,11 +110,12 @@ const useLoadedRules = (rulesUrl: string, storeRevision: number, enabled: boolea
         setLoaded({ rules, edited: true, revision });
     };
     useEffect(() => {
-        if (!enabled) return;
+        // First, so a save that lands once the panel is closed does not skip the next opening's read.
         if (storeRevision === own.current) {
             own.current = undefined;
             return;
         }
+        if (!enabled) return;
         void latest
             .run((signal) => readRules(rulesUrl, signal))
             .then((outcome) => {
@@ -123,6 +133,10 @@ const useLoadedRules = (rulesUrl: string, storeRevision: number, enabled: boolea
             latest.cancel();
         };
     }, [rulesUrl, storeRevision, enabled, attempt, latest]);
+    /** The panel opened, so the set is for the form alone until the read that starts lands. */
+    const reopen = () => {
+        setLoaded((before) => before && { ...before, revision: undefined });
+    };
     /** Reads the set again, with the failure put away while it is on its way. */
     const retry = () => {
         setFailedFor(undefined);
@@ -131,10 +145,14 @@ const useLoadedRules = (rulesUrl: string, storeRevision: number, enabled: boolea
     // The last set read is kept for the form while the next is on its way, but only
     // the set for the store as it is now can be saved over.
     return {
-        loaded,
-        current: loaded?.revision === storeRevision,
+        rules: loaded?.rules ?? [],
+        edited: loaded?.edited ?? false,
+        editable: loaded?.revision === storeRevision && failedFor !== storeRevision,
+        /** Whether the set was read since the panel opened, which a preview waits for. */
+        read: loaded?.revision !== undefined,
         failed: failedFor === storeRevision,
         accept,
+        reopen,
         retry,
     };
 };
@@ -167,8 +185,9 @@ export const useRulesEditor = ({
     onStoreChanged,
     storeRevision,
     enabled,
+    phrase,
 }: RulesEditorOptions): RulesEditor => {
-    const { loaded, current, failed, accept, retry } = useLoadedRules(
+    const { rules, edited, editable, read, failed, accept, reopen, retry } = useLoadedRules(
         rulesUrl,
         storeRevision,
         enabled
@@ -177,18 +196,23 @@ export const useRulesEditor = ({
     const [tried, setTried] = useState(false);
     const [message, setMessage] = useState<Said>();
     const lines = useRef(0);
-    const [draft, setDraft] = useState<readonly Rule[]>();
     const fields = useRef<HTMLFormElement>(null);
     // Counts the times the visitor moved on from a discard: took up a rule or closed the panel.
     const [movedOn, setMovedOn] = useState(0);
-    // A closed panel holds no rule being typed and previews nothing.
-    const [wasEnabled, setWasEnabled] = useState(enabled);
-    if (wasEnabled !== enabled) {
-        setWasEnabled(enabled);
+    const close = () => {
+        setForm(undefined);
+        setTried(false);
+    };
+    // A closed panel keeps the rule being typed, since one press of Rules closes it, and lets go of
+    // what it said and of a discard. The rule goes with its search and its store, unless the panel is
+    // open both before and after either changes.
+    const page = JSON.stringify([phrase, storeRevision]);
+    const [was, setWas] = useState({ enabled, page });
+    if (was.enabled !== enabled || was.page !== page) {
+        setWas({ enabled, page });
+        if (was.page !== page && !(was.enabled && enabled)) close();
+        if (enabled && !was.enabled) reopen();
         if (!enabled) {
-            setForm(undefined);
-            setTried(false);
-            setDraft(undefined);
             setMessage(undefined);
             setMovedOn((n) => n + 1);
         }
@@ -206,14 +230,12 @@ export const useRulesEditor = ({
         setMessage({ text, failed, at: lines.current });
     };
 
-    const rules = loaded?.rules ?? [];
-    const editable = loaded !== undefined && current && !failed;
     // A product the rule may name: one the page showed while the rule was open, since
     // a hide or a bury takes it off the preview the moment it is named, or one a saved
-    // rule already names, which the host has checked.
-    const knownFor = (seen: readonly Named[]) =>
-        new Set([...seen.map((product) => product.sku), ...namedBy(rules)]);
-    const problems = form ? problemsOf(form, knownFor(form.seen)) : {};
+    // rule names or named as it was opened, which the host has checked.
+    const knownFor = (next: Form) =>
+        new Set([...next.seen.map((product) => product.sku), ...next.named, ...namedBy(rules)]);
+    const problems = form ? problemsOf(form, knownFor(form)) : {};
     const valid = form !== undefined && Object.keys(problems).length === 0;
 
     /** The whole set with the form's rule in it, which is what the preview and the save are made of. */
@@ -222,19 +244,22 @@ export const useRulesEditor = ({
         rule,
     ];
 
+    // The preview keeps the name the host has, since a name changes no result, and a letter typed
+    // into it would ask for the same results and have them said again. A rule with none goes by its
+    // id, which holds still as its search words are typed. It is made anew from the rules last read,
+    // and waits for the read an opening starts, since another tab may have changed them.
+    const previewed = (next: Form) => {
+        const { name: _typed, ...rule } = ruleOf(next);
+        const name = rules.find((saved) => saved.id === rule.id)?.name;
+        return setWith(name === undefined ? rule : { ...rule, name });
+    };
+    const draft = enabled && valid && read ? previewed(form) : undefined;
+
     /** Holds a rule as it now is, with the products shown added to those it has seen. */
     const hold = (next: Form, products: readonly Named[]) => {
         const shown = new Set(next.seen.map((product) => product.sku));
         const seen = [...next.seen, ...products.filter((product) => !shown.has(product.sku))];
-        const merged = { ...next, seen };
-        setForm(merged);
-        const sound = Object.keys(problemsOf(merged, knownFor(seen))).length === 0;
-        // The preview keeps the name the host has, since a name changes no result, and a letter typed
-        // into it would ask for the same results and have them said again. A rule with none goes by
-        // its id, which holds still as its search words are typed.
-        const { name: _typed, ...rule } = ruleOf(merged);
-        const name = rules.find((saved) => saved.id === rule.id)?.name;
-        setDraft(sound ? setWith(name === undefined ? rule : { ...rule, name }) : undefined);
+        setForm({ ...next, seen });
     };
     const edit = (next: Form, products: readonly Named[]) => {
         hold(next, products);
@@ -244,11 +269,6 @@ export const useRulesEditor = ({
     const see = (products: readonly Named[]) => {
         const seen = new Set(form?.seen.map((product) => product.sku));
         if (form && products.some((product) => !seen.has(product.sku))) hold(form, products);
-    };
-    const close = () => {
-        setForm(undefined);
-        setTried(false);
-        setDraft(undefined);
     };
 
     /** The store is new: the page forgets first, so nothing it shows next is from before. */
@@ -313,7 +333,7 @@ export const useRulesEditor = ({
 
     return {
         rules,
-        edited: loaded?.edited ?? false,
+        edited,
         editable,
         failed,
         form,
