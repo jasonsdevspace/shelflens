@@ -90,6 +90,22 @@ end. While the next results load, only the products dim, so a brand's own line k
 **Jasonby's Sort stands beside Filters and not at the far end of the line.** There, the chips would
 be seen before it and read after it.
 
+**A product is a region too.** `product` is handed the button back, the product's name with the lines
+around it, its description, the table of sizes and the related products. It is also handed the
+product itself and the color to lead with, the one its card led with
+([record 24](0024-a-brands-card-is-one-part.md)), so a brand can draw its colors. The store keeps
+the article, the focus on the name, the name of the tab, and the page with no product on it: one on
+its way, one that failed and one that is not there. A page with no such region draws the store's own
+order. Explain ranking, Rules and the editor belong to the results, so an open product has none of
+them on either look, and the address brings them back on the way out.
+
+**Jasonby's product stands its colors beside its name,** at 4 to 3, from the drawing its cards have
+at 2 to 1. The table is under both, at the page's full width, where each of its columns has room. On
+a phone the colors are over the name. The name takes focus as a product opens, so its scroll margins
+bring the colors on screen with it, wherever the page stood. The colors are named in words and are
+no buttons, since nothing on the page is picked. design-kit has no piece for a picture beside its
+facts, so the page lays the two out with classes of its own.
+
 **The band is dark by its scheme.** Jasonby's sheet sets `color-scheme: dark` on it, on screen
 alone, so every color design-kit draws in it takes its dark value, the quiet text and the focus ring
 included, and paper stays light. What opens from the band takes its scheme too, so the suggestions
@@ -109,6 +125,10 @@ its place would cost every visitor bytes, and would show a store that looks brok
 - With the results region the store's page went from 118,444 bytes to 118,576, Jasonby's from 114,946
   to 115,164 and the page for a visitor's own catalog from 124,302 to 124,448. The filters and the
   rules now share one panel, in a column or a drawer, which paid for part of it. No budget rose.
+- With the product region the store's page went from 118,722 bytes to 118,773, Jasonby's from 115,809
+  to 115,997 and the page for a visitor's own catalog from 124,571 to 124,624. The product page now
+  reads the store's answer and the brand's parts from the context the cards read, in place of values
+  handed down to it, which paid for part of it. No budget rose.
 - From Rules in the strip, a keyboard passes the header and the line above the results before it
   reaches the editor, where in ShelfLens the editor follows the results' own buttons. In return the
   button stays where it was pressed as the editor opens.
@@ -134,6 +154,13 @@ its place would cost every visitor bytes, and would show a store that looks brok
   columns at 320 pixels, and the order read to the order seen with the chips and the editor's
   buttons. It holds focus on the brand's line through every state, and in the drawer through two
   choices and a zoom. It audits the drawer, nothing found and a failure in both themes.
+- `apps/storefront/src/your-brand/product.test.tsx` holds the colors Jasonby draws and their words,
+  the color a product leads with to its card's, focus back on that card and on the name after a
+  failure, and the Rules editor back with the results.
+- `apps/storefront/e2e/your-brand-product.spec.ts` holds the two columns and the one, the order read
+  to the order seen, the related products in whole rows, and the colors and the name on a short
+  screen from a card and from a related product. It audits a product, a failure and a product that is
+  not there in both themes.
 - `apps/storefront/e2e/phone.spec.ts` runs how the drawer closes, and what is said in it, on both
   looks.
 - `apps/storefront/src/tokens.test.ts` holds the sheet to the width the script moves the buttons at.

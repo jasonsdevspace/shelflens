@@ -4,10 +4,11 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
+import { jacket } from '../test/jacket.js';
 import { jasonbyLayout } from '../your-brand/Jasonby.jsx';
 import { jasonbyRoom } from '../your-brand/Rooms.jsx';
 import { PageTop } from './PageTop.jsx';
-import type { MastheadPieces, ResultsPieces, ToolPieces } from './parts.js';
+import type { MastheadPieces, ProductPieces, ResultsPieces, ToolPieces } from './parts.js';
 import { ViewerRoom, ViewerSwitch } from './ViewerSwitch.jsx';
 
 /*
@@ -26,6 +27,14 @@ const RESULTS: Readonly<Record<keyof ResultsPieces, 1>> = {
     rules: 1,
     edit: 1,
     products: 1,
+};
+/** The product itself and the color it leads with are values and no pieces. */
+const PRODUCT: Readonly<Record<Exclude<keyof ProductPieces, 'product' | 'lead'>, 1>> = {
+    back: 1,
+    summary: 1,
+    description: 1,
+    sizes: 1,
+    rail: 1,
 };
 
 /** The named pieces, each marked so it can be told in what a region returns. */
@@ -53,6 +62,20 @@ describe.each([
         Object.keys(RESULTS),
         (names: readonly string[]) =>
             jasonbyLayout.results?.({ products: undefined, ...marked(names) }),
+    ],
+    [
+        'product',
+        Object.keys(PRODUCT),
+        (names: readonly string[]) =>
+            jasonbyLayout.product?.({
+                product: jacket,
+                lead: 'Rust',
+                back: undefined,
+                summary: undefined,
+                description: undefined,
+                sizes: undefined,
+                ...marked(names),
+            }),
     ],
 ])("the %s of Jasonby's layout", (_, order, arrange) => {
     it('draws each piece once, in the order it is read', () => {

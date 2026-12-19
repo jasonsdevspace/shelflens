@@ -17,8 +17,8 @@ export interface StoreInfo {
     readonly memberPricing: boolean;
     /** Whether some products are for members only, so a guest may not see everything. */
     readonly membersOnlyProducts: boolean;
-    /** What the page draws in a product's card, wherever one is listed. */
-    readonly card?: Parts['card'];
+    /** What the page draws in place of the store's own, read by the cards and an open product. */
+    readonly parts?: Parts | undefined;
 }
 
 /** Until the store answers: its own currency and locale, and nothing a switch would change. */

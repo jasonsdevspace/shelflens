@@ -4,6 +4,13 @@ import type { Navigate } from '../app/useUrlState.js';
 import type { CardFragment } from '../generated/operations.js';
 import { ProductCard, type ProductCardProps } from './ProductCard.jsx';
 
+/** The color to lead with: the first one filtered by that the product comes in, or its own first. */
+export const leadOf = (
+    product: Pick<CardFragment, 'colors'>,
+    filtered: SearchState['color']
+): string | undefined =>
+    filtered.find((color) => product.colors.includes(color)) ?? product.colors[0];
+
 /**
  * Products as the design kit's tiles, each a link to its own page over the
  * state the list is shown in, so closing the product comes back to the same
@@ -32,7 +39,7 @@ export const CardList = ({
     /** The colors the products were filtered by, where the address is already ahead of them. */
     readonly colors?: SearchState['color'];
 }) => {
-    const { card } = useStoreInfo();
+    const card = useStoreInfo().parts?.card;
     return (
         // Written out, since Safari drops a list's role where its markers are taken off.
         <ul
@@ -54,9 +61,7 @@ export const CardList = ({
                             card(
                                 {
                                     product,
-                                    lead:
-                                        colors.find((color) => product.colors.includes(color)) ??
-                                        product.colors[0],
+                                    lead: leadOf(product, colors),
                                 },
                                 content
                             ))

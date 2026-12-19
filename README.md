@@ -390,7 +390,8 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
           page.
         - `try/` holds a visitor's own catalog.
         - `your-brand/` holds the second brand: its tokens, its logo, its header, its line
-          beside the results heading, its cards and how it draws a suggested product.
+          beside the results heading, its cards, its product page and how it draws a suggested
+          product.
         - `widget/` holds the search box for other pages.
         - `worker/` holds the API as a service worker, and the events, rules and catalog it keeps.
         - `dev/` holds the API inside the dev server, the first screen, each built page's policy and

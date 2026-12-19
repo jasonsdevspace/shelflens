@@ -1,4 +1,14 @@
-import { audit, cards, expect, type Page, setTextSize, settle, test } from './support.js';
+import {
+    answers,
+    audit,
+    cards,
+    expect,
+    holdAnswers,
+    type Page,
+    setTextSize,
+    settle,
+    test,
+} from './support.js';
 
 /*
  * The results as Jasonby arranges them: every filter in a drawer at every width, the products on
@@ -25,26 +35,6 @@ const openDrawer = async (page: Page) => {
     await expect(drawerOf(page).getByRole('heading', { name: 'Filters' })).toBeFocused();
     return drawerOf(page);
 };
-
-/** Has each request for results fail or wait while the page asks for that, and answers the rest. */
-const holdAnswers = (page: Page) =>
-    page.addInitScript(() => {
-        const answer = window.fetch.bind(window);
-        const asked = () => document.documentElement.dataset['answers'] ?? window.location.hash;
-        window.fetch = async (input, init) => {
-            const url =
-                typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-            if (!decodeURIComponent(url).includes('"pageSize"')) return answer(input, init);
-            while (asked().endsWith('wait')) await new Promise((next) => setTimeout(next, 20));
-            return asked().endsWith('fail')
-                ? new Response('unavailable', { status: 503 })
-                : answer(input, init);
-        };
-    });
-const answers = (page: Page, how: 'wait' | 'fail' | 'come') =>
-    page.evaluate((next) => {
-        document.documentElement.dataset['answers'] = next;
-    }, how);
 
 /** How many products each row has, and how many of the rows are whole on the screen. */
 const rows = (page: Page) =>

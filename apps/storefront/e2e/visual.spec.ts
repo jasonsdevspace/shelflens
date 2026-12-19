@@ -137,7 +137,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
                 await page.goto('/your-brand/?product=SL-00241');
                 await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
                 await settle(page, page.getByRole('table', { name: 'Sizes and colors' }));
-                await expect(page.locator('.product-head')).toHaveScreenshot(
+                await expect(page.locator('.jasonby-view')).toHaveScreenshot(
                     `jasonby-product-head-${colorScheme}.png`
                 );
             }

@@ -91,12 +91,12 @@ the page.
   `parts` setting `App` takes, it draws the products among the search box's suggestions and the
   product cards its own way, sets its header in a dark band with the search field last, and puts
   Explain ranking and Rules in the strip on a wide screen. It gives its products the whole width,
-  with every filter in a drawer from the right. It uses the demo's worker, API and rules, and offers
-  no tour. The same token test holds its palette to every pairing the store's is held to. [Decision
+  with every filter in a drawer from the right, and stands an open product's colors beside its name.
+  It uses the demo's worker, API and rules, and offers no tour. The same token test holds its palette to every pairing the store's is held to. [Decision
   record 22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry
   and where a part takes over, [decision record
   23](../../docs/decisions/0023-a-brand-arranges-the-top-of-the-store.md) how a brand arranges the
-  top of the page, with [an example below](#arranging-the-top-of-the-page), and [decision record
+  page, with [an example below](#arranging-the-page), and [decision record
   24](../../docs/decisions/0024-a-brands-card-is-one-part.md) how it draws a card.
 - **What this browser searched before.** The box offers the phrases this browser searched
   before, filtered as you type, under a visible heading with a "Clear" button beside it. They
@@ -217,7 +217,7 @@ npm run e2e          # the browser tests, against that build
 
 `BASE_PATH` sets the path the site is served under, `/shelflens/` on GitHub Pages.
 
-## Arranging the top of the page
+## Arranging the page
 
 A layout is a plain function for each region, as `src/your-brand/Jasonby.tsx` has for Jasonby:
 
@@ -249,3 +249,7 @@ arrives does not have. Return every piece handed over. On a wide screen the resu
 Explain ranking and Rules once a page has a `tools` function, so one that drops them leaves the
 page without them. Put Explain ranking and Rules in the `room` too, as `src/your-brand/Rooms.tsx`
 does, and add the layout to `src/app/layout.test.tsx`.
+
+`results` and `product` arrange the results and an open product in the same way. `product` is also
+handed the product and the color to lead with, for a page that draws its colors. The store draws the
+page itself while a product is on its way, and where it fails or is not there.

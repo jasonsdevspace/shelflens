@@ -2,6 +2,7 @@ import { Button, useFocusAfterDraw } from '@jasonsdevspace/design-kit/react';
 import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } from 'react';
 
 import { LoadFailure } from '../app/LoadFailure.jsx';
+import type { ProductPieces, Region } from '../app/parts.js';
 import { useStoreInfo } from '../app/StoreContext.jsx';
 import { type SearchState, serializeSearchState } from '../app/url.js';
 import { useQuery } from '../app/useQuery.js';
@@ -16,6 +17,7 @@ import {
     RecommendationsDocument,
     type RecommendationsQuery,
 } from '../generated/operations.js';
+import { leadOf } from '../results/CardList.jsx';
 import { Swatch } from '../search/Swatch.jsx';
 import { memberLine, metaLine } from './lines.js';
 import { Rail } from './Rail.jsx';
@@ -37,14 +39,6 @@ import { variantRows } from './variants.js';
 const FOR_MEMBERS =
     'Some products are for members only. Choose "Member" under "Shopping as" to see them.';
 
-/** Said only where it can be true: to a guest, with a switch to name and products it would show. */
-const forMembers = ({
-    group,
-    switchable,
-    membersOnly,
-}: Pick<ProductPageProps, 'group' | 'switchable' | 'membersOnly'>): string | undefined =>
-    group === 'guest' && switchable && membersOnly ? FOR_MEMBERS : undefined;
-
 /** How many products stand beside one. */
 const RAIL_SIZE = 6;
 
@@ -57,10 +51,6 @@ export interface ProductPageProps {
     readonly direct: boolean;
     /** Who is shopping, so a missing product can say how a member would see more. */
     readonly group: CustomerGroup;
-    /** Whether the viewer switch is beside the page, so the way to it can be named. */
-    readonly switchable: boolean;
-    /** Whether the store has products for members only, so a missing one may be one of them. */
-    readonly membersOnly: boolean;
 }
 
 /**
@@ -204,45 +194,72 @@ type Product = NonNullable<ProductQuery['product']>;
 type Recommended = NonNullable<RecommendationsQuery['recommendations']>;
 
 /**
- * The table of sizes and colors, in the kit's frame, which scrolls it where
- * the screen is too narrow for it rather than the page. The frame is a region
- * at every width, named by the table's heading and reachable from the keyboard.
+ * The table of sizes and colors, under its heading and in design-kit's frame, which scrolls it where
+ * the screen is too narrow for it rather than the page. The frame is a region at every width, named
+ * by the table's heading and reachable from the keyboard.
  */
-const Variants = ({
-    product,
-    labelledBy,
-}: {
-    readonly product: Product;
-    readonly labelledBy: string;
-}) => {
+const Variants = ({ product }: { readonly product: Product }) => {
     const { locale } = useStoreInfo();
     return (
-        <div className="dk-table-scroll" role="region" aria-labelledby={labelledBy} tabIndex={0}>
-            <table className="dk-table" aria-labelledby={labelledBy}>
-                <thead>
-                    <tr>
-                        <th scope="col">Color</th>
-                        <th scope="col">Sizes</th>
-                        <th scope="col" className="dk-table-number">
-                            Price
-                        </th>
-                        <th scope="col">Stock</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {variantRows(product.variants).map((row) => (
-                        <tr key={row.key}>
-                            <th scope="row">{row.color}</th>
-                            <td>{row.sizes}</td>
-                            <td className="dk-table-number">{formatMoney(row.price, locale)}</td>
-                            <td>{row.stock}</td>
+        <>
+            <h2 id="product-variants" className="product-subheading">
+                Sizes and colors
+            </h2>
+            <div
+                className="dk-table-scroll"
+                role="region"
+                aria-labelledby="product-variants"
+                tabIndex={0}
+            >
+                <table className="dk-table" aria-labelledby="product-variants">
+                    <thead>
+                        <tr>
+                            <th scope="col">Color</th>
+                            <th scope="col">Sizes</th>
+                            <th scope="col" className="dk-table-number">
+                                Price
+                            </th>
+                            <th scope="col">Stock</th>
                         </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                        {variantRows(product.variants).map((row) => (
+                            <tr key={row.key}>
+                                <th scope="row">{row.color}</th>
+                                <td>{row.sizes}</td>
+                                <td className="dk-table-number">
+                                    {formatMoney(row.price, locale)}
+                                </td>
+                                <td>{row.stock}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </>
     );
 };
+
+/** The product as the store draws it, its swatch beside its name. */
+const storeProduct: Region<ProductPieces> = ({
+    product,
+    back,
+    summary,
+    description,
+    sizes,
+    rail,
+}) => (
+    <>
+        {back}
+        <div className="product-head">
+            <Swatch color={product.colors[0]} brand={product.brand.name} size={96} />
+            {summary}
+        </div>
+        {description}
+        {sizes}
+        {rail}
+    </>
+);
 
 /** The product itself: its heading and lines, its sizes and colors, and the rail beneath. */
 const Details = ({
@@ -261,36 +278,41 @@ const Details = ({
     readonly back: ReactNode;
     readonly rail: Recommended | undefined;
 }) => {
-    const { locale } = useStoreInfo();
+    const { locale, parts } = useStoreInfo();
     return (
         <article className="product" aria-labelledby="product-heading" aria-busy={busy}>
-            {back}
-            <div className="product-head">
-                <Swatch color={product.colors[0]} brand={product.brand.name} size={96} />
-                <div className="product-summary">
-                    <p className="product-crumbs">
-                        {product.categoryPath.map((category) => category.name).join(' / ')}
-                    </p>
-                    <h1 id="product-heading" className="product-name" ref={heading} tabIndex={-1}>
-                        {product.name}
-                    </h1>
-                    <p className="product-meta">{metaLine(product, locale)}</p>
-                    <p className="product-price">
-                        {formatPriceRange(product.price.min, product.price.max, locale)}
-                    </p>
-                    {product.price.memberPrice && (
-                        <p className="product-member">{memberLine(product.price, locale)}</p>
-                    )}
-                    {product.membersOnly && <p className="product-member">Members only</p>}
-                    {!product.inStock && <p className="product-stock">Out of stock</p>}
-                </div>
-            </div>
-            <p className="product-description">{product.description}</p>
-            <h2 id="product-variants" className="product-subheading">
-                Sizes and colors
-            </h2>
-            <Variants product={product} labelledBy="product-variants" />
-            {rail && <Rail rail={rail} state={state} navigate={navigate} />}
+            {(parts?.layout?.product ?? storeProduct)({
+                product,
+                lead: leadOf(product, state.color),
+                back,
+                summary: (
+                    <div className="product-summary">
+                        <p className="product-crumbs">
+                            {product.categoryPath.map((category) => category.name).join(' / ')}
+                        </p>
+                        <h1
+                            id="product-heading"
+                            className="product-name"
+                            ref={heading}
+                            tabIndex={-1}
+                        >
+                            {product.name}
+                        </h1>
+                        <p className="product-meta">{metaLine(product, locale)}</p>
+                        <p className="product-price">
+                            {formatPriceRange(product.price.min, product.price.max, locale)}
+                        </p>
+                        {product.price.memberPrice && (
+                            <p className="product-member">{memberLine(product.price, locale)}</p>
+                        )}
+                        {product.membersOnly && <p className="product-member">Members only</p>}
+                        {!product.inStock && <p className="product-stock">Out of stock</p>}
+                    </div>
+                ),
+                description: <p className="product-description">{product.description}</p>,
+                sizes: <Variants product={product} />,
+                rail: rail && <Rail rail={rail} state={state} navigate={navigate} />,
+            })}
         </article>
     );
 };
@@ -335,14 +357,8 @@ const useViewed = (client: GraphQLClient, viewed: string | undefined) => {
     };
 };
 
-export const ProductPage = ({
-    client,
-    sku,
-    state,
-    navigate,
-    direct,
-    ...viewer
-}: ProductPageProps) => {
+export const ProductPage = ({ client, sku, state, navigate, direct, group }: ProductPageProps) => {
+    const { membersOnlyProducts } = useStoreInfo();
     const { data, loading, error, retry, current } = useProduct(client, sku);
     const heading = useRef<HTMLHeadingElement>(null);
     const view = useRef<HTMLElement>(null);
@@ -387,8 +403,9 @@ export const ProductPage = ({
                 view={view}
                 title="No such product"
                 line={`There is no product ${sku} in this store.`}
-                // Said for every missing product, so it tells a guest nothing about which exist.
-                note={forMembers(viewer)}
+                // Said for every missing product, so it tells a guest nothing about which exist, and
+                // only where it can be true: in a store with products a member would see.
+                note={group === 'guest' && membersOnlyProducts ? FOR_MEMBERS : undefined}
             >
                 {backButton}
             </Bare>

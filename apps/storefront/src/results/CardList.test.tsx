@@ -71,12 +71,12 @@ describe('the cards', () => {
 describe('a page that draws its own cards', () => {
     const colored = (sku: string, colors: string[]) => ({ ...product(sku), colors });
     const drawn = (
-        card: Parts['card'],
+        card: NonNullable<Parts['card']>,
         shown: readonly CardFragment[],
         { address = '', colors }: { address?: string; colors?: string[] } = {}
     ) =>
         render(
-            <StoreProvider value={{ ...storeInfoOf(undefined), card }}>
+            <StoreProvider value={{ ...storeInfoOf(undefined), parts: { card } }}>
                 <CardList
                     label="Products"
                     products={shown}
