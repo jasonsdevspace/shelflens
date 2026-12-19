@@ -32,3 +32,9 @@ export const useMediaQuery = (query: string): boolean => {
  * The width up to which the results page stacks, with the facets and the Rules editor in drawers.
  */
 export const NARROW = '(max-width: 48rem)';
+
+/**
+ * The width up to which Explain ranking and Rules stay in the results where a page arranges the
+ * strip, since beside its links they would take a second line.
+ */
+export const STRIP_NARROW = '(max-width: 52rem)';

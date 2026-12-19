@@ -55,6 +55,8 @@ import { ViewerNotice } from './ViewerNotice.jsx';
  */
 
 export interface ResultsPageProps {
+    /** Whether Explain ranking and Rules stand beside the sort, as on a phone in every layout. */
+    readonly switches: boolean;
     readonly client: GraphQLClient;
     readonly state: SearchState;
     readonly navigate: Navigate;
@@ -514,6 +516,7 @@ export const ResultsPage = ({
     onStoreChanged,
     storeRevision,
     searched,
+    switches,
 }: ResultsPageProps) => {
     const { locale } = useStoreInfo();
     const headingId = `${useId()}-heading`;
@@ -593,11 +596,6 @@ export const ResultsPage = ({
     // Nothing found and nothing ticked means nothing to narrow. With a filter on, the
     // facets stay, since unticking it is the way out, and the drawer stays open mid-use.
     const facetless = empty && !hasFilters(shownState);
-    // The editor previews nothing once it is closed, so closing is leaving the URL.
-    const closeRules = () => {
-        const { rules: _rules, ...rest } = state;
-        navigate(rest);
-    };
     const speaker = (
         <DrawerSpeaker results={words} failed={error !== undefined} onSpeaking={setDrawerSpeaks} />
     );
@@ -652,7 +650,7 @@ export const ResultsPage = ({
                     categories={categories}
                     result={result}
                     sortKey={sortKey}
-                    onCloseRules={closeRules}
+                    switches={switches}
                     filtersDrawer={filtersDrawer}
                     rulesDrawer={rulesDrawer}
                 />

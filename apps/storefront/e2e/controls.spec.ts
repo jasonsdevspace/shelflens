@@ -165,6 +165,8 @@ const rings = async (page: Page): Promise<string[]> => {
             // As design-kit draws the ring: in the focus color a page sets, or else the accent.
             const focus = style.getPropertyValue('--dk-focus').trim();
             probe.style.color = focus || style.getPropertyValue('--dk-accent').trim();
+            // A part of a page can be drawn in the other scheme, as Jasonby's header is.
+            probe.style.colorScheme = style.colorScheme;
             document.body.append(probe);
             const color = getComputedStyle(probe).color;
             probe.remove();

@@ -7,11 +7,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { App } from '../App.jsx';
 import { GUIDED_TOUR } from '../tour/guided.js';
 import { TryPage } from '../try/TryPage.jsx';
-import { JasonbyLogo } from '../your-brand/Jasonby.jsx';
-import { MastheadRoom, ViewerRoom as JasonbyViewerRoom } from '../your-brand/Rooms.jsx';
+import { jasonbyLayout, JasonbyLogo } from '../your-brand/Jasonby.jsx';
+import { jasonbyRoom } from '../your-brand/Rooms.jsx';
+import { roomFor } from './PageTop.jsx';
 import { Preparing } from './Preparing.jsx';
 import { drawFirst, firstScreen, WIDGET_WAITING } from './shell.jsx';
-import { SwitchesRoom, ViewerRoom, WaitingRoom } from './WaitingRoom.jsx';
+import { STORE_ROOM } from './StoreRoom.jsx';
 
 /*
  * The build puts each page's first screen into its HTML. The script then
@@ -40,15 +41,11 @@ const store = (
         rulesUrl="http://store.test/rules"
         ready={waiting}
         tour={GUIDED_TOUR}
-        room={<WaitingRoom />}
-        toolsRoom={<SwitchesRoom />}
+        room={STORE_ROOM}
     />
 );
 
-/**
- * Jasonby's page as its script draws it, without what shows only once the store is ready. Its rooms
- * are its own, and the first screen is drawn with the store's, so the two cannot come to differ.
- */
+/** Jasonby's page as its script draws it, without what shows only once the store is ready. */
 const jasonby = (
     <App
         apiUrl="http://store.test/graphql"
@@ -56,8 +53,8 @@ const jasonby = (
         rulesUrl="http://store.test/rules"
         ready={waiting}
         brand={<JasonbyLogo />}
-        room={<MastheadRoom />}
-        toolsRoom={<JasonbyViewerRoom />}
+        room={jasonbyRoom}
+        parts={{ layout: jasonbyLayout }}
     />
 );
 
@@ -147,8 +144,7 @@ describe('the first screen in the page', () => {
     it('is what a page with a name of its own and no tour draws first, and is hydrated by it', async () => {
         const given = {
             brand: <span>Another shop</span>,
-            room: <WaitingRoom />,
-            toolsRoom: <ViewerRoom />,
+            room: roomFor(),
         };
         const page = (
             <StatusProvider>

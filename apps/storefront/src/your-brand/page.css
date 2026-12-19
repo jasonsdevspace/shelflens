@@ -1,8 +1,78 @@
 /*
- * What Jasonby's page draws itself: its logo, its line above the results, a product among the
- * suggestions and the color of a field's hint. Everything else on the page is the store's, drawn
- * from the tokens beside this sheet, so no rule here names one of the store's classes.
+ * What Jasonby's page draws itself: its header and where the pieces in it stand, its logo, its line
+ * above the results, a product among the suggestions and the color of a field's hint. Everything else
+ * on the page is the store's, drawn from the tokens beside this sheet, so no rule here names one of
+ * the store's classes.
  */
+
+/*
+ * The header, a dark band in both themes. The scheme gives every color in it its dark value, the
+ * quiet text and the focus ring included. Paper keeps the page's own, since a browser prints no
+ * ground.
+ */
+.jasonby-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dk-space-2) var(--dk-space-5);
+    padding: var(--dk-space-3) var(--dk-band-right) var(--dk-space-3) var(--dk-band-left);
+    border-bottom: 1px solid var(--dk-line);
+    color: var(--dk-fg);
+}
+
+@media screen {
+    .jasonby-band {
+        color-scheme: dark;
+        background: var(--jasonby-band);
+    }
+}
+
+/*
+ * Each tab is as tall as the band, so the names stand level with the logo and the field while the
+ * current one's line lies on the band's own. The resting tabs draw no line of theirs, since on a
+ * phone the band's is under the search field and theirs would lie broken across it.
+ */
+.jasonby-categories {
+    --dk-line: transparent;
+    --dk-strip: calc(var(--dk-field-height) + 2 * var(--dk-space-3));
+    --dk-tabs-rule-inset: var(--dk-space-3);
+
+    display: flex;
+    align-self: flex-end;
+    min-width: 0;
+    margin-top: calc(-1 * var(--dk-space-3));
+}
+
+/*
+ * The field stands lighter than the band. Its sides give up a little on the narrowest phone, so its
+ * hint is whole there at twice the text.
+ */
+.jasonby-search {
+    --dk-bg: var(--dk-raised);
+    --dk-field-inline: min(var(--dk-space-3), 3vw);
+
+    flex: 1 1 14rem;
+    max-width: 28rem;
+    min-width: 0;
+    margin-inline-start: auto;
+}
+
+/* A line each on a phone, so the field is always open and never shares its room. */
+@media (max-width: 48rem) {
+    .jasonby-categories,
+    .jasonby-search {
+        --dk-tabs-rule-inset: 0rem;
+
+        flex-basis: 100%;
+        max-width: none;
+    }
+
+    .jasonby-categories {
+        --dk-strip: inherit;
+
+        margin-top: 0;
+    }
+}
 
 /* Sized in the visitor's own text, and never wider than the room the masthead has. */
 .jasonby-logo {

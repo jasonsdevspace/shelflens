@@ -247,6 +247,7 @@ is read again against the code before each release, and amended where the code h
 21. [Installs follow npm's own settings](docs/decisions/0021-installs-follow-npms-own-settings.md),
     which replaces record 20
 22. [A brand is tokens first, and a part only where it moves or draws something](docs/decisions/0022-a-brand-is-tokens-first-then-parts.md)
+23. [A brand arranges the top of the store with a function for each region](docs/decisions/0023-a-brand-arranges-the-top-of-the-store.md)
 
 ## Dev setup
 
@@ -387,8 +388,8 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
         - `about/` and `privacy-page/` hold the scripts of the page on how it works and the privacy
           page.
         - `try/` holds a visitor's own catalog.
-        - `your-brand/` holds the second brand: its tokens, its logo, its line above the results
-          and how it draws a suggested product.
+        - `your-brand/` holds the second brand: its tokens, its logo, its header, its line
+          above the results and how it draws a suggested product.
         - `widget/` holds the search box for other pages.
         - `worker/` holds the API as a service worker, and the events, rules and catalog it keeps.
         - `dev/` holds the API inside the dev server, the first screen and each built page's policy.

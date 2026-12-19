@@ -22,6 +22,7 @@
     --dk-highlight: light-dark(#fff4c2, #3b3212);
     --dk-danger: light-dark(#a5281b, #ff9d7d);
     --rating: light-dark(#171812, #ffc82e);
+    --jasonby-band: light-dark(#171812, #171812);
 
     /*
      * The results heading and the product's name in a sign face that Apple's devices and Windows

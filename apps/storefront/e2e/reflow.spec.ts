@@ -217,9 +217,15 @@ test('the table of sizes and colors is a region the keyboard reaches where it fi
 for (const [name, path] of PAGES) {
     test(`${name} audits clean at a phone width with text at twice its size`, async ({ page }) => {
         await page.setViewportSize({ width: 320, height: 640 });
-        await setTextSize(page, 2);
         await page.goto(path);
         await expect(page.locator('h1').first()).toBeVisible();
+        const rem = () =>
+            page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+        const before = await rem();
+        // A size set before the page loads is lost as it loads.
+        await setTextSize(page, 2);
+        await expect.poll(rem).toBe(before * 2);
+        await settle(page);
         await audit(page);
     });
 }

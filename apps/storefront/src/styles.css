@@ -154,9 +154,32 @@ select:not(:disabled),
     --dk-tabs-rule-inset: var(--dk-space-3);
 }
 
-.category-nav {
+.masthead .category-nav {
     align-self: flex-end;
     margin-left: auto;
+}
+
+/* What a page arranges in the strip, laid out as the strip lays out what it holds. */
+.tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: inherit;
+    gap: inherit;
+}
+
+/*
+ * The room of Explain ranking and Rules in the strip, which a narrower screen has in the results.
+ * The script moves the buttons themselves at the same width.
+ */
+.strip-wide {
+    display: contents;
+}
+
+@media (max-width: 52rem) {
+    .strip-wide {
+        display: none;
+    }
 }
 
 /* Its select drops under its label where larger text leaves no room beside it. */
@@ -176,12 +199,15 @@ select:not(:disabled),
         gap: var(--dk-space-2) var(--dk-space-3);
     }
 
-    .masthead .searchbox {
-        flex: 1 1 10em;
+    .searchbox {
         max-width: none;
     }
 
-    .category-nav {
+    .masthead .searchbox {
+        flex: 1 1 10em;
+    }
+
+    .masthead .category-nav {
         flex-basis: 100%;
         margin-left: 0;
     }
