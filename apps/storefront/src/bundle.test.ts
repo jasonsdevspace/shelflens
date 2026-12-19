@@ -31,10 +31,10 @@ import { STOPS } from './tour/stops.js';
  */
 
 /**
- * A stylesheet imported as text, as Vite answers a `?inline` import, minified by esbuild for the
+ * A stylesheet imported as text, as Vite answers a `?inline` import, minified by esbuild for
  * design-kit's browser floor, the widget build's CSS target. The build minifies with Lightning CSS,
  * so the figure is close to what ships rather than the same. A sheet from a package is found as the
- * package exports it, and design-kit's are cut to what the widget can meet, as its build cuts them.
+ * package exports it, and design-kit's are cut by the step the widget's build uses.
  */
 const inlineCss: Plugin = {
     name: 'inline-css',

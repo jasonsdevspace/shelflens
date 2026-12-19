@@ -40,18 +40,18 @@ export const BUDGET_BYTES = 116 * 1024;
 
 /**
  * The widget's budget. It carries the box, the client, a React of its own
- * and the design kit's sheets. When the budget was set it held no sheets
- * of the kit's, React was nine tenths of it, and it measured 76 KB
- * compressed, by this build and by the shipped file alike. Raised from
- * 85 KB to 95 KB when the widget loaded the design kit's three sheets into
- * its shadow root in place of its own copies of the kit's tokens and rules:
- * the bundle test, which now minifies each inlined sheet with esbuild,
- * measured the widget at 79,997 bytes before and 96,784 after, and the
- * build, which minifies with Lightning CSS, at 76.3 KB before and 93.0 KB
- * after. Lowered to 84 KB when the build began to leave out the design-kit
- * rules the widget can never meet: the bundle test measured the widget at
- * 97,277 bytes before and 84,229 after, and the build at 93.4 KB before
- * and 80.6 KB after.
+ * and design-kit's sheets, without the rules for classes it never writes.
+ * When the budget was set it held no sheets of the kit's, React was nine
+ * tenths of it, and it measured 76 KB compressed, by this build and by the
+ * shipped file alike. Raised from 85 KB to 95 KB when the widget loaded the
+ * design kit's three sheets into its shadow root in place of its own copies
+ * of the kit's tokens and rules: the bundle test, which now minifies each
+ * inlined sheet with esbuild, measured the widget at 79,997 bytes before
+ * and 96,784 after, and the build, which minifies with Lightning CSS, at
+ * 76.3 KB before and 93.0 KB after. Lowered to 84 KB when the build began
+ * to leave out the design-kit rules for classes the widget never writes:
+ * the bundle test measured the widget at 97,277 bytes before and 84,229
+ * after, and the build at 93.4 KB before and 80.6 KB after.
  */
 export const WIDGET_BUDGET_BYTES = 84 * 1024;
 

@@ -4,7 +4,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { cutSheet, DESIGN_KIT_SHEET, sheetCutter, writtenIn } from './widget-sheets.js';
 
-/** The sheet left for a script that writes `dk-used` alone of design-kit's, minified as Vite does. */
+/**
+ * The sheet left for a script that writes `dk-used` alone of design-kit's classes, minified as Vite
+ * does.
+ */
 const left = (css: string) =>
     transform({
         filename: 'sheet.css',

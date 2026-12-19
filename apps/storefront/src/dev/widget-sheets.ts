@@ -9,12 +9,15 @@ import { SOURCE_CONDITION } from '../../../../source-condition.js';
 /*
  * The widget loads design-kit's sheets into its shadow root, where a rule meets only the widget's
  * own markup. This leaves out each rule that asks for a `dk-` class the widget's script never
- * writes, so a piece design-kit gains costs the widget nothing until the widget uses it. The
- * classes are read from the script, design-kit's own components included, so there is no list to
- * keep. The widget's build and the test of its size both cut the sheets here.
+ * writes, so a piece design-kit gains costs the widget little until the widget uses it. Custom
+ * properties and keyframes stay, used or not. The classes are read from the script, design-kit's
+ * own components included, so there is no list to keep. The widget's build and the test of its size
+ * both cut the sheets here.
  */
 
-/** A design-kit sheet imported as text, by the name it is imported under, wherever it is installed. */
+/**
+ * A design-kit sheet imported as text, by the name it is imported under, wherever it is installed.
+ */
 export const DESIGN_KIT_SHEET = /^@jasonsdevspace\/design-kit\/[^?]+\.css\?inline$/;
 
 /**
@@ -49,9 +52,10 @@ const canMatch = (selector: Selector, written: (name: string) => boolean): boole
     });
 
 /**
- * A sheet without the rules that markup with these classes can never meet, and how many went. A
- * block left with nothing in it is dropped when the sheet is minified, by the build and by the test
- * of its size alike, and an emptied layer keeps its place among the others.
+ * A sheet without the rules that ask for a class not written, and how many went. A rule stays whole
+ * when any selector in its list could match, and so does one that asks for no class. A block left
+ * with nothing in it is dropped when the sheet is minified, by the build and by the test of its size
+ * alike, and an emptied layer keeps its place among the others.
  */
 export const cutSheet = (
     css: string,
@@ -129,7 +133,10 @@ export const sheetCutter = (script: () => Promise<string> = widgetScript) => {
     };
 };
 
-/** Vite's plugin for the widget's build: design-kit's sheets with only the rules it can meet. */
+/**
+ * Vite's plugin for the widget's build: design-kit's sheets without the rules for classes it never
+ * writes.
+ */
 export const widgetSheets = (): Plugin => {
     const cutter = sheetCutter();
     const sheets = new Set<string>();

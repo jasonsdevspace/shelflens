@@ -22,12 +22,13 @@ import frame from './widget.css?inline';
  * root of its own, with its own stylesheet and its own React, so the host
  * page's CSS cannot reach it and its React, of any version, is never
  * touched. The stylesheet is design-kit's three sheets in the order a page
- * loads them, which the build cuts to the rules this markup can meet, then
- * the store's tokens, the light colors for a browser without light-dark(),
- * and the widget's own rules. The frame wears design-kit's dk-widget, so the
- * host page's own tokens never reach the box. The popover opens in the browser's top layer, over anything the
- * host stacks or clips. The host says where the API is and where its store
- * is, and may say what to do with a search or a product instead.
+ * loads them, which the build cuts of the rules for classes the widget never
+ * writes, then the store's tokens, the light colors for a browser without
+ * light-dark(), and the widget's own rules. The frame wears design-kit's
+ * dk-widget, so the host page's own tokens never reach the box. The popover
+ * opens in the browser's top layer, over anything the host stacks or clips.
+ * The host says where the API is and where its store is, and may say what to
+ * do with a search or a product instead.
  */
 
 export interface MountOptions {

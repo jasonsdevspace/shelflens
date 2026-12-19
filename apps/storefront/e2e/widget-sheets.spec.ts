@@ -8,13 +8,14 @@ import config from '../vite.widget.config.js';
 import { expect, test } from './support.js';
 
 /*
- * The widget ships only the design-kit rules it can meet, and draws as it would with the whole
- * sheets. In each state the widget can be in, the sheet it ships is swapped for the whole one on the
- * same elements, and the computed style of every element and pseudo-element is compared, so nothing
- * but the sheet can differ.
+ * The widget ships without the design-kit rules for classes it never writes, and draws as it would
+ * with the whole sheets. In each state listed below, the sheet it ships is swapped for the whole one
+ * on the same elements, and the computed styles of every element and of the pseudo-elements a sheet
+ * here draws are compared, so nothing but the sheet can differ. A rule kept for nothing draws
+ * nothing, so only the widget's budget can catch one.
  *
- * The settings are the ones a rule for the widget's own classes is written under: a wide screen, one
- * of 48rem or less and forced colors. Hover is one of the states.
+ * The settings are the ones a rule for the widget's own classes is written under: a wide screen,
+ * one of 48rem or less and forced colors. Hover is one of the states.
  */
 
 const HOST = 'http://127.0.0.1:4175/';
@@ -175,11 +176,11 @@ const opened = async (page: Page): Promise<Parts> => {
 };
 
 for (const { setting, width, forcedColors } of [
-    { setting: 'a wide screen', width: 1280, forcedColors: 'none' },
-    { setting: 'a narrow screen', width: 390, forcedColors: 'none' },
-    { setting: 'forced colors', width: 1280, forcedColors: 'active' },
+    { setting: 'on a wide screen', width: 1280, forcedColors: 'none' },
+    { setting: 'on a narrow screen', width: 390, forcedColors: 'none' },
+    { setting: 'in forced colors', width: 1280, forcedColors: 'active' },
 ] as const) {
-    test(`draws the same with the rules it ships as with the whole sheets, on ${setting}`, async ({
+    test(`draws the same with the rules it ships as with the whole sheets, ${setting}`, async ({
         browser,
         page,
     }) => {
