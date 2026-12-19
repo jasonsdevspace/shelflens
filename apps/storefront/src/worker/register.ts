@@ -80,8 +80,9 @@ const VISIT_TIMEOUT_MS = 3000;
 const START_TIMEOUT_MS = 30_000;
 
 /**
- * The browser cannot run the store, so trying again in it will not help. The page picks its words by
- * the kind of failure, so neither kind carries any, only the browser's own error where there is one.
+ * The browser cannot run the store, so trying again in it will not help. The page picks its words
+ * by the kind of failure, so neither kind carries any, only the browser's own error where there is
+ * one.
  */
 export class WorkerUnsupported extends Error {}
 
@@ -107,9 +108,9 @@ export const startFailure = (error: unknown): StartFailureKind =>
     error instanceof WorkerUnsupported ? 'unsupported' : 'unavailable';
 
 /**
- * Settles with a reason once the worker being installed is discarded, which
- * is what a failed install comes to, or at once when it already has been.
- * Never settles for one that installs.
+ * Fails once the worker being installed is discarded, which is what a failed
+ * install comes to, or at once when it already has been. Never settles for
+ * one that installs.
  */
 const discarded = (registration: WorkerRegistration): Promise<never> =>
     new Promise((_, reject) => {

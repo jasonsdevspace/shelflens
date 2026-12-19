@@ -166,7 +166,9 @@ the page.
   Node server answers. It accepts only the storefront's own operations, by name, caches answers on
   the API's one cache key, and keeps what the answer's headers allow in the Cache API under the
   answer's URL, since a response a worker makes up never enters the browser's own cache. Its handler
-  is tested with plain fetch requests.
+  is tested with plain fetch requests. When the store does not start, the page says whether this
+  browser can run it at all. The widget's page at `widget/` also logs that to the console, with the
+  browser's own error where there is one.
 - **In development the dev server answers instead.** `src/dev/api-plugin.ts` is a Vite plugin that
   Node handler from `@shelflens/server` on the paths the Node server serves, over the same store
   host, so `npm run dev` needs no second process and no worker fighting hot reloading.
