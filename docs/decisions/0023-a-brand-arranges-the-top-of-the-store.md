@@ -40,10 +40,10 @@ draws the store's own order.
 address, the requests, what each control does, what is announced and where focus goes. A region's
 function holds no hooks and no state, and returns a component where it needs either.
 
-**Explain ranking and Rules stand in the strip on the results of a screen wider than 52rem,** for a
+**Explain ranking and Rules stand in the strip on the results of a screen wider than 56rem,** for a
 page that arranges the strip. On a narrower one they are in the results, where a phone's Edit rules
-follows Rules, and a product page has neither. The rest of the page changes at 48rem. Just above
-that the two buttons would take the strip onto a second line, whose room a product page would then
+follows Rules, and a product page has neither. The rest of the page changes at 48rem. From
+there to 54rem in a wide face the two buttons would take the strip onto a second line, whose room a product page would then
 give up as it loads. The script and the store's sheet each write the width, and a test holds them to
 one value. In the strip, Explain ranking stays where nothing is found, so the row holds still from
 search to search.
@@ -54,8 +54,8 @@ in its new place, so focus on it goes to the results heading, whichever way the 
 | Step                                                       | Focus                                                                |
 | ---------------------------------------------------------- | -------------------------------------------------------------------- |
 | Rules or Explain ranking is pressed in the strip           | Stays on it                                                          |
-| The screen narrows past 52rem with focus on either         | The results heading                                                  |
-| The screen widens past 52rem with focus on either          | The results heading                                                  |
+| The screen narrows past 56rem with focus on either         | The results heading                                                  |
+| The screen widens past 56rem with focus on either          | The results heading                                                  |
 | The screen narrows past 48rem with focus in the editor     | The results heading, and the rule half typed waits behind Edit rules |
 | The products do not load, with focus on Rules in the strip | Stays on Rules                                                       |
 
@@ -79,7 +79,7 @@ visitor bytes, and would show a store that looks broken in another way.
 
 - The room is the store's own pieces or held to them, so a brand has no copy of its own to keep in
   step. Record 22's copy for Jasonby is gone, and the store's first visit fetches no more files.
-- The store's page went from 118,103 bytes to 118,466, Jasonby's from 114,511 to 114,983 and the page
+- The store's page went from 118,103 bytes to 118,467, Jasonby's from 114,511 to 114,984 and the page
   for a visitor's own catalog from 123,911 to 124,345, as the bundle test measures them. The widget is
   unchanged. No budget rose.
 - From Rules in the strip, a keyboard passes the header and the line above the results before it
@@ -100,8 +100,8 @@ visitor bytes, and would show a store that looks broken in another way.
 - `apps/storefront/src/App.start.test.tsx` holds focus on Rules in the strip when the products do
   not load, and Explain ranking in the strip where nothing is found.
 - `apps/storefront/src/tokens.test.ts` holds the sheet to the width the script moves the buttons at.
-- `apps/storefront/e2e/start.spec.ts` holds the strip and the header to one height before and after
-  the store is ready, at each width and at twice the text, on the store, on Jasonby's results and on
+- `apps/storefront/e2e/start.spec.ts` holds the strip and the header to one height, and the strip's
+  switches to one width, before and after the store is ready, at each width and at twice the text, on the store, on Jasonby's results and on
   one of its products.
 - `apps/storefront/e2e/your-brand.spec.ts` holds the order read to the order seen at 320, 800 and
   1280 pixels. It narrows and widens the page over a rule half typed, with focus on each button. It

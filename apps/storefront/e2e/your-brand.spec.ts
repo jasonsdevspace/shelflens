@@ -443,9 +443,10 @@ test('at 320 pixels with text at twice its size, the hint is whole and the arrow
     const room = await field.evaluate((input) => {
         if (!(input instanceof HTMLInputElement)) throw new Error('expected a field');
         const style = getComputedStyle(input);
+        const { font } = getComputedStyle(input, '::placeholder');
         const hint = document.createElement('span');
         hint.textContent = input.placeholder;
-        hint.style.cssText = `position: fixed; white-space: nowrap; font: ${style.font}`;
+        hint.style.cssText = `position: fixed; white-space: nowrap; font: ${font}`;
         document.body.append(hint);
         const needs = hint.getBoundingClientRect().width;
         hint.remove();

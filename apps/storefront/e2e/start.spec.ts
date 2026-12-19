@@ -249,7 +249,7 @@ test('the store links to the explainer from its strip and its footer', async ({ 
  * store's name, which wraps its masthead at widths of its own, and its strip holds other buttons.
  */
 const ROOMS = [
-    ...[320, 412, 768, 769, 832, 833, 1024, 1440].map((width) => ({ width, scale: 1 })),
+    ...[320, 412, 768, 769, 896, 897, 1024, 1440].map((width) => ({ width, scale: 1 })),
     ...[320, 375, 768, 1920].map((width) => ({ width, scale: 2 })),
 ].flatMap((room) => [
     { ...room, path: '', search: 'q=jacket' },
@@ -303,6 +303,10 @@ for (const { width, scale, path, search } of ROOMS) {
                                       )
                               )
                         : 1;
+                // As wide as what arrives too, or a wider font would wrap one and not the other.
+                const wide = await page
+                    .locator('.dk-strip-tools')
+                    .evaluate((tools) => tools.getBoundingClientRect().width);
                 const measured = await page.evaluate(() =>
                     ['.dk-strip', '#root > header'].map((selector) => {
                         const part = document.querySelector(selector);
@@ -310,7 +314,7 @@ for (const { width, scale, path, search } of ROOMS) {
                         return part.getBoundingClientRect().height;
                     })
                 );
-                return { measured, lines };
+                return { measured, lines, wide };
             } finally {
                 // The held catalog is let go, so the context closes.
                 await context.unrouteAll({ behavior: 'ignoreErrors' });
@@ -322,14 +326,20 @@ for (const { width, scale, path, search } of ROOMS) {
         // ready, what fills each is the same height.
         const {
             measured: [waitingStrip = 0, waitingMasthead = 0],
+            wide: waitingTools,
         } = await heights('waiting');
         const {
             measured: [readyStrip = 0, readyMasthead = 0],
             lines,
+            wide: readyTools,
         } = await heights('ready');
         // The switches are held to one line at the default text size.
         if (scale === 1) expect(lines, `the switches' lines at ${at}`).toBe(1);
         expect(Math.abs(readyStrip - waitingStrip), `the strip at ${at}`).toBeLessThan(1);
+        // A product page has no Explain ranking and no Rules, so its switches take less than their room.
+        if (!search.startsWith('product')) {
+            expect(readyTools, `the switches at ${at}`).toBeCloseTo(waitingTools, 0);
+        }
         expect(Math.abs(readyMasthead - waitingMasthead), `the masthead at ${at}`).toBeLessThan(1);
     });
 }

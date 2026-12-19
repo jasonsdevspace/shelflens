@@ -159,13 +159,16 @@ select:not(:disabled),
     margin-left: auto;
 }
 
-/* What a page arranges in the strip, laid out as the strip lays out what it holds. */
+/*
+ * What a page arranges in the strip, laid out as the strip lays out what it holds. The gap is named
+ * and not inherited, since the room of these is held in a copy that has none.
+ */
 .tools {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: inherit;
-    gap: inherit;
+    gap: var(--dk-space-3);
 }
 
 /*
@@ -176,7 +179,7 @@ select:not(:disabled),
     display: contents;
 }
 
-@media (max-width: 52rem) {
+@media (max-width: 56rem) {
     .strip-wide {
         display: none;
     }

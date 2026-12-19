@@ -44,8 +44,8 @@
 }
 
 /*
- * The field stands lighter than the band. Its sides give up a little on the narrowest phone, so its
- * hint is whole there at twice the text.
+ * The field stands lighter than the band. On the narrowest phone at a large text size its sides give
+ * up a little and its hint follows the screen, so the hint is whole there in a wide face too.
  */
 .jasonby-search {
     --dk-bg: var(--dk-raised);
@@ -55,6 +55,12 @@
     max-width: 28rem;
     min-width: 0;
     margin-inline-start: auto;
+}
+
+.jasonby-search ::placeholder {
+    --dk-text-body: min(1rem, 8vw);
+
+    font-size: var(--dk-text-body);
 }
 
 /* A line each on a phone, so the field is always open and never shares its room. */
