@@ -74,10 +74,10 @@ shipped catalog waits for, and a page adds its own: the store its tour, and Jaso
 Explain ranking and Rules. The store hides the pieces while they wait, so a brand cannot leave a
 search box that takes focus and does nothing.
 
-**The band is dark by its scheme.** Jasonby's sheet sets `color-scheme: dark` on it, on screen
-alone, so every color design-kit draws in it takes its dark value, the quiet text and the focus ring
-included, and paper stays light. What opens from the band takes its scheme too, so the suggestions
-are drawn dark in the light theme.
+**The band is design-kit's dark part.** It wears `dk-look dk-look-dark`, so every color design-kit
+draws in it takes its dark value, the quiet text and the focus ring included. What opens from the
+band, such as the suggestions, takes the page's own colors, and paper stays light. Jasonby's sheet
+sets the ground alone, with `--dk-ground`.
 
 **No check runs on a visitor's page, and no fallback.** A function that throws on the pieces it
 waits for stops the build, which draws the first screen through it. Drawing the store's own order in
@@ -87,9 +87,10 @@ its place would cost every visitor bytes, and would show a store that looks brok
 
 - The room is the store's own pieces or held to them, so a brand has no copy of its own to keep in
   step. Record 22's copy for Jasonby is gone, and the store's first visit fetches no more files.
-- The store's page went from 117,946 bytes to 118,444, Jasonby's from 114,361 to 114,946 and the
-  page for a visitor's own catalog from 123,742 to 124,302, as the bundle test measures them. The
-  widget is unchanged. No budget rose.
+- The store's page went from 117,946 bytes to 118,445, Jasonby's from 114,361 to 114,958 and the
+  page for a visitor's own catalog from 123,742 to 124,303, as the bundle test measures them. The
+  widget has none of this, and design-kit 0.9.17, which the band needs, took it from 84,181 to
+  84,289. No budget rose.
 - From Rules in the strip, a keyboard passes the header and the line above the results before it
   reaches the editor, where in ShelfLens the editor follows the results' own buttons. In return the
   button stays where it was pressed as the editor opens.
@@ -117,5 +118,5 @@ its place would cost every visitor bytes, and would show a store that looks brok
   1280 pixels. It narrows and widens the page over a rule half typed, with focus on each button, and
   narrows it with focus in the editor, after the products fail and while they load. It holds a whole
   product above a phone's keyboard. At 320 pixels with twice the text it holds the hint and the
-  first line of a product's name whole. It holds the band's colors in both themes and on paper, and
-  the header's pieces level with one another.
+  first line of a product's name whole. It holds the band's colors in both themes and on paper,
+  the suggestions' in both themes, and the header's pieces level with one another.

@@ -395,6 +395,14 @@ set of values for design-kit's tokens, loaded after the store's own, as
 the face and the weight of a page's title. Its grounds are its own, so it names them for the
 browser's bar where every other page names design-kit's two.
 
+**Amended with design-kit 0.9.17.** It draws a field's hint in the quiet text, where each browser
+drew a gray of its own, so the search box's hint and the widget's are darker in the light theme and
+lighter in the dark one. Page numbers stand closer together, and the row for page 7 takes one line
+at 320 pixels where it took two. At 48rem wide or less the strip is 8 pixels taller, since its
+controls keep a gap from its edges. At 320 pixels and twice the text, the section headings of the
+page on how the store works and of the privacy page are a little smaller, so fewer of them break
+over several lines. Nothing in the store changed for any of these.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the

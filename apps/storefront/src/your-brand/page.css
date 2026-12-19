@@ -1,30 +1,23 @@
 /*
  * What Jasonby's page draws itself: its header and where the pieces in it stand, its logo, its line
- * above the results, a product among the suggestions and the color of a field's hint. Everything else
- * on the page is the store's, drawn from the tokens beside this sheet, so no rule here names one of
- * the store's classes.
+ * above the results and a product among the suggestions. Everything else on the page is the store's,
+ * drawn from the tokens beside this sheet, so no rule here names one of the store's classes.
  */
 
 /*
- * The header, a dark band in both themes. The scheme gives every color in it its dark value, the
- * quiet text and the focus ring included. Paper keeps the page's own, since a browser prints no
- * ground.
+ * The header, design-kit's dark part in both themes. design-kit draws every color in it in its dark
+ * value, the quiet text and the focus ring included, and what opens from it and paper in the page's
+ * own. The ground is the band's in the dark theme alone, which is the one the band is drawn in.
  */
 .jasonby-band {
+    --dk-ground: light-dark(var(--dk-bg), var(--jasonby-band));
+
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--dk-space-2) var(--dk-space-5);
     padding: var(--dk-space-3) var(--dk-band-right) var(--dk-space-3) var(--dk-band-left);
     border-bottom: 1px solid var(--dk-line);
-    color: var(--dk-fg);
-}
-
-@media screen {
-    .jasonby-band {
-        color-scheme: dark;
-        background: var(--jasonby-band);
-    }
 }
 
 /*
@@ -157,10 +150,4 @@
 
 .jasonby-price {
     color: var(--dk-fg);
-}
-
-/* The browser's own gray for a hint falls short of 4.5 to 1 on either theme's ground here. */
-::placeholder {
-    color: var(--dk-muted);
-    opacity: 1;
 }

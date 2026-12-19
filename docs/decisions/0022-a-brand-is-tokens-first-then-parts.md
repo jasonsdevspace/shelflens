@@ -114,8 +114,8 @@ same catalog as the store.
   narrow phone at a large text size it follows the screen's width, so a long word stays whole.
 - Cards keep the store's least width. A narrower one gives a phone two columns, where a card's
   swatch stands over its words.
-- The browser's gray for a field's hint falls short of 4.5 to 1 on Jasonby's grounds, and no token
-  sets it, so the page's own sheet draws it in the quiet text.
+- The browser's gray for a field's hint falls short of 4.5 to 1 on Jasonby's grounds. The page's own
+  sheet drew it in the quiet text until design-kit did, in 0.9.17.
 - Who the visitor shops as is not in the address, so the other look starts as a guest, as any load
   does, and a product for members only opens as missing until the visitor switches.
 - A change to the look is made in the page's own folder, with the two colors `index.html` names for
