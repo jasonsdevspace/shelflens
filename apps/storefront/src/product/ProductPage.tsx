@@ -359,7 +359,13 @@ export const ProductPage = ({
     if (error) {
         return (
             <Bare view={view}>
-                <LoadFailure what="This product" reason={error} onRetry={retry} announce={false}>
+                <LoadFailure
+                    what="This product"
+                    reason={error}
+                    onRetry={retry}
+                    announce={false}
+                    heading
+                >
                     {backButton}
                 </LoadFailure>
             </Bare>

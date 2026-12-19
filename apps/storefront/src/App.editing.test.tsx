@@ -541,6 +541,8 @@ describe('focus when a failure takes the results’ place', () => {
         net.up = false;
         await sortByPrice(user);
         await waitFor(async () => expect(await tryAgain()).toHaveFocus());
+        // The results heading went with the results, so the failure is the page's heading.
+        expect(heading()).toHaveTextContent(/^The products could not be loaded\.$/);
         await user.keyboard('{Enter}');
         await failed();
         await waitFor(async () => expect(await tryAgain()).toHaveFocus());
@@ -570,6 +572,8 @@ describe('focus when a failure takes the results’ place', () => {
         await failed();
         await tryAgain();
         expect(button('Rules')).toBeInTheDocument();
+        // The results keep their heading over the failure, and it stays the only one.
+        expect(heading()).toHaveTextContent('jacket');
         expect(document.body).toHaveFocus();
     });
 
@@ -588,9 +592,38 @@ describe('focus when a failure takes the results’ place', () => {
         const net = network();
         // The store starts, and only its searches go unanswered.
         net.searches = false;
-        await expect(open('?q=jacket')).rejects.toThrow();
+        await open('?q=jacket');
         await failed();
         await tryAgain();
+        // No results were drawn, so no control took focus with it.
+        expect(document.querySelector('.results-layout')).toBeNull();
         expect(document.body).toHaveFocus();
+    });
+
+    it('goes to the results heading as edited rules are discarded and the products come back', async () => {
+        const { net, user } = await downWith(EDITING);
+        const panel = await screen.findByRole('complementary', { name: 'Rules' });
+        await user.click(await within(panel).findByRole('button', { name: 'Add a rule' }));
+        await user.type(
+            within(panel).getByRole('combobox', { name: 'Product' }),
+            nth(cards(), -1, 'a jacket').getAttribute('data-sku') ?? ''
+        );
+        await user.click(within(panel).getByRole('button', { name: 'Save rule' }));
+        await regionSaying('status', /Rule saved/, panel);
+        await settled();
+        await user.click(button('Rules'));
+        net.searches = false;
+        await sortByPrice(user);
+        await failed();
+        await waitFor(async () => expect(await tryAgain()).toHaveFocus());
+        net.searches = true;
+        await user.click(button('Discard your rules'));
+        await user.click(button('Yes, discard'));
+        await waitFor(() =>
+            expect(screen.queryByText(/Your edited rules are in effect/)).toBeNull()
+        );
+        await settled();
+        await waitFor(() => expect(heading()).toHaveFocus());
+        expect(heading()).toHaveTextContent('jacket');
     });
 });
