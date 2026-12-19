@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest';
  */
 
 /**
- * The sheets that hold the values, Tarrowby's and the widget's light colors among them, and the host
+ * The sheets that hold the values, Jasonby's and the widget's light colors among them, and the host
  * pages' own, which are no store sheet.
  */
 const NOT_STORE_SHEETS = new Set([
@@ -239,25 +239,25 @@ const contrast = (a: string, b: string) => {
  */
 const PALETTE_KIT = rulesFor(KIT_TOKENS, ':where(:root, :host, .dk-widget)');
 
-/** Tarrowby's sheet, and the tokens it sets on the root and on the row of categories. */
-const TARROWBY_TOKENS = values(join(__dirname, 'your-brand', 'tokens.css'));
-const TARROWBY = rulesFor(TARROWBY_TOKENS, ':root');
-const TARROWBY_TABS = rulesFor(TARROWBY_TOKENS, '.dk-tabs');
+/** Jasonby's sheet, and the tokens it sets on the root and on the row of categories. */
+const JASONBY_TOKENS = values(join(__dirname, 'your-brand', 'tokens.css'));
+const JASONBY = rulesFor(JASONBY_TOKENS, ':root');
+const JASONBY_TABS = rulesFor(JASONBY_TOKENS, '.dk-tabs');
 
 /** Where the palettes keep the accent a row of tabs sets for itself, which no sheet names. */
 const INDICATOR = 'the accent of a row of tabs';
 
 /**
  * The palette each look draws: design-kit's roles, with the store's own set over them, and on
- * Tarrowby's page its own over both, in the order the pages load the sheets.
+ * Jasonby's page its own over both, in the order the pages load the sheets.
  */
 const PALETTES = {
     'the store': new Map([...PALETTE_KIT, ...PAGE]),
-    Tarrowby: new Map([
+    Jasonby: new Map([
         ...PALETTE_KIT,
         ...PAGE,
-        ...TARROWBY,
-        [INDICATOR, TARROWBY_TABS.get('--dk-accent') ?? ''],
+        ...JASONBY,
+        [INDICATOR, JASONBY_TABS.get('--dk-accent') ?? ''],
     ]),
 } as const;
 
@@ -385,8 +385,8 @@ describe('the design tokens', () => {
         }
     }
 
-    it("sets Tarrowby's look in tokens on the root and on design-kit's own pieces, and in nothing else", () => {
-        const rules = [...TARROWBY_TOKENS.matchAll(/([^{};]+)\{([^{}]*)\}/g)].map(
+    it("sets Jasonby's look in tokens on the root and on design-kit's own pieces, and in nothing else", () => {
+        const rules = [...JASONBY_TOKENS.matchAll(/([^{};]+)\{([^{}]*)\}/g)].map(
             ([, head = '', body = '']) => ({ on: head.trim(), body })
         );
         // A rule on a class of the store's would break in silence as a component renames it.

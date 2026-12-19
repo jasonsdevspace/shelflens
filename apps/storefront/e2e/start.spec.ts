@@ -87,7 +87,7 @@ test('the strip and the brand are in the page itself, and a browser without Java
     for (const [path, brand] of [
         ['/', 'ShelfLens'],
         ['/try/', 'ShelfLens'],
-        ['/your-brand/', 'Tarrowby'],
+        ['/your-brand/', 'Jasonby'],
     ] as const) {
         await page.goto(path);
         await expect(page.getByRole('navigation', { name: 'Portfolio' })).toBeVisible();
@@ -245,7 +245,7 @@ test('the store links to the explainer from its strip and its footer', async ({ 
  * reader's text at twice that size on the narrowest phone, a wider one, a tablet and a wide screen.
  * At that size the first three take the phone's layout, and on a phone the search box drops below
  * the brand and the categories wrap onto more rows. The wide screen keeps the switches beside the
- * strip's links. Both looks of the store are measured, since Tarrowby's logo is wider than the
+ * strip's links. Both looks of the store are measured, since Jasonby's logo is wider than the
  * store's name, which wraps its masthead at widths of its own, and its strip holds one switch.
  */
 const ROOMS = [

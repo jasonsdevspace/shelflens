@@ -66,6 +66,6 @@ work they describe, from the code, its tests and the pull requests that made it.
     a root `.npmrc` turns install scripts and git or address dependencies off for every install,
     held by the shared repo check, with the hooks and the engine's build run by name.
 22. [A brand is tokens first, and a part only where it moves or draws something](0022-a-brand-is-tokens-first-then-parts.md):
-    Tarrowby's page draws the same store from its own values for design-kit's tokens and the
+    Jasonby's page draws the same store from its own values for design-kit's tokens and the
     store's, loaded after the store's sheet, and a part is only for a brand that changes an order or
     draws its own content.

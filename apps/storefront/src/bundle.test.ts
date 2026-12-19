@@ -15,7 +15,7 @@ import {
     BUDGET_BYTES,
     CATALOG_BUDGET_BYTES,
     FIXTURE_PROBE,
-    TARROWBY_BUDGET_BYTES,
+    JASONBY_BUDGET_BYTES,
     TRY_BUDGET_BYTES,
     WIDGET_BUDGET_BYTES,
     WORKER_BUDGET_BYTES,
@@ -103,13 +103,13 @@ describe('the fixture probe', () => {
     });
 });
 
-/** Tarrowby's name, which its logo, its line and its classes all carry and no other page does. */
-const TARROWBY_PROBE = /tarrowby/i;
+/** Jasonby's name, which its logo, its line and its classes all carry and no other page does. */
+const JASONBY_PROBE = /jasonby/i;
 
 describe('the page in a browser', () => {
     it('stays within its download budget, with nothing from GraphQL or a test in it', async () => {
         const { code, compressed } = await bundled('./main.tsx');
-        expect(code).not.toMatch(TARROWBY_PROBE);
+        expect(code).not.toMatch(JASONBY_PROBE);
         expect(code).not.toContain('GraphQLError');
         expect(code).not.toContain('buildSchema');
         expect(code).not.toContain(FIXTURE_PROBE);
@@ -120,22 +120,22 @@ describe('the page in a browser', () => {
         const { code, compressed } = await bundled('./try/main.tsx');
         // The page offers no tour, so it carries none of one.
         expect(STOPS.filter((stop) => code.includes(stop.title))).toEqual([]);
-        expect(code).not.toMatch(TARROWBY_PROBE);
+        expect(code).not.toMatch(JASONBY_PROBE);
         expect(code).not.toContain('GraphQLError');
         expect(code).not.toContain('buildSchema');
         expect(code).not.toContain(FIXTURE_PROBE);
         expect(compressed).toBeLessThan(TRY_BUDGET_BYTES);
     }, 60_000);
 
-    it('keeps Tarrowby’s page within its own budget, with nothing from GraphQL, a test or the tour', async () => {
+    it('keeps Jasonby’s page within its own budget, with nothing from GraphQL, a test or the tour', async () => {
         const { code, compressed } = await bundled('./your-brand/main.tsx');
         // Held here, so the pages above are searched for a name this one still carries.
-        expect(code).toMatch(TARROWBY_PROBE);
+        expect(code).toMatch(JASONBY_PROBE);
         expect(STOPS.filter((stop) => code.includes(stop.title))).toEqual([]);
         expect(code).not.toContain('GraphQLError');
         expect(code).not.toContain('buildSchema');
         expect(code).not.toContain(FIXTURE_PROBE);
-        expect(compressed).toBeLessThan(TARROWBY_BUDGET_BYTES);
+        expect(compressed).toBeLessThan(JASONBY_BUDGET_BYTES);
     }, 60_000);
 });
 

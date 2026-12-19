@@ -84,7 +84,7 @@ the shipped catalog, so the page at `try/` gives none. A page may also give the 
 name, in its first screen and in its script alike, and `PageTop` draws both.
 
 **Amended with the store as another brand.** The page at `your-brand/` has a first screen of its own
-in `firstScreen`, the store's with Tarrowby's logo in the masthead
+in `firstScreen`, the store's with Jasonby's logo in the masthead
 ([record 22](0022-a-brand-is-tokens-first-then-parts.md)). A page over the shipped catalog gives the
 masthead's room, since its tabs are named for that catalog's roots, so this page gives one as the
 store's does. The strip's room holds who the visitor shops as alone, since the page offers no tour.
@@ -116,7 +116,7 @@ browser with JavaScript turned off still names ShelfLens, which is the store tha
 
 - `apps/storefront/src/app/shell.test.tsx`: while the store is still starting, the store's first
   render is exactly `firstScreen('/index.html')` as the browser reads it, and the page at `try/` is
-  exactly `firstScreen('/try/index.html')`, and Tarrowby's page is exactly
+  exactly `firstScreen('/try/index.html')`, and Jasonby's page is exactly
   `firstScreen('/your-brand/index.html')`, and each hydrates its first screen with nothing for React
   to report, keeping its waiting lines. The page's markup carries the line for a browser without
   JavaScript, a page with no first screen is refused, and the wait is said in the kit's waiting
@@ -130,7 +130,7 @@ browser with JavaScript turned off still names ShelfLens, which is the store tha
   out the widget page's waiting line with no style in its head. With JavaScript on, the store holds
   the waiting lines from its HTML, and none is taken out as the script takes over. The waiting
   masthead is the height of the ready one at every width at the default text size and on a phone, a
-  wider phone and a tablet at twice that size, on the store's page and on Tarrowby's, and its tabs
+  wider phone and a tablet at twice that size, on the store's page and on Jasonby's, and its tabs
   are named for the shipped catalog's roots on both.
 - `apps/storefront/src/search/SearchBox.test.tsx`: the room's field is the same kind of field as
   the search box's, so every browser lays the two out alike.

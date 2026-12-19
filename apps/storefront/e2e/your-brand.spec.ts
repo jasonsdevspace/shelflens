@@ -13,7 +13,7 @@ import {
 } from './support.js';
 
 /*
- * The store as Tarrowby, the page at your-brand/. It opens ShelfLens on the search the visitor is
+ * The store as Jasonby, the page at your-brand/. It opens ShelfLens on the search the visitor is
  * on, and no other page links to it. It draws its own tokens over the store's, and its logo, its
  * line and its headings hold when the store does not start, in forced colors and at a phone's width
  * with large text.
@@ -68,7 +68,7 @@ test('the page opens ShelfLens on the same search, filters and product, as the v
     const name = (await first.locator('.dk-row-title').textContent()) ?? '';
     await first.click();
     await expect(heading(page)).toHaveText(name);
-    await expect(page).toHaveTitle(`${name}, Tarrowby, a made-up brand on ShelfLens`);
+    await expect(page).toHaveTitle(`${name}, Jasonby, a made-up brand on ShelfLens`);
     await expect(page.getByRole('button', { name: 'Tour' })).toHaveCount(0);
     const opened = new URL(page.url()).search;
     expect(opened).toMatch(/^\?q=jacket&brand=.+&product=/);
@@ -117,17 +117,17 @@ test('nothing the site serves leads to the page, and it asks search engines to l
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 });
 
-test("Tarrowby's tokens win over the store's own, in both themes", async ({ page }) => {
+test("Jasonby's tokens win over the store's own, in both themes", async ({ page }) => {
     // Both looks set these on the root, so whichever sheet loads last is the one drawn.
     const store = colorsIn('tokens.css');
-    const tarrowby = colorsIn('your-brand/tokens.css');
-    const both = [...store.keys()].filter((name) => tarrowby.has(name));
+    const jasonby = colorsIn('your-brand/tokens.css');
+    const both = [...store.keys()].filter((name) => jasonby.has(name));
     expect(both.length).toBeGreaterThan(0);
     for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme });
         const looks = [
             ['/', store],
-            ['/your-brand/', tarrowby],
+            ['/your-brand/', jasonby],
         ] as const;
         for (const [path, look] of looks) {
             await page.goto(path);
@@ -137,10 +137,10 @@ test("Tarrowby's tokens win over the store's own, in both themes", async ({ page
             );
         }
     }
-    expect(both.map((name) => tarrowby.get(name))).not.toEqual(both.map((name) => store.get(name)));
+    expect(both.map((name) => jasonby.get(name))).not.toEqual(both.map((name) => store.get(name)));
 });
 
-test("a store that does not start says so under Tarrowby's name, with the way back", async ({
+test("a store that does not start says so under Jasonby's name, with the way back", async ({
     page,
     context,
 }) => {
@@ -150,7 +150,7 @@ test("a store that does not start says so under Tarrowby's name, with the way ba
     await expect(
         page.getByRole('alert').getByRole('heading', { name: 'The store could not start' })
     ).toBeVisible();
-    await expect(brand(page, 'Tarrowby')).toBeVisible();
+    await expect(brand(page, 'Jasonby')).toBeVisible();
     await expect(footerLink(page, SHELFLENS)).toHaveAttribute('href', '/?q=jacket');
     await audit(page);
 });
@@ -207,7 +207,7 @@ test('in forced colors the name takes the link’s color and the mark keeps its 
     await page.emulateMedia({ forcedColors: 'active' });
     await page.goto('/your-brand/');
     await expect(heading(page)).toBeVisible();
-    const drawn = await brand(page, 'Tarrowby').evaluate((link) => ({
+    const drawn = await brand(page, 'Jasonby').evaluate((link) => ({
         link: getComputedStyle(link).color,
         fills: [...link.querySelectorAll('svg > *')].map((part) => getComputedStyle(part).fill),
     }));
@@ -248,14 +248,14 @@ test('at 320 pixels with text at twice its size, the logo and the headings fit w
             return found;
         });
         expect(broken, search).toEqual([]);
-        const logo = await brand(page, 'Tarrowby').locator('svg').boundingBox();
+        const logo = await brand(page, 'Jasonby').locator('svg').boundingBox();
         expect(logo, search).not.toBeNull();
         expect((logo?.x ?? 0) + (logo?.width ?? 0), search).toBeLessThanOrEqual(320);
         // The whole drawing, scaled to the room it has.
-        expect((logo?.width ?? 0) / (logo?.height ?? 1), search).toBeCloseTo(4.5, 1);
+        expect((logo?.width ?? 0) / (logo?.height ?? 1), search).toBeCloseTo(124 / 32, 1);
         await expect(lineLink(page)).toBeVisible();
         expect(await smallTargets(page, '.masthead'), search).toEqual([]);
-        expect(await smallTargets(page, '.tarrowby-line'), search).toEqual([]);
+        expect(await smallTargets(page, '.jasonby-line'), search).toEqual([]);
         await setTextSize(page, 1);
     }
 });

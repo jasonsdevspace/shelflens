@@ -2,7 +2,7 @@ import { generateCatalog } from '@shelflens/catalog';
 
 /**
  * The names of the root categories in the catalog the build ships, from the generator call that
- * writes it, for the store's page and Tarrowby's to keep the room of while their categories are on
+ * writes it, for the store's page and Jasonby's to keep the room of while their categories are on
  * their way. Both always serve that catalog, so their mastheads fill in with these. They reach the
  * page as a constant the build writes in, rather than with the generator, which the page has no use
  * for.

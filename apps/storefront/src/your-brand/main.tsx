@@ -11,12 +11,12 @@ import { hydrateRoot } from 'react-dom/client';
 import { startAnalytics } from '../analytics.js';
 import { App } from '../App.jsx';
 import { controlledByWorker } from '../worker/register.js';
+import { Banner, JasonbyLogo } from './Jasonby.jsx';
 import { MastheadRoom, ViewerRoom } from './Rooms.jsx';
-import { Banner, TarrowbyLogo } from './Tarrowby.jsx';
 
 /**
  * The page at your-brand/, the same store as another brand. It is the store's own App over the
- * demo's worker, API and rules, and what makes it Tarrowby is its tokens, its logo and its line
+ * demo's worker, API and rules, and what makes it Jasonby is its tokens, its logo and its line
  * above the results. It offers no tour, since the tour's stops tell ShelfLens's story.
  */
 startAnalytics();
@@ -40,7 +40,7 @@ const render = (ready: Promise<void>) => {
                     eventsUrl={`${base}events`}
                     rulesUrl={`${base}rules`}
                     ready={ready}
-                    brand={<TarrowbyLogo />}
+                    brand={<JasonbyLogo />}
                     room={<MastheadRoom />}
                     toolsRoom={<ViewerRoom />}
                     banner={<Banner otherLook={shelfLens} />}
