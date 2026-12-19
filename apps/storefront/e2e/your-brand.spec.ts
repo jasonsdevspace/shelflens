@@ -438,16 +438,19 @@ test('Rules keeps focus as the editor opens, and a zoom in and back keeps a half
 test('a zoom with focus on a button of the strip leaves focus on the page where there are no results', async ({
     page,
 }) => {
-    // The products' first answer fails, or never comes.
+    // The products' first answer fails or never comes, or a later search's fails.
     await page.addInitScript(() => {
         const answer = window.fetch.bind(window);
         window.fetch = (input, init) => {
             const url =
                 typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
             if (!decodeURIComponent(url).includes('"pageSize"')) return answer(input, init);
-            return window.location.hash === '#failed'
-                ? Promise.resolve(new Response('unavailable', { status: 503 }))
-                : new Promise<Response>(() => undefined);
+            if (url.includes('jacket') && window.location.hash === '#later') {
+                return answer(input, init);
+            }
+            return window.location.hash === '#loading'
+                ? new Promise<Response>(() => undefined)
+                : Promise.resolve(new Response('unavailable', { status: 503 }));
         };
     });
     const main = page.getByRole('main');
@@ -455,16 +458,26 @@ test('a zoom with focus on a button of the strip leaves focus on the page where 
     const retry = main.getByRole('button', { name: 'Try again' });
     for (const [stage, drawn, goes] of [
         ['failed', retry, retry],
+        ['later', retry, retry],
         ['loading', main.getByText('Loading products.'), brand(page, 'Jasonby')],
     ] as const) {
         await page.goto('about:blank');
         await page.setViewportSize({ width: 1280, height: 800 });
         await page.goto(`/your-brand/?q=jacket#${stage}`);
+        if (stage === 'later') {
+            await expect(cards(page).first()).toBeVisible();
+            const search = page.getByRole('combobox', { name: 'Search the store' });
+            await search.fill('boot');
+            await search.press('Enter');
+        }
         await expect(drawn, stage).toBeVisible();
         const rules = strip.getByRole('button', { name: 'Rules', exact: true });
         await rules.focus();
         await page.setViewportSize({ width: 640, height: 400 });
         await expect(rules, stage).toHaveCount(0);
+        await expect(goes, stage).toBeFocused();
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await expect(rules, stage).toBeVisible();
         await expect(goes, stage).toBeFocused();
     }
 });
