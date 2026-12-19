@@ -389,9 +389,9 @@ a visitor's own catalog at 122.0 KB before and 122.5 KB after. The widget held a
 
 **Amended with the store as another brand.** The page at `your-brand/` draws the store from a second
 set of values for design-kit's tokens, loaded after the store's own, as
-[record 22](0022-a-brand-is-tokens-first-then-parts.md) sets out. It is the first page to set
-`--dk-focus`, the page's title size, its face and its weight. Its grounds are its own, so it names
-them for the browser's bar where every other page names design-kit's two.
+[record 22](0022-a-brand-is-tokens-first-then-parts.md) sets out. It alone sets `--dk-focus` and the size,
+the face and the weight of a page's title. Its grounds are its own, so it names them for the
+browser's bar where every other page names design-kit's two.
 
 ## Consequences
 

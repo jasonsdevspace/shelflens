@@ -11,9 +11,9 @@ developer weighing the store, that the same store can wear another brand. A page
 look like another shop at a glance, stay the same store underneath, and go on working as the store
 changes, with no one remembering that a second look exists.
 
-The brand is Tarrowby, a made-up outfitter. Its design changes colors, type and corners, and it also
-puts the header in another order and draws its cards its own way. The first kind of change is a set
-of values. The second is not.
+The brand is Tarrowby, a made-up outfitter, with colors, type, corners and a logo of its own. A
+brand can also want the header in another order, or cards drawn its own way. The first kind of
+change is a set of values. The second is not.
 
 ## Options
 
@@ -45,12 +45,12 @@ drawing's own corners are made for it. `main.tsx` beside it loads the sheet afte
 both set the root with the same weight and the later wins.
 
 **A part takes over where a brand moves things or draws its own content.** The order of the header,
-what a card shows and where the filters sit are not values, and a token cannot change them. For
-each, the page hands the store what to draw there, and the component keeps its link, its keyboard
-use and what it announces. A place for a part is added to the store with the piece of a brand that
-needs it, never ahead of one. This page needs none. It is drawn from tokens and from what `App`
-takes from any page: the name in the masthead, the room kept while the store starts, a line above
-the results and the link to the other look.
+what a card shows and where the filters sit are not values, and a token cannot change them. The rule
+for each is that the page gives what to draw, and the component keeps its link, its keyboard use and
+what it announces. The store takes no parts as it stands, since this page needs none, and a place
+for one is added with the design that needs it, never ahead of it. The page is drawn from tokens and
+from what `App` takes from any page: the name in the masthead, the room kept while the store starts,
+a line above the results and the link to the other look.
 
 **The logo is drawn.** It is a signpost that reads as a T on a yellow tile, with the name beside it
 in capitals drawn for this page from straight lines and arcs, so no font's license applies and it is
@@ -59,7 +59,7 @@ takes the link's color and the tile keeps its own two.
 
 **Yellow is an accent.** `#FFC82E` stands at 1.55 to 1 on white, so in the light theme it is never
 the only sign of anything, and buttons, links and focus are ink. In the dark theme the focus ring,
-the stars and the current category are yellow, and buttons and links are pale.
+the stars and the line under the current category are yellow, and buttons and links are pale.
 
 **The same store underneath.** The page sits in the scope of the demo's worker and uses its API and
 its rules, so saved rules, recent searches and clicks are shared by the two looks. It offers no
@@ -71,17 +71,18 @@ same catalog as the store.
 
 - A change to the store reaches both looks at once, and a component never asks which it is drawn in.
 - The store's script, the script of the page for a visitor's own catalog and the widget are the size
-  they were. The bundle test measured Tarrowby's page at 113,876 bytes and the build at 109.0 KB, and
-  its budget is 114 KB.
-- The page draws the room it keeps for the search box and the categories from a small module of its
-  own. A module two pages share becomes a file of its own in the build, which would have added a
-  request to the store's first visit. A test holds the two rooms to the same markup.
+  they were. The bundle test measured Tarrowby's page at 113,888 bytes and the build at 109.0 KB,
+  and its budget is 114 KB.
+- The page draws the room it keeps for the search box, the categories and the viewer switch from a
+  small module of its own. A module that only this page and the store's share would be a file of its
+  own in the build, one more request on the store's first visit. A test holds each room to the
+  store's markup.
 - The heading face is one that Apple's devices and Windows each have, `DIN Alternate` or
   `Bahnschrift`, and nothing is downloaded. Android and Linux draw the headings in their own face.
 - A page's title size holds at every width, so the sheet sets a phone's in a media query. On a
   narrow phone at a large text size it follows the screen's width, so a long word stays whole.
-- Cards keep today's least width. A narrower one gives a phone two columns, which helps a card led
-  by a block of color and hurts today's, whose swatch then stands over its words.
+- Cards keep the store's least width. A narrower one gives a phone two columns, where a card's
+  swatch stands over its words.
 - The browser's gray for a field's hint falls short of 4.5 to 1 on Tarrowby's grounds, and no token
   sets it, so the page's own sheet draws it in the quiet text.
 - Who the visitor shops as is not in the address, so the other look starts as a guest, as any load
@@ -104,9 +105,9 @@ same catalog as the store.
   the address.
 - `apps/storefront/e2e/your-brand.spec.ts` follows the links to ShelfLens with a search, a filter
   and an open product, and after the search has changed. It holds every other page to no link to
-  this one. It reads every color both looks set, from their sheets, so loading the two in the wrong
-  order fails. It holds the logo and the headings whole at 320 pixels with text at twice its size, a
-  store that does not start to Tarrowby's name, and the logo in forced colors.
+  this one. It reads every design-kit color both looks set, from their sheets, so loading the two in
+  the wrong order fails. It holds the logo and the headings whole at 320 pixels with text at twice
+  its size, a store that does not start to Tarrowby's name, and the logo in forced colors.
 - The bundle test refuses Tarrowby's name in the store's script and in that of the page for a
   visitor's own catalog, and `npm run budget` refuses its ground in the stylesheets of either.
 - The page is in the axe, reflow, control, footer, policy and masthead checks, the Lighthouse audit

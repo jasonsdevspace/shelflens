@@ -24,7 +24,7 @@ export const TarrowbyLogo = () => (
 );
 
 /**
- * Tarrowby's line above the results, with whose brand it is and a link to the same page as
+ * Tarrowby's line above the results, which says the brand is made up and links to the same page as
  * ShelfLens, on the search the visitor is on. It is there when the store arrives and never changes
  * but for where its link leads, so it is read in its place and is no live region.
  */
@@ -32,7 +32,8 @@ export const Banner = ({ otherLook }: { readonly otherLook: OtherLook }) => {
     const [state] = useUrlState();
     return (
         <p className="tarrowby-line">
-            Kit for wet fields and long walks. Tarrowby is a made-up brand.{' '}
+            Kit for wet fields and long walks. Tarrowby is a{' '}
+            <span className="tarrowby-whole">made-up</span> brand.{' '}
             <a href={`${otherLook.href}${serializeSearchState(state)}`}>{otherLook.words}</a>
         </p>
     );

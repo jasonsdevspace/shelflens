@@ -72,9 +72,9 @@ export const WIDGET_BUDGET_BYTES = 95 * 1024;
 export const TRY_BUDGET_BYTES = 125 * 1024;
 
 /**
- * Tarrowby's page at your-brand/: the store's page in another brand's look, without the tour and
- * with a logo and a line above the results in their place. When the budget was set the bundle test
- * measured the page at 113,876 bytes and the build at 109.0 KB.
+ * Tarrowby's page at your-brand/: the store's page in another brand's look, without the tour, and
+ * with a logo and a line above the results. When the budget was set the bundle test measured the page at
+ * 113,888 bytes and the build at 109.0 KB.
  */
 export const TARROWBY_BUDGET_BYTES = 114 * 1024;
 

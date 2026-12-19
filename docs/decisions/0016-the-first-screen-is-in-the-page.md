@@ -88,8 +88,9 @@ in `firstScreen`, the store's with Tarrowby's logo in the masthead
 ([record 22](0022-a-brand-is-tokens-first-then-parts.md)). A page over the shipped catalog gives the
 masthead's room, since its tabs are named for that catalog's roots, so this page gives one as the
 store's does. The strip's room holds who the visitor shops as alone, since the page offers no tour.
-The line for a browser with JavaScript turned off still names ShelfLens, which is the store that
-needs it.
+The page's script draws both rooms from a copy of its own, for the reason record 22 gives, and the
+first screen draws them from the store's, so a test holds the two to the same markup. The line for a
+browser with JavaScript turned off still names ShelfLens, which is the store that needs it.
 
 ## Consequences
 

@@ -40,9 +40,10 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
 - **Text spacing.** The filters column fits every filter with the letter, word and line spacing WCAG
   asks a page to allow.
 - **Screenshots.** The results toolbar, a product's heading and its table, a card in explain mode
-  and a card with focus, the second brand's masthead, toolbar, product heading and first card, the
-  suggestions, the search box on another site's page and the filters drawer are compared with
-  screenshots in both themes, so a change to a focus ring, an edge or a color fails the comparison.
+  and a card with focus, the second brand's masthead, line above the results, toolbar, product
+  heading and first card, the suggestions, the search box on another site's page and the filters
+  drawer are compared with screenshots in both themes, so a change to a focus ring, an edge or a
+  color fails the comparison.
 - **Lighthouse.** Every page scores a hundred for accessibility.
 
 ## Where it works
@@ -60,7 +61,9 @@ box on another site's page draws its light colors in a browser without `light-da
   the floor are held to it by what they document rather than by a test here.
 - No test runs a screen reader. What one would announce is checked through the names, roles and
   states the browser gives it, and through each message the status line is given.
-- No test here runs the pages in forced colors, where the system draws its own colors.
+- Only a few tests run the pages in forced colors, where the system draws its own colors. They hold
+  the suggestion the arrow keys reach, the line under the current category, the second brand's logo,
+  and screenshots of both mastheads and the suggestions.
 - The wider text spacing WCAG asks a page to allow is measured on the filters column alone.
 - Where the search box on another site's page sits low, its list of suggestions can scroll, and
   axe's rule that a scrolling region take a tab stop is left out of the audit there. Focus stays in

@@ -23,6 +23,11 @@
     font-size: var(--dk-text-small);
 }
 
+/* A word with a hyphen, which a line would otherwise break at. */
+.tarrowby-whole {
+    white-space: nowrap;
+}
+
 /* The browser's own gray for a hint falls short of 4.5 to 1 on either theme's ground here. */
 ::placeholder {
     color: var(--dk-muted);

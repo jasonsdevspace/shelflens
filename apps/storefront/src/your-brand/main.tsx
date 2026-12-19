@@ -1,5 +1,6 @@
 import '../styles.css';
-// After the store's sheet, since both set tokens on the root with the same weight, and the later wins.
+// After the store's sheet, since both set tokens on the root with the same weight, and the later
+// one wins.
 import './tokens.css';
 import './page.css';
 

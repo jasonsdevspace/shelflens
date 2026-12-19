@@ -265,10 +265,11 @@ const GROUNDS = ['bg', 'surface', 'raised'];
 const TONES = ['highlight', 'success-bg', 'danger-bg'];
 
 /**
- * The pairings the kit holds its own palette to, at their ratios, so the store's colors pass what
- * the kit's components drawn on them expect, and the stars of a rating at 3 to 1 on what a card
- * sits on and on its hover. The focus ring is held to 3 to 1 on each ground a control sits on, and
- * the line under the current category on each a row of tabs does. Every look is held to all of them.
+ * The pairings design-kit holds its own palette to, at their ratios, so the store's colors pass
+ * what design-kit's components drawn on them expect, and the stars of a rating at 3 to 1 on what a
+ * card sits on and on its hover. The focus ring is held to 3 to 1 on each ground a control sits on,
+ * and the line under the current category on each a row of tabs does. Every look is held to all of
+ * them.
  */
 const PAIRS: readonly (readonly [string, string, number])[] = [
     ...GROUNDS.flatMap((ground): (readonly [string, string, number])[] => [

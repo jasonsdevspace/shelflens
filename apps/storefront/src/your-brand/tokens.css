@@ -5,8 +5,8 @@
  * and a test holds them to the pairings the store's palette is held to.
  *
  * Signal yellow stands at 1.55 to 1 on white, so in the light theme it is only ever the tile in the
- * logo, and what a visitor presses, reads or finds their place by is ink. The dark theme keeps
- * yellow for the focus ring, the stars and the current category, so it stays an accent there too.
+ * logo, and buttons, links, the focus ring, the stars and the line under the current category are
+ * ink. The dark theme keeps yellow for the last three, so it stays an accent there too.
  */
 :root {
     --dk-bg: light-dark(#fafaf7, #121310);

@@ -13,10 +13,10 @@ import {
 } from './support.js';
 
 /*
- * The store as Tarrowby, the page at your-brand/. It opens ShelfLens on the search the visitor is on
- * and nothing opens it yet, it draws its own tokens over the store's, and its logo, its line and its
- * headings hold when the store does not start, in forced colors and at a phone's width with large
- * text.
+ * The store as Tarrowby, the page at your-brand/. It opens ShelfLens on the search the visitor is
+ * on, and no other page links to it. It draws its own tokens over the store's, and its logo, its
+ * line and its headings hold when the store does not start, in forced colors and at a phone's width
+ * with large text.
  */
 
 const SHELFLENS = 'See this page as ShelfLens';
@@ -219,7 +219,7 @@ test('at 320 pixels with text at twice its size, the logo and the headings fit w
     page,
     request,
 }) => {
-    // The longest word and the longest name the catalog can put in a heading, and a long search.
+    // A long search, and the product with the longest name in the catalog.
     const { products } = await shippedCatalog(request);
     const longest = products.reduce((a, b) => (b.name.length > a.name.length ? b : a));
     await page.setViewportSize({ width: 320, height: 640 });
