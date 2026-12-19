@@ -161,15 +161,16 @@ export const hasFilters = (state: SearchState): boolean =>
     state.price !== undefined ||
     state.rating !== undefined;
 
-/** How many facets narrow the results: each list counts once, a band or a rating once. */
+/**
+ * How many choices narrow the results, as many as there are chips: each value
+ * of a list counts, and a price band or a rating counts once.
+ */
 export const activeFilterCount = (state: SearchState): number =>
-    [
-        state.brand.length > 0,
-        state.color.length > 0,
-        state.size.length > 0,
-        state.price !== undefined,
-        state.rating !== undefined,
-    ].filter(Boolean).length;
+    state.brand.length +
+    state.color.length +
+    state.size.length +
+    (state.price ? 1 : 0) +
+    (state.rating !== undefined ? 1 : 0);
 
 /** One value of a list facet dropped, back on the first page. */
 export const withoutValue = (
