@@ -32,7 +32,7 @@ const RELATIVE = 'search/searchbox.css';
 const sheet = (name: string) =>
     readFileSync(join(__dirname, name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-/** The design kit's properties for a page's own title, which nothing sets until a page does. */
+/** design-kit's properties for a page's own title, which nothing sets until a page does. */
 const TITLE_PROPERTIES = /^var\(--dk-(?:page-title-size|display-font|display-weight), (.+)\)$/;
 
 /** A value as the store draws it, what a title's property falls back to where a page sets none. */
