@@ -27,7 +27,7 @@ concurrency:
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Every install below skips its packages' install scripts, so no dependency runs code here by
-# being installed, as record 20 says.
+# being installed, as record 21 says.
 jobs:
     verify:
         name: Lint, test and build

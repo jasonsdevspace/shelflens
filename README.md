@@ -123,19 +123,6 @@ version, the tour's stops name them, and the table links each test file.
 | A malformed request is a validation error with a code, never a 500                                                                                           | [`api.test.ts`](packages/api/src/api.test.ts), [`http.test.ts`](packages/api/src/http.test.ts)                                                                                                                                                       |
 | The widget keeps its look under a host page's CSS, opens its list over the host's z-index and out of its clipping, and leaves the host's own React counting  | [`widget.test.tsx`](apps/storefront/src/widget/widget.test.tsx), [`widget.spec.ts`](apps/storefront/e2e/widget.spec.ts)                                                                                                                              |
 
-Four product additions carry the rest of the story.
-
-- **The rail** beside a product is built from what this browser viewed, kept in the browser and
-  nowhere else. Its heading says plainly when it is showing the category's most rated instead.
-- **The nudge** in ranking is built from what this browser clicked, kept in the browser too, which
-  is all the intelligence the ranking here has. It is a capped multiplier that folds in when a visit
-  begins, so paging never repeats a product, and it never passes a pin.
-- **Explain mode** turns the engine's internal state, kept on every hit, into a line under each
-  card, the tool a merchandiser needs to answer "why is this product first".
-- **Nothing is still a page.** When a search finds nothing, the engine offers a spelling two typos
-  away, a shorter phrase with its results and what the same phrase finds without its filters, each
-  only if it finds something.
-
 ## What was measured
 
 - **The golden queries.** Things a shopper might type, each with what its top results must be, run
@@ -144,7 +131,8 @@ Four product additions carry the rest of the story.
 - **The engine.** `npm run bench` indexes a hundred thousand generated products and times the
   requests a storefront sends. Its first run showed about a gigabyte of memory for the index and a
   third of a second for the widest queries. Flat arrays instead of a Map per posting, and result
-  objects built only for the page returned, brought that to 84 MB and about a tenth of a second.
+  objects built only for the page returned, brought that to under 90 MB and about a tenth of a
+  second.
   Then the engine stopped doing work a search does not need, counting facets by a code per value,
   ordering only the page's share of the matches, matching a query's narrowest word first and
   explaining only the hits on the page. That brought a two-letter prefix to under a fiftieth of a
@@ -157,7 +145,7 @@ Four product additions carry the rest of the story.
 - **The cold first visit.** With nothing cached, the page is ready to search in about a fifth of a
   second served locally, with the worker spending 39 ms downloading the catalog and the rules and 43
   ms building the store. Compressed as a server sends them, the catalog is 332 KB, the page's
-  scripts 99 KB and the worker 76 KB, as [the cold visit benchmark](docs/benchmarks/cold-visit.md)
+  scripts 113 KB and the worker 80 KB, as [the cold visit benchmark](docs/benchmarks/cold-visit.md)
   records.
 
 **Budgets and audits, in CI.** Compressed, each of these is held to a budget, or CI fails.
@@ -166,8 +154,8 @@ Four product additions carry the rest of the story.
 | ------------------------------------ | ------------------- |
 | The catalog                          | 400 KB              |
 | The API, bundled for a browser       | 90 KB               |
-| The page                             | 114 KB              |
-| The page for a visitor's own catalog | 124 KB              |
+| The page                             | 115 KB              |
+| The page for a visitor's own catalog | 125 KB              |
 | The widget                           | 95 KB               |
 | The service worker                   | 85 KB               |
 
@@ -178,8 +166,8 @@ accessibility audit of every page it reaches, and every control's edge, focus ri
 held to the design in both themes. Lighthouse must score a hundred for accessibility, and at least
 ninety for performance with the largest paint inside two and a half seconds and a layout shift of no
 more than a tenth on a first visit, on the home page, a results page in explain mode, a category, a
-product, the explainer, the widget's host page, and the page for a visitor's own catalog, both empty
-and with a file loaded, and the widget on a store's page over that file.
+product, the explainer, the privacy page, the widget's host page, and the page for a visitor's own
+catalog, both empty and with a file loaded, and the widget on a store's page over that file.
 
 ## How the parts fit
 
@@ -254,6 +242,8 @@ is read again against the code before each release, and amended where the code h
 18. [Visits are counted by path, with Plausible, and not under Global Privacy Control](docs/decisions/0018-visits-are-counted-by-path.md)
 19. [The pages are drawn from the design kit, and the store keeps what is its own](docs/decisions/0019-the-pages-are-drawn-from-the-design-kit.md)
 20. [Dependencies install without their scripts](docs/decisions/0020-dependencies-install-without-their-scripts.md)
+21. [Installs follow npm's own settings](docs/decisions/0021-installs-follow-npms-own-settings.md),
+    which replaces record 20
 
 ## Dev setup
 
@@ -282,9 +272,8 @@ the tests, golden queries included. The lint, format and TypeScript settings com
 [`@jasonsdevspace/config`](https://www.npmjs.com/package/@jasonsdevspace/config), which every
 project repository takes, and `eslint.config.js` adds only the rules that name this repository's
 folders. CI also checks that the generated types match the schema and holds the build to its size
-budgets. Use
-`npm test` for watch mode while you work. CI also runs the storefront in a real browser with
-`npm run e2e` and audits it with `npm run lighthouse`, which need Chromium once:
+budgets. Use `npm test` for watch mode while you work. CI also runs the storefront in a real browser
+with `npm run e2e` and audits it with `npm run lighthouse`, which need Chromium once:
 `npx playwright install chromium`.
 
 <details>
@@ -293,7 +282,7 @@ budgets. Use
 In CI the browser tests, desktop and phone together, are split into two even halves that run side by
 side. Every job runs on a named Ubuntu image within a time limit, and every install skips the
 install scripts of what it installs, as [record
-20](docs/decisions/0020-dependencies-install-without-their-scripts.md) says. A test holds the
+21](docs/decisions/0021-installs-follow-npms-own-settings.md) says. A test holds the
 workflows to both. Each check writes what it found to its run's page on GitHub: the browser tests'
 totals and any test that failed, every page's Lighthouse scores against the gates, each part's size
 against its budget with a chart of how much of each budget it uses, the engine package's size file
@@ -367,7 +356,8 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
 <summary>What each folder holds</summary>
 
 - `packages/engine/` holds the search engine, published as `@jasonsdevspace/shelflens`. Its `src/`
-  holds normalize, index-builder, match, edits, synonyms, filters, facets, rules, order and search.
+  holds normalize, index-builder, match, edits, synonyms, filters, facets, rules, signals, recover,
+  order, sort and search.
 - `packages/catalog/` holds the generator, its vocabulary and its types.
 - `packages/search/` holds the documents, the store config, customer groups, golden queries and the
   benchmark.
@@ -377,7 +367,8 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
   the operation naming step.
 - `apps/server/` holds the API behind HTTP, with a rate limit and a request id.
 - `apps/storefront/` holds the demo page and the widget's hosts, with design-kit's theme script.
-    - `about/` holds the page on how it works, built beside the demo.
+    - `about/`, `privacy/`, `try/` and `widget/` hold the pages built beside the store's, the last
+      two with the search box on another store's page.
     - `public/` holds the rules file, and the catalog the build writes beside it.
     - `src/` holds `tokens.css`, the store's values over design-kit's, and `styles.css`, and
       these folders:
@@ -391,6 +382,8 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
         - `format/` holds money and counts in the store's locale.
         - `events/` holds the collector.
         - `tour/` holds the tour.
+        - `about/` and `privacy-page/` hold the scripts of the page on how it works and the privacy
+          page.
         - `try/` holds a visitor's own catalog.
         - `widget/` holds the search box for other pages.
         - `worker/` holds the API as a service worker, and the events, rules and catalog it keeps.
