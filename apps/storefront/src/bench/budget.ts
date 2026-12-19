@@ -6,7 +6,7 @@ import {
     BUDGET_BYTES,
     CATALOG_BUDGET_BYTES,
     FIXTURE_PROBE,
-    TARROWBY_BUDGET_BYTES,
+    JASONBY_BUDGET_BYTES,
     TRY_BUDGET_BYTES,
     WIDGET_BUDGET_BYTES,
     WORKER_BUDGET_BYTES,
@@ -26,7 +26,7 @@ import {
  * file past its budget, or with anything from GraphQL in it, fails the run, and
  * so does any file that carries the golden queries, the tests' own fixture. The
  * worker carries GraphQL by design. The stylesheets of the store and of the page for
- * a visitor's catalog are searched for a color of Tarrowby's, so another look costs
+ * a visitor's catalog are searched for a color of Jasonby's, so another look costs
  * their visitors nothing. The test beside the budgets measures each entry as esbuild
  * bundles it, and the catalog as the generator writes it, which catches a change in
  * the source before anything is built.
@@ -67,10 +67,10 @@ const sheetsOf = (page: string): readonly string[] =>
     loadedBy(page, [/<link rel="stylesheet"[^>]*\shref="([^"]+\.css)"/g]);
 
 /**
- * The ground Tarrowby's page sets, as the build writes it in the sheet that page loads and the store
+ * The ground Jasonby's page sets, as the build writes it in the sheet that page loads and the store
  * does not, so a change to the look needs none here. Nothing where that sheet sets none.
  */
-const TARROWBY_GROUND = sheetsOf('your-brand/index.html')
+const JASONBY_GROUND = sheetsOf('your-brand/index.html')
     .filter((file) => !sheetsOf('index.html').includes(file))
     .map((file) => /--dk-bg:[^;}]+/.exec(readFileSync(new URL(file, DIST), 'utf8'))?.[0])
     .find((ground) => ground !== undefined);
@@ -89,9 +89,9 @@ const SHIPPED: readonly {
         budget: TRY_BUDGET_BYTES,
     },
     {
-        what: 'Tarrowby’s page',
+        what: 'Jasonby’s page',
         files: scriptsOf('your-brand/index.html'),
-        budget: TARROWBY_BUDGET_BYTES,
+        budget: JASONBY_BUDGET_BYTES,
     },
     { what: 'the widget', files: ['widget.js'], budget: WIDGET_BUDGET_BYTES },
     { what: 'the service worker', files: ['sw.js'], budget: WORKER_BUDGET_BYTES, graphql: true },
@@ -124,8 +124,8 @@ for (const { what, files, budget, graphql } of SHIPPED) {
         problems: failures.slice(before).map((failure) => failure.replace(`${what} `, '')),
     });
 }
-if (TARROWBY_GROUND === undefined) {
-    failures.push('Tarrowby’s page loads no sheet of its own that sets its ground');
+if (JASONBY_GROUND === undefined) {
+    failures.push('Jasonby’s page loads no sheet of its own that sets its ground');
 } else {
     for (const [what, page] of [
         ['the page', 'index.html'],
@@ -134,8 +134,8 @@ if (TARROWBY_GROUND === undefined) {
         const sheets = sheetsOf(page);
         if (sheets.length === 0) failures.push(`${what} loads no stylesheet the build wrote`);
         for (const file of sheets) {
-            if (readFileSync(new URL(file, DIST), 'utf8').includes(TARROWBY_GROUND)) {
-                failures.push(`${what} carries Tarrowby’s colors in ${file}`);
+            if (readFileSync(new URL(file, DIST), 'utf8').includes(JASONBY_GROUND)) {
+                failures.push(`${what} carries Jasonby’s colors in ${file}`);
             }
         }
     }

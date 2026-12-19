@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { Banner, TarrowbyLogo } from './Tarrowby.jsx';
+import { Banner, JasonbyLogo } from './Jasonby.jsx';
 
 const shelfLens = { href: '/shelflens/', words: 'See this page as ShelfLens' };
 const linkBack = () => screen.getByRole('link', { name: shelfLens.words });
@@ -15,15 +15,15 @@ const goTo = (address: string) =>
 
 afterEach(() => window.history.replaceState(null, '', '/'));
 
-describe("Tarrowby's logo", () => {
+describe("Jasonby's logo", () => {
     it('is read as the one word, with the drawing for the eye alone', () => {
         render(
             <a href="./">
-                <TarrowbyLogo />
+                <JasonbyLogo />
             </a>
         );
         const link = screen.getByRole('link');
-        expect(link).toHaveAccessibleName('Tarrowby');
+        expect(link).toHaveAccessibleName('Jasonby');
         const drawing = link.querySelector('svg');
         expect(drawing).toHaveAttribute('aria-hidden', 'true');
         expect(drawing).toHaveAttribute('focusable', 'false');
@@ -34,7 +34,7 @@ describe('the line above the results', () => {
     it("says the brand's line, that it is made up, and the way to ShelfLens", () => {
         const { container } = render(<Banner otherLook={shelfLens} />);
         expect(container).toHaveTextContent(
-            /^Kit for wet fields and long walks\. Tarrowby is a made-up brand\. See this page as ShelfLens$/
+            /^Kit for wet fields and long walks\. Jasonby is a made-up brand\. See this page as ShelfLens$/
         );
     });
 

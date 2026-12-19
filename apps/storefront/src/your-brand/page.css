@@ -1,30 +1,30 @@
 /*
- * What Tarrowby's page draws itself: its logo, its line above the results and the color of a field's
+ * What Jasonby's page draws itself: its logo, its line above the results and the color of a field's
  * hint. Everything else on the page is the store's, drawn from the tokens beside this sheet, so no
  * rule here names one of the store's classes.
  */
 
 /* Sized in the visitor's own text, and never wider than the room the masthead has. */
-.tarrowby-logo {
+.jasonby-logo {
     display: block;
-    width: 9rem;
+    width: 7.75rem;
     max-width: 100%;
     height: auto;
 }
 
 /* The name takes the color of the text around it, so forced colors draw it as the link it is. */
-.tarrowby-name {
+.jasonby-name {
     fill: currentcolor;
 }
 
-.tarrowby-line {
+.jasonby-line {
     margin: 0 0 var(--dk-space-4);
     color: var(--dk-muted);
     font-size: var(--dk-text-small);
 }
 
 /* A word with a hyphen, which a line would otherwise break at. */
-.tarrowby-whole {
+.jasonby-whole {
     white-space: nowrap;
 }
 

@@ -2,7 +2,7 @@ import { StatusProvider } from '@jasonsdevspace/design-kit/react';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import { TarrowbyLogo } from '../your-brand/Tarrowby.jsx';
+import { JasonbyLogo } from '../your-brand/Jasonby.jsx';
 import { PageTop } from './PageTop.jsx';
 import { NoScript, Preparing } from './Preparing.jsx';
 import { SwitchesRoom, ViewerRoom, WaitingRoom } from './WaitingRoom.jsx';
@@ -31,7 +31,7 @@ interface FirstScreen {
  * JavaScript turned off sees the line that says so.
  */
 const PAGES: Readonly<Record<string, FirstScreen>> = {
-    // The store's masthead fills in once the store is ready, as Tarrowby's does, which is the same
+    // The store's masthead fills in once the store is ready, as Jasonby's does, which is the same
     // store with no tour. The try page's never does.
     '/index.html': {
         home: './',
@@ -42,7 +42,7 @@ const PAGES: Readonly<Record<string, FirstScreen>> = {
     '/your-brand/index.html': {
         home: './',
         main: 'content dk-padded',
-        brand: <TarrowbyLogo />,
+        brand: <JasonbyLogo />,
         room: <WaitingRoom />,
         toolsRoom: <ViewerRoom />,
     },

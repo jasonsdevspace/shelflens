@@ -7,8 +7,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { App } from '../App.jsx';
 import { GUIDED_TOUR } from '../tour/guided.js';
 import { TryPage } from '../try/TryPage.jsx';
-import { MastheadRoom, ViewerRoom as TarrowbyViewerRoom } from '../your-brand/Rooms.jsx';
-import { TarrowbyLogo } from '../your-brand/Tarrowby.jsx';
+import { JasonbyLogo } from '../your-brand/Jasonby.jsx';
+import { MastheadRoom, ViewerRoom as JasonbyViewerRoom } from '../your-brand/Rooms.jsx';
 import { Preparing } from './Preparing.jsx';
 import { drawFirst, firstScreen, WIDGET_WAITING } from './shell.jsx';
 import { SwitchesRoom, ViewerRoom, WaitingRoom } from './WaitingRoom.jsx';
@@ -46,18 +46,18 @@ const store = (
 );
 
 /**
- * Tarrowby's page as its script draws it, without what shows only once the store is ready. Its rooms
+ * Jasonby's page as its script draws it, without what shows only once the store is ready. Its rooms
  * are its own, and the first screen is drawn with the store's, so the two cannot come to differ.
  */
-const tarrowby = (
+const jasonby = (
     <App
         apiUrl="http://store.test/graphql"
         eventsUrl="http://store.test/events"
         rulesUrl="http://store.test/rules"
         ready={waiting}
-        brand={<TarrowbyLogo />}
+        brand={<JasonbyLogo />}
         room={<MastheadRoom />}
-        toolsRoom={<TarrowbyViewerRoom />}
+        toolsRoom={<JasonbyViewerRoom />}
     />
 );
 
@@ -106,11 +106,11 @@ describe('the first screen in the page', () => {
         expect(container.innerHTML).toBe(asRead(firstScreen('/try/index.html')));
     });
 
-    it("is what Tarrowby's page draws first, under its own name", () => {
+    it("is what Jasonby's page draws first, under its own name", () => {
         const html = firstScreen('/your-brand/index.html');
-        const { container } = render(tarrowby, { wrapper: StatusProvider });
+        const { container } = render(jasonby, { wrapper: StatusProvider });
         expect(container.innerHTML).toBe(asRead(html));
-        expect(screen.getByRole('link', { name: 'Tarrowby' })).toHaveAttribute('href', './');
+        expect(screen.getByRole('link', { name: 'Jasonby' })).toHaveAttribute('href', './');
         expect(screen.queryByText('ShelfLens')).toBeNull();
     });
 
@@ -134,10 +134,10 @@ describe('the first screen in the page', () => {
         expect(hydrated.kept).toBe(true);
     });
 
-    it("is hydrated by Tarrowby's page, which keeps its waiting lines", async () => {
+    it("is hydrated by Jasonby's page, which keeps its waiting lines", async () => {
         const hydrated = await hydrate(
             firstScreen('/your-brand/index.html'),
-            <StatusProvider>{tarrowby}</StatusProvider>
+            <StatusProvider>{jasonby}</StatusProvider>
         );
         expect(hydrated.problems).toEqual([]);
         expect(hydrated.lines).toBe(3);

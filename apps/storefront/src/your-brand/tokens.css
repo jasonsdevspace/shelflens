@@ -1,5 +1,5 @@
 /*
- * Tarrowby's look, as values for design-kit's tokens and the store's own, and nothing else. The
+ * Jasonby's look, as values for design-kit's tokens and the store's own, and nothing else. The
  * page loads this after the store's sheet, so each value here wins over design-kit's and the
  * store's, and what it leaves alone stays theirs. Every color holds its light and its dark value,
  * and a test holds them to the pairings the store's palette is held to.

@@ -20,9 +20,9 @@ const PAGES = [
     ['a second page of results', '/?q=boot&page=2'],
     ['a product', '/?product=SL-00001'],
     ['a search that found nothing', '/?q=zzqx%20jacket'],
-    ["Tarrowby's page", '/your-brand/'],
-    ["a search on Tarrowby's page with Explain ranking on", '/your-brand/?q=jacket&explain=1'],
-    ["a product on Tarrowby's page", '/your-brand/?product=SL-00001'],
+    ["Jasonby's page", '/your-brand/'],
+    ["a search on Jasonby's page with Explain ranking on", '/your-brand/?q=jacket&explain=1'],
+    ["a product on Jasonby's page", '/your-brand/?product=SL-00001'],
     ['the about page', '/about/'],
     ['the privacy page', '/privacy/'],
     ["the page for a visitor's own catalog", '/try/'],
@@ -33,7 +33,7 @@ const PAGES = [
 /** The pages served as a document of their own, which are what a visit before the script sees. */
 const SHELLS = [
     ['the store', '/'],
-    ["Tarrowby's page", '/your-brand/'],
+    ["Jasonby's page", '/your-brand/'],
     ['the about page', '/about/'],
     ['the privacy page', '/privacy/'],
     ["the page for a visitor's own catalog", '/try/'],

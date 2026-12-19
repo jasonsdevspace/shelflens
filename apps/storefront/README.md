@@ -84,7 +84,7 @@ the page.
   19](../../docs/decisions/0019-the-pages-are-drawn-from-the-design-kit.md) has what moved to
   design-kit and what stayed the store's.
 - **The store as another brand.** The page at `your-brand/`, in `src/your-brand`, draws the same
-  store as Tarrowby, a made-up brand. `tokens.css` there, loaded after the store's sheet, holds its
+  store as Jasonby, a made-up brand. `tokens.css` there, loaded after the store's sheet, holds its
   colors, type and corners as values for design-kit's tokens and the store's. The page gives the
   store a drawn logo, the room of its masthead and a line above the results that says the brand is
   made up, with a link to ShelfLens on the search in the address. It uses the demo's worker, API and
