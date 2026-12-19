@@ -49,14 +49,14 @@ what a card shows and where the filters sit are not values, and a token cannot c
 for each is that the page gives what to draw, and the component keeps its link, its keyboard use and
 what it announces. A place for a part is added with the design that needs it, never ahead of it.
 
-**A suggestion in the search box is the first part.** `App` takes `parts`, one setting with a name
-for each place a page may draw, and `suggestion` is the one name in it. A part is a function the
+**The one part is a suggestion in the search box.** `App` takes `parts`, one setting with a name for
+each place a page may draw, and `suggestion` is the one name in it. A part is a function the
 component calls with what the place shows and with the content the store draws there. The page can
-return that content as it is, add to it or draw its own, so one mechanism does all three. What it
-returns is drawn inside the option. The search box keeps the option itself, with its role, its
-highlight, the count it announces and what a press or Enter does, and the option is named by the
-words drawn in it. So a part holds nothing to press or to focus, and whatever a visitor needs from
-it is in words.
+return that content as it is, add to it or draw its own, so one mechanism does all three. A part
+that returns nothing leaves the store's content. What it returns is drawn inside the option. The
+search box keeps the option itself, with its role, its highlight, the count it announces and what a
+press or Enter does, and the option is named by the words drawn in it. So a part holds nothing to
+press or to focus, and whatever a visitor needs from it is in words.
 
 Jasonby's part draws a product as a block of its first color, its whole name, its price, its rating
 and a member price in words. A phrase keeps what the store draws. The rest of the page is drawn from
@@ -88,11 +88,11 @@ same catalog as the store.
 
 - A change to the store reaches both looks at once, and a component never asks which it is drawn in.
 - Tokens cost the other pages nothing. The suggestion part costs each page with the search box a few
-  dozen bytes. The bundle test measured the store's page at 117,750 bytes before it and 117,791
-  after, the page for a visitor's own catalog at 123,595 and 123,671, and the widget at 97,231 and
-  97,271, which leaves it 9 bytes under its limit of 95 KB. The store's budget rose to 116 KB with
+  dozen bytes. The bundle test measured the store's page at 117,750 bytes before it and 117,796
+  after, the page for a visitor's own catalog at 123,595 and 123,673, and the widget at 97,231 and
+  97,277, which leaves it 3 bytes under its limit of 95 KB. The store's budget rose to 116 KB with
   it.
-- Jasonby's page was 113,862 bytes before it drew its own suggestion and 114,217 after, and the
+- Jasonby's page was 113,862 bytes before it drew its own suggestion and 114,221 after, and the
   build measured it at 109.0 KB and 109.4 KB. Its budget is 114 KB.
 - The suggestions are asked for with each product's rating and whether its price is a member's,
   which the store and the widget do not show. Every page sends the one request, so an answer is kept

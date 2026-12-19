@@ -53,10 +53,10 @@ export const Banner = ({ otherLook }: { readonly otherLook: OtherLook }) => {
 type SuggestedProduct = Extract<Suggestion, { readonly kind: 'product' }>['product'];
 
 /**
- * A product among the suggestions: a block of its first color, its whole name, then its price and
- * its rating on a line that wraps where it must. The block is a drawing, so forced colors leave it
- * its color. The words are read in the order they are seen, with a pause between them, and the
- * rating once, in words.
+ * A product among the suggestions: a block of its first color, its whole name, then its price, its
+ * rating and whether the price is a member's, on a line that wraps where it must. The block is a
+ * drawing, so forced colors leave it its color. The words are read in the order they are seen, with
+ * a pause between them, and the rating once, in words.
  */
 const JasonbyProduct = ({ product }: { readonly product: SuggestedProduct }) => {
     const { locale } = useStoreInfo();
@@ -104,6 +104,9 @@ const JasonbyProduct = ({ product }: { readonly product: SuggestedProduct }) => 
     );
 };
 
-/** What Jasonby draws in the search box's list: its own product, and a phrase as the store does. */
+/**
+ * What Jasonby draws in the search box's list: a product its own way, and a phrase as the store
+ * does.
+ */
 export const jasonbySuggestion: Part<Suggestion> = (suggestion, content) =>
     suggestion.kind === 'product' ? <JasonbyProduct product={suggestion.product} /> : content;

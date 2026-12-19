@@ -235,11 +235,18 @@ test('in forced colors the name takes the link’s color and the mark keeps its 
     expect(drawn.link).not.toBe('rgb(23, 24, 18)');
 });
 
-/** Opens the list on a phrase, and waits for a product in it. */
+/**
+ * Opens the list on a phrase, and waits for a product in it. The box is emptied first, which takes
+ * the last phrase's products away, so the ones waited for are this phrase's.
+ */
 const suggest = async (page: Page, phrase: string) => {
-    await page.getByRole('combobox', { name: 'Search the store' }).fill(phrase);
+    const box = page.getByRole('combobox', { name: 'Search the store' });
     const list = page.getByRole('listbox', { name: 'Suggestions' });
-    await expect(list.locator('.jasonby-product').first()).toBeVisible();
+    const products = page.locator('.jasonby-product');
+    await box.fill('');
+    await expect(products).toHaveCount(0);
+    await box.fill(phrase);
+    await expect(products.first()).toBeVisible();
     return list;
 };
 
@@ -268,11 +275,18 @@ test('at 320 pixels with text at twice its size, every word of a suggestion is w
     await page.goto('/your-brand/');
     await setTextSize(page, 2);
     await expect(page.locator('html')).toHaveCSS('font-size', '32px');
-    // Brands with the longest words, beside member prices and products with no rating.
+    // The brands with the longest words, products with no rating, and member prices.
     await page.getByRole('combobox', { name: 'Shopping as' }).selectOption('member');
-    for (const phrase of ['brightwater', 'quillfeather']) {
+    for (const [phrase, shown] of [
+        ['brightwater', ['Brightwater']],
+        ['quillfeather', ['Quillfeather', 'No ratings yet']],
+        ['boot', ['Member price']],
+    ] as const) {
         const list = await suggest(page, phrase);
         await settle(page);
+        for (const words of shown) {
+            await expect(list.getByText(words).first(), phrase).toBeVisible();
+        }
         expect(await brokenWords(list), phrase).toEqual([]);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     }

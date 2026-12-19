@@ -12,7 +12,7 @@ import { expect, type Page, test } from './support.js';
  * and the widget on the desktop, the filters drawer on the phone, and the
  * masthead, the toolbar, the cards, the product, the tour and Jasonby's page,
  * its suggestions among them, on both.
- * Both mastheads and the suggestions are taken in forced colors as well.
+ * Both mastheads and the store's suggestions are taken in forced colors as well.
  *
  * These run only in CI's screenshot job, which sets VISUAL. A run with no
  * picture to compare with fails and keeps what it took, to look at and

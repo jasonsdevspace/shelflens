@@ -310,9 +310,9 @@ describe("the popover with a page's own content in its options", () => {
             </>
         );
 
-    const openWith = async (phrase: string) => {
+    const openWith = async (phrase: string, drawn = part) => {
         const network = createNetwork();
-        const box = renderBox(network.client, part);
+        const box = renderBox(network.client, drawn);
         const user = userEvent.setup();
         await user.type(box.input, phrase);
         await answerWith(network, phrase, suggestionsFor(phrase), `${phrase} one`);
@@ -329,6 +329,19 @@ describe("the popover with a page's own content in its options", () => {
             '<b>trail one, rated 4.4</b>',
             '<b>trail two, rated 4.4</b>',
         ]);
+    });
+
+    it("keeps the store's words where a part returns nothing", async () => {
+        await openWith(
+            'trail',
+            (suggestion) => suggestion.kind === 'product' && <b>{suggestion.product.name}</b>
+        );
+        expect(screen.getByRole('option', { name: 'trail runner' })).toHaveTextContent(
+            /^trail runner$/
+        );
+        expect(screen.getByRole('option', { name: 'trail one' }).innerHTML).toBe(
+            '<b>trail one</b>'
+        );
     });
 
     it('keeps the list, its count, the highlight and what Enter does its own', async () => {

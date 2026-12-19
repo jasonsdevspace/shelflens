@@ -55,7 +55,7 @@ export interface AppProps {
      * masthead.
      */
     readonly toolsRoom?: ReactNode;
-    /** The places the page draws with content of its own, such as a suggestion in the search box. */
+    /** What the page draws in place of the store's own content, by the names in `Parts`. */
     readonly parts?: Parts;
     /** Shown above the results, such as what a visitor's catalog is and the way to change it. */
     readonly banner?: ReactNode;

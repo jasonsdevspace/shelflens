@@ -48,7 +48,7 @@ export interface SearchBoxProps {
     readonly placeholder?: string;
     /** What the box starts with, when the page already has a phrase. */
     readonly initialPhrase?: string;
-    /** Draws the content of each option, in place of what the box draws there. */
+    /** Draws the content of each option, given the suggestion and what the box would draw there. */
     readonly suggestion?: Parts['suggestion'];
 }
 
@@ -433,7 +433,8 @@ const OptionRow = ({
             }}
             onMouseEnter={onHover}
         >
-            {draw ? draw(option, content) : content}
+            {/* A part's false is nothing to draw, as its null is. */}
+            {(draw?.(option, content) ?? '') || content}
         </li>
     );
 };

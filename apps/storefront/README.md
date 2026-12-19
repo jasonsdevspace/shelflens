@@ -87,10 +87,10 @@ the page.
   store as Jasonby, a made-up brand. `tokens.css` there, loaded after the store's sheet, holds its
   colors, type and corners as values for design-kit's tokens and the store's. The page gives the
   store a drawn logo, the room of its masthead and a line above the results that says the brand is
-  made up, with a link to ShelfLens on the search in the address. It draws its own products among
-  the search box's suggestions, through the `parts` setting `App` takes. It uses the demo's worker,
-  API and rules, and offers no tour. The same token test holds its palette to every pairing the
-  store's is held to. [Decision record
+  made up, with a link to ShelfLens on the search in the address. It draws the products among
+  the search box's suggestions its own way, through the `parts` setting `App` takes. It uses the
+  demo's worker, API and rules, and offers no tour. The same token test holds its palette to every
+  pairing the store's is held to. [Decision record
   22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry and
   where a part takes over.
 - **What this browser searched before.** The box offers the phrases this browser searched
