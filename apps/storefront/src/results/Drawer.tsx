@@ -4,7 +4,7 @@ import { type ReactNode, useCallback, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 /**
- * A panel over the results, for a phone: the design kit's panel from the side.
+ * A panel over the results, for what has no column beside them: design-kit's panel from the side.
  *
  * A button opens it as a modal dialog, so the browser holds focus inside it and makes the page
  * behind it inert, and Escape, its Close, its button at the bottom and a tap on the scrim each close

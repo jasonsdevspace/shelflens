@@ -5,8 +5,8 @@ import { count } from '../format/count.js';
 import { Drawer } from './Drawer.jsx';
 
 /**
- * The facets as a drawer, for a phone. The shopper can tick several facets
- * and then see the results in one step.
+ * The facets as a drawer, on a phone, and on any screen while the Rules editor has their column.
+ * The shopper can tick several facets and then see the results in one step.
  */
 
 export interface FacetDrawerProps {

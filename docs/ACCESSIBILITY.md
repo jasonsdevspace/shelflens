@@ -22,12 +22,14 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
   control draws the same focus ring, in the accent color or the one a brand sets for it. The
   suggestion list is a combobox, worked with the arrow keys and Escape. Opening a product moves
   focus to its name, going back returns focus to the card it was opened from, and Escape closes the
-  filters drawer on a phone.
+  filters drawer, which a phone has and a wide screen has while the Rules editor is open. Where a
+  failed request takes the place of the results, "Try again" takes focus if the control that had it
+  went with them.
 - **Announcements.** Each page says what changed on design-kit's status line, which is in the
   page from its first screen. The results' count is said once the visitor pauses, so stepping
-  through a filter's options with the arrow keys does not bury the one they stop on. On a phone
-  the filters and the rules drawers each say it on a line of their own while they are open, since
-  the page behind them, its line included, is out of a screen reader's reach.
+  through a filter's options with the arrow keys does not bury the one they stop on. The
+  filters and the rules drawers each say it on a line of their own while they are open, since the
+  page behind them, its line included, is out of a screen reader's reach.
 - **Targets.** On a phone, every select is at least 44 pixels tall, with text at 16 pixels so a tap
   does not zoom. At 320 pixels wide with text at twice its size, every control of the top bar and
   the tour can be tapped with nothing over it, and the page is never zoomed out.

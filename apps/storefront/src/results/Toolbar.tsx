@@ -111,7 +111,8 @@ export const Toolbar = ({
     result,
     sortKey,
     onCloseRules,
-    drawer,
+    filtersDrawer,
+    rulesDrawer,
 }: {
     readonly id: string;
     /** The key of the kit's arrival on the results heading, or none to leave the heading off it. */
@@ -122,8 +123,10 @@ export const Toolbar = ({
     readonly result: Result;
     readonly sortKey: SortKey;
     readonly onCloseRules: () => void;
-    /** On a phone, the drawer's button, which sits with the others under the heading. */
-    readonly drawer: ReactNode;
+    /** The filters' button, wherever they are in a drawer. */
+    readonly filtersDrawer: ReactNode;
+    /** On a phone, the button that opens the editor, after the one that turns it on. */
+    readonly rulesDrawer: ReactNode;
 }) => {
     const { locale } = useStoreInfo();
     return (
@@ -133,7 +136,7 @@ export const Toolbar = ({
                 arrival={arrival}
                 heading={headingFor(state, categories, result, locale)}
             />
-            {drawer}
+            {filtersDrawer}
             {/* With nothing found there is nothing to explain or sort, so both step aside,
             unless explain mode is on, which keeps its switch so it can be turned off. */}
             {(result.total > 0 || state.explain === true) && (
@@ -154,6 +157,7 @@ export const Toolbar = ({
             >
                 Rules
             </Button>
+            {rulesDrawer}
             {result.total > 0 && (
                 <SortField id={sortIdOf(id)} sortKey={sortKey} state={state} navigate={navigate} />
             )}

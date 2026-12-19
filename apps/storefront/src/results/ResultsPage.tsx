@@ -98,16 +98,16 @@ const SkipToResults = ({ heading }: { readonly heading: string }) => (
     </a>
 );
 
-/** The facets beside the results, or in a drawer where there is no room beside them. */
+/** The facets beside the results, or in a drawer where the column is not theirs. */
 const FacetColumn = ({
-    narrow,
+    inDrawer,
     active,
     total,
     heading,
     speaker,
     children,
 }: {
-    readonly narrow: boolean;
+    readonly inDrawer: boolean;
     readonly active: number;
     readonly total: number;
     /** The results heading's id, for the link past the column and the way out of the drawer. */
@@ -116,7 +116,7 @@ const FacetColumn = ({
     readonly speaker: ReactNode;
     readonly children: ReactNode;
 }) =>
-    narrow ? (
+    inDrawer ? (
         <FacetDrawer active={active} total={total} heading={heading} speaker={speaker}>
             {children}
         </FacetDrawer>
@@ -443,6 +443,17 @@ const Answer = ({
 /** How long the next results may take before the ones on the page dim. */
 const DIM_AFTER_MS = 100;
 
+/**
+ * Where the filters and the editor go. The editor takes the column beside the results from the
+ * filters, which are then in their drawer at every width. On a phone both are in drawers, and the
+ * filters' stays the same one as the editor comes and goes.
+ */
+const placed = (narrow: boolean, editing: boolean, filters: ReactNode, rules: ReactNode) => ({
+    column: !narrow && (editing ? rules : filters),
+    filtersDrawer: (narrow || editing) && filters,
+    rulesDrawer: narrow && rules,
+});
+
 /** The layout's classes: dimmed while loading, and one column when there are no facets. */
 const layoutClass = (dimmed: boolean, empty: boolean) =>
     ['results-layout', dimmed && 'is-loading', empty && 'is-empty'].filter(Boolean).join(' ');
@@ -472,6 +483,16 @@ const useAnsweredState = (state: SearchState, answered: boolean): SearchState =>
     const [shown, setShown] = useState(state);
     if (answered && shown !== state) setShown(state);
     return answered ? state : shown;
+};
+
+/**
+ * Puts focus on Try again where focus has fallen to the page's body, as it does when a failure
+ * takes the results' place and the control the visitor was on goes with them. Focus anywhere else,
+ * such as in the search box, stays there. The callout draws its buttons a moment after itself, so
+ * this waits for the button rather than for the failure.
+ */
+const takeFreeFocus = (button: HTMLButtonElement | null) => {
+    if (document.activeElement === document.body) button?.focus();
 };
 
 export const ResultsPage = ({
@@ -541,6 +562,8 @@ export const ResultsPage = ({
         <LoadFailure
             what="The products"
             reason={error}
+            // A failure that takes the results' place takes the control that had focus with them.
+            retryRef={result ? takeFreeFocus : undefined}
             onRetry={() => {
                 turn();
                 retry();
@@ -573,7 +596,9 @@ export const ResultsPage = ({
     const speaker = (
         <DrawerSpeaker results={words} failed={error !== undefined} onSpeaking={setDrawerSpeaks} />
     );
-    const side = state.rules ? (
+    const editing = state.rules === true;
+    const filtersInDrawer = narrow || editing;
+    const rules = editing && (
         <RulesColumn narrow={narrow} heading={headingId} speaker={speaker}>
             <RulesPanel
                 editor={editor}
@@ -587,31 +612,31 @@ export const ResultsPage = ({
                 setAside={result.merchandising.setAside.map((rule) => rule.ruleId)}
             />
         </RulesColumn>
-    ) : (
-        !facetless && (
-            <FacetColumn
-                narrow={narrow}
-                active={activeFilterCount(state)}
-                total={result.total}
-                heading={headingId}
-                speaker={speaker}
-            >
-                <Facets
-                    facets={result.facets}
-                    state={state}
-                    answered={shownState}
-                    categories={categories}
-                    onChange={navigate}
-                    offersClear={narrow}
-                />
-            </FacetColumn>
-        )
     );
-    const layout = layoutClass(dimmed, facetless && !state.rules);
+    const filters = !facetless && (
+        <FacetColumn
+            inDrawer={filtersInDrawer}
+            active={activeFilterCount(state)}
+            total={result.total}
+            heading={headingId}
+            speaker={speaker}
+        >
+            <Facets
+                facets={result.facets}
+                state={state}
+                answered={shownState}
+                categories={categories}
+                onChange={navigate}
+                offersClear={filtersInDrawer}
+            />
+        </FacetColumn>
+    );
+    const { column, filtersDrawer, rulesDrawer } = placed(narrow, editing, filters, rules);
+    const layout = layoutClass(dimmed, facetless && !editing);
 
     return (
         <div className={layout} aria-busy={loading} ref={kept}>
-            {!narrow && side}
+            {column}
             <section className="results-main" aria-labelledby={headingId} ref={main}>
                 <Crumbs state={state} navigate={navigate} categories={categories} />
                 <Toolbar
@@ -623,7 +648,8 @@ export const ResultsPage = ({
                     result={result}
                     sortKey={sortKey}
                     onCloseRules={closeRules}
-                    drawer={narrow && side}
+                    filtersDrawer={filtersDrawer}
+                    rulesDrawer={rulesDrawer}
                 />
                 <FilterChips state={state} navigate={navigate} heading={headingId} />
                 <ViewerNotice

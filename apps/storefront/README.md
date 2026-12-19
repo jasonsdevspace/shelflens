@@ -152,6 +152,10 @@ the page.
   it. Escape, its Close, the button at its foot that shows the results and a tap on the scrim each
   close it, and focus returns to the button that opened it. The popover takes the width of the
   screen and no more height than the on-screen keyboard leaves.
+- **The filters stay within reach while the Rules editor is open.** On a wide screen the editor
+  takes their column, beside the results a rule changes, and a Filters button opens them in the
+  same drawer a phone has. On a phone, Filters and Edit rules both show. A filter changed there
+  leaves the editor open, with the rule being written as it was.
 - **The popover is a combobox.** `src/search` holds the search box, the suggestions hook with its
   debounce and minimum length, and the results list. The tests drive the popover against a
   network shim that answers requests out of order, and run an axe audit over it.

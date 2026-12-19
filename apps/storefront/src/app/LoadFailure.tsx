@@ -1,5 +1,5 @@
 import { Button, Callout } from '@jasonsdevspace/design-kit/react';
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 /**
  * What a page says when what it asked the store for did not arrive, in the
@@ -12,6 +12,7 @@ export const LoadFailure = ({
     what,
     reason,
     onRetry,
+    retryRef,
     announce = true,
     children,
 }: {
@@ -19,6 +20,8 @@ export const LoadFailure = ({
     readonly what: string;
     readonly reason: string;
     readonly onRetry: () => void;
+    /** The button that asks again, for a page that puts focus on it. */
+    readonly retryRef?: Ref<HTMLButtonElement> | undefined;
     /** Whether the message is announced. Off where focus moves to it, which reads it already. */
     readonly announce?: boolean;
     /** Another way on, beside trying again. */
@@ -30,7 +33,9 @@ export const LoadFailure = ({
             {...(announce ? { live: 'alert' as const } : {})}
             actions={
                 <>
-                    <Button onClick={onRetry}>Try again</Button>
+                    <Button ref={retryRef} onClick={onRetry}>
+                        Try again
+                    </Button>
                     {children}
                 </>
             }
