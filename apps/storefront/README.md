@@ -56,8 +56,8 @@ the page.
   and line heights, the spacing steps, the corners, one raised shadow, one scrim and the focus ring,
   all under the `--dk-` prefix. `src/tokens.css` sets again what the store draws its own way, its
   colors, its mark's weight and the width of a page of reading. The widget loads design-kit's three
-  sheets and `src/tokens.css` into its shadow root, and its frame wears the `dk-widget` class, so a
-  host page's own tokens never reach it. The store's pages take their base from design-kit's
+  sheets, with only the rules it can meet, and `src/tokens.css` into its shadow root, and its frame
+  wears the `dk-widget` class, so a host page's own tokens never reach it. The store's pages take their base from design-kit's
   `base.css` too: the page's type and line height, the border box, the focus ring, a heading's
   weight and line, and the cut to motion. The strip and the footer are design-kit's, and so is the
   skip link on the pages written by hand. The store's pages draw the strip, with the demo's switches
@@ -192,7 +192,7 @@ the page.
   an axe audit of each page it reaches. Nothing is mocked.
 - **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 116 KB, the
   page for a visitor's own catalog under 125 KB, the store as another brand under 114 KB, the widget
-  under 95 KB, the service worker under 85 KB and the catalog under 400 KB. A test bundles each
+  under 84 KB, the service worker under 85 KB and the catalog under 400 KB. A test bundles each
   entry and generates the catalog, and `npm run budget` measures what the build ships. Both fail
   past a budget, on anything from GraphQL in a page or the widget, and on a test fixture in a
   script, and `npm run budget` also refuses a fixture in the catalog and a color of the second

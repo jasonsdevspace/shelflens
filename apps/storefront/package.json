@@ -24,6 +24,7 @@
         "@graphql-typed-document-node/core": "3.2.0",
         "@shelflens/search": "0.1.0",
         "@shelflens/server": "0.1.0",
-        "graphql": "17.1.0"
+        "graphql": "17.1.0",
+        "lightningcss": "1.33.0"
     }
 }

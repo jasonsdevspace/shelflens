@@ -74,9 +74,19 @@ mounts the widget from an effect and calls the returned function from the cleanu
 widget's size: React was nine tenths of the file when this was decided, which shipped minified at
 76 KB compressed, the figure the bundle test recorded, as an ordinary build with one entry rather
 than library mode, which leaves whitespace in an ES file. The design kit's sheets, loaded into the
-widget's root since, take the file to 93.0 KB. A lighter runtime with React's shape would take most of that out,
-and does carry the hooks the box uses. It was not taken because the repo then has two frameworks
-and two sets of behavior to test, and one search box has to look the same in both.
+widget's root whole, took the file to 93.4 KB, and cut to what the widget can meet they take it to
+80.6 KB. A lighter runtime with React's shape would take most of that out, and does carry the hooks
+the box uses. It was not taken because the repo then has two frameworks and two sets of behavior to
+test, and one search box has to look the same in both.
+
+**Only the design-kit rules it can meet.** The widget's build leaves out each rule that asks for a
+`dk-` class the widget never writes, so a piece design-kit gains costs the widget nothing until the
+widget uses it. `apps/storefront/src/dev/widget-sheets.ts` reads the classes from the widget's own
+script, design-kit's components included, so a piece added to the widget brings its rules with it.
+A name the script builds from parts keeps every class it could become. The store's pages load the
+sheets whole. Having design-kit ship its sheet in parts saved less, needed a release first, and left
+a piece without its rules when someone forgot one. Custom properties nothing reads stay, since
+dropping them saves about 900 bytes and needs a second rule to trust.
 
 **To the store, unless the host says otherwise.** A host hands the widget the API's address and
 the store's, and a search or a product opens the store's page. A host with a page of its own for
@@ -104,7 +114,12 @@ either passes a callback instead.
 
 ## How it is tested
 
-- The bundle: the widget's file stays under its budget with nothing from GraphQL in it.
+- The bundle: the widget's file stays under its budget with nothing from GraphQL in it, its sheets
+  cut by the same step its build uses. A build that cut no rule fails.
+- The cut sheets: in a browser, in each state the widget can be in, every element and
+  pseudo-element computes the same styles with the sheet it ships as with the whole one, on a wide
+  and a narrow screen and in forced colors. Taking away the rules of a class it wears fails that.
+  Unit tests hold how a selector and a class name are read.
 - The box in a shadow root: the highlighted option is found and scrolled through the box's own
   tree, and Enter searches it.
 - The widget: it mounts into a shadow root with its own sheet and nothing in the host's document,

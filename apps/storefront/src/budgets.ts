@@ -48,9 +48,12 @@ export const BUDGET_BYTES = 116 * 1024;
  * the bundle test, which now minifies each inlined sheet with esbuild,
  * measured the widget at 79,997 bytes before and 96,784 after, and the
  * build, which minifies with Lightning CSS, at 76.3 KB before and 93.0 KB
- * after.
+ * after. Lowered to 84 KB when the build began to leave out the design-kit
+ * rules the widget can never meet: the bundle test measured the widget at
+ * 97,277 bytes before and 84,229 after, and the build at 93.4 KB before
+ * and 80.6 KB after.
  */
-export const WIDGET_BUDGET_BYTES = 95 * 1024;
+export const WIDGET_BUDGET_BYTES = 84 * 1024;
 
 /**
  * The page for a visitor's own catalog: the store's page, with the file
