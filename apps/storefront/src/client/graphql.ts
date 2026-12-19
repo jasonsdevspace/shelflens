@@ -85,8 +85,6 @@ interface QueryOptions {
 
 export interface GraphQLErrorShape {
     readonly message: string;
-    readonly path?: readonly (string | number)[];
-    readonly extensions?: { readonly code?: string };
 }
 
 export class GraphQLClientError extends Error {
@@ -103,8 +101,6 @@ export interface GraphQLClient {
     readonly group: CustomerGroup;
     /** The store version the last answer came from, once one has arrived. */
     readonly version: string | undefined;
-    /** How many answers are remembered. */
-    readonly remembered: number;
     query<Result, Variables extends QueryVariables>(
         document: TypedDocumentString<Result, Variables>,
         variables: Variables,
@@ -113,20 +109,12 @@ export interface GraphQLClient {
 }
 
 /**
- * An entry of an answer's errors, kept to its message, path and code, or nothing when it has
- * no message to show.
+ * An entry of an answer's errors, kept to its message, which is all the page shows of one, or
+ * nothing when it has none.
  */
 const errorOf = (value: unknown): GraphQLErrorShape | undefined => {
     if (!isRecord(value) || typeof value['message'] !== 'string') return undefined;
-    const { path, extensions } = value;
-    const code = isRecord(extensions) ? extensions['code'] : undefined;
-    return {
-        message: value['message'],
-        ...(isList(path) && {
-            path: path.filter((step) => typeof step === 'string' || typeof step === 'number'),
-        }),
-        ...(typeof code === 'string' && { extensions: { code } }),
-    };
+    return { message: value['message'] };
 };
 
 /**
@@ -223,9 +211,6 @@ export const createClient = ({
         group,
         get version() {
             return memory.version;
-        },
-        get remembered() {
-            return memory.answers.size;
         },
         query: async <Result, Variables extends QueryVariables>(
             document: TypedDocumentString<Result, Variables>,

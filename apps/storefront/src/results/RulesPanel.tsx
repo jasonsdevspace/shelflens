@@ -34,7 +34,7 @@ export interface RulesPanelProps {
 }
 
 // For a developer: the read either never reached the host or came back as something else.
-const READ_FAILED = 'the rules path did not answer with a set of rules';
+const READ_FAILED = import.meta.env.DEV ? 'the rules path did not answer with a set of rules' : '';
 
 const RuleList = ({
     rules,

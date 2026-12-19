@@ -112,5 +112,6 @@ Promise.all([ready.then(hasCatalog), widget()])
                   ? `The search box could not start in this browser. ${UNSUPPORTED_ADVICE}`
                   : 'The search box could not start. Check your connection and reload the page.'
         );
-        console.error(failure);
+        // The kind beside the failure, since the failure itself carries no words.
+        console.error(startFailure(failure), failure);
     });
