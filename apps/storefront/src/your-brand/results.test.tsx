@@ -28,10 +28,14 @@ const results = () => {
     if (!found) throw new Error('expected the results');
     return found;
 };
-/** The results section, which is named by the heading where there is one and by nothing else. */
+/**
+ * The results section is named by the results heading where there is one, and by nothing else. The
+ * heading of a failure has no id to name it by.
+ */
 const expectNamedWhereItCan = () => {
     const name = results().querySelector('.results-main')?.getAttribute('aria-labelledby');
-    expect(name ?? null).toBe(screen.queryByRole('heading', { level: 1 })?.id ?? null);
+    const named = screen.queryByRole('heading', { level: 1 })?.getAttribute('id');
+    expect(name ?? null).toBe(named ?? null);
 };
 
 describe('a request that fails', () => {
@@ -83,7 +87,7 @@ describe('a request that fails', () => {
         async (_, look) => {
             const net = network();
             net.searches = false;
-            await expect(open('?q=jacket', look)).rejects.toThrow();
+            await open('?q=jacket', look);
             net.searches = true;
             net.holds = () => true;
             await userEvent.setup().click(await tryAgain());

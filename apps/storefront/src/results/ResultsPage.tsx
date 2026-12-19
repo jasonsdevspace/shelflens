@@ -577,10 +577,13 @@ export const ResultsPage = ({
     // takes the place of the cards, and the panel stays with whatever is typed in it. A new phrase
     // closes the panel, but a filter, a category or a sort leaves it open, so what stays can be the
     // answer to the search before.
+    const alone = !result || !state.rules;
     const alert = error ? (
         <LoadFailure
             what="The products"
             reason={error}
+            // With the Rules editor open, the results keep their heading over the failure.
+            heading={alone}
             retryRef={retryRefFor(result !== undefined, state.rules === true)}
             onRetry={() => {
                 turn();
@@ -602,8 +605,11 @@ export const ResultsPage = ({
             </section>
         </div>
     );
-    if (!result || (alert && !state.rules)) {
-        const standing = alert ?? (
+    // What stands where the results would, with nothing else of theirs beside it.
+    const standing = (it: ReactNode) => (arrange ? frame(false, arrange({ products: it })) : it);
+    if (alert && alone) return standing(alert);
+    if (!result) {
+        return standing(
             // On the kit's arrival, so a press that brings the results puts focus here while
             // they load, and the heading drawn in its place takes it from here. An element of
             // its own, so React draws the results as new rather than over the one with focus.
@@ -611,7 +617,6 @@ export const ResultsPage = ({
                 <p className="dk-loading">Loading products.</p>
             </section>
         );
-        return arrange ? frame(false, arrange({ products: standing })) : standing;
     }
 
     const sortKey = orderOf(state, result);

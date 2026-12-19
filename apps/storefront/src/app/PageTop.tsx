@@ -36,7 +36,7 @@ const wide = (piece: ReactNode) => piece && <span className="strip-wide">{piece}
  */
 const Tools = ({ children }: { readonly children: ReactNode }) => {
     const kept = useKeptFocus<HTMLDivElement>(
-        () => document.querySelector('main :is(h1, .dk-callout-danger button)'),
+        () => document.querySelector('main :is(h1[tabindex], .dk-callout-danger button)'),
         { fallbacks: [() => document.querySelector('.brand')] }
     );
     return (

@@ -33,8 +33,9 @@ export interface RulesPanelProps {
     readonly setAside: readonly string[];
 }
 
-// For a developer: the read either never reached the host or came back as something else.
-const READ_FAILED = 'the rules path did not answer with a set of rules';
+// For a developer: the read either never reached the host or came back as something else. Only
+// development shows it, so the build leaves the words out.
+const READ_FAILED = import.meta.env.DEV ? 'the rules path did not answer with a set of rules' : '';
 
 const RuleList = ({
     rules,

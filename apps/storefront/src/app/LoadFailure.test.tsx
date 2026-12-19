@@ -26,6 +26,20 @@ describe('a failure to load', () => {
         ).toHaveClass('dk-callout-actions');
     });
 
+    it('says the same alert where what failed is the page’s heading, which takes no focus', async () => {
+        render(
+            <LoadFailure what="The products" reason="a 500" onRetry={() => undefined} heading />
+        );
+        const alert = await regionSaying(
+            'alert',
+            /^Error: ?The products could not be loaded\. Try again, and if it keeps happening, reload the page\.$/
+        );
+        expect(screen.getAllByRole('alert')).toEqual([alert]);
+        const heading = within(alert).getByRole('heading', { level: 1 });
+        expect(heading).toHaveTextContent(/^The products could not be loaded\.$/);
+        expect(heading).not.toHaveAttribute('tabindex');
+    });
+
     it('says nothing aloud where focus moves to it, which reads it already', () => {
         render(
             <LoadFailure

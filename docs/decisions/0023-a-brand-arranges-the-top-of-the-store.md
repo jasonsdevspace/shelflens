@@ -103,11 +103,11 @@ its place would cost every visitor bytes, and would show a store that looks brok
 
 - The room is the store's own pieces or held to them, so a brand has no copy of its own to keep in
   step. Record 22's copy for Jasonby is gone, and the store's first visit fetches no more files.
-- The store's page went from 118,103 bytes to 118,567, Jasonby's from 114,511 to 115,068 and the
-  page for a visitor's own catalog from 123,911 to 124,461, as the bundle test measures them. The
+- The store's page went from 117,946 bytes to 118,444, Jasonby's from 114,361 to 114,946 and the
+  page for a visitor's own catalog from 123,742 to 124,302, as the bundle test measures them. The
   widget is unchanged. No budget rose.
-- With the results region the store's page went from 118,567 bytes to 118,712, Jasonby's from 115,068
-  to 115,294 and the page for a visitor's own catalog from 124,461 to 124,597. The filters and the
+- With the results region the store's page went from 118,444 bytes to 118,576, Jasonby's from 114,946
+  to 115,164 and the page for a visitor's own catalog from 124,302 to 124,448. The filters and the
   rules now share one panel, in a column or a drawer, which paid for part of it. No budget rose.
 - From Rules in the strip, a keyboard passes the header and the line above the results before it
   reaches the editor, where in ShelfLens the editor follows the results' own buttons. In return the

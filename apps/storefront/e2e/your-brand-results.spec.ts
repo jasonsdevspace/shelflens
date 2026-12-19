@@ -233,7 +233,6 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await page.goto('about:blank');
         await page.goto('/your-brand/?q=jacket#fail');
         await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
-        // A first failure has no results to head, on the store's own page as well.
-        await audit(page, ['page-has-heading-one']);
+        await audit(page);
     });
 }

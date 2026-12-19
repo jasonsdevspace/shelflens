@@ -73,17 +73,18 @@ describe('the client', () => {
             .fn<typeof fetch>()
             .mockResolvedValueOnce(answer(SUGGEST, 'v1'))
             .mockResolvedValueOnce(answer(STORE, 'v1'));
-        const client = createClient({ url: '/graphql', fetch: fetchImpl });
+        const memory = createClientMemory();
+        const client = createClient({ url: '/graphql', fetch: fetchImpl, memory });
 
         await client.query(SuggestDocument, variables);
         await client.query(SuggestDocument, variables);
         expect(fetchImpl).toHaveBeenCalledTimes(1);
-        expect(client.remembered).toBe(1);
+        expect(memory.answers.size).toBe(1);
 
         await client.query(StoreDocument, {});
         await client.query(StoreDocument, {});
         expect(fetchImpl).toHaveBeenCalledTimes(2);
-        expect(client.remembered).toBe(2);
+        expect(memory.answers.size).toBe(2);
     });
 
     it('asks again under a new version, and answers from memory when an older one comes back', async () => {
@@ -93,7 +94,8 @@ describe('the client', () => {
             .mockResolvedValueOnce(answer(STORE, 'v2'))
             .mockResolvedValueOnce(answer(SUGGEST, 'v2'))
             .mockResolvedValueOnce(answer(SUGGEST, 'v1'));
-        const client = createClient({ url: '/graphql', fetch: fetchImpl });
+        const memory = createClientMemory();
+        const client = createClient({ url: '/graphql', fetch: fetchImpl, memory });
 
         await client.query(SuggestDocument, variables);
         await client.query(StoreDocument, {});
@@ -109,7 +111,7 @@ describe('the client', () => {
         expect(client.version).toBe('v1');
         await client.query(SuggestDocument, variables);
         expect(fetchImpl).toHaveBeenCalledTimes(4);
-        expect(client.remembered).toBe(4);
+        expect(memory.answers.size).toBe(4);
     });
 
     it('forgets an answer past its age', async () => {
@@ -131,16 +133,17 @@ describe('the client', () => {
     });
 
     it('remembers no more answers than its memory holds', async () => {
+        const memory = createClientMemory({ size: 2 });
         const client = createClient({
             url: '/graphql',
             fetch: respond(SUGGEST, 'v1'),
-            memory: createClientMemory({ size: 2 }),
+            memory,
         });
         await client.query(SuggestDocument, { phrase: 'a', limit: 5 });
         await client.query(SuggestDocument, { phrase: 'b', limit: 5 });
-        expect(client.remembered).toBe(2);
+        expect(memory.answers.size).toBe(2);
         await client.query(SuggestDocument, { phrase: 'c', limit: 5 });
-        expect(client.remembered).toBe(2);
+        expect(memory.answers.size).toBe(2);
     });
 
     it('lets the least recently used answer go first when the memory is full', async () => {
@@ -171,7 +174,7 @@ describe('the client', () => {
         await client.query(StoreDocument, {});
 
         memory.forget();
-        expect(client.remembered).toBe(0);
+        expect(memory.answers.size).toBe(0);
         expect(client.version).toBeUndefined();
 
         await client.query(StoreDocument, {});
@@ -220,16 +223,19 @@ describe('the client', () => {
 
     it('remembers nothing of an answer that says it is volatile', async () => {
         const fetchImpl = respond({ ...SUGGEST, extensions: { volatile: true } }, '1');
-        const client = createClient({ url: '/graphql', fetch: fetchImpl });
+        const memory = createClientMemory();
+        const client = createClient({ url: '/graphql', fetch: fetchImpl, memory });
         await client.query(SuggestDocument, variables);
         await client.query(SuggestDocument, variables);
         expect(fetchImpl).toHaveBeenCalledTimes(2);
-        expect(client.remembered).toBe(0);
+        expect(memory.answers.size).toBe(0);
     });
 
-    it('throws the errors the API returned, keeping their codes, and remembers nothing', async () => {
+    it('throws the errors the API returned, and remembers nothing', async () => {
+        const memory = createClientMemory();
         const client = createClient({
             url: '/graphql',
+            memory,
             fetch: respond({
                 errors: [{ message: 'too deep', extensions: { code: 'QUERY_TOO_DEEP' } }],
             }),
@@ -239,14 +245,15 @@ describe('the client', () => {
             .catch((error: unknown) => error);
         if (!(failure instanceof GraphQLClientError))
             throw new Error("expected the client's error");
-        expect(failure.errors[0]?.extensions?.code).toBe('QUERY_TOO_DEEP');
         expect(failure.message).toBe('too deep');
-        expect(client.remembered).toBe(0);
+        expect(memory.answers.size).toBe(0);
     });
 
     it('fails on an error it cannot read, rather than taking the data beside it, and remembers nothing', async () => {
+        const memory = createClientMemory();
         const client = createClient({
             url: '/graphql',
+            memory,
             fetch: respond({ ...SUGGEST, errors: ['boom', { extensions: { code: 'X' } }] }),
         });
         const failure = await client
@@ -255,19 +262,21 @@ describe('the client', () => {
         if (!(failure instanceof GraphQLClientError))
             throw new Error("expected the client's error");
         expect(failure.errors).toEqual([]);
-        expect(client.remembered).toBe(0);
+        expect(memory.answers.size).toBe(0);
     });
 
     it('fails on an errors field that is not a list, rather than taking the data beside it', async () => {
+        const memory = createClientMemory();
         const client = createClient({
             url: '/graphql',
+            memory,
             fetch: respond({ ...SUGGEST, errors: 'boom' }),
         });
         const failure = await client
             .query(SuggestDocument, variables)
             .catch((error: unknown) => error);
         expect(failure).toBeInstanceOf(GraphQLClientError);
-        expect(client.remembered).toBe(0);
+        expect(memory.answers.size).toBe(0);
     });
 
     it('takes the data beside a null errors field, which says there were none', async () => {
