@@ -138,7 +138,7 @@ export const drawFirst = ({ home, main, brand, room, layout, designs }: FirstScr
                 layout={layout}
                 designs={designs}
             />
-            <main className={main}>
+            <main className={main} id="main-content">
                 <Preparing />
             </main>
         </StatusProvider>

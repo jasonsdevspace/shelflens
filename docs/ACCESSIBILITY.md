@@ -23,7 +23,8 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
   3 to 1, through its edge or its fill. That holds on every page, in both themes, on a desktop and a
   phone.
 - **Keyboard and focus.** Tab reaches every control on every page and comes back around, and each
-  control draws the same focus ring, in the accent color or the one a brand sets for it. The
+  control draws the same focus ring, in the accent color or the one a brand sets for it. The first
+  stop on each page is "Skip to content", and a product opened by its address starts past it. The
   suggestion list is a combobox, worked with the arrow keys and Escape. Opening a product moves
   focus to its name, going back returns focus to the card it was opened from, and Escape closes the
   filters drawer, which a phone has, a wide screen has while the Rules editor is open, and the
@@ -73,8 +74,8 @@ box on another site's page draws its light colors in a browser without `light-da
 - Only a few tests run the pages in forced colors, where the system draws its own colors. They hold
   the suggestion the arrow keys reach, the line under the current category, the second brand's logo,
   the colors of its suggested products and of its cards, a card's focus ring and the edge of its Top
-  rated label, four of the panels under its filter buttons, and screenshots of both mastheads and
-  the store's suggestions.
+  rated label, four of the panels under its filter buttons, the link past the top of both designs,
+  and screenshots of both mastheads and the store's suggestions.
 - The wider text spacing WCAG asks a page to allow is measured on the filters column alone.
 - Where the search box on another site's page sits low, its list of suggestions can scroll, and
   axe's rule that a scrolling region take a tab stop is left out of the audit there. Focus stays in

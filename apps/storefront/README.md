@@ -60,8 +60,9 @@ the page.
   Its frame wears the `dk-widget` class, so a host page's own tokens never reach it. The store's
   pages take their base from design-kit's `base.css` too: the page's type and line height, the
   border box, the focus ring, a heading's weight and line, and the cut to motion. The strip and the
-  footer are design-kit's, and so is the skip link on the pages written by hand. The store's pages
-  draw the strip, with the demo's switches in it, and the footer from design-kit's React components.
+  footer are design-kit's, and so is the skip link on the pages written by hand. The store's own
+  skip link wears the same class and moves focus by script. The store's pages draw the strip, with
+  the demo's switches in it, and the footer from design-kit's React components.
   The pages written by hand write the same markup, which a test holds to what the components draw.
   Every button is design-kit's, its `Button`, or its `.dk-button` on a link or a label. The one
   action a view asks for is its accent, the one that ends a step is its large button, and a step
