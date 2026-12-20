@@ -169,8 +169,8 @@ its place would cost every visitor bytes, and would show a store that looks brok
   failure, and the Rules editor back with the results.
 - `apps/storefront/e2e/your-brand-product.spec.ts` holds the two columns and the one, the order read
   to the order seen, the related products in whole rows, and the colors and the name on a short
-  screen from a card and from a related product. It audits a product, a failure and a product that is
-  not there in both themes.
+  screen from a card and from a related product. It audits a product, a failure and a product that
+  is not there in both themes.
 - `apps/storefront/e2e/phone.spec.ts` runs how the drawer closes, and what is said in it, on both
   looks.
 - `apps/storefront/src/tokens.test.ts` holds the sheet to the width the script moves the buttons at.
