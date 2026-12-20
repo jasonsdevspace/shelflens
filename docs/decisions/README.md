@@ -68,5 +68,9 @@ work they describe, from the code, its tests and the pull requests that made it.
 22. [A brand is tokens first, and a part only where it moves or draws something](0022-a-brand-is-tokens-first-then-parts.md):
     Jasonby's page draws the same store from its own values for design-kit's tokens and the store's,
     loaded after the store's sheet, and a part is only for a brand that changes an order or draws
-    its own content. The one part draws a suggestion in the search box, and is a function the
-    component calls.
+    its own content. A part is a function the component calls, such as the one that draws a
+    suggestion in the search box.
+23. [A brand arranges the top of the store with a function for each region](0023-a-brand-arranges-the-top-of-the-store.md):
+    a brand's function is handed the finished pieces of the header or of the strip and returns where
+    they go, while they wait and once they arrive. The store keeps what each does, what is announced
+    and where focus goes.

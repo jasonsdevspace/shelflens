@@ -1,8 +1,77 @@
 /*
- * What Jasonby's page draws itself: its logo, its line above the results, a product among the
- * suggestions and the color of a field's hint. Everything else on the page is the store's, drawn
- * from the tokens beside this sheet, so no rule here names one of the store's classes.
+ * What Jasonby's page draws itself: its header and where the pieces in it stand, its logo, its line
+ * above the results and a product among the suggestions. Everything else on the page is the store's,
+ * drawn from the tokens beside this sheet, so no rule here names one of the store's classes.
  */
+
+/*
+ * The header, design-kit's dark part in both themes. design-kit draws every color in it in its dark
+ * value, the quiet text and the focus ring included, and what opens from it and paper in the page's
+ * own. The ground is the band's in the dark theme alone, which is the one the band is drawn in.
+ */
+.jasonby-band {
+    --dk-ground: light-dark(var(--dk-bg), var(--jasonby-band));
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dk-space-2) var(--dk-space-5);
+    padding: var(--dk-space-3) var(--dk-band-right) var(--dk-space-3) var(--dk-band-left);
+    border-bottom: 1px solid var(--dk-line);
+}
+
+/*
+ * Each tab is as tall as the band, so the names stand level with the logo and the field while the
+ * current one's line lies on the band's own. The resting tabs draw no line of theirs, since on a
+ * phone the band's is under the search field and theirs would lie broken across it.
+ */
+.jasonby-categories {
+    --dk-line: transparent;
+    --dk-strip: calc(var(--dk-field-height) + 2 * var(--dk-space-3));
+    --dk-tabs-rule-inset: var(--dk-space-3);
+
+    display: flex;
+    align-self: flex-end;
+    min-width: 0;
+    margin-top: calc(-1 * var(--dk-space-3));
+}
+
+/*
+ * The field stands lighter than the band. On the narrowest phone at a large text size its sides give
+ * up a little and its hint follows the screen, so the hint is whole there in a wide face too.
+ */
+.jasonby-search {
+    --dk-bg: var(--dk-raised);
+    --dk-field-inline: min(var(--dk-space-3), 3vw);
+
+    flex: 1 1 14rem;
+    max-width: 28rem;
+    min-width: 0;
+    margin-inline-start: auto;
+}
+
+.jasonby-search ::placeholder {
+    --dk-text-body: min(1rem, 8vw);
+
+    font-size: var(--dk-text-body);
+}
+
+/* A line each on a phone, so the field is always open and never shares its room. */
+@media (max-width: 48rem) {
+    .jasonby-categories,
+    .jasonby-search {
+        --dk-tabs-rule-inset: 0rem;
+
+        flex-basis: 100%;
+        max-width: none;
+    }
+
+    .jasonby-categories {
+        --dk-strip: inherit;
+
+        margin-top: 0;
+    }
+}
 
 /* Sized in the visitor's own text, and never wider than the room the masthead has. */
 .jasonby-logo {
@@ -60,6 +129,13 @@
     border-radius: var(--dk-radius-small);
 }
 
+/* On the narrowest phone at a large text size the name takes the color's room. */
+@media (max-width: 12rem) {
+    .jasonby-color {
+        display: none;
+    }
+}
+
 .jasonby-facts,
 .jasonby-rating {
     display: flex;
@@ -74,10 +150,4 @@
 
 .jasonby-price {
     color: var(--dk-fg);
-}
-
-/* The browser's own gray for a hint falls short of 4.5 to 1 on either theme's ground here. */
-::placeholder {
-    color: var(--dk-muted);
-    opacity: 1;
 }

@@ -69,12 +69,20 @@ components read their parts from saves handing them down, and took the widget pa
 when both were measured, since the widget carries the search box and draws no part. Named slots that
 a page fills with finished elements cannot see the product each option is for.
 
+**Amended when a brand arranged the top of the store.** `parts` takes `layout` too, with a function
+for each region that is handed the region's finished pieces and returns where they go
+([record 23](0023-a-brand-arranges-the-top-of-the-store.md)). Jasonby's header is a dark band with
+its logo, its categories and its search field, and its strip holds Explain ranking and Rules on a
+wide screen. Its sheet draws the band and where the pieces stand, and still names none of the
+store's classes. On the band the focus ring and the line under the current category are yellow in
+both themes.
+
 **The logo is drawn.** It is a signpost that reads as a J on a yellow tile, with the name beside it
 in capitals drawn for this page from straight lines and arcs, so no font's license applies and it is
 the same on every device. The word itself is there for a screen reader. In forced colors the name
 takes the link's color and the tile keeps its own two.
 
-**Yellow is an accent.** `#FFC82E` stands at 1.55 to 1 on white, so in the light theme it is never
+**Yellow is an accent.** `#FFC82E` stands at 1.55 to 1 on white, so on a light ground it is never
 the only sign of anything, and buttons, links and focus are ink. In the dark theme the focus ring,
 the stars and the line under the current category are yellow, and buttons and links are pale.
 
@@ -97,18 +105,17 @@ same catalog as the store.
 - The suggestions are asked for with each product's rating and whether its price is a member's,
   which the store and the widget do not show. Every page sends the one request, so an answer is kept
   once for all of them.
-- The page draws the room it keeps for the search box, the categories and the viewer switch from a
-  small module of its own. A module that only this page and the store's share would be a file of its
-  own in the build, one more request on the store's first visit. A test holds each room to the
-  store's markup.
+- The page drew the room it keeps while the store starts from a copy of its own until record 23,
+  since a module that only this page and the store's share would be a file of its own in the build,
+  one more request on the store's first visit. The room now comes from a module both already load.
 - The heading face is one that Apple's devices and Windows each have, `DIN Alternate` or
   `Bahnschrift`, and nothing is downloaded. Android and Linux draw the headings in their own face.
 - A page's title size holds at every width, so the sheet sets a phone's in a media query. On a
   narrow phone at a large text size it follows the screen's width, so a long word stays whole.
 - Cards keep the store's least width. A narrower one gives a phone two columns, where a card's
   swatch stands over its words.
-- The browser's gray for a field's hint falls short of 4.5 to 1 on Jasonby's grounds, and no token
-  sets it, so the page's own sheet draws it in the quiet text.
+- The browser's gray for a field's hint falls short of 4.5 to 1 on Jasonby's grounds. The page's own
+  sheet drew it in the quiet text until design-kit did, in 0.9.17.
 - Who the visitor shops as is not in the address, so the other look starts as a guest, as any load
   does, and a product for members only opens as missing until the visitor switches.
 - A change to the look is made in the page's own folder, with the two colors `index.html` names for
@@ -119,7 +126,7 @@ same catalog as the store.
 - `apps/storefront/src/tokens.test.ts` holds both palettes to 4.5 to 1 for text and 3 to 1 for a
   control's edge, the focus ring, the stars and the line under the current category, in both
   themes. It holds Jasonby's sheet to the root and the two pieces above, with nothing in it but
-  names design-kit or the store reads.
+  names design-kit, the store or the page's own sheet reads.
 - `apps/storefront/src/theme.test.ts` holds each page's color for the browser's bar to the ground
   its own tokens set.
 - `apps/storefront/src/app/shell.test.tsx` holds the first screen in the page's HTML to what its

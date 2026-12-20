@@ -586,10 +586,13 @@ describe('the rules panel', () => {
             expect(screen.queryByRole('button', { name: 'Remove rule' })).toBeNull()
         );
         expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Featured jackets!');
-        expect(lastDraft(onDraft)).toMatchObject([
-            { id: 'all-boots', hide: ['SL-3'] },
-            { id: 'featured-jackets', pin: ['SL-1'] },
-        ]);
+        // The panel hands the draft on in an effect, after the button has gone.
+        await waitFor(() =>
+            expect(lastDraft(onDraft)).toMatchObject([
+                { id: 'all-boots', hide: ['SL-3'] },
+                { id: 'featured-jackets', pin: ['SL-1'] },
+            ])
+        );
     });
 
     it('says the same failure again when a second save fails the same way', async () => {

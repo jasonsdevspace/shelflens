@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test';
 
-import { audit, cards, expect, setTextSize, shippedCatalog, test } from './support.js';
+import { audit, expect, setTextSize, shippedCatalog, test } from './support.js';
 
 /*
  * A first visit and the page around the store: the worker taking over, the frame drawn before the script, a catalog that does not download, the pointer, and the explainer beside it.
@@ -241,23 +241,25 @@ test('the store links to the explainer from its strip and its footer', async ({ 
 });
 
 /*
- * A phone, the breakpoint either side, a laptop and a wide screen at the default text size, and a
+ * A phone, each breakpoint either side, a laptop and a wide screen at the default text size, and a
  * reader's text at twice that size on the narrowest phone, a wider one, a tablet and a wide screen.
  * At that size the first three take the phone's layout, and on a phone the search box drops below
  * the brand and the categories wrap onto more rows. The wide screen keeps the switches beside the
  * strip's links. Both looks of the store are measured, since Jasonby's logo is wider than the
- * store's name, which wraps its masthead at widths of its own, and its strip holds one switch.
+ * store's name, which wraps its masthead at widths of its own, and its strip holds other buttons.
  */
 const ROOMS = [
-    ...[320, 412, 768, 769, 1024, 1440].map((width) => ({ width, scale: 1 })),
+    ...[320, 412, 768, 769, 896, 897, 1024, 1440].map((width) => ({ width, scale: 1 })),
     ...[320, 375, 768, 1920].map((width) => ({ width, scale: 2 })),
 ].flatMap((room) => [
-    { ...room, path: '' },
-    { ...room, path: 'your-brand/' },
+    { ...room, path: '', search: 'q=jacket' },
+    { ...room, path: 'your-brand/', search: 'q=jacket' },
+    // A product page has no Explain ranking and no Rules, whose room the strip keeps all the same.
+    { ...room, path: 'your-brand/', search: 'product=SL-00141' },
 ]);
 
-for (const { width, scale, path } of ROOMS) {
-    const at = `${String(width)} at ${String(scale * 100)}%${path && ` on ${path}`}`;
+for (const { width, scale, path, search } of ROOMS) {
+    const at = `${String(width)} at ${String(scale * 100)}% on ${path}?${search}`;
     test(`the strip and the masthead keep the room what arrives takes, ${at}`, async ({
         browser,
         baseURL,
@@ -272,7 +274,7 @@ for (const { width, scale, path } of ROOMS) {
                 // The worker fetches the catalog while it installs, so the store waits on it.
                 if (stage === 'waiting') await context.route('**/catalog.json', () => undefined);
                 const page = await context.newPage();
-                await page.goto(`${baseURL ?? ''}${path}?q=jacket`);
+                await page.goto(`${baseURL ?? ''}${path}?${search}`);
                 await setTextSize(page, scale);
                 if (stage === 'waiting') {
                     await expect(page.getByText('Preparing the store.')).toBeVisible();
@@ -282,8 +284,8 @@ for (const { width, scale, path } of ROOMS) {
                 // font, rather than wrapping inside it, which would make the strip taller.
                 const lines =
                     stage === 'ready'
-                        ? await cards(page)
-                              .first()
+                        ? await page
+                              .getByRole('heading', { level: 1 })
                               .waitFor()
                               .then(() =>
                                   page
@@ -291,20 +293,28 @@ for (const { width, scale, path } of ROOMS) {
                                       .evaluate(
                                           (tools) =>
                                               new Set(
-                                                  [...tools.children].map((child) =>
+                                                  [
+                                                      ...(tools.querySelector('.tools') ?? tools)
+                                                          .children,
+                                                  ].map((child) =>
                                                       Math.round(child.getBoundingClientRect().top)
                                                   )
                                               ).size
                                       )
                               )
                         : 1;
+                // As wide as what arrives too, or a wider font would wrap one and not the other.
+                const wide = await page
+                    .locator('.dk-strip-tools')
+                    .evaluate((tools) => tools.getBoundingClientRect().width);
                 const measured = await page.evaluate(() =>
-                    ['.dk-strip', '.masthead'].map(
-                        (selector) =>
-                            document.querySelector(selector)?.getBoundingClientRect().height ?? 0
-                    )
+                    ['.dk-strip', '#root > header'].map((selector) => {
+                        const part = document.querySelector(selector);
+                        if (!part) throw new Error(`the page has no ${selector}`);
+                        return part.getBoundingClientRect().height;
+                    })
                 );
-                return { measured, lines };
+                return { measured, lines, wide };
             } finally {
                 // The held catalog is let go, so the context closes.
                 await context.unrouteAll({ behavior: 'ignoreErrors' });
@@ -316,14 +326,20 @@ for (const { width, scale, path } of ROOMS) {
         // ready, what fills each is the same height.
         const {
             measured: [waitingStrip = 0, waitingMasthead = 0],
+            wide: waitingTools,
         } = await heights('waiting');
         const {
             measured: [readyStrip = 0, readyMasthead = 0],
             lines,
+            wide: readyTools,
         } = await heights('ready');
         // The switches are held to one line at the default text size.
         if (scale === 1) expect(lines, `the switches' lines at ${at}`).toBe(1);
         expect(Math.abs(readyStrip - waitingStrip), `the strip at ${at}`).toBeLessThan(1);
+        // A product page has no Explain ranking and no Rules, so its switches take less than their room.
+        if (!search.startsWith('product')) {
+            expect(readyTools, `the switches at ${at}`).toBeCloseTo(waitingTools, 0);
+        }
         expect(Math.abs(readyMasthead - waitingMasthead), `the masthead at ${at}`).toBeLessThan(1);
     });
 }
@@ -339,7 +355,7 @@ test.describe('before the script runs', () => {
         for (const path of ['/', '/your-brand/']) {
             await page.goto(path);
             const kept = await page
-                .locator('.masthead .dk-room-copy .dk-tab')
+                .locator('header .dk-room-copy .dk-tab')
                 .evaluateAll((tabs) => tabs.map((tab) => tab.textContent));
             expect(kept, path).toEqual(
                 categories

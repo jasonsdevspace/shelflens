@@ -55,6 +55,13 @@ import { ViewerNotice } from './ViewerNotice.jsx';
  */
 
 export interface ResultsPageProps {
+    /**
+     * Whether Explain ranking and Rules stand beside the sort, as they do in every layout up to
+     * 56rem.
+     */
+    readonly switches: boolean;
+    /** Told whether a failure is all the page shows, so Explain ranking and Rules have no results. */
+    readonly onBare: (bare: boolean) => void;
     readonly client: GraphQLClient;
     readonly state: SearchState;
     readonly navigate: Navigate;
@@ -514,6 +521,8 @@ export const ResultsPage = ({
     onStoreChanged,
     storeRevision,
     searched,
+    switches,
+    onBare,
 }: ResultsPageProps) => {
     const { locale } = useStoreInfo();
     const headingId = `${useId()}-heading`;
@@ -531,6 +540,17 @@ export const ResultsPage = ({
         state,
         draft
     );
+    const failed = error !== undefined;
+    // An error is the page, except with the panel open: the answer before it stays shown, the error
+    // takes the place of the cards, and the panel stays with whatever is typed in it. A new phrase
+    // closes the panel, but a filter, a category or a sort leaves it open, so what stays can be the
+    // answer to the search before.
+    const alone = !result || !state.rules;
+    const bare = failed && alone;
+    useEffect(() => {
+        onBare(bare);
+        return () => onBare(false);
+    }, [bare, onBare]);
     // Dimmed only once the next results have taken a moment, so a quick answer never flickers.
     const dimmed = useHeld(loading, DIM_AFTER_MS);
     const narrow = useMediaQuery(NARROW);
@@ -556,20 +576,16 @@ export const ResultsPage = ({
         turn();
         navigate({ ...state, page });
     };
-    const words = announcement({ state, categories, locale }, result, loading, error !== undefined);
+    const words = announcement({ state, categories, locale }, result, loading, failed);
     const [drawerSpeaks, setDrawerSpeaks] = useState(false);
     useSaid(drawerSpeaks ? '' : words, { settle: ANNOUNCE_SETTLE_MS });
 
-    // An error is the page, except with the panel open: the answer before it stays shown, the error
-    // takes the place of the cards, and the panel stays with whatever is typed in it. A new phrase
-    // closes the panel, but a filter, a category or a sort leaves it open, so what stays can be the
-    // answer to the search before.
-    const alert = error ? (
+    const alert = failed ? (
         <LoadFailure
             what="The products"
             reason={error}
             // With the Rules editor open, the results keep their heading over the failure.
-            heading={!result || !state.rules}
+            heading={alone}
             retryRef={retryRefFor(result !== undefined, state.rules === true)}
             onRetry={() => {
                 turn();
@@ -577,16 +593,15 @@ export const ResultsPage = ({
             }}
         />
     ) : undefined;
-    if (!result || (alert && !state.rules)) {
+    if (bare) return alert;
+    if (!result) {
         return (
-            alert ?? (
-                // On the kit's arrival, so a press that brings the results puts focus here while
-                // they load, and the heading drawn in its place takes it from here. An element of
-                // its own, so React draws the results as new rather than over the one with focus.
-                <section ref={waiting} aria-busy="true">
-                    <p className="dk-loading">Loading products.</p>
-                </section>
-            )
+            // On the kit's arrival, so a press that brings the results puts focus here while
+            // they load, and the heading drawn in its place takes it from here. An element of
+            // its own, so React draws the results as new rather than over the one with focus.
+            <section ref={waiting} aria-busy="true">
+                <p className="dk-loading">Loading products.</p>
+            </section>
         );
     }
 
@@ -595,14 +610,7 @@ export const ResultsPage = ({
     // Nothing found and nothing ticked means nothing to narrow. With a filter on, the
     // facets stay, since unticking it is the way out, and the drawer stays open mid-use.
     const facetless = empty && !hasFilters(shownState);
-    // The editor previews nothing once it is closed, so closing is leaving the URL.
-    const closeRules = () => {
-        const { rules: _rules, ...rest } = state;
-        navigate(rest);
-    };
-    const speaker = (
-        <DrawerSpeaker results={words} failed={error !== undefined} onSpeaking={setDrawerSpeaks} />
-    );
+    const speaker = <DrawerSpeaker results={words} failed={failed} onSpeaking={setDrawerSpeaks} />;
     const editing = state.rules === true;
     const filtersInDrawer = narrow || editing;
     const rules = editing && (
@@ -654,7 +662,7 @@ export const ResultsPage = ({
                     categories={categories}
                     result={result}
                     sortKey={sortKey}
-                    onCloseRules={closeRules}
+                    switches={switches}
                     filtersDrawer={filtersDrawer}
                     rulesDrawer={rulesDrawer}
                 />

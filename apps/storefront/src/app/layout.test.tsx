@@ -1,0 +1,87 @@
+import { StatusProvider } from '@jasonsdevspace/design-kit/react';
+import { render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+
+import { jasonbyLayout } from '../your-brand/Jasonby.jsx';
+import { jasonbyRoom } from '../your-brand/Rooms.jsx';
+import { PageTop } from './PageTop.jsx';
+import type { MastheadPieces, ToolPieces } from './parts.js';
+import { ViewerRoom, ViewerSwitch } from './ViewerSwitch.jsx';
+
+/*
+ * Every piece the store hands each region, in the order Jasonby's is read. Each list holds a name
+ * for every piece its type has, so a new one does not compile until it is given a place here.
+ */
+const MASTHEAD: Readonly<Record<keyof MastheadPieces, 1>> = { brand: 1, categories: 1, search: 1 };
+const TOOLS: Readonly<Record<keyof ToolPieces, 1>> = { viewer: 1, explain: 1, rules: 1, tour: 1 };
+
+/** The named pieces, each marked so it can be told in what a region returns. */
+const marked = (names: readonly string[]): Record<string, ReactNode> =>
+    Object.fromEntries(names.map((name) => [name, <i key={name} id={name} />]));
+
+/** The marked pieces in what a region returned, in the order read, one drawn twice named twice. */
+const read = (returned: ReactNode): string[] =>
+    [...renderToStaticMarkup(returned).matchAll(/<i id="(\w+)">/g)].map(([, name = '']) => name);
+
+describe.each([
+    [
+        'masthead',
+        Object.keys(MASTHEAD),
+        (names: readonly string[]) =>
+            jasonbyLayout.masthead?.({ brand: undefined, ...marked(names) }),
+    ],
+    [
+        'tools',
+        Object.keys(TOOLS),
+        (names: readonly string[]) => jasonbyLayout.tools?.(marked(names)),
+    ],
+])("the %s of Jasonby's layout", (_, order, arrange) => {
+    it('draws each piece once, in the order it is read', () => {
+        expect(read(arrange(order))).toEqual(order);
+    });
+
+    it('leaves the others where they were when a piece is absent', () => {
+        for (const absent of order) {
+            const rest = order.filter((name) => name !== absent);
+            expect(read(arrange(rest)), `without ${absent}`).toEqual(rest);
+        }
+    });
+});
+
+/** The top of a page with Jasonby's layout, given what the test is about. */
+const top = (given: Partial<Parameters<typeof PageTop>[0]>) =>
+    render(<PageTop home="./" brand="Another shop" layout={jasonbyLayout} {...given} />, {
+        wrapper: StatusProvider,
+    });
+
+describe('the top of a page that arranges it', () => {
+    it('keeps every control out of reach while the store is on its way, the links aside', () => {
+        const { container } = top({ waiting: true, room: jasonbyRoom });
+        const controls = [...container.querySelectorAll('a, button, input, select')];
+        expect(controls.some((control) => control.matches('input'))).toBe(true);
+        const reached = controls.filter((control) => !control.closest('[inert]'));
+        expect(reached.length).toBeGreaterThan(0);
+        expect(reached.filter((control) => !control.matches('a'))).toEqual([]);
+    });
+
+    it('offers no section for switches where it has none to show', () => {
+        top({ pieces: { search: 'a field', categories: 'tabs' } });
+        expect(screen.queryByRole('region', { name: 'Demo' })).toBeNull();
+        expect(screen.getByRole('banner')).toHaveTextContent('Another shoptabsa field');
+    });
+
+    it('names the section for the switches it has', () => {
+        top({ pieces: { rules: <button type="button">Rules</button> } });
+        expect(screen.getByRole('region', { name: 'Demo' })).toHaveTextContent('Rules');
+    });
+});
+
+describe('the room of the viewer switch', () => {
+    it('is drawn as the switch is for a guest, as each visit starts', () => {
+        expect(renderToStaticMarkup(<ViewerRoom />)).toBe(
+            renderToStaticMarkup(<ViewerSwitch group="guest" onChange={() => undefined} />)
+        );
+    });
+});

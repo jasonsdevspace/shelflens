@@ -4,6 +4,8 @@ import { join, sep } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { NARROW, STRIP_NARROW } from './app/useMediaQuery.js';
+
 /*
  * The design's values are named in the design kit's tokens and in the
  * store's tokens.css over them, which the widget loads into its shadow root
@@ -395,11 +397,13 @@ describe('the design tokens', () => {
             '.dk-tabs',
             '.dk-row-picture',
         ]);
-        // A name neither design-kit nor the store reads would change nothing the page draws.
+        // A name that design-kit, the store and this page's own sheet all leave unread would change
+        // nothing the page draws.
         const known = new Set([
             ...[...KIT_TOKENS.matchAll(/(--dk-[\w-]+):/g)].map(([, name = '']) => name),
             ...reads(KIT_COMPONENTS),
             ...PAGE.keys(),
+            ...reads(sheet('your-brand/page.css')),
         ]);
         const set = rules.flatMap(({ body }) =>
             body
@@ -479,7 +483,12 @@ const PIXEL_ALLOWED = [
 ];
 
 /** The breakpoints the tokens name, as a media query writes them. */
-const BREAKPOINTS = ['(max-width: 48rem)', '(max-width: 48rem) and (min-height: 34rem)'];
+const BREAKPOINTS = [
+    NARROW,
+    `${NARROW} and (min-height: 34rem)`,
+    STRIP_NARROW,
+    '(max-width: 12rem)',
+];
 
 describe('the focus ring', () => {
     it("reads the kit's focus role, falling back to the accent as the kit's own rings do", () => {
@@ -501,6 +510,15 @@ describe('the units', () => {
             .filter((declaration) => !PIXEL_ALLOWED.some((allowed) => allowed(declaration)))
             .map(({ at, property, value }) => `${at}: ${property}: ${value}`);
         expect(stray).toEqual([]);
+    });
+
+    it('drop the room of a button in the strip at the width the script moves the button', () => {
+        const rules = [
+            ...sheet('styles.css').matchAll(
+                /@media ([^{]+)\{\s*\.strip-wide \{\s*display: none;\s*\}\s*\}/g
+            ),
+        ];
+        expect(rules.map(([, query = '']) => query.trim())).toEqual([STRIP_NARROW]);
     });
 
     it('break only where the tokens name a breakpoint', () => {

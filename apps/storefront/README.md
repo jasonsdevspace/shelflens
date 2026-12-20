@@ -86,13 +86,16 @@ the page.
 - **The store as another brand.** The page at `your-brand/`, in `src/your-brand`, draws the same
   store as Jasonby, a made-up brand. `tokens.css` there, loaded after the store's sheet, holds its
   colors, type and corners as values for design-kit's tokens and the store's. The page gives the
-  store a drawn logo, the room of its masthead and a line above the results that says the brand is
-  made up, with a link to ShelfLens on the search in the address. It draws the products among
-  the search box's suggestions its own way, through the `parts` setting `App` takes. It uses the
-  demo's worker, API and rules, and offers no tour. The same token test holds its palette to every
-  pairing the store's is held to. [Decision record
+  store a drawn logo, a `room` with the pieces it waits for, and a line above the results that says
+  the brand is made up, with a link to ShelfLens on the search in the address. Through the `parts`
+  setting `App` takes, it draws the products among the search box's suggestions its own way, sets
+  its header in a dark band with the search field last, and puts Explain ranking and Rules in the
+  strip on a wide screen. It uses the demo's worker, API and rules, and offers no tour. The same
+  token test holds its palette to every pairing the store's is held to. [Decision record
   22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry and
-  where a part takes over.
+  where a part takes over, and [decision record
+  23](../../docs/decisions/0023-a-brand-arranges-the-top-of-the-store.md) how a brand arranges the
+  top of the page, with [an example below](#arranging-the-top-of-the-page).
 - **What this browser searched before.** The box offers the phrases this browser searched
   before, filtered as you type, under a visible heading with a "Clear" button beside it. They
   are kept in local storage and never sent anywhere, so Global Privacy Control, which is about
@@ -211,3 +214,36 @@ npm run e2e          # the browser tests, against that build
 ```
 
 `BASE_PATH` sets the path the site is served under, `/shelflens/` on GitHub Pages.
+
+## Arranging the top of the page
+
+A layout is a plain function for each region, as `src/your-brand/Jasonby.tsx` has for Jasonby:
+
+```tsx
+export const layout: Layout = {
+    masthead: ({ brand, categories, search }) => (
+        <div className="my-band">
+            {brand}
+            <div className="my-categories">{categories}</div>
+            <div className="my-search">{search}</div>
+        </div>
+    ),
+    tools: ({ viewer, explain, rules, tour }) => (
+        <>
+            {viewer}
+            {explain}
+            {rules}
+            {tour}
+        </>
+    ),
+};
+```
+
+Give it to `App` in `parts`, and give the same `layout` and `room` to the page's entry in
+`src/app/shell.tsx`, which draws its first screen. The header's ground and its padding are the
+page's own, with `--dk-band-left` and `--dk-band-right` for its sides. Place a piece by an element
+of your own around it, as above, since a piece on its way sits in a wrapper that the one that
+arrives does not have. Return every piece handed over. On a wide screen the results leave out
+Explain ranking and Rules once a page has a `tools` function, so one that drops them leaves the
+page without them. Put Explain ranking and Rules in the `room` too, as `src/your-brand/Rooms.tsx`
+does, and add the layout to `src/app/layout.test.tsx`.

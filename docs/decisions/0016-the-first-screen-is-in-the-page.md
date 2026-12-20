@@ -87,10 +87,17 @@ name, in its first screen and in its script alike, and `PageTop` draws both.
 in `firstScreen`, the store's with Jasonby's logo in the masthead
 ([record 22](0022-a-brand-is-tokens-first-then-parts.md)). A page over the shipped catalog gives the
 masthead's room, since its tabs are named for that catalog's roots, so this page gives one as the
-store's does. The strip's room holds who the visitor shops as alone, since the page offers no tour.
-The page's script draws both rooms from a copy of its own, for the reason record 22 gives, and the
-first screen draws them from the store's, so a test holds the two to the same markup. The line for a
-browser with JavaScript turned off still names ShelfLens, which is the store that needs it.
+store's does. The strip's room held who the visitor shops as alone, since the page offers no tour.
+Until record 23 the page's script drew both rooms from a copy of its own, and a test held it to the
+store's. The line for a browser with JavaScript turned off still names ShelfLens, which is the store
+that needs it.
+
+**Amended when a brand arranged the top of the store.** A page gives one `room`, the pieces as they
+will be drawn, in place of one setting for the masthead and one for the strip
+([record 23](0023-a-brand-arranges-the-top-of-the-store.md)). `PageTop` places them as it places the
+ones that arrive, and hides them itself. Jasonby's script and its first screen are given the same
+room, with the store's own Explain ranking and Rules in it, so the page keeps no copy of its own.
+The room of the viewer switch is still a copy, which a test holds to the switch.
 
 ## Consequences
 
@@ -130,8 +137,8 @@ browser with JavaScript turned off still names ShelfLens, which is the store tha
   out the widget page's waiting line with no style in its head. With JavaScript on, the store holds
   the waiting lines from its HTML, and none is taken out as the script takes over. The waiting
   masthead is the height of the ready one at every width at the default text size and on a phone, a
-  wider phone and a tablet at twice that size, on the store's page and on Jasonby's, and its tabs
-  are named for the shipped catalog's roots on both.
+  wider phone and a tablet at twice that size, on the store's page, on Jasonby's and on one of
+  Jasonby's products, and its tabs are named for the shipped catalog's roots on both.
 - `apps/storefront/src/search/SearchBox.test.tsx`: the room's field is the same kind of field as
   the search box's, so every browser lays the two out alike.
 - `npm run lighthouse` in CI, on a first visit: every page scores at least ninety for performance,

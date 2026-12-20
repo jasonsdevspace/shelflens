@@ -2,10 +2,12 @@ import { StatusProvider } from '@jasonsdevspace/design-kit/react';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import { JasonbyLogo } from '../your-brand/Jasonby.jsx';
+import { jasonbyLayout, JasonbyLogo } from '../your-brand/Jasonby.jsx';
+import { jasonbyRoom } from '../your-brand/Rooms.jsx';
 import { PageTop } from './PageTop.jsx';
+import type { Arriving, Layout } from './parts.js';
 import { NoScript, Preparing } from './Preparing.jsx';
-import { SwitchesRoom, ViewerRoom, WaitingRoom } from './WaitingRoom.jsx';
+import { STORE_ROOM } from './StoreRoom.jsx';
 
 /** What a page's first screen holds. Its script has to draw the same, so the two are given alike. */
 interface FirstScreen {
@@ -15,10 +17,10 @@ interface FirstScreen {
     readonly main: string;
     /** What the masthead calls the store. ShelfLens unless given. */
     readonly brand?: ReactNode;
-    /** The masthead's room, on a page whose masthead fills in once the store is ready. */
-    readonly room?: ReactNode;
-    /** The room of the demo's switches, on a page that gives the masthead's. */
-    readonly toolsRoom?: ReactNode;
+    /** The pieces a page over the shipped catalog waits for, as they will be drawn. */
+    readonly room?: Arriving;
+    /** Where the page puts them, where it arranges them itself. */
+    readonly layout?: Layout;
 }
 
 /**
@@ -36,15 +38,14 @@ const PAGES: Readonly<Record<string, FirstScreen>> = {
     '/index.html': {
         home: './',
         main: 'content dk-padded',
-        room: <WaitingRoom />,
-        toolsRoom: <SwitchesRoom />,
+        room: STORE_ROOM,
     },
     '/your-brand/index.html': {
         home: './',
         main: 'content dk-padded',
         brand: <JasonbyLogo />,
-        room: <WaitingRoom />,
-        toolsRoom: <ViewerRoom />,
+        room: jasonbyRoom,
+        layout: jasonbyLayout,
     },
     '/try/index.html': { home: '../', main: 'content try' },
 };
@@ -66,16 +67,10 @@ export const WIDGET_WAITING = renderToStaticMarkup(
 );
 
 /** A first screen as the HTML carries it. */
-export const drawFirst = ({ home, main, brand, room, toolsRoom }: FirstScreen): string =>
+export const drawFirst = ({ home, main, brand, room, layout }: FirstScreen): string =>
     renderToStaticMarkup(
         <StatusProvider>
-            <PageTop
-                home={home}
-                brand={brand}
-                waiting={room !== undefined}
-                room={room}
-                toolsRoom={toolsRoom}
-            />
+            <PageTop home={home} brand={brand} waiting room={room} layout={layout} />
             <main className={main}>
                 <Preparing />
             </main>
