@@ -89,14 +89,16 @@ the page.
   store a drawn logo, a `room` with the pieces it waits for, and a line beside the results heading,
   and above a product, that says the brand is made up, with a link to ShelfLens on the search in the
   address. Through the `parts` setting `App` takes, it draws the products among the search box's
-  suggestions its own way, sets its header in a dark band with the search field last, and puts
-  Explain ranking and Rules in the strip on a wide screen. It gives its products the whole width,
-  with every filter in a drawer from the right. It uses the demo's worker, API and rules, and offers
-  no tour. The same token test holds its palette to every pairing the store's is held to.
-  [Decision record 22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what
-  tokens carry and where a part takes over, and [decision record
+  suggestions and the product cards its own way, sets its header in a dark band with the search
+  field last, and puts Explain ranking and Rules in the strip on a wide screen. It gives its
+  products the whole width, with every filter in a drawer from the right. It uses the demo's worker,
+  API and rules, and offers no tour. The same token test holds its palette to every pairing the
+  store's is held to. [Decision record
+  22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry and
+  where a part takes over, [decision record
   23](../../docs/decisions/0023-a-brand-arranges-the-top-of-the-store.md) how a brand arranges the
-  top of the page, with [an example below](#arranging-the-top-of-the-page).
+  top of the page, with [an example below](#arranging-the-top-of-the-page), and [decision record
+  24](../../docs/decisions/0024-a-brands-card-is-one-part.md) how it draws a card.
 - **What this browser searched before.** The box offers the phrases this browser searched
   before, filtered as you type, under a visible heading with a "Clear" button beside it. They
   are kept in local storage and never sent anywhere, so Global Privacy Control, which is about
@@ -148,9 +150,9 @@ the page.
   the pages from a single search response, so they can never disagree. The facets count past their
   own filter, choosing "Red" never zeroes "Blue", and the category facet offers the children of
   wherever the shopper is, with the way up above it. The filters that are on show as chips under
-  the heading, each removing itself, and the rating bands show the stars a card does. The tests run
-  the whole page over the worker's handler, so the counts, the sort fallbacks and the pages are the
-  real ones.
+  the heading, each removing itself, and the rating bands show the stars ShelfLens's cards do. The
+  tests run the whole page over the worker's handler, so the counts, the sort fallbacks and the
+  pages are the real ones.
 - **A phone gets the same page, laid out for it.** The facets become a drawer, design-kit's
   panel from the side, which is modal while open. Focus starts on its title and Tab stays inside
   it. Escape, its Close, the button at its foot that shows the results and a tap on the scrim each

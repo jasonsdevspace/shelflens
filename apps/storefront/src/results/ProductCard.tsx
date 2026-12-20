@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { isPlainClick } from '../app/StateLink.jsx';
 import { useStoreInfo } from '../app/StoreContext.jsx';
 import { count, formatCount } from '../format/count.js';
@@ -14,6 +16,8 @@ export interface ProductCardProps {
     /** Where the card leads, so it is a real link that opens in a new tab too. */
     readonly href: string;
     readonly onOpen: () => void;
+    /** What a page draws in the link, handed the store's own content. */
+    readonly draw?: ((content: ReactNode) => ReactNode) | undefined;
     /** Why the product ranked where it did, shown in explain mode. */
     readonly explain?: ExplainProps | undefined;
 }
@@ -97,8 +101,49 @@ const Explanation = ({ rank, hit, phrase }: ExplainProps) => {
  * the reasons it ranked there listed under it in explain mode. The link carries the product's sku,
  * which is how focus finds the card again when the product closes.
  */
-export const ProductCard = ({ product, href, onOpen, explain }: ProductCardProps) => {
+export const ProductCard = ({ product, draw, href, onOpen, explain }: ProductCardProps) => {
     const { locale } = useStoreInfo();
+    const content = (
+        <>
+            <Swatch
+                className="dk-row-picture"
+                color={product.colors[0]}
+                brand={product.brand.name}
+            />
+            <span className="dk-row-text">
+                <span className="dk-row-title">{product.name}</span>
+                <span className="dk-visually-hidden">,</span>{' '}
+                <span className="dk-row-detail">{product.brand.name}</span>
+                <span className="card-price">
+                    {formatPriceRange(product.price.min, product.price.max, locale)}
+                </span>
+                {product.price.memberPrice && <span className="card-member">Member price</span>}
+                {/* Every card has a rating line, so one with none reads as none rather than as missing. */}
+                {product.rating && product.rating.count > 0 ? (
+                    <span className="dk-row-detail card-rating">
+                        {/* What is seen, hidden from a screen reader in one place. */}
+                        <span className="card-rating-seen" aria-hidden="true">
+                            <Stars average={product.rating.average} />
+                            <span className="card-rating-average">
+                                {formatAverage(product.rating.average, locale)}
+                            </span>
+                            <span>({formatCount(product.rating.count, locale)})</span>
+                        </span>
+                        {/* The rating in words, said once in place of the stars and the figures. */}
+                        <span className="dk-visually-hidden">
+                            {ratingText(product.rating.average, product.rating.count, locale)}
+                        </span>
+                    </span>
+                ) : (
+                    <span className="dk-row-detail card-rating">No ratings yet</span>
+                )}
+                {!product.inStock && <span className="card-stock">Out of stock</span>}
+            </span>
+            <span className="dk-row-sign" aria-hidden="true">
+                ›
+            </span>
+        </>
+    );
     return (
         <li>
             <a
@@ -111,43 +156,7 @@ export const ProductCard = ({ product, href, onOpen, explain }: ProductCardProps
                     onOpen();
                 }}
             >
-                <Swatch
-                    className="dk-row-picture"
-                    color={product.colors[0]}
-                    brand={product.brand.name}
-                />
-                <span className="dk-row-text">
-                    <span className="dk-row-title">{product.name}</span>
-                    <span className="dk-visually-hidden">,</span>{' '}
-                    <span className="dk-row-detail">{product.brand.name}</span>
-                    <span className="card-price">
-                        {formatPriceRange(product.price.min, product.price.max, locale)}
-                    </span>
-                    {product.price.memberPrice && <span className="card-member">Member price</span>}
-                    {/* Every card has a rating line, so one with none reads as none rather than as missing. */}
-                    {product.rating && product.rating.count > 0 ? (
-                        <span className="dk-row-detail card-rating">
-                            {/* What is seen, hidden from a screen reader in one place. */}
-                            <span className="card-rating-seen" aria-hidden="true">
-                                <Stars average={product.rating.average} />
-                                <span className="card-rating-average">
-                                    {formatAverage(product.rating.average, locale)}
-                                </span>
-                                <span>({formatCount(product.rating.count, locale)})</span>
-                            </span>
-                            {/* The rating in words, said once in place of the stars and the figures. */}
-                            <span className="dk-visually-hidden">
-                                {ratingText(product.rating.average, product.rating.count, locale)}
-                            </span>
-                        </span>
-                    ) : (
-                        <span className="dk-row-detail card-rating">No ratings yet</span>
-                    )}
-                    {!product.inStock && <span className="card-stock">Out of stock</span>}
-                </span>
-                <span className="dk-row-sign" aria-hidden="true">
-                    ›
-                </span>
+                {draw?.(content) ?? content}
             </a>
             {explain && <Explanation {...explain} />}
         </li>

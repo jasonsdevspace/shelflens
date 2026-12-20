@@ -40,9 +40,9 @@ Jasonby's palette in both themes, the face, the weight and the size of the two p
 corners and the width of the column. It sets design-kit's tokens and the store's own on the root.
 Two of design-kit's pieces take a value of their own, as design-kit lets a page do. The row of
 categories has its own accent, so the line under the current one can be yellow in the dark theme
-while buttons and links are not. The swatch on a card keeps design-kit's usual corner, since the
-drawing's own corners are made for it. `main.tsx` beside it loads the sheet after the store's, since
-both set the root with the same weight and the later wins.
+while buttons and links are not. The picture beside a card's words keeps design-kit's usual corner,
+since a control's larger one would cut the line around it short. `main.tsx` beside it loads the
+sheet after the store's, since both set the root with the same weight and the later wins.
 
 **A part takes over where a brand moves things or draws its own content.** The order of the header,
 what a card shows and where the filters sit are not values, and a token cannot change them. The rule
@@ -77,6 +77,10 @@ its logo, its categories and its search field, and its strip holds Explain ranki
 wide screen. Its sheet draws the band and where the pieces stand, and still names none of the
 store's classes. On the band the focus ring and the line under the current category are yellow in
 both themes.
+
+**Amended when a brand drew its own cards.** `parts` takes `card` too, for all that is drawn inside
+a product's card, with the color to lead with picked by the store
+([record 24](0024-a-brands-card-is-one-part.md)).
 
 **The logo is drawn.** It is a signpost that reads as a J on a yellow tile, with the name beside it
 in capitals drawn for this page from straight lines and arcs, so no font's license applies and it is
@@ -113,8 +117,8 @@ same catalog as the store.
   `Bahnschrift`, and nothing is downloaded. Android and Linux draw the headings in their own face.
 - A page's title size holds at every width, so the sheet sets a phone's in a media query. On a
   narrow phone at a large text size it follows the screen's width, so a long word stays whole.
-- Cards keep the store's least width. A narrower one gives a phone two columns, where a card's
-  swatch stands over its words.
+- Cards kept the store's least width until Jasonby arranged its results, where two stand side by
+  side on a phone. The products under a product took the same width when Jasonby drew its own cards.
 - The browser's gray for a field's hint falls short of 4.5 to 1 on Jasonby's grounds. The page's own
   sheet drew it in the quiet text until design-kit did, in 0.9.17.
 - Who the visitor shops as is not in the address, so the other look starts as a guest, as any load

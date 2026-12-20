@@ -38,7 +38,7 @@ describe('the lines under a product name', () => {
             max: usd(4950),
             listPrice: { min: usd(5500), max: usd(5500) },
         };
-        expect(memberLine(price, 'en-US')).toBe('Member price, $55 for guests');
+        expect(memberLine(price, 'en-US')).toBe('Member price, guests pay $55');
         expect(memberLine({ ...price, listPrice: null }, 'en-US')).toBe('Member price');
     });
 });

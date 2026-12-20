@@ -1,9 +1,21 @@
 /*
  * What Jasonby's page draws itself: its header and its results and where the pieces in each stand,
- * its logo, its line beside the results heading and a product among the suggestions. Everything
- * else on the page is the store's, drawn from the tokens beside this sheet, so no rule here names
- * one of the store's classes.
+ * its logo, its line beside the results heading, its product cards and a product among the
+ * suggestions. Everything else on the page is the store's, drawn from the tokens beside this sheet,
+ * so no rule here names one of the store's classes.
  */
+
+/*
+ * Four products across on a laptop, three beside the Rules editor and on a tablet, two on a phone
+ * and one there at a large text size. The share grows with the room and the rest with the text.
+ */
+:root {
+    --dk-tile-least: calc(6rem + 14%);
+    --dk-tile-gap: var(--dk-space-4);
+    --dk-card-inset: var(--dk-space-4-held);
+    --dk-row-picture-size: 12rem;
+    --dk-row-picture-ratio: 2 / 1;
+}
 
 /*
  * The header, design-kit's dark part in both themes. design-kit draws every color in it in its dark
@@ -129,13 +141,47 @@
     margin-bottom: var(--dk-space-2);
 }
 
+/* Things said on one line, each moving to the next whole where they do not fit. */
+.jasonby-said {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--dk-space-2);
+}
+
 /*
- * Four products across on a laptop, three beside the Rules editor and on a tablet, two on a phone
- * and one there at a large text size. The share grows with the room and the rest with the text.
+ * The rating ends at the card's edge while it has the price's line, or 18rem in on a wide card, so
+ * the two stay near each other. Where it does not fit, it starts the next line.
  */
-.jasonby-products {
-    --dk-tile-least: calc(6rem + 14%);
-    --dk-tile-gap: var(--dk-space-4);
+.jasonby-cost {
+    justify-content: space-between;
+    max-width: 18rem;
+    font-weight: var(--dk-weight-medium);
+}
+
+.jasonby-rated {
+    font-size: var(--dk-text-small);
+    font-weight: var(--dk-weight-normal);
+}
+
+.jasonby-star {
+    color: var(--rating);
+}
+
+/* Two lines of even length, so a range of prices is not cut between them. */
+.jasonby-member {
+    text-wrap: balance;
+}
+
+/* Top rated and the colors stand a little off the facts over them, and off each other in two lines. */
+.jasonby-last {
+    row-gap: var(--dk-space-1);
+    margin-top: var(--dk-space-1);
+}
+
+/* A line around each color, so a pale one shows on a light ground and a dark one on a dark one. */
+.jasonby-field {
+    stroke: var(--dk-control);
 }
 
 /* With nothing in it, such as the buttons the strip has, a line takes no room. */
@@ -163,7 +209,7 @@
         margin-bottom: var(--dk-space-3);
     }
 
-    .jasonby-products {
+    :root {
         --dk-tile-gap: var(--dk-space-3);
     }
 }

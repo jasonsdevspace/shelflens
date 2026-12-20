@@ -214,6 +214,10 @@ export type PreviewQuery = {
                 readonly brand: { readonly name: string };
                 readonly price: {
                     readonly memberPrice: boolean;
+                    readonly listPrice: {
+                        readonly min: { readonly amount: number; readonly currency: string };
+                        readonly max: { readonly amount: number; readonly currency: string };
+                    } | null;
                     readonly min: { readonly amount: number; readonly currency: string };
                     readonly max: { readonly amount: number; readonly currency: string };
                 };
@@ -238,6 +242,16 @@ export type PreviewQuery = {
                             readonly brand: { readonly name: string };
                             readonly price: {
                                 readonly memberPrice: boolean;
+                                readonly listPrice: {
+                                    readonly min: {
+                                        readonly amount: number;
+                                        readonly currency: string;
+                                    };
+                                    readonly max: {
+                                        readonly amount: number;
+                                        readonly currency: string;
+                                    };
+                                } | null;
                                 readonly min: {
                                     readonly amount: number;
                                     readonly currency: string;
@@ -264,6 +278,10 @@ export type PreviewQuery = {
                 readonly brand: { readonly name: string };
                 readonly price: {
                     readonly memberPrice: boolean;
+                    readonly listPrice: {
+                        readonly min: { readonly amount: number; readonly currency: string };
+                        readonly max: { readonly amount: number; readonly currency: string };
+                    } | null;
                     readonly min: { readonly amount: number; readonly currency: string };
                     readonly max: { readonly amount: number; readonly currency: string };
                 };
@@ -355,6 +373,10 @@ export type RecommendationsQuery = {
             readonly brand: { readonly name: string };
             readonly price: {
                 readonly memberPrice: boolean;
+                readonly listPrice: {
+                    readonly min: { readonly amount: number; readonly currency: string };
+                    readonly max: { readonly amount: number; readonly currency: string };
+                } | null;
                 readonly min: { readonly amount: number; readonly currency: string };
                 readonly max: { readonly amount: number; readonly currency: string };
             };
@@ -372,6 +394,10 @@ export type CardFragment = {
     readonly brand: { readonly name: string };
     readonly price: {
         readonly memberPrice: boolean;
+        readonly listPrice: {
+            readonly min: { readonly amount: number; readonly currency: string };
+            readonly max: { readonly amount: number; readonly currency: string };
+        } | null;
         readonly min: { readonly amount: number; readonly currency: string };
         readonly max: { readonly amount: number; readonly currency: string };
     };
@@ -420,6 +446,10 @@ export type ResultsFragment = {
             readonly brand: { readonly name: string };
             readonly price: {
                 readonly memberPrice: boolean;
+                readonly listPrice: {
+                    readonly min: { readonly amount: number; readonly currency: string };
+                    readonly max: { readonly amount: number; readonly currency: string };
+                } | null;
                 readonly min: { readonly amount: number; readonly currency: string };
                 readonly max: { readonly amount: number; readonly currency: string };
             };
@@ -444,6 +474,16 @@ export type ResultsFragment = {
                         readonly brand: { readonly name: string };
                         readonly price: {
                             readonly memberPrice: boolean;
+                            readonly listPrice: {
+                                readonly min: {
+                                    readonly amount: number;
+                                    readonly currency: string;
+                                };
+                                readonly max: {
+                                    readonly amount: number;
+                                    readonly currency: string;
+                                };
+                            } | null;
                             readonly min: { readonly amount: number; readonly currency: string };
                             readonly max: { readonly amount: number; readonly currency: string };
                         };
@@ -464,6 +504,10 @@ export type ResultsFragment = {
             readonly brand: { readonly name: string };
             readonly price: {
                 readonly memberPrice: boolean;
+                readonly listPrice: {
+                    readonly min: { readonly amount: number; readonly currency: string };
+                    readonly max: { readonly amount: number; readonly currency: string };
+                } | null;
                 readonly min: { readonly amount: number; readonly currency: string };
                 readonly max: { readonly amount: number; readonly currency: string };
             };
@@ -543,6 +587,10 @@ export type SearchQuery = {
                 readonly brand: { readonly name: string };
                 readonly price: {
                     readonly memberPrice: boolean;
+                    readonly listPrice: {
+                        readonly min: { readonly amount: number; readonly currency: string };
+                        readonly max: { readonly amount: number; readonly currency: string };
+                    } | null;
                     readonly min: { readonly amount: number; readonly currency: string };
                     readonly max: { readonly amount: number; readonly currency: string };
                 };
@@ -567,6 +615,16 @@ export type SearchQuery = {
                             readonly brand: { readonly name: string };
                             readonly price: {
                                 readonly memberPrice: boolean;
+                                readonly listPrice: {
+                                    readonly min: {
+                                        readonly amount: number;
+                                        readonly currency: string;
+                                    };
+                                    readonly max: {
+                                        readonly amount: number;
+                                        readonly currency: string;
+                                    };
+                                } | null;
                                 readonly min: {
                                     readonly amount: number;
                                     readonly currency: string;
@@ -593,6 +651,10 @@ export type SearchQuery = {
                 readonly brand: { readonly name: string };
                 readonly price: {
                     readonly memberPrice: boolean;
+                    readonly listPrice: {
+                        readonly min: { readonly amount: number; readonly currency: string };
+                        readonly max: { readonly amount: number; readonly currency: string };
+                    } | null;
                     readonly min: { readonly amount: number; readonly currency: string };
                     readonly max: { readonly amount: number; readonly currency: string };
                 };
@@ -696,16 +758,16 @@ export const CategoriesDocument = new TypedDocumentString('', {
     hash: '463ddcc741f6ba20223714607b778a7cdb236fc1d16e2939567560d699374587',
 }) as unknown as TypedDocumentString<CategoriesQuery, CategoriesQueryVariables>;
 export const PreviewDocument = new TypedDocumentString('', {
-    hash: '0d4497b4302415afd4520df59e31b87b04a58c268fbfcf618c07c7e6db8ca726',
+    hash: '4db3d0c9a36f9cf217dcbbb9a14cff2f48e7fc07c4bc3e762cd6c1e79ac2ffae',
 }) as unknown as TypedDocumentString<PreviewQuery, PreviewQueryVariables>;
 export const ProductDocument = new TypedDocumentString('', {
     hash: '63abfd335812efa73bfcb9cb96c3eacbf11e8fa6777186785c8d97461da2950b',
 }) as unknown as TypedDocumentString<ProductQuery, ProductQueryVariables>;
 export const RecommendationsDocument = new TypedDocumentString('', {
-    hash: 'bfa8279da724de11d5d50e9155585444cea7b04df4dfc6ea021adec87b0769cf',
+    hash: 'f2eb27be5356dbae2c7b8c8519b25472abe95f6d7eefbb7c127ac4df379114df',
 }) as unknown as TypedDocumentString<RecommendationsQuery, RecommendationsQueryVariables>;
 export const SearchDocument = new TypedDocumentString('', {
-    hash: '70eac46c5823ae3812fb5b6b5e64b4ad78bfd7cab0e0568fafeae97e4d4defec',
+    hash: '96f0f1a2baa9555f22db1e44b237a187078327dd2329358748a9558a63ec8ebe',
 }) as unknown as TypedDocumentString<SearchQuery, SearchQueryVariables>;
 export const StoreDocument = new TypedDocumentString('', {
     hash: 'eb7c84d125b3ed0449afca358e642b6a548fa289c526332c9e9ad0564d5397d0',

@@ -204,10 +204,13 @@ test('in the dark theme the ring, the stars and the current category are yellow,
     const yellow = 'rgb(255, 200, 46)';
     const current = page.getByRole('navigation', { name: 'Categories' }).locator('[aria-current]');
     await expect(current).toHaveCSS('border-bottom-color', yellow);
-    await expect(page.locator('.stars-solid').first()).toHaveCSS('stroke', yellow);
+    await expect(page.locator('.jasonby-star').first()).toHaveCSS('color', yellow);
     await page.keyboard.press('Tab');
     await expect(page.locator(':focus-visible')).toHaveCSS('outline-color', yellow);
     await expect(lineLink(page)).toHaveCSS('color', 'rgb(247, 245, 234)');
+    // The row of five, which the suggestions draw where a card has one star.
+    const list = await suggest(page, 'boot');
+    await expect(list.locator('.stars-solid').first()).toHaveCSS('stroke', yellow);
 });
 
 test("the search field's hint is in the quiet text of the dark header in both themes", async ({

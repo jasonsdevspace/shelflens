@@ -1,3 +1,4 @@
+import { useStoreInfo } from '../app/StoreContext.jsx';
 import { type SearchState, serializeSearchState } from '../app/url.js';
 import type { Navigate } from '../app/useUrlState.js';
 import type { CardFragment } from '../generated/operations.js';
@@ -17,6 +18,7 @@ export const CardList = ({
     label,
     onOpened,
     explainOf,
+    colors = state.color,
 }: {
     readonly products: readonly CardFragment[];
     readonly state: SearchState;
@@ -27,28 +29,46 @@ export const CardList = ({
     readonly onOpened?: (sku: string, index: number) => void;
     /** Why the product at this place ranked there, given only in explain mode. */
     readonly explainOf?: ((index: number) => ProductCardProps['explain']) | undefined;
-}) => (
-    // Written out, since Safari drops a list's role where its markers are taken off.
-    <ul
-        className={
-            explainOf
-                ? 'dk-rows dk-rows-tiles'
-                : 'dk-rows dk-rows-tiles dk-rows-columns dk-rows-pictures-beside'
-        }
-        aria-label={label}
-        role="list"
-    >
-        {products.map((product, index) => (
-            <ProductCard
-                key={product.sku}
-                product={product}
-                href={serializeSearchState({ ...state, product: product.sku })}
-                onOpen={() => {
-                    onOpened?.(product.sku, index);
-                    navigate({ ...state, product: product.sku });
-                }}
-                explain={explainOf?.(index)}
-            />
-        ))}
-    </ul>
-);
+    /** The colors the products were filtered by, where the address is already ahead of them. */
+    readonly colors?: SearchState['color'];
+}) => {
+    const { card } = useStoreInfo();
+    return (
+        // Written out, since Safari drops a list's role where its markers are taken off.
+        <ul
+            className={
+                explainOf
+                    ? 'dk-rows dk-rows-tiles'
+                    : `dk-rows dk-rows-tiles dk-rows-columns dk-rows-pictures-${card ? 'flush' : 'beside'}`
+            }
+            aria-label={label}
+            role="list"
+        >
+            {products.map((product, index) => (
+                <ProductCard
+                    key={product.sku}
+                    product={product}
+                    draw={
+                        card &&
+                        ((content) =>
+                            card(
+                                {
+                                    product,
+                                    lead:
+                                        colors.find((color) => product.colors.includes(color)) ??
+                                        product.colors[0],
+                                },
+                                content
+                            ))
+                    }
+                    href={serializeSearchState({ ...state, product: product.sku })}
+                    onOpen={() => {
+                        onOpened?.(product.sku, index);
+                        navigate({ ...state, product: product.sku });
+                    }}
+                    explain={explainOf?.(index)}
+                />
+            ))}
+        </ul>
+    );
+};

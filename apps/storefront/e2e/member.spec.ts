@@ -51,7 +51,7 @@ test('a member sees the product guests cannot, and pays less, from the same page
     await page.getByRole('combobox', { name: 'Shopping as' }).selectOption('member');
     await expect.poll(async () => amount(await price.textContent())).toBeLessThan(asGuest);
     // The product's own line, since the rail beneath it may carry member prices too.
-    await expect(page.locator('.product-member')).toHaveText(/^Member price, .+ for guests$/);
+    await expect(page.locator('.product-member')).toHaveText(/^Member price, guests pay .+$/);
 });
 
 test('a guest after a member sees the guest price and no product for members only', async ({
