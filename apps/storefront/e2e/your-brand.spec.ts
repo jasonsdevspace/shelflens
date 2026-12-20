@@ -648,6 +648,76 @@ test('the header lines up: the names level with the logo and the field, the line
     }
 });
 
+test('the J of the logo is whole but for one cut through its stem', async ({ page }) => {
+    await page.goto('/your-brand/');
+    const stem = await brand(page, 'Jasonby')
+        .locator('svg > path:not(.jasonby-name)')
+        .evaluate((mark) => {
+            if (!(mark instanceof SVGGeometryElement)) throw new Error('expected a drawing');
+            const svg = mark.ownerSVGElement;
+            if (!svg) throw new Error('expected the drawing in an svg');
+            const { x, y, width } = mark.getBBox();
+            // Down the middle of the stem, at the end of the J, from its top to where it curves.
+            const runs: boolean[] = [];
+            for (let at = y + 0.1; at < svg.viewBox.baseVal.height / 2 + 2; at += 0.1) {
+                const point = svg.createSVGPoint();
+                point.x = x + width - 3;
+                point.y = at;
+                const inside = mark.isPointInFill(point);
+                if (inside !== runs.at(-1)) runs.push(inside);
+            }
+            return runs;
+        });
+    expect(stem).toEqual([true, false, true]);
+});
+
+test('the logo keeps its size beside the text, at each width and at twice the text', async ({
+    page,
+}) => {
+    const ems = async () => {
+        const logo = brand(page, 'Jasonby').locator('svg');
+        return logo.evaluate(
+            (svg) =>
+                svg.getBoundingClientRect().width /
+                parseFloat(getComputedStyle(document.documentElement).fontSize)
+        );
+    };
+    const found: number[] = [];
+    for (const width of [1280, 390, 320]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/your-brand/');
+        await expect(heading(page)).toBeVisible();
+        found.push(await ems());
+        await setTextSize(page, 2);
+        await settle(page);
+        found.push(await ems());
+        await setTextSize(page, 1);
+    }
+    const [first = 0] = found;
+    for (const size of found) expect(size).toBeCloseTo(first, 1);
+});
+
+test('the page names an icon for its tab that its policy lets in, and the store names none', async ({
+    page,
+}) => {
+    const icon = page.locator('link[rel="icon"]');
+    await page.goto('/your-brand/');
+    await expect(icon).toHaveAttribute('type', 'image/svg+xml');
+    const answered = await icon.evaluate(async (link) => {
+        if (!(link instanceof HTMLLinkElement)) throw new Error('expected a link');
+        // An image is held to the same part of the policy as a tab's icon.
+        const image = new Image();
+        image.src = link.href;
+        await image.decode();
+        const { ok, headers } = await fetch(link.href);
+        return { ok, type: headers.get('content-type') };
+    });
+    expect(answered).toEqual({ ok: true, type: 'image/svg+xml' });
+    await page.goto('/');
+    await expect(heading(page)).toBeVisible();
+    await expect(icon).toHaveCount(0);
+});
+
 test('the N and the B of the logo stand as far apart as they are drawn', async ({ page }) => {
     await page.goto('/your-brand/');
     const gap = await page.locator('.jasonby-name').evaluate((name) => {
