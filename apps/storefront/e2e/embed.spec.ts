@@ -31,6 +31,8 @@ test('mounts on a page from another origin, gets suggestions from the server, an
     await expect(listbox).toBeVisible();
     await expect(listbox.getByRole('option').first()).toBeVisible();
     expect(allowedFor).toContain(new URL(HOST).origin);
+    // The tab stays the shop's, so the widget names no icon for it.
+    await expect(page.locator('link[rel~="icon"]')).toHaveCount(0);
     await search.press('Enter');
     await expect(page).toHaveURL(`${DEMO}?q=boot`);
 });
