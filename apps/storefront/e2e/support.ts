@@ -268,3 +268,35 @@ export const expectActiveOutlined = async (page: Page): Promise<void> => {
         `resting options with an outline: ${said}`
     ).toEqual([]);
 };
+
+/**
+ * Has each request for results, or for the product a page opens, fail or wait while the page asks
+ * for that, and answers the rest. The page asks by its address's hash, or by `answers` once open.
+ */
+export const holdAnswers = (page: Page, of: 'results' | 'product' = 'results') =>
+    page.addInitScript(
+        (named) => {
+            const answer = window.fetch.bind(window);
+            const asked = () => document.documentElement.dataset['answers'] ?? window.location.hash;
+            window.fetch = async (input, init) => {
+                const url =
+                    typeof input === 'string'
+                        ? input
+                        : input instanceof URL
+                          ? input.href
+                          : input.url;
+                if (!decodeURIComponent(url).includes(named)) return answer(input, init);
+                while (asked().endsWith('wait')) await new Promise((next) => setTimeout(next, 20));
+                return asked().endsWith('fail')
+                    ? new Response('unavailable', { status: 503 })
+                    : answer(input, init);
+            };
+        },
+        of === 'results' ? '"pageSize"' : 'variables={"sku"'
+    );
+
+/** Says how the requests `holdAnswers` watches are answered from here on. */
+export const answers = (page: Page, how: 'wait' | 'fail' | 'come') =>
+    page.evaluate((next) => {
+        document.documentElement.dataset['answers'] = next;
+    }, how);

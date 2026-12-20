@@ -1,8 +1,8 @@
 /*
- * What Jasonby's page draws itself: its header and its results and where the pieces in each stand,
- * its logo, its line beside the results heading, its product cards and a product among the
- * suggestions. Everything else on the page is the store's, drawn from the tokens beside this sheet,
- * so no rule here names one of the store's classes.
+ * What Jasonby's page draws itself: its header, its results and an open product and where the
+ * pieces in each stand, its logo, its line beside the results heading, its product cards and a
+ * product among the suggestions. Everything else on the page is the store's, drawn from the tokens
+ * beside this sheet, so no rule here names one of the store's classes.
  */
 
 /*
@@ -184,8 +184,56 @@
     stroke: var(--dk-control);
 }
 
+/* A product's colors beside its name and facts, and over them on a phone. */
+.jasonby-view {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--dk-space-4) var(--dk-space-6);
+    margin: var(--dk-space-4) 0 var(--dk-space-6);
+}
+
+/* The last of the facts leaves the room under it to the view, as the colors beside it do. */
+.jasonby-view > div > :last-child {
+    margin-bottom: 0;
+}
+
+/* The facts of a product with no color have the width of the page. */
+.jasonby-view > :only-child {
+    grid-column: 1 / -1;
+}
+
+.jasonby-picture {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid var(--dk-control);
+    border-radius: var(--dk-radius-large);
+}
+
+/* Where Top rated and the colors take a line each, they stand a little off each other. */
+.jasonby-view .jasonby-said {
+    row-gap: var(--dk-space-1);
+}
+
+/* The table's heading and the related products', over parts of a page with a large title. */
+.jasonby-view ~ h2,
+.jasonby-rail h2 {
+    font-size: var(--dk-text-title);
+}
+
+/* Three across, and two on a phone, so six leave none alone. At a large text size there, one. */
+.jasonby-rail {
+    --dk-tile-least: max(30%, 6rem + 14%);
+}
+
+/* Three across are wider than the results' four, and the rating still ends at the card's edge. */
+.jasonby-rail .jasonby-cost {
+    max-width: none;
+}
+
 /* With nothing in it, such as the buttons the strip has, a line takes no room. */
-.jasonby-bar:empty {
+.jasonby-bar:empty,
+.jasonby-said:empty {
     display: none;
 }
 
@@ -207,6 +255,22 @@
 
     .jasonby-bar {
         margin-bottom: var(--dk-space-3);
+    }
+
+    .jasonby-view {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The width of a phone and no more, so the name stays near it on a tablet or in large text. */
+    .jasonby-picture {
+        max-width: 28rem;
+    }
+
+    /* The name takes focus as a product opens, and the colors over it come on screen with it. Where
+       the page moves down to it, a little room under it is on screen too. */
+    .jasonby-view h1 {
+        scroll-margin-top: 60vh;
+        scroll-margin-bottom: 10vh;
     }
 
     :root {

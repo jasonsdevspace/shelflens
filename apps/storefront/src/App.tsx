@@ -326,10 +326,7 @@ export const App = ({
     const fresh = freshFrom(state);
     const { layout, switches, setBare } = useArrangement(parts, state, navigate);
 
-    const info = useMemo(
-        () => ({ ...storeInfoOf(store.data), card: parts?.card }),
-        [store.data, parts]
-    );
+    const info = useMemo(() => ({ ...storeInfoOf(store.data), parts }), [store.data, parts]);
 
     // What the shopper does, sent in batches once the store answers, and never awaited.
     // Making the collector touches nothing, so the effect is what attaches it to the page.
@@ -411,8 +408,6 @@ export const App = ({
                             navigate={navigate}
                             direct={direct}
                             group={group}
-                            switchable={switchesViewer(info)}
-                            membersOnly={info.membersOnlyProducts}
                         />
                     )}
                     {isReady && state.product === undefined && (

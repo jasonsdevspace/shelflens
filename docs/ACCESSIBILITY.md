@@ -43,10 +43,10 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
 - **Text spacing.** The filters column fits every filter with the letter, word and line spacing WCAG
   asks a page to allow.
 - **Screenshots.** The results toolbar, a product's heading and its table, a card in explain mode
-  and a card with focus, the second brand's masthead, results heading with its line, controls,
-  product heading, first card and suggestions, the store's suggestions, the search box on another
-  site's page and the filters drawer are compared with screenshots in both themes, so a change to a
-  focus ring, an edge or a color fails the comparison.
+  and a card with focus, the second brand's masthead, results heading with its line, controls, first
+  card, suggestions and a product's colors with its name and facts, the store's suggestions, the
+  search box on another site's page and the filters drawer are compared with screenshots in both
+  themes, so a change to a focus ring, an edge or a color fails the comparison.
 - **Lighthouse.** Every page scores a hundred for accessibility.
 
 ## Where it works

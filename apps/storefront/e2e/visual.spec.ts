@@ -131,13 +131,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
         );
 
         test(
-            "a product's name and lines on Jasonby's page",
+            "a product's colors, name and facts on Jasonby's page",
             { tag: ['@desktop', '@phone'] },
             async ({ page }) => {
                 await page.goto('/your-brand/?product=SL-00241');
                 await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
                 await settle(page, page.getByRole('table', { name: 'Sizes and colors' }));
-                await expect(page.locator('.product-head')).toHaveScreenshot(
+                await expect(page.locator('.jasonby-view')).toHaveScreenshot(
                     `jasonby-product-head-${colorScheme}.png`
                 );
             }

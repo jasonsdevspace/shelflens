@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { CardFragment } from '../generated/operations.js';
+import type { CardFragment, ProductQuery } from '../generated/operations.js';
 import type { Suggestion } from '../search/useSuggestions.js';
 
 /**
@@ -58,6 +58,25 @@ export interface ResultsPieces {
     readonly products: ReactNode;
 }
 
+/**
+ * A product, in the order the store draws it. While it is on its way, and where it is missing or did
+ * not load, the store draws the page itself.
+ */
+export interface ProductPieces {
+    readonly product: NonNullable<ProductQuery['product']>;
+    /** The color to lead with, as its card does. */
+    readonly lead: string | undefined;
+    /** The button that closes the product. */
+    readonly back: ReactNode;
+    /** Where it sits in the store, its name, and the lines under it. */
+    readonly summary: ReactNode;
+    readonly description: ReactNode;
+    /** The table of sizes and colors, under its heading. */
+    readonly sizes: ReactNode;
+    /** The products that go with it, once they are in. */
+    readonly rail?: ReactNode;
+}
+
 /** Every piece but the brand, all of which arrive with the store. */
 export type Arriving = Omit<MastheadPieces, 'brand'> & ToolPieces;
 
@@ -72,6 +91,8 @@ export interface Layout {
     readonly tools?: Region<ToolPieces>;
     /** The results. A page that arranges them has its filters in the drawer at every width. */
     readonly results?: Region<ResultsPieces>;
+    /** An open product. */
+    readonly product?: Region<ProductPieces>;
     /** The side a drawer opens from, the start of the line unless this says the end. */
     readonly drawers?: 'end';
 }
@@ -98,6 +119,6 @@ export interface Parts {
      * the picture, with `dk-row-picture`, which runs to the card's edges, and then the words.
      */
     readonly card?: Part<ShownCard>;
-    /** Where the pieces of the header, the strip and the results go. */
+    /** Where the pieces of the header, the strip, the results and a product go. */
     readonly layout?: Layout;
 }

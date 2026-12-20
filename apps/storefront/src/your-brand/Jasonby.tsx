@@ -1,4 +1,4 @@
-import type { Layout, Part, ShownCard } from '../app/parts.js';
+import type { Layout, Part, ProductPieces, ShownCard } from '../app/parts.js';
 import type { OtherLook } from '../app/Portfolio.jsx';
 import { useStoreInfo } from '../app/StoreContext.jsx';
 import { serializeSearchState } from '../app/url.js';
@@ -125,24 +125,44 @@ const JasonbyProduct = ({ product }: { readonly product: SuggestedProduct }) => 
 export const jasonbySuggestion: Part<Suggestion> = (suggestion, content) =>
     suggestion.kind === 'product' ? <JasonbyProduct product={suggestion.product} /> : content;
 
-/** How wide a color that does not lead is, where the field is 2 wide and 1 tall. */
+/** How wide a color that does not lead is, where the field is 2 wide. */
 const BAND = 0.24;
 
+/** A product's colors, the one it leads with first. */
+const colorsOf = ({ product, lead }: Pick<ProductPieces, 'product' | 'lead'> | ShownCard) =>
+    lead === undefined
+        ? product.colors
+        : [lead, ...product.colors.filter((color) => color !== lead)];
+
 /**
- * A product's colors as a field at 2 to 1, the rest in bands at its end and the first in all the
- * room they leave.
+ * A product's colors as a field, the rest in bands at its end and the first in all the room they
+ * leave. It is 2 to 1 on a card and 4 to 3 on the product's own page.
  */
-const Field = ({ colors }: { readonly colors: readonly string[] }) => {
+const Field = ({
+    colors,
+    className = 'dk-row-picture',
+    tall = 1,
+}: {
+    readonly colors: readonly string[];
+    readonly className?: string;
+    /** Its height, where it is 2 wide. */
+    readonly tall?: number;
+}) => {
     const wide = 2 - BAND * Math.max(colors.length - 1, 0);
     return (
-        <svg className="dk-row-picture" viewBox="0 0 2 1" aria-hidden="true" focusable="false">
+        <svg
+            className={className}
+            viewBox={`0 0 2 ${String(tall)}`}
+            aria-hidden="true"
+            focusable="false"
+        >
             <g className="jasonby-field">
                 {(colors.length > 0 ? colors : ['']).map((color, index) => (
                     <rect
                         key={color}
                         x={index === 0 ? 0 : wide + (index - 1) * BAND}
                         width={index === 0 ? wide : BAND}
-                        height="1"
+                        height={tall}
                         fill={COLOR_VALUES[color] ?? 'none'}
                         vectorEffect="non-scaling-stroke"
                     />
@@ -167,8 +187,7 @@ const Pause = () => (
 const JasonbyCard = ({ product, lead }: ShownCard) => {
     const { locale } = useStoreInfo();
     const { price, rating } = product;
-    const rest = product.colors.filter((color) => color !== lead);
-    const colors = lead === undefined ? rest : [lead, ...rest];
+    const colors = colorsOf({ product, lead });
     return (
         <>
             <Field colors={colors} />
@@ -225,8 +244,8 @@ const JasonbyCard = ({ product, lead }: ShownCard) => {
                                 <span className="dk-row-detail">
                                     <span aria-hidden="true">
                                         {lead}
-                                        {rest.length > 0 &&
-                                            ` +\u00a0${String(rest.length)}\u00a0more`}
+                                        {colors.length > 1 &&
+                                            ` +\u00a0${String(colors.length - 1)}\u00a0more`}
                                     </span>
                                     <span className="dk-visually-hidden">
                                         Comes in {listOf(colors)}
@@ -246,8 +265,9 @@ export const jasonbyCard: Part<ShownCard> = (card) => <JasonbyCard {...card} />;
 
 /**
  * Where Jasonby puts the store's pieces: the logo, the categories and the search field in a dark
- * band, who the visitor shops as beside the demo's two buttons in the strip, and the results on the
- * whole width under one line of controls, with the drawers opening from the right.
+ * band, who the visitor shops as beside the demo's two buttons in the strip, the results on the
+ * whole width under one line of controls, with the drawers opening from the right, and an open
+ * product's colors beside its name.
  */
 export const jasonbyLayout: Layout = {
     masthead: ({ brand, categories, search }) => (
@@ -285,5 +305,30 @@ export const jasonbyLayout: Layout = {
             {products}
         </>
     ),
+    product: ({ product, lead, back, summary, description, sizes, rail }) => {
+        const colors = colorsOf({ product, lead });
+        const top = topRated(product.rating);
+        return (
+            <>
+                {back}
+                <div className="jasonby-view">
+                    {colors.length > 0 && (
+                        <Field className="jasonby-picture" colors={colors} tall={1.5} />
+                    )}
+                    <div>
+                        {summary}
+                        <p className="jasonby-said">
+                            {top && <span className="dk-badge">Top rated</span>}
+                            {top && colors.length > 0 && <Pause />}
+                            {colors.length > 0 && <span>Comes in {listOf(colors)}</span>}
+                        </p>
+                        {description}
+                    </div>
+                </div>
+                {sizes}
+                <div className="jasonby-rail">{rail}</div>
+            </>
+        );
+    },
     drawers: 'end',
 };
