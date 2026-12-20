@@ -7,7 +7,8 @@ import { expect, type Page, test } from './support.js';
  * origin, its one inline script and a connection to Plausible. Anything the
  * page does that the policy refuses shows up as a violation, so the store,
  * the explainer, the widget and the page for a visitor's catalog are each
- * used here with every violation collected, and none is allowed.
+ * used here with every violation collected, and none is allowed. Each page's
+ * tab icon is loaded under the same policy.
  */
 
 const watch = async (page: Page): Promise<string[]> => {
@@ -129,7 +130,7 @@ const ICONS = [
 ] as const;
 
 for (const [address, drawing] of ICONS) {
-    test(`${address} shows its own brand's icon in a tab, with nothing logged`, async ({
+    test(`${address} names its own brand's icon for its tab, and it loads with nothing logged`, async ({
         page,
     }) => {
         const logged: string[] = [];

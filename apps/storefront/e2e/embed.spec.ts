@@ -13,7 +13,7 @@ const HOST = 'http://127.0.0.1:4175/';
 const DEMO = 'http://localhost:4173/';
 const API = 'http://127.0.0.1:4174/graphql';
 
-test('mounts on a page from another origin, gets suggestions from the server, and sends a search to the store', async ({
+test('mounts on a page from another origin and names no tab icon there, gets suggestions from the server, and sends a search to the store', async ({
     page,
 }) => {
     // The browser's preflight is its own affair, which a test never sees. The answer
