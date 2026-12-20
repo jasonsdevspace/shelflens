@@ -124,6 +124,7 @@ const ICONS = [
     ['about/', 'icon.svg'],
     ['customize/', 'icon.svg'],
     ['privacy/', 'icon.svg'],
+    ['404.html', 'icon.svg'],
     ['try/', 'icon.svg'],
     ['widget/', 'icon.svg'],
     ['try/widget/', 'icon.svg'],

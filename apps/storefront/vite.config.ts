@@ -7,22 +7,31 @@ import { defaultClientConditions, defineConfig } from 'vite';
 import { SOURCE_CONDITION } from '../../source-condition.js';
 import { storeApi } from './src/dev/api-plugin.js';
 import { pagePolicy } from './src/dev/page-policy-plugin.js';
+import { scriptlessPages } from './src/dev/scriptless-plugin.js';
 import { pageShell } from './src/dev/shell-plugin.js';
 import { shippedRootsDefine } from './src/dev/shipped-roots.js';
 
 /**
  * The page, the explainer beside it at about/, the guide to a design of your own at customize/, what
  * the demo keeps and counts at privacy/, the widget's host page, the page for a visitor's own catalog
- * at try/, the widget's host page over that catalog at try/widget/, and the store as another brand at
- * jasonby/. The service worker is built separately, by vite.sw.config.ts, because it has to be one
- * file with no shared chunks.
+ * at try/, the widget's host page over that catalog at try/widget/, the store as another brand at
+ * jasonby/, and the page GitHub Pages serves for an address that has none, 404.html. The service
+ * worker is built separately, by vite.sw.config.ts, because it has to be one file with no shared
+ * chunks.
  *
  * BASE_PATH is the path the site is served under, "/shelflens/" on GitHub
  * Pages, and the root locally.
  */
 export default defineConfig({
     base: process.env['BASE_PATH'] ?? '/',
-    plugins: [react(), storeApi(), themeScriptPlugin(), pagePolicy(), pageShell()],
+    plugins: [
+        react(),
+        storeApi(),
+        themeScriptPlugin(),
+        pagePolicy(),
+        pageShell(),
+        scriptlessPages(),
+    ],
     define: shippedRootsDefine(),
     // Each workspace package's source, by the condition its exports name.
     resolve: { conditions: [SOURCE_CONDITION, ...defaultClientConditions] },
@@ -69,6 +78,7 @@ export default defineConfig({
                 try: fileURLToPath(new URL('./try/index.html', import.meta.url)),
                 tryWidget: fileURLToPath(new URL('./try/widget/index.html', import.meta.url)),
                 jasonby: fileURLToPath(new URL('./jasonby/index.html', import.meta.url)),
+                notFound: fileURLToPath(new URL('./404.html', import.meta.url)),
             },
         },
     },

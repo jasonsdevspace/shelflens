@@ -38,9 +38,12 @@ const groundIn = (sheet: URL | string) =>
  * the store's where the store's tokens set it over design-kit's, and design-kit's otherwise.
  */
 const groundsOf = (html: string) => {
+    // A page that runs no script of its own links the store's sheet, and draws the store's ground.
     const entry = /<script type="module" src="\/src\/([^"]+)"/.exec(html)?.[1];
-    if (entry === undefined) throw new Error('a page names no entry to find its tokens beside');
-    const beside = new URL('./tokens.css', new URL(entry, import.meta.url));
+    if (entry === undefined && !html.includes('href="/src/styles.css"')) {
+        throw new Error("a page names no entry to find its tokens beside, nor the store's sheet");
+    }
+    const beside = new URL('./tokens.css', new URL(entry ?? 'styles.css', import.meta.url));
     const found =
         (existsSync(beside) ? groundIn(beside) : undefined) ??
         groundIn(new URL('./tokens.css', import.meta.url)) ??
