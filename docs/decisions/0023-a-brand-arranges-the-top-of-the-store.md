@@ -162,7 +162,7 @@ its place would cost every visitor bytes, and would show a store that looks brok
 - `apps/storefront/e2e/jasonby-results.spec.ts` holds two whole rows of four at 1280 by 900, the
   columns at 320 pixels, the order read to the order seen with the chips and the editor's buttons,
   and where the brand's line stands, beside a short heading and under a long one. It holds focus on
-  the brand's line through every state, and in the drawer through two choices and a zoom. It audits
+  a link to the other design through every state, and in the drawer through two choices and a zoom. It audits
   the drawer, nothing found and a failure in both themes.
 - `apps/storefront/src/jasonby/product.test.tsx` holds the colors Jasonby draws and their words,
   the color a product leads with to its card's, focus back on that card and on the name after a
