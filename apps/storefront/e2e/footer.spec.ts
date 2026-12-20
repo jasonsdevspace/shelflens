@@ -9,20 +9,21 @@ import { expect, test } from './support.js';
  */
 
 /**
- * Every page the build serves, as the address it is served at. Each is an index.html in the build
- * the preview serves, so a page the build adds is walked too, and a file the build never writes is
+ * Every page the build serves, as the address it is served at. Each is an HTML file in the
+ * build the preview serves, so a page the build adds is walked too, and a file the build never writes is
  * not.
  */
 const PAGES = readdirSync(new URL('../dist/', import.meta.url), { recursive: true })
     .map((path) => path.toString().split(sep).join('/'))
-    .filter((path) => path === 'index.html' || path.endsWith('/index.html'))
+    .filter((path) => path.endsWith('.html'))
     .map((path) => `/${path.replace(/index\.html$/, '')}`)
     .sort();
 
-test('walks the store in both looks, the explainer, the guide, the privacy page, the try page and both widget pages', () => {
+test('walks the store in both looks, the explainer, the guide, the privacy page, the try page, both widget pages and the page for no address', () => {
     expect(PAGES).toEqual(
         expect.arrayContaining([
             '/',
+            '/404.html',
             '/about/',
             '/customize/',
             '/privacy/',

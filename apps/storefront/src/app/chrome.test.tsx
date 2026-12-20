@@ -83,6 +83,11 @@ const PAGES: readonly {
         footer: { privacy: './', try: '../try/', current: 'privacy' },
     },
     {
+        path: '404.html',
+        strip: { about: '%BASE_URL%about/' },
+        footer: { privacy: '%BASE_URL%privacy/', try: '%BASE_URL%try/' },
+    },
+    {
         path: 'widget/index.html',
         strip: { about: '../about/' },
         footer: { privacy: '../privacy/', try: '../try/' },
