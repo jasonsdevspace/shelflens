@@ -567,7 +567,7 @@ select:not(:disabled),
     color: var(--dk-muted);
 }
 
-/* The facets as a drawer, on a phone or while the Rules editor is open. */
+/* The count on the Filters button, wherever the facets are in a drawer. */
 .drawer-badge {
     font-weight: var(--dk-weight-strong);
     color: var(--dk-accent);

@@ -98,6 +98,43 @@ describe('a request that fails', () => {
             await waitFor(() => expect(heading()).toHaveFocus());
         }
     );
+
+    it.each([
+        ['a new search', 'Jasonby', LOOK],
+        ['a new search', 'ShelfLens', {}],
+        ['a category', 'Jasonby', LOOK],
+        ['a category', 'ShelfLens', {}],
+    ])(
+        'leaves focus on %s asked for after a first failure as it loads, on %s',
+        async (way, _, look) => {
+            const net = network();
+            net.searches = false;
+            const user = await open('?q=jacket', look);
+            await tryAgain();
+            net.searches = true;
+            net.holds = () => true;
+            const searching = way === 'a new search';
+            const asked = searching
+                ? screen.getByRole('combobox', { name: 'Search the store' })
+                : within(screen.getByRole('banner')).getByRole('link', { name: 'Shoes' });
+            if (searching) {
+                await user.clear(asked);
+                await user.type(asked, 'boot{Enter}');
+            } else {
+                await user.click(asked);
+            }
+            await screen.findByText('Loading products.');
+            // Focus a press asks for moves a frame later, so this waits past it.
+            await act(() => new Promise((next) => setTimeout(next, 100)));
+            expect(asked).toHaveFocus();
+            net.holds = () => false;
+            net.landed();
+            // A typed search keeps the box, and a link pressed leads to the results it brings.
+            await waitFor(() => expect(heading()).toBeInTheDocument());
+            await act(() => new Promise((next) => setTimeout(next, 100)));
+            expect(searching ? asked : heading()).toHaveFocus();
+        }
+    );
 });
 
 describe('what the brand adds', () => {

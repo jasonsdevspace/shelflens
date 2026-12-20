@@ -23,9 +23,9 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
   control draws the same focus ring, in the accent color or the one a brand sets for it. The
   suggestion list is a combobox, worked with the arrow keys and Escape. Opening a product moves
   focus to its name, going back returns focus to the card it was opened from, and Escape closes the
-  filters drawer, which a phone has and a wide screen has while the Rules editor is open. Where a
-  failed request takes the place of the results, "Try again" takes focus unless it is somewhere else
-  on the page, such as in the search box.
+  filters drawer, which a phone has, a wide screen has while the Rules editor is open, and the
+  second brand's page has at every width. Where a failed request takes the place of the results,
+  "Try again" takes focus unless it is somewhere else on the page, such as in the search box.
 - **Announcements.** Each page says what changed on design-kit's status line, which is in the
   page from its first screen. The results' count is said once the visitor pauses, so stepping
   through a filter's options with the arrow keys does not bury the one they stop on. The
@@ -43,10 +43,10 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
 - **Text spacing.** The filters column fits every filter with the letter, word and line spacing WCAG
   asks a page to allow.
 - **Screenshots.** The results toolbar, a product's heading and its table, a card in explain mode
-  and a card with focus, the second brand's masthead, line above the results, toolbar, product
-  heading, first card and suggestions, the store's suggestions, the search box on another site's
-  page and the filters drawer are compared with screenshots in both themes, so a change to a focus
-  ring, an edge or a color fails the comparison.
+  and a card with focus, the second brand's masthead, results heading with its line, controls,
+  product heading, first card and suggestions, the store's suggestions, the search box on another
+  site's page and the filters drawer are compared with screenshots in both themes, so a change to a
+  focus ring, an edge or a color fails the comparison.
 - **Lighthouse.** Every page scores a hundred for accessibility.
 
 ## Where it works

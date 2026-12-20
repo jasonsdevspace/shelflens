@@ -61,7 +61,8 @@ press or to focus, and whatever a visitor needs from it is in words.
 Jasonby's part draws a product as a block of its first color, its whole name, its price, its rating
 and a member price in words. A phrase keeps what the store draws. The rest of the page is drawn from
 tokens and from what `App` takes from any page: the name in the masthead, the room kept while the
-store starts, a line above the results and the link to the other look.
+store starts, a line above a product and the link to the other look. Its results are arranged by a
+function of its own, as record 23 says.
 
 Three other ways for a design to reach a place lost. A setting of its own for each place, handed
 down from the page, gives a brand as many places to look as it has parts. A shared context the
@@ -139,7 +140,7 @@ same catalog as the store.
   to their role and count, the highlighted one to its name, and the announcement and Enter to what
   they are without it. `apps/storefront/src/App.start.test.tsx` holds `App` to handing the part on.
 - `apps/storefront/src/your-brand/Jasonby.test.tsx` holds the logo to the one word a screen reader
-  hears, the line above the results to its words, to no live region and to a link that follows the
+  hears, the line above a product to its words, to no live region and to a link that follows the
   address, and a suggested product to what is read for it, its rating once.
 - `apps/storefront/e2e/your-brand.spec.ts` follows the links to ShelfLens with a search, a filter
   and an open product, and after the search has changed. It holds every other page to no link to

@@ -1,8 +1,8 @@
 /*
  * What Jasonby's page draws itself: its header and its results and where the pieces in each stand,
- * its logo, its line beside the results heading and a product among the suggestions. Everything else
- * on the page is the store's, drawn from the tokens beside this sheet, so no rule here names one of
- * the store's classes.
+ * its logo, its line beside the results heading and a product among the suggestions. Everything
+ * else on the page is the store's, drawn from the tokens beside this sheet, so no rule here names
+ * one of the store's classes.
  */
 
 /*
@@ -50,8 +50,8 @@
 }
 
 /*
- * The field stands lighter than the band. On the narrowest phone at a large text size its sides give
- * up a little and its hint follows the screen, so the hint is whole there in a wide face too.
+ * The field stands lighter than the band. On the narrowest phone at a large text size its sides
+ * give up a little and its hint follows the screen, so the hint is whole there in a wide face too.
  */
 .jasonby-search {
     --dk-bg: var(--dk-raised);
@@ -123,9 +123,13 @@
     margin-top: var(--dk-space-1);
 }
 
-/* At the end of its line before the heading is there too, so it keeps its side as that comes. */
 .jasonby-title > .jasonby-line {
-    margin: 0 0 0 auto;
+    margin: 0;
+}
+
+/* At the end of its line before the heading is there too, so it keeps its side as that comes. */
+.jasonby-title > .jasonby-line:only-child {
+    margin-inline-start: auto;
 }
 
 .jasonby-bar {
@@ -185,7 +189,7 @@
 
 /* A phone has the line under the heading and smaller, and less room between things. */
 @media (max-width: 48rem) {
-    .jasonby-title > .jasonby-line {
+    .jasonby-title > .jasonby-line:only-child {
         margin-inline-start: 0;
     }
 
