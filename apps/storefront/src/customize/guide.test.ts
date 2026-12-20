@@ -33,8 +33,6 @@ const flat = (code: string) =>
 /** Code as the guide may show it, with its block comments left out. */
 const bare = (code: string) => code.replace(/\/\*[\s\S]*?\*\//g, '');
 
-type Piece = keyof MastheadPieces | keyof ToolPieces | keyof ResultsPieces | keyof ProductPieces;
-
 /**
  * The section that covers each part, each region of the layout and each piece a region is handed.
  * The types name them all, so one added to the store does not compile until it has a section here.
@@ -50,29 +48,35 @@ const COVERED: Readonly<Record<keyof Parts | keyof Layout, string>> = {
     drawers: 'filters',
     filtersLabel: 'filters',
 };
-const PIECES: Readonly<Record<Piece, string>> = {
-    brand: 'masthead',
-    search: 'masthead',
-    categories: 'masthead',
-    viewer: 'tools',
-    tour: 'tools',
-    trail: 'results',
-    heading: 'results',
-    filters: 'results',
-    filterKinds: 'filters',
-    explain: 'results',
-    rules: 'results',
-    edit: 'results',
-    sort: 'results',
-    chips: 'results',
-    products: 'results',
-    product: 'product',
-    lead: 'product',
-    back: 'product',
-    summary: 'product',
-    description: 'product',
-    sizes: 'product',
-    rail: 'product',
+const PIECES: {
+    readonly masthead: Readonly<Record<keyof MastheadPieces, string>>;
+    readonly tools: Readonly<Record<keyof ToolPieces, string>>;
+    readonly results: Readonly<Record<keyof ResultsPieces, string>>;
+    readonly product: Readonly<Record<keyof ProductPieces, string>>;
+} = {
+    masthead: { brand: 'masthead', search: 'masthead', categories: 'masthead' },
+    tools: { viewer: 'tools', explain: 'tools', rules: 'tools', tour: 'tools' },
+    results: {
+        trail: 'results',
+        heading: 'results',
+        filters: 'results',
+        filterKinds: 'filters',
+        sort: 'results',
+        chips: 'results',
+        explain: 'results',
+        rules: 'results',
+        edit: 'results',
+        products: 'results',
+    },
+    product: {
+        product: 'product',
+        lead: 'product',
+        back: 'product',
+        summary: 'product',
+        description: 'product',
+        sizes: 'product',
+        rail: 'product',
+    },
 };
 
 /** What a section names in its words and its tables, its samples aside, up to the next heading. */
@@ -100,19 +104,22 @@ describe('the guide to making the store your own', () => {
             const shown = flat(block.textContent);
             if (path === undefined || shown === '') return [block.outerHTML];
             const file = read(path);
-            return flat(file).includes(shown) || flat(bare(file)).includes(shown)
-                ? []
-                : [title?.textContent];
+            // A file written for the guide is shown whole, and one of the store's in part.
+            const whole = path.startsWith('src/customize/');
+            const same = [file, bare(file)].some((code) =>
+                whole ? flat(code) === shown : flat(code).includes(shown)
+            );
+            return same ? [] : [title?.textContent];
         });
         expect(untrue).toEqual([]);
     });
 
-    it.each([...Object.entries(COVERED), ...Object.entries(PIECES)])(
-        'names %s in the section on %s',
-        (name, section) => {
-            expect(namedIn(section)).toContain(name);
-        }
-    );
+    it.each([
+        ...Object.entries(COVERED),
+        ...Object.values(PIECES).flatMap((pieces) => Object.entries(pieces)),
+    ])('names %s in the section on %s', (name, section) => {
+        expect(namedIn(section)).toContain(name);
+    });
 
     it('links each of its contents, and every other link within it, to a heading or the contents', () => {
         const links = [...page.querySelectorAll('main a[href^="#"]')];

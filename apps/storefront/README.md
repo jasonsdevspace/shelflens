@@ -94,22 +94,22 @@ the page.
   type and corners as values for design-kit's tokens and the store's, and `font.css` the face of its
   headings, which the page serves and asks for early. The page gives the store a drawn logo, a
   `room` with the pieces it waits for, and a line beside the results heading, and above a product,
-  that says the brand is made up and links to the guide on building one. Through the `parts` setting `App` takes, it draws the products
-  among the search box's suggestions and the product cards its own way, sets its header in a dark
-  band with the search field last, and puts Explain ranking and Rules in the strip on a wide screen.
-  It gives its products the whole width, with a button for each kind of filter where the line has
-  room and every filter in a drawer from the right, and stands an open product's colors beside its
-  name. It uses the demo's worker, API and rules, and offers no tour. The same token test holds its
-  palette to every pairing the store's is held to. [Decision record
-  22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry and
-  where a part takes over, [decision record
+  that says the brand is made up and links to the guide on building one. Through the `parts` setting
+  `App` takes, it draws the products among the search box's suggestions and the product cards its
+  own way, sets its header in a dark band with the search field last, and puts Explain ranking and
+  Rules in the strip on a wide screen. It gives its products the whole width, with a button for each
+  kind of filter where the line has room and every filter in a drawer from the right, and stands an
+  open product's colors beside its name. It uses the demo's worker, API and rules, and offers no
+  tour. The same token test holds its palette to every pairing the store's is held to. [Decision
+  record 22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry
+  and where a part takes over, [decision record
   23](../../docs/decisions/0023-a-brand-arranges-the-top-of-the-store.md) how a brand arranges the
   page, as [below](#arranging-the-page), and [decision record
   24](../../docs/decisions/0024-a-brands-card-is-one-part.md) how it draws a card.
-- **A guide to a design of your own.** `customize/index.html` is static, as the page on how it works
-  is, and shows a developer each way to change the store's look, with the code of Jasonby and of the
-  files in `src/customize`. A test holds every sample to the file it names, and holds the page to
-  name each part, each region of a layout and each piece a region is handed.
+- **The guide, Make the store your own.** `customize/index.html` is static, as the page on how it
+  works is, and shows a developer each way to change the store's look, with the code of Jasonby and
+  of the files in `src/customize`. A test holds every sample to the file it names, and holds the
+  page to name each part, each region of a layout and each piece a region is handed.
 - **What this browser searched before.** The box offers the phrases this browser searched
   before, filtered as you type, under a visible heading with a "Clear" button beside it. They
   are kept in local storage and never sent anywhere, so Global Privacy Control, which is about
@@ -203,11 +203,11 @@ the page.
 - **Lighthouse audits every page the demo serves.** `npm run lighthouse` runs in a CI job of its
   own, beside the browser tests, over the pages `src/bench/pages.ts` lists: the home page, a results
   page in explain mode, a category, a product, the store as another brand with and without a search,
-  on a category and on a product, the explainer, the guide to a design of your own, the privacy page,
-  the widget's host page, the page for a visitor's own catalog empty and with the sample loaded, and the widget's host page over that
-  catalog. Each must score a hundred for accessibility, and on a first visit at least ninety for
-  performance, with the largest paint inside two and a half seconds and a layout shift of no more
-  than a tenth.
+  on a category and on a product, the explainer, the guide to a design of your own, the privacy
+  page, the widget's host page, the page for a visitor's own catalog empty and with the sample
+  loaded, and the widget's host page over that catalog. Each must score a hundred for accessibility,
+  and on a first visit at least ninety for performance, with the largest paint inside two and a half
+  seconds and a layout shift of no more than a tenth.
 - **A real browser in CI.** `npm run e2e` builds the production page, serves it, and runs
   Playwright against it on a desktop and a phone profile with the service worker answering, with
   an axe audit of each page it reaches. Nothing is mocked.

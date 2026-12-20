@@ -64,15 +64,15 @@ tokens and from what `App` takes from any page: the name in the masthead, the ro
 store starts, a line above a product and the bar that links the demo's designs. Its results and an
 open product each have a function that arranges them, as record 23 says.
 
-Every design but the store's own says that its brand is made up and links to the guide on building
-one. The words are in `apps/storefront/src/app/MadeUp.tsx`, so they are the same in each design, and
-the design chooses their place. Jasonby has them beside its results heading and above a product.
-
 Three other ways for a design to reach a place lost. A setting of its own for each place, handed
 down from the page, gives a brand as many places to look as it has parts. A shared context the
 components read their parts from saves handing them down, and took the widget past its size limit
 when both were measured, since the widget carries the search box and draws no part. Named slots that
 a page fills with finished elements cannot see the product each option is for.
+
+Every design but the store's own says that its brand is made up and links to the guide on building
+one. The words are in `apps/storefront/src/app/MadeUp.tsx`, so they are the same in each design, and
+the design chooses their place. Jasonby has them beside its results heading and above a product.
 
 **Amended when a brand arranged the top of the store.** `parts` takes `layout` too, with a function
 for each region that is handed the region's finished pieces and returns where they go

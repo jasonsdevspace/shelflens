@@ -14,6 +14,8 @@ const Card = ({ product, lead = '' }: ShownCard) => {
                 <span className="dk-row-title">{product.name}</span>
                 <span className="dk-visually-hidden">,</span>{' '}
                 <span>{formatPriceRange(product.price.min, product.price.max, locale)}</span>
+                {product.price.memberPrice && <span>Member price</span>}
+                {!product.inStock && <span>Out of stock</span>}
             </span>
         </>
     );
@@ -33,6 +35,6 @@ export const card: Part<ShownCard> = (shown, content) => {
         );
     }
 
-    // Replace the rest with a color, the name and the price.
+    // Replace the rest with a card that leads with a color.
     return <Card {...shown} />;
 };
