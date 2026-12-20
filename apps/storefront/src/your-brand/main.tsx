@@ -11,23 +11,20 @@ import { hydrateRoot } from 'react-dom/client';
 import { startAnalytics } from '../analytics.js';
 import { App } from '../App.jsx';
 import { controlledByWorker } from '../worker/register.js';
-import { Banner, jasonbyLayout, JasonbyLogo, jasonbySuggestion } from './Jasonby.jsx';
+import { Banner, jasonbyLayout, JasonbyLogo, jasonbySuggestion, shelfLens } from './Jasonby.jsx';
 import { jasonbyRoom } from './Rooms.jsx';
 
 /**
  * The page at your-brand/, the same store as another brand. It is the store's own App over the
- * demo's worker, API and rules, and what makes it Jasonby is its tokens, its logo, its header, its
- * line above the results and how it draws a suggested product. It offers no tour, since the tour's
- * stops tell ShelfLens's story.
+ * demo's worker, API and rules, and what makes it Jasonby is its tokens, its logo, its header, how
+ * it arranges the results with its own line beside their heading, and how it draws a suggested
+ * product. It offers no tour, since the tour's stops tell ShelfLens's story.
  */
 startAnalytics();
 
 const base = import.meta.env.BASE_URL;
 const root = document.getElementById('root');
 if (!root) throw new Error('the page has no root element');
-
-/** The store as ShelfLens, which the banner and the footer both lead back to. */
-const shelfLens = { href: base, words: 'See this page as ShelfLens' };
 
 // The build puts the page's first screen in its HTML, and the page hydrates it rather than drawing
 // it again, so the waiting lines in it keep their elements and their wait.
@@ -44,7 +41,7 @@ const render = (ready: Promise<void>) => {
                     brand={<JasonbyLogo />}
                     room={jasonbyRoom}
                     parts={{ suggestion: jasonbySuggestion, layout: jasonbyLayout }}
-                    banner={<Banner otherLook={shelfLens} />}
+                    banner={<Banner />}
                     otherLook={shelfLens}
                 />
             </StatusProvider>

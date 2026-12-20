@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { jasonbyLayout } from '../your-brand/Jasonby.jsx';
 import { jasonbyRoom } from '../your-brand/Rooms.jsx';
 import { PageTop } from './PageTop.jsx';
-import type { MastheadPieces, ToolPieces } from './parts.js';
+import type { MastheadPieces, ResultsPieces, ToolPieces } from './parts.js';
 import { ViewerRoom, ViewerSwitch } from './ViewerSwitch.jsx';
 
 /*
@@ -16,6 +16,17 @@ import { ViewerRoom, ViewerSwitch } from './ViewerSwitch.jsx';
  */
 const MASTHEAD: Readonly<Record<keyof MastheadPieces, 1>> = { brand: 1, categories: 1, search: 1 };
 const TOOLS: Readonly<Record<keyof ToolPieces, 1>> = { viewer: 1, explain: 1, rules: 1, tour: 1 };
+const RESULTS: Readonly<Record<keyof ResultsPieces, 1>> = {
+    trail: 1,
+    heading: 1,
+    filters: 1,
+    sort: 1,
+    chips: 1,
+    explain: 1,
+    rules: 1,
+    edit: 1,
+    products: 1,
+};
 
 /** The named pieces, each marked so it can be told in what a region returns. */
 const marked = (names: readonly string[]): Record<string, ReactNode> =>
@@ -36,6 +47,12 @@ describe.each([
         'tools',
         Object.keys(TOOLS),
         (names: readonly string[]) => jasonbyLayout.tools?.(marked(names)),
+    ],
+    [
+        'results',
+        Object.keys(RESULTS),
+        (names: readonly string[]) =>
+            jasonbyLayout.results?.({ products: undefined, ...marked(names) }),
     ],
 ])("the %s of Jasonby's layout", (_, order, arrange) => {
     it('draws each piece once, in the order it is read', () => {

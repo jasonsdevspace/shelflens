@@ -430,6 +430,7 @@ export const App = ({
                             searched={searched}
                             switches={!switches}
                             onBare={setBare}
+                            layout={layout}
                         />
                     )}
                 </main>

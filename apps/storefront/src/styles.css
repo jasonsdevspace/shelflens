@@ -258,16 +258,19 @@ select:not(:disabled),
 }
 
 /*
- * The results dim while the next ones load. The page adds is-loading only
+ * The results dim while the next ones load, and on a page that arranges them its products alone,
+ * so a line the page adds keeps its color. The page adds is-loading only
  * once the wait has lasted a moment, in ResultsPage through useHeld, so a
  * fast answer never flickers. They come back as soon as the answer lands,
  * and with reduced motion they change without fading.
  */
-.results-main {
+.results-main,
+.results-products {
     transition: opacity var(--dk-duration-short);
 }
 
-.results-layout.is-loading .results-main {
+.results-layout.is-loading .results-main:not(:has(.results-products)),
+.results-layout.is-loading .results-products {
     opacity: 0.6;
 }
 
@@ -564,7 +567,7 @@ select:not(:disabled),
     color: var(--dk-muted);
 }
 
-/* The facets as a drawer, on a phone or while the Rules editor is open. */
+/* The count on the Filters button, wherever the facets are in a drawer. */
 .drawer-badge {
     font-weight: var(--dk-weight-strong);
     color: var(--dk-accent);

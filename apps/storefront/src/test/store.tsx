@@ -5,7 +5,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, expect, vi } from 'vitest';
 
-import { App } from '../App.jsx';
+import { App, type AppProps } from '../App.jsx';
 import { GUIDED_TOUR } from '../tour/guided.js';
 import { createWorkerApi } from '../worker/handle.js';
 import { serving } from './serving.js';
@@ -71,7 +71,8 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-export const open = async (search = '') => {
+/** Opens the store at a search, as ShelfLens draws it or with the parts and the line a page brings. */
+export const open = async (search = '', look: Pick<AppProps, 'parts' | 'banner'> = {}) => {
     window.history.replaceState(null, '', `/${search}`);
     render(
         <App
@@ -80,6 +81,7 @@ export const open = async (search = '') => {
             rulesUrl="http://store.test/rules"
             ready={Promise.resolve()}
             tour={GUIDED_TOUR}
+            {...look}
         />,
         { wrapper: StatusProvider }
     );

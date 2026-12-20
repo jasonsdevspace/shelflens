@@ -110,7 +110,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         );
 
         test(
-            "Jasonby's masthead, its line, its heading over the toolbar and its first card",
+            "Jasonby's masthead, its heading with its line, its controls and its first card",
             { tag: ['@desktop', '@phone'] },
             async ({ page }) => {
                 await page.goto('/your-brand/?category=shoes');
@@ -118,8 +118,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
                 // Soft, so a run that finds the first changed still takes the others.
                 for (const [part, name] of [
                     [page.getByRole('banner'), 'masthead'],
-                    [page.locator('.jasonby-line'), 'line'],
-                    [page.locator('.results-toolbar'), 'toolbar'],
+                    [page.locator('.jasonby-title'), 'heading'],
+                    [page.locator('.jasonby-bar').first(), 'toolbar'],
                     [
                         page.getByRole('list', { name: 'Products' }).getByRole('listitem').first(),
                         'card',

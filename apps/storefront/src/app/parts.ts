@@ -11,11 +11,11 @@ import type { Suggestion } from '../search/useSuggestions.js';
 export type Part<Shown> = (shown: Shown, content: ReactNode) => ReactNode;
 
 /**
- * A region at the top of the store, as a page arranges it: a function handed the region's finished
- * pieces, which returns where each goes. A piece the page has nothing for at the time is empty
- * and draws nothing. The order written is the order read.
+ * A region of the store, as a page arranges it: a function handed the region's finished pieces,
+ * which returns where each goes. A piece the page has nothing for at the time is empty and draws
+ * nothing. The order written is the order read.
  */
-type Region<Pieces> = (pieces: Pieces) => ReactNode;
+export type Region<Pieces> = (pieces: Pieces) => ReactNode;
 
 export interface MastheadPieces {
     /** The link home, with the brand in it. */
@@ -34,6 +34,29 @@ export interface ToolPieces {
     readonly tour?: ReactNode;
 }
 
+/**
+ * The results page, in the order the store draws it. Nothing found, a failure, the loading line and
+ * every notice about the answer come in `products`, so a page that places it has them all. While
+ * the first results load, and where a failure is all the page shows, it is the only piece.
+ */
+export interface ResultsPieces {
+    /** The way up through the categories. */
+    readonly trail?: ReactNode;
+    readonly heading?: ReactNode;
+    /** The button of the filters' drawer, where there is anything to narrow. */
+    readonly filters?: ReactNode;
+    /** Explain ranking and Rules, where the strip does not have them. */
+    readonly explain?: ReactNode;
+    readonly rules?: ReactNode;
+    /** On a phone, the button that opens the Rules editor. */
+    readonly edit?: ReactNode;
+    readonly sort?: ReactNode;
+    /** The filters that are on, each a button that takes it off. */
+    readonly chips?: ReactNode;
+    /** The notices, the cards and the pages, or what stands in their place. */
+    readonly products: ReactNode;
+}
+
 /** Every piece but the brand, all of which arrive with the store. */
 export type Arriving = Omit<MastheadPieces, 'brand'> & ToolPieces;
 
@@ -46,6 +69,10 @@ export interface Layout {
      * results.
      */
     readonly tools?: Region<ToolPieces>;
+    /** The results. A page that arranges them has its filters in the drawer at every width. */
+    readonly results?: Region<ResultsPieces>;
+    /** The side a drawer opens from, the start of the line unless this says the end. */
+    readonly drawers?: 'end';
 }
 
 /** The places a page may draw, each by its name. A page gives only the ones it draws. */
@@ -57,6 +84,6 @@ export interface Parts {
      * the option.
      */
     readonly suggestion?: Part<Suggestion>;
-    /** Where the pieces at the top of the store go. */
+    /** Where the pieces of the header, the strip and the results go. */
     readonly layout?: Layout;
 }

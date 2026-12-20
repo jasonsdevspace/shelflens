@@ -83,8 +83,11 @@ test('the page opens ShelfLens on the same search, filters and product, as the v
 }) => {
     await page.goto('/your-brand/?q=jacket');
     await expect(heading(page)).toContainText('results for "jacket"');
-    await page.getByRole('group', { name: 'Brand' }).getByRole('checkbox').first().check();
+    await page.getByRole('button', { name: 'Filters' }).click();
+    const filters = page.getByRole('dialog', { name: 'Filters' });
+    await filters.getByRole('group', { name: 'Brand' }).getByRole('checkbox').first().check();
     await expect(page).toHaveURL(/\?q=jacket&brand=/);
+    await page.keyboard.press('Escape');
     const first = cards(page).getByRole('link').first();
     const name = (await first.locator('.dk-row-title').textContent()) ?? '';
     await first.click();

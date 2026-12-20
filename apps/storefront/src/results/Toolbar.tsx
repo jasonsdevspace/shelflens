@@ -1,12 +1,10 @@
 import { Button, useArrivalFocus } from '@jasonsdevspace/design-kit/react';
-import type { ReactNode } from 'react';
 
 import { ancestry, type CategoryTree } from '../app/categories.js';
-import { useStoreInfo } from '../app/StoreContext.jsx';
+import type { Region, ResultsPieces } from '../app/parts.js';
 import { isSortKey, type SearchState, SORT_KEYS, type SortKey, SORTS } from '../app/url.js';
 import type { Navigate } from '../app/useUrlState.js';
 import { count } from '../format/count.js';
-import type { Result } from './useResults.js';
 
 /**
  * What the heading answers with, and what it notes after: the count, or that
@@ -37,7 +35,7 @@ export const headingFor = (
     };
 };
 
-const ResultsHeading = ({
+export const ResultsHeading = ({
     id,
     heading,
     arrival,
@@ -65,7 +63,7 @@ const ResultsHeading = ({
 /** The Sort by control's id, beside the results heading it belongs to. */
 export const sortIdOf = (heading: string) => `${heading}-sort`;
 
-const SortField = ({
+export const SortField = ({
     id,
     sortKey,
     state,
@@ -132,55 +130,31 @@ export const RulesSwitch = ({ state, navigate, off = false }: Switch) => (
 );
 
 /**
- * The results heading with its buttons and the sort beside it, a title row that opens with the
- * heading, so the category trail above it sits the kit's step from it, as above a heading alone.
+ * The results as the store draws them: the trail, a title row that opens with the heading, so the
+ * trail above it sits the kit's step from it, as above a heading alone, then the chips.
  */
-export const Toolbar = ({
-    id,
-    arrival,
-    state,
-    navigate,
-    categories,
-    result,
-    sortKey,
-    switches,
-    filtersDrawer,
-    rulesDrawer,
-}: {
-    readonly id: string;
-    /** The key of the kit's arrival on the results heading, or none to leave the heading off it. */
-    readonly arrival: number | undefined;
-    readonly state: SearchState;
-    readonly navigate: Navigate;
-    readonly categories: CategoryTree;
-    readonly result: Result;
-    readonly sortKey: SortKey;
-    /** Whether Explain ranking and Rules stand here, rather than where the page put them. */
-    readonly switches: boolean;
-    /** The filters' button, wherever they are in a drawer. */
-    readonly filtersDrawer: ReactNode;
-    /** On a phone, the button that opens the editor, after the one that turns it on. */
-    readonly rulesDrawer: ReactNode;
-}) => {
-    const { locale } = useStoreInfo();
-    return (
+export const storeResults: Region<ResultsPieces> = ({
+    trail,
+    heading,
+    filters,
+    explain,
+    rules,
+    edit,
+    sort,
+    chips,
+    products,
+}) => (
+    <>
+        {trail}
         <header className="results-toolbar">
-            <ResultsHeading
-                id={id}
-                arrival={arrival}
-                heading={headingFor(state, categories, result, locale)}
-            />
-            {filtersDrawer}
-            {/* With nothing found there is nothing to explain or sort, so both step aside,
-            unless explain mode is on, which keeps its switch so it can be turned off. */}
-            {switches && (result.total > 0 || state.explain === true) && (
-                <ExplainSwitch state={state} navigate={navigate} />
-            )}
-            {switches && <RulesSwitch state={state} navigate={navigate} />}
-            {rulesDrawer}
-            {result.total > 0 && (
-                <SortField id={sortIdOf(id)} sortKey={sortKey} state={state} navigate={navigate} />
-            )}
+            {heading}
+            {filters}
+            {explain}
+            {rules}
+            {edit}
+            {sort}
         </header>
-    );
-};
+        {chips}
+        {products}
+    </>
+);
