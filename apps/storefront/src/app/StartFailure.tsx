@@ -1,12 +1,11 @@
 import { Button } from '@jasonsdevspace/design-kit/react';
 
 import type { StartFailureKind } from '../worker/register.js';
+import { reloadPage } from './reload.js';
 
 /** What a browser that cannot run the store is told, here and by the widget's demo. */
 export const UNSUPPORTED_ADVICE =
     'It runs as a small program the page installs, and this browser did not allow it. Open this page in a regular, non-private window.';
-
-const reloadPage = () => globalThis.location.reload();
 
 /**
  * What a page says when its store did not start. A browser that cannot run

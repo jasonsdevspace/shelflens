@@ -84,7 +84,7 @@ the pages all come inside the products, so a brand that places the products has 
 keeps the status line, the notice of edited rules, the Rules editor's column and the frame around
 them all. It calls the function in every state, with the products alone while the first ones load
 and where a failure is all the page shows. What a brand adds, such as Jasonby's line, then holds
-still and keeps focus through all of them.
+still through all of them, and would keep focus if it held a link.
 
 **A page that arranges its results has every filter in the drawer, at every width,** so the products
 take the whole width. The editor keeps its column on a wide screen, with Filters still in reach
@@ -162,8 +162,8 @@ its place would cost every visitor bytes, and would show a store that looks brok
 - `apps/storefront/e2e/jasonby-results.spec.ts` holds two whole rows of four at 1280 by 900, the
   columns at 320 pixels, the order read to the order seen with the chips and the editor's buttons,
   and where the brand's line stands, beside a short heading and under a long one. It holds focus on
-  a link to the other design through every state, and in the drawer through two choices and a zoom. It audits
-  the drawer, nothing found and a failure in both themes.
+  a link to the other design through every state, and in the drawer through two choices and a zoom.
+  It audits the drawer, nothing found and a failure in both themes.
 - `apps/storefront/src/jasonby/product.test.tsx` holds the colors Jasonby draws and their words,
   the color a product leads with to its card's, focus back on that card and on the name after a
   failure, and the Rules editor back with the results.

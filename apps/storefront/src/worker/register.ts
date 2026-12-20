@@ -167,9 +167,13 @@ export const announceVisit = (
         worker.postMessage(VISIT_MESSAGE, [channel.port2]);
     });
 
-const browserHost = (): WorkerHost => ({
+/**
+ * The browser as the start uses it. A page hands over its own way to load itself again where there
+ * is something to take along, as who the visitor shops as.
+ */
+export const browserHost = (reload: () => void = () => window.location.reload()): WorkerHost => ({
     serviceWorker: 'serviceWorker' in navigator ? navigator.serviceWorker : undefined,
-    reload: () => window.location.reload(),
+    reload,
 });
 
 /**

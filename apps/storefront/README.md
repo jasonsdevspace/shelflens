@@ -85,8 +85,9 @@ the page.
   design-kit and what stayed the store's.
 - **A bar switches between the demo's designs.** The build writes it into the HTML of the store's
   page and of Jasonby's, from the one list in `src/app/designs.ts`, so the store's script carries no
-  other design's name. `src/app/useDesigns.ts` keeps its links on the search, the filters and who the
-  visitor shops as.
+  other design's name. `src/app/useDesigns.ts` keeps its links on the search, the filters, the sort,
+  an open product and who the visitor shops as, and `src/app/reload.ts` keeps the last as the page
+  loads itself again.
 - **The store as another brand.** The page at `jasonby/`, in `src/jasonby`, draws the same store as
   Jasonby, a made-up brand. `tokens.css` there, loaded after the store's sheet, holds its colors,
   type and corners as values for design-kit's tokens and the store's. The page gives the store a
@@ -195,14 +196,15 @@ the page.
 - **Lighthouse audits every page the demo serves.** `npm run lighthouse` runs in a CI job of its
   own, beside the browser tests, over the pages `src/bench/pages.ts` lists: the home page, a results
   page in explain mode, a category, a product, the store as another brand with and without a search,
-  the explainer, the privacy page, the widget's host page, the page for a visitor's own catalog
-  empty and with the sample loaded, and the widget's host page over that catalog. Each must score a
-  hundred for accessibility, and on a first visit at least ninety for performance, with the largest
-  paint inside two and a half seconds and a layout shift of no more than a tenth.
+  on a category and on a product, the explainer, the privacy page, the widget's host page, the page
+  for a visitor's own catalog empty and with the sample loaded, and the widget's host page over that
+  catalog. Each must score a hundred for accessibility, and on a first visit at least ninety for
+  performance, with the largest paint inside two and a half seconds and a layout shift of no more
+  than a tenth.
 - **A real browser in CI.** `npm run e2e` builds the production page, serves it, and runs
   Playwright against it on a desktop and a phone profile with the service worker answering, with
   an axe audit of each page it reaches. Nothing is mocked.
-- **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 116 KB, the
+- **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 117 KB, the
   page for a visitor's own catalog under 125 KB, the store as another brand under 114 KB, the widget
   under 84 KB, the service worker under 85 KB and the catalog under 400 KB. A test bundles each
   entry and generates the catalog, and `npm run budget` measures what the build ships. Both fail

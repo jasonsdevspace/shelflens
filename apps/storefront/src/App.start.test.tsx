@@ -654,7 +654,7 @@ describe('what a page gives the store', () => {
         expect(link).toBeInTheDocument();
     });
 
-    it('takes who the visitor shops as along to another design, and to no reload or copied link', async () => {
+    it('takes who the visitor shops as along to another design, and leaves it out of the address', async () => {
         window.history.replaceState(null, '', '/?q=jacket&utm_source=card#member');
         const { unmount } = drawIn();
         expect(window.location.hash).toBe('');

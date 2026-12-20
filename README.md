@@ -93,15 +93,13 @@ works](https://jasonsdevspace.com/shelflens/about/).
    catalog that starts within two seconds on a phone, as [the catalog size
    benchmark](docs/benchmarks/catalog-size.md) records.
 
-The rest of this page is for engineers.
-
 ## Another design, the same store
 
 The store can look like another shop. "Demo design" at the top of the page switches between
 [ShelfLens](https://jasonsdevspace.com/shelflens/), which it calls "Default", and
 [Jasonby](https://jasonsdevspace.com/shelflens/jasonby/?q=jacket), a brand made up for this demo.
-The colors, the type, the header, the cards and the place of the filters change. The search, the
-products, the ranking and the prices do not.
+The colors, the type, the header, the cards and the place of the filters change. The products, the
+prices and the way a search ranks them do not.
 [Decision record 22](docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) has how.
 
 <p><a href="https://jasonsdevspace.com/shelflens/"><picture>
@@ -112,6 +110,8 @@ products, the ranking and the prices do not.
 <source media="(prefers-color-scheme: dark)" srcset=".github/readme/jasonby-dark.png">
 <img src=".github/readme/jasonby-light.png" alt="The same products as Jasonby, under a dark header with its logo, on wide cards that each lead with blocks of the product&#39;s colors" width="49%">
 </picture></a></p>
+
+The rest of this page is for engineers.
 
 ## The gotchas, and the test behind each
 
@@ -172,7 +172,7 @@ version, the tour's stops name them, and the table links each test file.
 | ------------------------------------ | ------------------- |
 | The catalog                          | 400 KB              |
 | The API, bundled for a browser       | 90 KB               |
-| The page                             | 116 KB              |
+| The page                             | 117 KB              |
 | The page for a visitor's own catalog | 125 KB              |
 | The store as another brand           | 114 KB              |
 | The widget                           | 84 KB               |

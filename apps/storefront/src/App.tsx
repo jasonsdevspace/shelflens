@@ -64,8 +64,8 @@ export interface AppProps {
     readonly onTry?: boolean;
     /**
      * What the "Demo design" bar holds, read from the page's HTML before the store draws, on a page
-     * that has one. Its links are then kept on the search, the filters, any open product and who the
-     * visitor shops as.
+     * that has one. Its links are then kept on the search, the filters, the sort, any open product
+     * and who the visitor shops as.
      */
     readonly designs?: string | undefined;
     /** Starts the store again after it did not start. A fresh load of the page unless a test passes its own. */

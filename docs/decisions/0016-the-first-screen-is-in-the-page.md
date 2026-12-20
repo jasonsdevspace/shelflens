@@ -102,11 +102,11 @@ The room of the viewer switch is still a copy, which a test holds to the switch.
 **Amended when the designs were linked.** The store's page and Jasonby's each hold a bar that links
 the demo's designs ([record 22](0022-a-brand-is-tokens-first-then-parts.md)). `shell.tsx` writes its
 links from the list of designs, and gives them to `PageTop` as HTML. Each page's script reads that
-HTML back from the page before it hydrates, and gives `PageTop` the same, so the build and the script
-draw the bar with one component and neither script holds the list. An empty string in its place, with
-React's warning turned off, also keeps the links as long as the rest of the page matches. Where
-anything else differs, as a word changed by a browser extension does, React draws the page again from
-what it was given, and the bar would come back empty.
+HTML back from the page before it hydrates, and gives `PageTop` the same, so the build and the
+script draw the bar with one component and neither script holds the list. An empty string in its
+place, with React's warning turned off, also keeps the links as long as the rest of the page
+matches. Where anything else differs, as a word changed by a browser extension does, React draws the
+page again from what it was given, and the bar would come back empty.
 
 ## Consequences
 

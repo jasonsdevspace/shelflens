@@ -121,8 +121,11 @@ to the store's script.
 **A switch takes along who the visitor shops as, and nothing keeps it.** A link to another design
 ends in `#member` while the visitor shops as a member, and the page that opens reads it once and
 takes it out of the address. Kept in the tab's storage, it would hold for every later load, so a
-step that starts with choosing "Member" would be wrong for anyone who already had. A reload, a step
-back and a link copied from the page each start as a guest, as they did.
+step that starts with choosing "Member" would be wrong for anyone who already had. A visitor's own
+reload and an address copied from the browser each start as a guest, as they did. The page also
+loads itself again, when a new build takes over or when "Try again" is pressed, and the member was
+lost there too. A new build can take over seconds after the store is ready, so holding on to the
+`#member` a switch brings is not enough, and the page puts it back only as it loads itself again.
 
 **Jasonby is at `jasonby/`,** by its own name, since each design is a page beside the store. The
 address it was built at, `your-brand/`, has no forward, since nothing led to it.
@@ -155,12 +158,12 @@ address it was built at, `your-brand/`, has no forward, since nothing led to it.
   only that added would put it back without a load. Pressed by a member, it loads the page again as
   a guest, as a reload does.
 - The bar costs the store's script the upkeep of its links. The bundle test measured the store's
-  page at 118,734 bytes before it and 118,936 after, Jasonby's at 116,028 and 116,142, the page for
-  a visitor's own catalog at 124,656 and 124,790, and the widget at 84,271 and 84,360. The store's
+  page at 118,734 bytes before it and 119,048 after, Jasonby's at 116,028 and 116,259, the page for
+  a visitor's own catalog at 124,656 and 124,903, and the widget at 84,271 and 84,360. The store's
   budget rose to 117 KB with it.
 - The heading has not been looked at on a Windows machine. A browser test draws it in the face the
-  stack falls to, in a wider one and in a narrower one, at three widths and twice the text. In a
-  face wider than any the page names, a long word breaks where it does not fit.
+  stack falls to, in a wider one and in a narrower one, at three widths and twice the text. In the
+  wider one, a long word breaks where it does not fit.
 - A change to the look is made in the page's own folder, and beside the page's HTML, in the tab's
   `icon.svg` and the two colors `index.html` names for the browser's bar. Tests hold the icon's tile
   and colors to the logo's and the two colors to the tokens.
@@ -184,17 +187,21 @@ address it was built at, `your-brand/`, has no forward, since nothing led to it.
 - `apps/storefront/src/app/shell.test.tsx` also holds every design on the list to a first screen
   with the whole bar in it, in order, its own link marked as the current page.
   `apps/storefront/src/App.start.test.tsx` holds the links to the address as the visitor changes it
-  and goes back, and the group to one switch, with a `#` of any other kind left alone. The token test
-  holds the bar's pairings to their ratios.
+  and goes back, and the group to one switch, with a `#` of any other kind left alone. The token
+  test holds the bar's pairings to their ratios. `apps/storefront/e2e/worker.spec.ts` holds a member
+  to one as a new build takes over and as "Try again" is pressed, and to a guest after a reload of
+  their own.
 - `apps/storefront/e2e/jasonby.spec.ts` follows the links both ways with a search, a filter, a sort
-  and an open product, and after the search has changed, and as a member. It holds the bar to one
-  set of colors on both pages in both themes, and the widget's, the privacy and the visitor's own
-  catalog's pages to no link to this one. It reads every design-kit color both looks set, from their sheets, so loading the two in
-  the wrong order fails. It holds the logo and the headings whole at 1280, 390 and 320
-  pixels and at twice the text, in each of the faces above, a store that does not start to Jasonby's name, and the logo in forced colors. It holds
-  the J to its one cut, the logo to one size beside the text, and the tab's icon to the page's
-  policy, with none named on the store. It holds every word of a suggestion whole at that width and
-  size, and its color to its edge in both themes and to its own fill in forced colors.
+  and an open product, and after the search has changed, and as a member. It holds a switch on a
+  product to the top of the page with focus on the name, and a product opened from there to one in
+  view. It holds the bar to one set of colors on both pages in both themes, and the widget's, the
+  privacy and the visitor's own catalog's pages to no link to this one. It reads every design-kit
+  color both looks set, from their sheets, so loading the two in the wrong order fails. It holds the
+  logo whole, and the headings to their room, at 1280, 390 and 320 pixels and at twice the text, in
+  each of the faces above, a store that does not start to Jasonby's name, and the logo in forced
+  colors. It holds the J to its one cut, the logo to one size beside the text, and the tab's icon to
+  the page's policy, with none named on the store. It holds every word of a suggestion whole at that
+  width and size, and its color to its edge in both themes and to its own fill in forced colors.
 - The bundle test refuses Jasonby's name in the store's script and in that of the page for a
   visitor's own catalog, and `npm run budget` refuses its ground in the stylesheets of either.
 - The page is in the axe, reflow, control, footer, policy and masthead checks, the Lighthouse audit

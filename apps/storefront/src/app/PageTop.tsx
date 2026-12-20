@@ -19,14 +19,14 @@ export const roomFor = (): Arriving => ({
     viewer: <ViewerRoom />,
 });
 
-/** A piece of the masthead on its way, which takes its room and is out of sight and out of reach. */
+/** A piece of the masthead on its way, which takes its room, out of sight and out of reach. */
 const unseen = (piece: ReactNode) => (
     <div className="dk-room-copy" aria-hidden="true" inert>
         {piece}
     </div>
 );
 
-/** The room of a button that a narrower screen has in the results, where it has none in the strip. */
+/** The room of a button that a narrower screen has in the results, and not in the strip. */
 const wide = (piece: ReactNode) => piece && <span className="strip-wide">{piece}</span>;
 
 /**
@@ -46,7 +46,7 @@ const Tools = ({ children }: { readonly children: ReactNode }) => {
     );
 };
 
-/** What the strip holds at its end, or nothing, so a page with no switch offers no empty landmark. */
+/** What the strip holds at its end, or nothing, so a page with no switch has no empty landmark. */
 const toolsOf = (
     { viewer, explain, rules, tour }: Arriving,
     arrange: Layout['tools']
@@ -63,11 +63,11 @@ const toolsOf = (
 
 /**
  * The top of the store's pages: the portfolio strip, with the demo's own switches in a section of
- * their own at its end, the bar that links the demo's designs, and the masthead with the brand and whatever the masthead holds once the
- * store is ready. The switches are the demo's, not the store's, so they sit in the strip that says
- * whose work it is, and the masthead is what a shopper uses. The build puts the same markup into
- * the page's own HTML, so it shows before the script runs and nothing moves when the script takes
- * over.
+ * their own at its end, the bar that links the demo's designs, and the masthead with the brand and
+ * whatever the masthead holds once the store is ready. The switches are the demo's, not the
+ * store's, so they sit in the strip that says whose work it is, and the masthead is what a shopper
+ * uses. The build puts the same markup into the page's own HTML, so it shows before the script runs
+ * and nothing moves when the script takes over.
  */
 export const PageTop = ({
     home,

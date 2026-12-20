@@ -134,15 +134,23 @@ const Bare = ({
  * it, unless what held it has gone, as Try again goes once pressed, so
  * that move asks from no element and the kit takes focus only from the
  * page's body. The kit moves it once the change is drawn.
+ *
+ * The product a page opened on takes focus where it stands, whatever it
+ * lands as, so the top of the page stays on screen as it does on any page
+ * just opened. Any product after it is scrolled to, since the visitor was
+ * further down when they opened it.
  */
 const useProductFocus = ({
     sku,
+    direct,
     loading,
     answer,
     heading,
     view,
 }: {
     readonly sku: string;
+    /** Whether the page opened on a product, which is the one shown first. */
+    readonly direct: boolean;
     readonly loading: boolean;
     /** The answer in hand, so each one that lands is a moment to check focus. */
     readonly answer: unknown;
@@ -151,10 +159,14 @@ const useProductFocus = ({
 }) => {
     const focusAfterDraw = useFocusAfterDraw();
     const landed = useRef<string>(undefined);
+    // The product the page opened on, until it lands or another takes its place.
+    const opening = useRef(direct ? sku : undefined);
     useEffect(() => {
         const target = () => heading.current ?? view.current;
         if (landed.current !== sku) {
-            focusAfterDraw(target);
+            const still = opening.current === sku;
+            focusAfterDraw(target, { preventScroll: still });
+            if (!still || !loading) opening.current = undefined;
             if (!loading) landed.current = sku;
         } else {
             focusAfterDraw(target, { from: null });
@@ -177,8 +189,8 @@ const useTitle = (name: string | undefined) => {
 /**
  * The browser puts back the scroll of a page it remembers, which over a
  * product still loading is a place on a shorter page. Focus already puts
- * the heading on screen, so while a product is open the browser leaves
- * the scroll alone.
+ * the heading on screen, or leaves the product a page opened on at the top,
+ * so while a product is open the browser leaves the scroll alone.
  */
 const useOwnScroll = () => {
     useEffect(() => {
@@ -362,7 +374,7 @@ export const ProductPage = ({ client, sku, state, navigate, direct, group }: Pro
     const { data, loading, error, retry, current } = useProduct(client, sku);
     const heading = useRef<HTMLHeadingElement>(null);
     const view = useRef<HTMLElement>(null);
-    useProductFocus({ sku, loading, answer: data, heading, view });
+    useProductFocus({ sku, direct, loading, answer: data, heading, view });
     useTitle(current && (current.product?.name ?? 'No such product'));
     useOwnScroll();
     const { rail, railLoading } = useViewed(client, data?.product?.sku);

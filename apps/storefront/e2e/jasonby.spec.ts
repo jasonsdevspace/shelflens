@@ -15,10 +15,10 @@ import {
 
 /*
  * The store as Jasonby, the page at jasonby/. It and the store open each other on the search the
- * visitor is on, from a bar that looks the same on both. It draws its own tokens over the store's, and its logo, its
- * line and its headings hold when the store does not start, in forced colors and at a phone's width
- * with large text. Its header is a dark band in both themes, read in the order it is seen, and
- * Explain ranking and Rules move between the strip and the results with focus kept.
+ * visitor is on, from a bar that looks the same on both. It draws its own tokens over the store's,
+ * and its logo, its line and its headings hold when the store does not start, in forced colors and
+ * at a phone's width with large text. Its header is a dark band in both themes, read in the order
+ * it is seen, and Explain ranking and Rules move between the strip and the results with focus kept.
  */
 
 const heading = (page: Page) => page.getByRole('heading', { level: 1 });
@@ -29,8 +29,8 @@ const brand = (page: Page, name: string) =>
     page.getByRole('banner').getByRole('link', { name, exact: true });
 
 /**
- * The colors a sheet of tokens sets for both themes, as the browser writes them, read from the sheet
- * so a change to either look needs none here.
+ * The colors a sheet of tokens sets for both themes, as the browser writes them, read from the
+ * sheet so a change to either look needs none here.
  */
 const colorsIn = (sheet: string) => {
     const css = readFileSync(new URL(`../src/${sheet}`, import.meta.url), 'utf8');
@@ -58,8 +58,8 @@ const drawn = (page: Page, tokens: readonly string[]) =>
     }, tokens);
 
 /**
- * The words of an element that are on more than one line, each broken to fit. A line may end after a
- * hyphen, so a word with one is read in its halves.
+ * The words of an element that are on more than one line, each broken to fit. A line may end after
+ * a hyphen, so a word with one is read in its halves.
  */
 const brokenWords = (element: Locator) =>
     element.evaluate((title) => {
@@ -106,7 +106,7 @@ const crowded = (element: Locator) =>
         return found;
     });
 
-test('each design opens the other on the same search, filters, sort and product, as the visitor changes them', async ({
+test('each design opens the other on the same search, filters, sort and product', async ({
     page,
 }) => {
     await page.goto('/jasonby/?q=jacket');
@@ -131,8 +131,11 @@ test('each design opens the other on the same search, filters, sort and product,
     await expect(design(page, 'Default')).toHaveAttribute('aria-current', 'page');
     await expect(heading(page)).toHaveText(name);
 
-    // Everything since is a change on the page, so a link written once would lead to the old search.
-    await page.goBack();
+    await design(page, 'Jasonby').click();
+    await expect(page).toHaveURL(`/jasonby/${opened}`);
+    await expect(heading(page)).toHaveText(name);
+
+    // From here it is the page that changes, so a link written once would lead to the old search.
     await page.getByRole('button', { name: 'Back to results' }).click();
     const search = page.getByRole('combobox', { name: 'Search the store' });
     await search.fill('boot');
@@ -155,6 +158,44 @@ test('each design opens the other on the same search, filters, sort and product,
     await expect(design(page, 'Jasonby')).toHaveAttribute('aria-current', 'page');
 });
 
+test('a switch on a product lands at the top, and a product opened from it in view', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    const focused = page.locator(':focus');
+    for (const [from, to, name] of [
+        ['/', '/jasonby/', 'Jasonby'],
+        ['/jasonby/', '/', 'Default'],
+    ] as const) {
+        await page.goto(`${from}?product=SL-00141`);
+        await expect(heading(page)).toBeFocused();
+        await design(page, name).click();
+        await expect(page).toHaveURL(`${to}?product=SL-00141`);
+        await expect(heading(page)).toBeFocused();
+        await settle(page);
+        // Everything that says which design this is stays on screen.
+        expect(await page.evaluate(() => window.scrollY), to).toBe(0);
+        await expect(designs(page)).toBeInViewport({ ratio: 1 });
+
+        // One opened from it is the visitor's own step down the page, so its name comes to them.
+        const first = (await heading(page).textContent()) ?? '';
+        await page.getByRole('main').locator('a[href*="product="]').last().click();
+        await expect(heading(page)).not.toHaveText(first);
+        await expect(heading(page)).toBeFocused();
+        await expect(heading(page)).toBeInViewport();
+        await page.goBack();
+        await expect(heading(page)).toHaveText(first);
+        await expect(heading(page)).toBeFocused();
+        await expect(heading(page)).toBeInViewport();
+    }
+
+    // A product that is not there takes focus the same way.
+    await page.goto('/jasonby/?product=SL-99999');
+    await expect(focused).toContainText('There is no product');
+    await settle(page);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 test('a member is still a member in the other design, and a guest again after a reload', async ({
     page,
 }) => {
@@ -166,7 +207,7 @@ test('a member is still a member in the other design, and a guest again after a 
     await expect(brand(page, 'Jasonby')).toBeVisible();
     await expect(viewer).toHaveValue('member');
     await expect(page.getByRole('main').getByText('Member price').first()).toBeVisible();
-    // Nothing of it stays in the address, so a link copied from here opens as a guest.
+    // Nothing of it stays in the address, so an address copied from the browser opens as a guest.
     await expect(page).toHaveURL('/jasonby/?q=jacket');
     await design(page, 'Default').click();
     await expect(brand(page, 'ShelfLens')).toBeVisible();
@@ -297,7 +338,7 @@ test('both headings take the sign face and a size for the screen', async ({ page
     }
 });
 
-test('in the dark theme the ring, the stars and the current category are yellow, and buttons are not', async ({
+test('in the dark theme the ring, the stars and the current category are yellow, and the word Filters is not', async ({
     page,
 }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -414,8 +455,8 @@ test('at 320 pixels with text at twice its size, every word of a suggestion is w
 
 /*
  * The faces a heading can be drawn in: the page's own first choice, the one a device with neither
- * of its named faces falls to, and one wider and one narrower than any it names, each with the one
- * a Linux machine has in its place.
+ * of its named faces falls to, and one wider and one narrower than its first choice, each with the
+ * one a Linux machine has in its place.
  */
 const FACES = [
     ['its own face', undefined],
@@ -428,10 +469,7 @@ for (const [face, family, of] of FACES.flatMap(([name, stack]) => [
     [name, stack, 'a long search'] as const,
     [name, stack, 'the longest name of a product'] as const,
 ])) {
-    test(`the logo and the heading of ${of} fit whole in ${face}, at each width and twice the text`, async ({
-        page,
-        request,
-    }) => {
+    test(`the logo is whole and ${of} keeps to its room in ${face}`, async ({ page, request }) => {
         const { products } = await shippedCatalog(request);
         const longest = products.reduce((a, b) => (b.name.length > a.name.length ? b : a));
         const search =
@@ -460,7 +498,7 @@ for (const [face, family, of] of FACES.flatMap(([name, stack]) => [
             await settle(page);
             const wide = await page.evaluate(() => document.documentElement.scrollWidth);
             expect(wide, at).toBeLessThanOrEqual(width);
-            // A word may break in a face wider than the page names, and in no other.
+            // A word may break in the wider face, and in no other here.
             if (face !== 'a wider face') {
                 expect(await brokenWords(heading(page)), at).toEqual([]);
             }
@@ -479,7 +517,7 @@ for (const [face, family, of] of FACES.flatMap(([name, stack]) => [
     });
 }
 
-test('the strip, the bar of designs and the header are read in the order they are seen, at each width', async ({
+test('the strip, the bar of designs and the header are read in the order they are seen', async ({
     page,
 }) => {
     // What the keyboard stops at in the strip and the header, in the order it is written, and

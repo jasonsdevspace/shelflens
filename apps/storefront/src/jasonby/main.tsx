@@ -10,7 +10,8 @@ import { hydrateRoot } from 'react-dom/client';
 
 import { startAnalytics } from '../analytics.js';
 import { App } from '../App.jsx';
-import { controlledByWorker } from '../worker/register.js';
+import { reloadPage } from '../app/reload.js';
+import { browserHost, controlledByWorker } from '../worker/register.js';
 import { Banner, jasonbyCard, jasonbyLayout, JasonbyLogo, jasonbySuggestion } from './Jasonby.jsx';
 import { jasonbyRoom } from './Rooms.jsx';
 
@@ -57,4 +58,8 @@ const render = (ready: Promise<void>) => {
 };
 
 // In development the dev server answers the API. In production the worker does.
-render(import.meta.env.DEV ? Promise.resolve() : controlledByWorker(`${base}sw.js`, base));
+render(
+    import.meta.env.DEV
+        ? Promise.resolve()
+        : controlledByWorker(`${base}sw.js`, base, browserHost(reloadPage))
+);
