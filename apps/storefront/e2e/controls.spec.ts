@@ -191,24 +191,37 @@ const rings = async (page: Page): Promise<string[]> => {
     return [...problems, `focus did not come back around within ${String(MOST_STOPS)} stops`];
 };
 
+/**
+ * Stores a recent search, as a visit before this one would have, for the demo's store and for a
+ * visitor's own, so the button that clears them is among the controls.
+ */
+const searchedBefore = () => {
+    localStorage.setItem('shelflens.recent', JSON.stringify(['jacket']));
+    localStorage.setItem('shelflens.try.recent', JSON.stringify(['bag']));
+};
+
 for (const colorScheme of ['light', 'dark'] as const) {
-    test(`every control stands out and draws the one focus ring, in the ${colorScheme} theme`, async ({
-        page,
-        baseURL,
-    }) => {
-        test.setTimeout(120_000);
-        await page.emulateMedia({ colorScheme });
-        const origin = new URL(baseURL ?? 'http://localhost:4173/').origin;
-        const problems: string[] = [];
-        for (const { path, prepare, ready } of PAGES) {
+    for (const [index, { path, ready }] of PAGES.entries()) {
+        // The list keeps storage from one page to the next, and each test starts with none, so a
+        // page with nothing to do first does what the last one before it did. The widget on a
+        // visitor's own catalog is one, and opens only once a catalog is loaded.
+        const prepare = PAGES.slice(0, index + 1).findLast((at) => at.prepare)?.prepare;
+
+        test(`every control stands out and draws the one focus ring at ${path}, in the ${colorScheme} theme`, async ({
+            page,
+            baseURL,
+        }) => {
+            test.setTimeout(60_000);
+            await page.emulateMedia({ colorScheme });
+            await page.addInitScript(searchedBefore);
+            const origin = new URL(baseURL ?? 'http://localhost:4173/').origin;
             if (prepare) await prepare(page, origin);
             await page.goto(`${origin}${path}`);
             if (ready) await ready(page);
-            problems.push(...(await page.evaluate(inspect)).map((found) => `${path}: ${found}`));
-            problems.push(...(await rings(page)).map((found) => `${path}: ${found}`));
-        }
-        expect(problems, `controls in the ${colorScheme} theme`).toEqual([]);
-    });
+            const problems = [...(await page.evaluate(inspect)), ...(await rings(page))];
+            expect(problems, `controls of ${path} in the ${colorScheme} theme`).toEqual([]);
+        });
+    }
 }
 
 test('keeps the try page to the screen when a column name is long', async ({ page, isMobile }) => {
