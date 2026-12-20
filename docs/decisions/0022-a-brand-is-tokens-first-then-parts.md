@@ -82,10 +82,13 @@ both themes.
 a product's card, with the color to lead with picked by the store
 ([record 24](0024-a-brands-card-is-one-part.md)).
 
-**The logo is drawn.** It is a signpost that reads as a J on a yellow tile, with the name beside it
-in capitals drawn for this page from straight lines and arcs, so no font's license applies and it is
-the same on every device. The word itself is there for a screen reader. In forced colors the name
-takes the link's color and the tile keeps its own two.
+**The logo is drawn.** It is a plain J with one slanted cut through its stem, on a yellow tile, with
+the name beside it in capitals drawn for this page from straight lines and arcs, so no font's
+license applies and it is the same on every device. The word itself is there for a screen reader. In
+forced colors the name takes the link's color and the tile keeps its own two. The browser's tab has
+an icon of its own, `apps/storefront/your-brand/icon.svg`, the J drawn again for that size with no
+cut, since the cut blurs at 16 pixels. ShelfLens names no icon, so its tab shows the one at the root
+of the site.
 
 **Yellow is an accent.** `#FFC82E` stands at 1.55 to 1 on white, so on a light ground it is never
 the only sign of anything, and buttons, links and focus are ink. In the dark theme the focus ring,
@@ -123,8 +126,9 @@ same catalog as the store.
   sheet drew it in the quiet text until design-kit did, in 0.9.17.
 - Who the visitor shops as is not in the address, so the other look starts as a guest, as any load
   does, and a product for members only opens as missing until the visitor switches.
-- A change to the look is made in the page's own folder, with the two colors `index.html` names for
-  the browser's bar, which a test holds to the tokens.
+- A change to the look is made in the page's own folder, and beside the page's HTML, in the tab's
+  `icon.svg` and the two colors `index.html` names for the browser's bar. Tests hold the icon's tile
+  and colors to the logo's and the two colors to the tokens.
 
 ## How it is tested
 
@@ -140,15 +144,17 @@ same catalog as the store.
   to their role and count, the highlighted one to its name, and the announcement and Enter to what
   they are without it. `apps/storefront/src/App.start.test.tsx` holds `App` to handing the part on.
 - `apps/storefront/src/your-brand/Jasonby.test.tsx` holds the logo to the one word a screen reader
-  hears, the line above a product to its words, to no live region and to a link that follows the
-  address, and a suggested product to what is read for it, its rating once.
+  hears, the tab's icon to the logo's tile and colors, the line above a product to its words, to no
+  live region and to a link that follows the address, and a suggested product to what is read for
+  it, its rating once.
 - `apps/storefront/e2e/your-brand.spec.ts` follows the links to ShelfLens with a search, a filter
   and an open product, and after the search has changed. It holds every other page to no link to
   this one. It reads every design-kit color both looks set, from their sheets, so loading the two in
   the wrong order fails. It holds the logo and the headings whole at 320 pixels with text at twice
   its size, a store that does not start to Jasonby's name, and the logo in forced colors. It holds
-  every word of a suggestion whole at that width and size, and its color to its edge in both themes
-  and to its own fill in forced colors.
+  the J to its one cut, the logo to one size beside the text, and the tab's icon to the page's
+  policy, with none named on the store. It holds every word of a suggestion whole at that width and
+  size, and its color to its edge in both themes and to its own fill in forced colors.
 - The bundle test refuses Jasonby's name in the store's script and in that of the page for a
   visitor's own catalog, and `npm run budget` refuses its ground in the stylesheets of either.
 - The page is in the axe, reflow, control, footer, policy and masthead checks, the Lighthouse audit

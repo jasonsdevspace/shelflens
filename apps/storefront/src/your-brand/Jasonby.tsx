@@ -14,17 +14,18 @@ import type { Suggestion } from '../search/useSuggestions.js';
 import { topRated } from './top-rated.js';
 
 /**
- * Jasonby's logo, which the masthead draws inside its link home: a signpost that reads as a J on a
- * yellow tile, and the name beside it. The name is drawn as shapes, so it is the same on every
- * device, over the word itself, which a screen reader hears. The tile keeps its own two colors
- * wherever it is drawn, forced colors included.
+ * Jasonby's logo, which the masthead draws inside its link home: a plain J with one slanted cut
+ * through its stem, on a yellow tile, and the name beside it. The name is drawn as shapes, so it is
+ * the same on every device, over the word itself, which a screen reader hears. The tile keeps its
+ * own two colors wherever it is drawn, forced colors included. The browser's tab has the J with no
+ * cut, drawn again for that size in the `icon.svg` beside the page's HTML.
  */
 export const JasonbyLogo = () => (
     <>
         <svg className="jasonby-logo" viewBox="0 0 124 32" aria-hidden="true" focusable="false">
-            <rect width="32" height="32" rx="4" fill="#FFC82E" />
+            <rect width="32" height="32" rx="7" fill="#FFC82E" />
             <path
-                d="M11 5H22L27 8.5L22 12H20V20A7 7 0 0 1 6 20V18H11V20A2 2 0 0 0 15 20V12H11Z"
+                d="M19 4.5H25.5V12.5L19 15.75ZM6.5 17H13V18A3 3 0 0 0 19 18L25.5 14.75V18A9.5 9.5 0 0 1 6.5 18Z"
                 fill="#171812"
             />
             <path

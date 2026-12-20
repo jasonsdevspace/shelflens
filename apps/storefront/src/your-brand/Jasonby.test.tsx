@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -28,6 +30,21 @@ describe("Jasonby's logo", () => {
         const drawing = link.querySelector('svg');
         expect(drawing).toHaveAttribute('aria-hidden', 'true');
         expect(drawing).toHaveAttribute('focusable', 'false');
+    });
+
+    it('has the tile and the ink of the icon in the browser’s tab', () => {
+        const { container } = render(<JasonbyLogo />);
+        const icon = new DOMParser().parseFromString(
+            readFileSync('apps/storefront/your-brand/icon.svg', 'utf8'),
+            'image/svg+xml'
+        );
+        const look = (within: ParentNode) =>
+            ['rect', 'path'].map((shape) =>
+                ['width', 'height', 'rx', 'fill'].map((of) =>
+                    within.querySelector(shape)?.getAttribute(of)
+                )
+            );
+        expect(look(icon)).toEqual(look(container));
     });
 });
 
