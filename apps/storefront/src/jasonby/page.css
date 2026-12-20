@@ -232,7 +232,7 @@
 }
 
 /* With nothing in it, such as the buttons the strip has, a line takes no room. */
-.jasonby-bar:empty,
+.jasonby-bar:not(:has(button)),
 .jasonby-said:empty {
     display: none;
 }

@@ -35,6 +35,16 @@ export interface ToolPieces {
     readonly tour?: ReactNode;
 }
 
+/** One kind of filter that has something to choose, such as Color. */
+export interface FilterKind {
+    readonly name: string;
+    readonly title: string;
+    /** How many of its choices are on, or nothing for the categories, which are links. */
+    readonly chosen?: number | undefined;
+    /** Its choices under its title, as the column and the drawer draw them. */
+    readonly choices: ReactNode;
+}
+
 /**
  * The results page, in the order the store draws it. Nothing found, a failure, the loading line and
  * every notice about the answer come in `products`, so a page that places it has them all. While
@@ -46,6 +56,11 @@ export interface ResultsPieces {
     readonly heading?: ReactNode;
     /** The button of the filters' drawer, where there is anything to narrow. */
     readonly filters?: ReactNode;
+    /**
+     * Each kind of filter on its own, for a page that gives each a button, as `FilterRow` draws
+     * them.
+     */
+    readonly filterKinds?: readonly FilterKind[] | undefined;
     /** Explain ranking and Rules, where the strip does not have them. */
     readonly explain?: ReactNode;
     readonly rules?: ReactNode;
@@ -95,6 +110,8 @@ export interface Layout {
     readonly product?: Region<ProductPieces>;
     /** The side a drawer opens from, the start of the line unless this says the end. */
     readonly drawers?: 'end';
+    /** What the button of the filters' drawer says, "Filters" unless this says otherwise. */
+    readonly filtersLabel?: string;
 }
 
 /** What a page's card is drawn from. */

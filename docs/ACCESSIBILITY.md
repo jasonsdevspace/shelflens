@@ -12,7 +12,8 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
 - **Automated audits.** axe audits every page in both themes, on a desktop and a phone, with the
   page for a visitor's own products both empty and with a file loaded. It audits every page again
   at 320 pixels wide with text at twice its size, and again partway through the browser tests that
-  walk the store, the tour, the rules editor and the drawers.
+  walk the store, the tour, the rules editor, the drawers and the panels of the second brand's
+  filters.
 - **Contrast.** Every pairing of the store's palette, and of the second brand's, is measured in both
   themes: text at 4.5 to 1 on every ground and tint it sits on, and the edge of a control, the focus
   ring and the stars of a rating at 3 to 1. The second brand's dark header is a ground of its own,
@@ -26,7 +27,10 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
   suggestion list is a combobox, worked with the arrow keys and Escape. Opening a product moves
   focus to its name, going back returns focus to the card it was opened from, and Escape closes the
   filters drawer, which a phone has, a wide screen has while the Rules editor is open, and the
-  second brand's page has at every width. Where a failed request takes the place of the results,
+  second brand's page has at every width. On a wide screen that page also has a button for each kind
+  of filter, over a panel of its choices. A choice keeps focus and the panel open while the results
+  change, Escape and Done go back to the button, and "Skip to results" leads past the row. Where a
+  failed request takes the place of the results,
   "Try again" takes focus unless it is somewhere else on the page, such as in the search box.
 - **Announcements.** Each page says what changed on design-kit's status line, which is in the
   page from its first screen. The results' count is said once the visitor pauses, so stepping

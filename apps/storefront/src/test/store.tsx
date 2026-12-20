@@ -99,7 +99,6 @@ export const shownPrice = () => amount(document.querySelector('.product-price')?
 export const shopAs = (user: ReturnType<typeof userEvent.setup>, group: 'guest' | 'member') =>
     user.selectOptions(screen.getByRole('combobox', { name: 'Shopping as' }), group);
 
+/** Waits for the answers on their way, whichever part of the page says it is busy with one. */
 export const settled = () =>
-    waitFor(() =>
-        expect(document.querySelector('.results-layout')).not.toHaveAttribute('aria-busy', 'true')
-    );
+    waitFor(() => expect(document.querySelector('[aria-busy="true"]')).toBeNull());

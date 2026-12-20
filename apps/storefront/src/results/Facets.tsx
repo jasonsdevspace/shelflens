@@ -1,7 +1,8 @@
 import { Button } from '@jasonsdevspace/design-kit/react';
-import { type ReactNode, useId, useState } from 'react';
+import { Fragment, type ReactNode, useId, useState } from 'react';
 
 import { type Category, type CategoryTree, childrenOf } from '../app/categories.js';
+import type { FilterKind } from '../app/parts.js';
 import { StateLink } from '../app/StateLink.jsx';
 import { useStoreInfo } from '../app/StoreContext.jsx';
 import {
@@ -47,12 +48,14 @@ export interface FacetsProps {
 const LISTS = ['brand', 'color', 'size'] as const;
 type ListName = (typeof LISTS)[number];
 
-const TITLES: Readonly<Record<ListName | 'category', string>> = {
+const TITLES = {
     category: 'Category',
     brand: 'Brand',
     color: 'Color',
     size: 'Size',
-};
+    price: 'Price',
+    rating: 'Rating',
+} as const;
 
 const toggled = (values: readonly string[], value: string): string[] =>
     values.includes(value) ? values.filter((v) => v !== value) : [...values, value];
@@ -120,7 +123,6 @@ const CategoryFacet = ({
     const current = answered.category === undefined ? undefined : categories.get(answered.category);
     const parentId = current && current.path.length > 1 ? current.path.at(-2) : undefined;
     const parent = parentId === undefined ? undefined : categories.get(parentId);
-    if (next.length === 0 && !current) return null;
     return (
         <Group title={TITLES.category} name="category">
             {current && (
@@ -195,7 +197,6 @@ const ListFacet = ({
         .filter((value) => !answered.some((bucket) => bucket.value === value))
         .map((value): { value: string; count?: number } => ({ value }));
     const listed = [...answered, ...stranded];
-    if (listed.length === 0) return null;
     const buckets = all
         ? listed
         : listed.filter((bucket, index) => index < SHOWN || revealed.includes(bucket.value));
@@ -241,11 +242,10 @@ const PriceFacet = ({ facet, state, onChange }: FacetsProps & { readonly facet: 
     const store = useStoreInfo();
     if (!('ranges' in facet)) return null;
     const bands = facet.ranges.filter((bucket) => bucket.count > 0);
-    if (bands.length === 0) return null;
     const choose = (price: PriceBand | undefined) =>
         onChange(price ? { ...state, price, page: 1 } : withoutPrice(state));
     return (
-        <Group title="Price" name="price">
+        <Group title={TITLES.price} name="price">
             <label className="facet-option">
                 <input
                     type="radio"
@@ -306,11 +306,10 @@ const RatingFacet = ({ facet, state, onChange }: FacetsProps & { readonly facet:
         ...distinctBands(counted, chosen),
         ...stranded,
     ].sort((a, b) => b.from - a.from);
-    if (bands.length === 0) return null;
     const choose = (rating: number | undefined) =>
         onChange(rating !== undefined ? { ...state, rating, page: 1 } : withoutRating(state));
     return (
-        <Group title="Rating" name="rating">
+        <Group title={TITLES.rating} name="rating">
             <label className="facet-option">
                 <input
                     type="radio"
@@ -349,13 +348,63 @@ const RatingFacet = ({ facet, state, onChange }: FacetsProps & { readonly facet:
     );
 };
 
-export const Facets = (props: FacetsProps) => {
-    const { facets, state, answered, onChange, offersClear = false } = props;
-    const byName = new Map(facets.map((facet) => [facet.name, facet]));
-    const facetFor = (name: string) => byName.get(name);
+/**
+ * Each kind of filter that has anything to choose, in the order the store lists them, with how many
+ * of its choices are on and the choices themselves as the store draws them.
+ */
+export const kindsOf = (props: FacetsProps): FilterKind[] => {
+    const { facets, state, answered, categories } = props;
+    const facetFor = (name: string) => facets.find((facet) => facet.name === name);
+    const counted = (facet: Facet | undefined) =>
+        facet !== undefined && 'ranges' in facet && facet.ranges.some((bucket) => bucket.count > 0);
+    const kind = (
+        name: keyof typeof TITLES,
+        chosen: number | undefined,
+        choices: ReactNode
+    ): FilterKind => ({
+        name,
+        title: TITLES[name],
+        chosen,
+        choices,
+    });
     const category = facetFor('category');
     const price = facetFor('price');
     const rating = facetFor('rating');
+    const below =
+        category && 'buckets' in category
+            ? childrenOf(categories, answered.category).some(({ id }) =>
+                  category.buckets.some((bucket) => bucket.value === id)
+              ) ||
+              (answered.category !== undefined && categories.has(answered.category))
+            : false;
+    return [
+        ...(category && below
+            ? [kind('category', undefined, <CategoryFacet {...props} facet={category} />)]
+            : []),
+        ...LISTS.flatMap((name) => {
+            const facet = facetFor(name);
+            const on = state[name].length;
+            return on > 0 || (facet && 'buckets' in facet && facet.buckets.length > 0)
+                ? [kind(name, on, <ListFacet {...props} facet={facet} name={name} />)]
+                : [];
+        }),
+        ...(price && counted(price)
+            ? [kind('price', state.price ? 1 : 0, <PriceFacet {...props} facet={price} />)]
+            : []),
+        ...(rating && (counted(rating) || state.rating !== undefined)
+            ? [
+                  kind(
+                      'rating',
+                      state.rating === undefined ? 0 : 1,
+                      <RatingFacet {...props} facet={rating} />
+                  ),
+              ]
+            : []),
+    ];
+};
+
+export const Facets = (props: FacetsProps) => {
+    const { state, answered, onChange, offersClear = false } = props;
     return (
         <form
             className="facets"
@@ -367,15 +416,9 @@ export const Facets = (props: FacetsProps) => {
                     Clear all filters
                 </Button>
             )}
-            {category && <CategoryFacet {...props} facet={category} />}
-            {LISTS.map((name) => {
-                const facet = facetFor(name);
-                return facet || state[name].length > 0 ? (
-                    <ListFacet key={name} {...props} facet={facet} name={name} />
-                ) : null;
-            })}
-            {price && <PriceFacet {...props} facet={price} />}
-            {rating && <RatingFacet {...props} facet={rating} />}
+            {kindsOf(props).map(({ name, choices }) => (
+                <Fragment key={name}>{choices}</Fragment>
+            ))}
         </form>
     );
 };

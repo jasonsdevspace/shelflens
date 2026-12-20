@@ -96,8 +96,9 @@ the page.
   that says the brand is made up. Through the `parts` setting `App` takes, it draws the products
   among the search box's suggestions and the product cards its own way, sets its header in a dark
   band with the search field last, and puts Explain ranking and Rules in the strip on a wide screen.
-  It gives its products the whole width, with every filter in a drawer from the right, and stands an
-  open product's colors beside its name. It uses the demo's worker, API and rules, and offers no
+  It gives its products the whole width, with a button for each kind of filter where the line has
+  room and every filter in a drawer from the right, and stands an open product's colors beside its
+  name. It uses the demo's worker, API and rules, and offers no
   tour. The same token test holds its palette to every pairing the store's is held to. [Decision
   record 22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry
   and where a part takes over, [decision record
@@ -258,11 +259,34 @@ arrives does not have. Return every piece handed over. On a wide screen the resu
 Explain ranking and Rules once a page has a `tools` function, so one that drops them leaves the
 page without them.
 
-A `results` function places the pieces of the results page: `trail`, `heading`, `filters`, `sort`,
-`chips`, `explain`, `rules`, `edit` and `products`. While the first results load, and where a
-failure is all the page shows, it is called with `products` alone, so an element of your own around
-any other piece has to look right empty. A page with a `results` function has its filters in the
-drawer at every width, and `drawers: 'end'` opens the drawers from the end of the line.
+A `results` function places the pieces of the results page: `trail`, `heading`, `filters`,
+`filterKinds`, `sort`, `chips`, `explain`, `rules`, `edit` and `products`. While the first results
+load, and where a failure is all the page shows, it is called with `products` alone, so an element
+of your own around any other piece has to look right empty. A page with a `results` function has its
+filters in the drawer at every width. `drawers: 'end'` opens the drawers from the end of the line,
+and `filtersLabel` is what the button of the filters' drawer says.
+
+`filterKinds` is a list and not a finished piece: each kind of filter that has something to choose,
+for a page that gives each a place of its own. `FilterRow` draws them as a row of buttons, each over
+a panel of its choices, with the drawer's button before them and Sort and the chips after:
+
+```tsx
+import { FilterRow } from '../results/FilterRow.jsx';
+
+const results = ({ trail, heading, filters, filterKinds, sort, chips, products }) => (
+    <>
+        {trail}
+        {heading}
+        <FilterRow {...{ filters, filterKinds, sort, chips }} />
+        {products}
+    </>
+);
+```
+
+Load `src/results/filter-row.css` after the store's sheet. It shows the buttons where the row is at
+least 60.5rem wide and leaves the drawer's button alone where it is not. The row keeps no room
+around itself, so the page spaces it from what comes next. A page that leaves `filterKinds` out has
+its filters in the drawer alone.
 
 A `product` function places the pieces of an open product: `back`, `summary`, `description`, `sizes`
 and `rail`. The `rail` of related products comes after the rest, so an element of your own around it

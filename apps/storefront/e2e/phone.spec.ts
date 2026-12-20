@@ -35,8 +35,8 @@ test('the facets open in a drawer, narrow the results, and close back to them', 
 
     await drawer.getByRole('button', { name: /Show \d+ results/ }).click();
     await expect(drawer).toBeHidden();
-    await expect(page.getByRole('button', { name: /Filters/ })).toBeFocused();
-    await expect(page.getByRole('button', { name: /Filters/ })).toContainText('1');
+    await expect(page.getByRole('button', { name: /filters/i })).toBeFocused();
+    await expect(page.getByRole('button', { name: /filters/i })).toContainText('1');
 });
 
 /** The store's own page and one that arranges its results, whose drawers open from the other side. */
@@ -47,7 +47,7 @@ const LOOKS = [
 
 /** Opens the filters drawer and waits for it to finish sliding in, as a tap on its scrim asks. */
 const openFilters = async (page: Page) => {
-    await page.getByRole('button', { name: /Filters/ }).click();
+    await page.getByRole('button', { name: /filters/i }).click();
     const drawer = page.getByRole('dialog', { name: 'Filters' });
     await expect(drawer.getByRole('heading', { name: 'Filters' })).toBeFocused();
     await drawer.evaluate((dialog) =>
@@ -149,7 +149,7 @@ for (const [way, close] of [
             const drawer = await openFilters(page);
             await close(page, scrimAtEnd);
             await expect(drawer).toBeHidden();
-            await expect(page.getByRole('button', { name: /Filters/ })).toBeFocused();
+            await expect(page.getByRole('button', { name: /filters/i })).toBeFocused();
         });
     }
 }
@@ -252,7 +252,7 @@ test('Escape closes the drawer after a choice takes away the link that had focus
     await expect(drawer.getByRole('heading', { name: 'Filters' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(drawer).toBeHidden();
-    await expect(page.getByRole('button', { name: /Filters/ })).toBeFocused();
+    await expect(page.getByRole('button', { name: /filters/i })).toBeFocused();
 });
 
 test('on a phone the product name has the width of the page, under its swatch', async ({
@@ -681,7 +681,7 @@ const expectSaidOnce = (heard: readonly Heard[], on: Heard['on'], heading: strin
 for (const { title, opener, path, choose } of [
     {
         title: 'Filters',
-        opener: /^Filters/,
+        opener: /filters/i,
         path: '?category=shoes',
         choose: (drawer: Locator) =>
             drawer.getByRole('group', { name: 'Brand' }).getByRole('checkbox').first().check(),

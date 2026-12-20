@@ -1,0 +1,85 @@
+/*
+ * The filters on one line, for a page that gives each kind a button of its own. A page that draws
+ * the row loads this sheet after the store's.
+ */
+.filter-line {
+    container-type: inline-size;
+    width: 100%;
+}
+
+/* Positioned, so the way past the row shows at its start. */
+.filter-row {
+    --dk-band-left: 0rem;
+
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dk-space-2);
+}
+
+.filter-kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: inherit;
+}
+
+/*
+ * The line's own width decides, in the visitor's text, so the Rules editor and a larger text size
+ * count as a narrower window does. A panel that is open, or focus on one of the buttons, keeps the
+ * row until the visitor moves on, so neither is taken away.
+ */
+@container (width < 60.5rem) {
+    .filter-row:not(:has(> .filter-kinds:focus-within, > .filter-kinds :popover-open)) {
+        > .filter-kinds,
+        > .dk-skip {
+            display: none;
+        }
+    }
+}
+
+/*
+ * Sort by ends the line and the chips go under it. Each kind shows its own count, so the button that
+ * opens them all shows none, and the first choice moves no button. A screen reader still hears it.
+ */
+@container (width >= 60.5rem) {
+    .filter-row:has(> .filter-kinds) {
+        > .sort {
+            margin-inline-start: auto;
+        }
+
+        > .dk-pills {
+            flex-basis: 100%;
+        }
+
+        > .drawer .drawer-badge {
+            display: none;
+        }
+    }
+}
+
+/* In the button's own color, so it reads on the highlight of an open one in forced colors too. */
+.filter-count {
+    font-weight: var(--dk-weight-strong);
+}
+
+/* One width, so the panel keeps its size as the counts change and a list is shown whole. */
+.filter-choices {
+    width: 16rem;
+}
+
+/* Alone in its panel, a filter has no neighbor to stand apart from. */
+.filter-choices .facet {
+    padding: 0;
+}
+
+/* Rows a thumb can hit, and figures in line, as in the drawer. */
+.filter-choices .facet-option,
+.filter-choices .facet-current {
+    min-height: var(--dk-target);
+}
+
+.filter-choices .hint {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+}

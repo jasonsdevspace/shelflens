@@ -82,12 +82,16 @@ export const WIDGET_BUDGET_BYTES = 84 * 1024;
 export const TRY_BUDGET_BYTES = 125 * 1024;
 
 /**
- * Jasonby's page at jasonby/: the store's page in another brand's look, without the tour, and
- * with a logo, a line that says the brand is made up, its own arrangement, its own cards and its own
- * drawing of a suggested product. When the budget was set, before the last three, the bundle test
- * measured the page at 113,862 bytes and the build at 109.0 KB.
+ * Jasonby's page at jasonby/: the store's page in another brand's look,
+ * without the tour, and with a logo, a line that says the brand is made up,
+ * its own arrangement, its own cards and its own drawing of a suggested
+ * product. When the budget was set, before the last three, the bundle test
+ * measured the page at 113,862 bytes and the build at 109.0 KB. Raised to 115
+ * KB when Jasonby took a button for each kind of filter, each over a panel of
+ * its own: the bundle test measured the page at 116,304 bytes before and
+ * 117,349 after, and the build at 111.3 KB before and 112.5 KB after.
  */
-export const JASONBY_BUDGET_BYTES = 114 * 1024;
+export const JASONBY_BUDGET_BYTES = 115 * 1024;
 
 /**
  * The face of Jasonby's headings, which its page alone downloads. A font file is compressed as it

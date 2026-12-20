@@ -21,6 +21,7 @@ const RESULTS: Readonly<Record<keyof ResultsPieces, 1>> = {
     trail: 1,
     heading: 1,
     filters: 1,
+    filterKinds: 1,
     sort: 1,
     chips: 1,
     explain: 1,
@@ -60,8 +61,17 @@ describe.each([
     [
         'results',
         Object.keys(RESULTS),
-        (names: readonly string[]) =>
-            jasonbyLayout.results?.({ products: undefined, ...marked(names) }),
+        (names: readonly string[]) => {
+            // The kinds of filter are a list, so it holds one, whose choices are the mark.
+            const { filterKinds, ...pieces } = marked(names);
+            return jasonbyLayout.results?.({
+                products: undefined,
+                ...pieces,
+                ...(filterKinds !== undefined && {
+                    filterKinds: [{ name: 'color', title: 'Color', choices: filterKinds }],
+                }),
+            });
+        },
     ],
     [
         'product',

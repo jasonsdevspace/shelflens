@@ -78,21 +78,53 @@ Explain ranking and Rules. The store hides the pieces while they wait, so a bran
 search box that takes focus and does nothing.
 
 **The results are a region too.** `results` is handed the category trail, the heading, the Filters
-button with its drawer, Sort, the chips, Explain ranking, Rules, Edit rules with its drawer, and the
-products. The notices about the answer, a failure, the loading line, a search that found nothing and
-the pages all come inside the products, so a brand that places the products has them all. The store
-keeps the status line, the notice of edited rules, the Rules editor's column and the frame around
-them all. It calls the function in every state, with the products alone while the first ones load
-and where a failure is all the page shows. What a brand adds, such as Jasonby's line, then holds
-still through all of them, and would keep focus if it held a link.
+button with its drawer, each kind of filter on its own, Sort, the chips, Explain ranking, Rules,
+Edit rules with its drawer, and the products. The notices about the answer, a failure, the loading
+line, a search that found nothing and the pages all come inside the products, so a brand that places
+the products has them all. The store keeps the status line, the notice of edited rules, the Rules
+editor's column and the frame around them all. It calls the function in every state, with the
+products alone while the first ones load and where a failure is all the page shows. What a brand
+adds, such as Jasonby's line, then holds still through all of them, and would keep focus if it held
+a link.
 
 **A page that arranges its results has every filter in the drawer, at every width,** so the products
 take the whole width. The editor keeps its column on a wide screen, with Filters still in reach
 beside it. `drawers` says which side the drawers open from, the start of the line unless it says the
 end. While the next results load, only the products dim, so a brand's own line keeps its color.
 
-**Jasonby's Sort stands beside Filters and not at the far end of the line.** Moved to the end by the
-sheet, it would be seen after the chips and read before them.
+**Each kind of filter is handed over on its own,** as a list of those with something to choose, each
+with its title, how many of its choices are on, and the choices as the column and the drawer draw
+them. The column, the drawer and a brand's own place are drawn from that one list, so one set of
+tests holds what a filter does in all three. It is the one piece that is a list and not finished.
+The store offers `FilterRow`, which draws the list as a row of buttons, each over design-kit's
+panel, and a page that draws no row fetches none of it. Two other ways were turned down. A finished
+row would put its script in the store's own page, which never draws one, and a row each brand writes
+would leave it focus, closing and the count.
+
+**The row's own width decides where it shows,** by a container query in the sheet, at 60.5rem. The
+Rules editor narrows the row and not the window, so the window's width would be wrong there. A first
+version added up the buttons' widths by script. At one width with a filter on, the row and the one
+button each asked for the other without end and the page went blank, which a sheet cannot do. Where
+the row has no room, All filters stands for it, as on a phone. A panel that is open, or focus on a
+kind's button, keeps the row through a narrowing until the visitor moves on, so neither is taken
+away. `filtersLabel` names the button that opens every filter, so on Jasonby it says the same at
+every width.
+
+| Step                                               | Focus                                         |
+| -------------------------------------------------- | --------------------------------------------- |
+| A choice is made in a panel                        | Stays on it, through the answer               |
+| A category is chosen in a panel                    | Its button, since its links are replaced      |
+| Escape or Done                                     | The panel's button                            |
+| A press outside, which also does what it lands on  | Where the press puts it                       |
+| The products do not load after a choice in a panel | Try again                                     |
+| Skip to results, the row's first stop              | The products, after the row and not before it |
+
+**On a page that arranges its results, the products alone say they are busy.** The frame around
+everything says so on the store's own page. A panel inside it would be in a part marked busy just
+as a visitor reads its new counts.
+
+**Jasonby's Sort ends the line of its row, with the chips under it.** Without the row it stands
+beside All filters and before the chips. Either way the order seen is the order read.
 
 **A product is a region too.** `product` is handed the button back, the product's name with the
 lines around it, its description, the table of sizes and the related products. It is also handed the
@@ -135,6 +167,14 @@ its place would cost every visitor bytes, and would show a store that looks brok
   115,822 to 116,010 and the page for a visitor's own catalog from 124,602 to 124,656. The product
   page now reads the store's answer and the brand's parts from the context the cards read, in place
   of values handed down to it, which paid for part of it. No budget rose.
+- With the row of filters the store's page went from 119,048 bytes to 119,331, Jasonby's from
+  116,304 to 117,349 and the page for a visitor's own catalog from 124,903 to 125,210. The panel's
+  own script, the row's and the list the filters are drawn from are most of it. Jasonby's budget
+  rose from 114 KB to 115 KB and no other did.
+- The page's content is at most 76rem wide, so with the Rules editor beside it the row never has its
+  width, and Jasonby shows the one button there on every screen.
+- In a browser without anchor positioning a panel opens in the middle of the window, as design-kit's
+  reference says.
 - From Rules in the strip, a keyboard passes the header before it reaches the editor, where in
   ShelfLens the editor follows the results' own buttons. In return the button stays where it was
   pressed as the editor opens.
@@ -167,6 +207,14 @@ its place would cost every visitor bytes, and would show a store that looks brok
 - `apps/storefront/src/jasonby/product.test.tsx` holds the colors Jasonby draws and their words,
   the color a product leads with to its card's, focus back on that card and on the name after a
   failure, and the Rules editor back with the results.
+- `apps/storefront/src/App.filters.test.tsx` runs one set of tests of what each filter offers,
+  counts and does to the address over the column, the drawer and the row. It holds which kinds get a
+  button, the count in words, and the panel closing for a link and for nothing else in it.
+- `apps/storefront/e2e/jasonby-filters.spec.ts` holds the filters to one line or one button at every
+  width around the change, the same whichever way a width is reached, with filters on and at twice
+  the text, and to one button beside the Rules editor. It holds a panel still and open, with focus,
+  through an answer on its way, and focus after each step above. It audits a panel of each kind and
+  measures its targets in both themes and in forced colors.
 - `apps/storefront/e2e/jasonby-product.spec.ts` holds the two columns and the one, the order read
   to the order seen, the related products in whole rows, the table and those products equally far
   under what is over them, and the colors and the name on a short screen from a card and from a
