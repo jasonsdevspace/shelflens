@@ -424,21 +424,21 @@ const FACES = [
     ['a narrower face', "'Arial Narrow', 'Liberation Sans Narrow', sans-serif"],
 ] as const;
 
-test('the logo and the headings fit whole in any face, at each width and twice the text', async ({
-    page,
-    request,
-}) => {
-    // A long search, and the product with the longest name in the catalog.
-    const { products } = await shippedCatalog(request);
-    const longest = products.reduce((a, b) => (b.name.length > a.name.length ? b : a));
-    for (const search of [
-        '?q=waterproof+insulated+mountaineering+jacket',
-        `?product=${longest.sku}`,
-    ]) {
-        await page.setViewportSize({ width: 320, height: 640 });
-        await page.goto(`/jasonby/${search}`);
-        await expect(heading(page)).toBeVisible();
-        for (const [face, family] of FACES) {
+for (const [face, family] of FACES) {
+    test(`the logo and the headings fit whole in ${face}, at each width and twice the text`, async ({
+        page,
+        request,
+    }) => {
+        // A long search, and the product with the longest name in the catalog.
+        const { products } = await shippedCatalog(request);
+        const longest = products.reduce((a, b) => (b.name.length > a.name.length ? b : a));
+        for (const search of [
+            '?q=waterproof+insulated+mountaineering+jacket',
+            `?product=${longest.sku}`,
+        ]) {
+            await page.setViewportSize({ width: 320, height: 640 });
+            await page.goto(`/jasonby/${search}`);
+            await expect(heading(page)).toBeVisible();
             await page.evaluate((given) => {
                 const { style } = document.documentElement;
                 if (given) style.setProperty('--dk-display-font', given);
@@ -476,8 +476,8 @@ test('the logo and the headings fit whole in any face, at each width and twice t
             }
             await setTextSize(page, 1);
         }
-    }
-});
+    });
+}
 
 test('the strip, the bar of designs and the header are read in the order they are seen, at each width', async ({
     page,
