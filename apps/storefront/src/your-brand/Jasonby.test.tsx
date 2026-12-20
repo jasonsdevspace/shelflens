@@ -40,7 +40,7 @@ describe('the line above a product', () => {
         expect(container).toBeEmptyDOMElement();
     });
 
-    it("says the brand's line, that it is made up, and the way to ShelfLens", () => {
+    it('says the brand is made up, and the way to ShelfLens', () => {
         const { container } = render(<Banner />);
         expect(container).toHaveTextContent(
             /^Jasonby is a made-up brand\. See this page as ShelfLens$/

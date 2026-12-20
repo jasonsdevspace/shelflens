@@ -11,9 +11,9 @@ import type { Suggestion } from '../search/useSuggestions.js';
 export type Part<Shown> = (shown: Shown, content: ReactNode) => ReactNode;
 
 /**
- * A region at the top of the store, as a page arranges it: a function handed the region's finished
- * pieces, which returns where each goes. A piece the page has nothing for at the time is empty
- * and draws nothing. The order written is the order read.
+ * A region of the store, as a page arranges it: a function handed the region's finished pieces,
+ * which returns where each goes. A piece the page has nothing for at the time is empty and draws
+ * nothing. The order written is the order read.
  */
 export type Region<Pieces> = (pieces: Pieces) => ReactNode;
 
@@ -36,8 +36,8 @@ export interface ToolPieces {
 
 /**
  * The results page, in the order the store draws it. Nothing found, a failure, the loading line and
- * every notice come in `products`, so a page cannot leave one out. While the first results load, and
- * where they fail, that is all there is.
+ * every notice about the answer come in `products`, so a page that places it has them all. While
+ * the first results load, and where a failure is all the page shows, it is the only piece.
  */
 export interface ResultsPieces {
     /** The way up through the categories. */
@@ -84,6 +84,6 @@ export interface Parts {
      * the option.
      */
     readonly suggestion?: Part<Suggestion>;
-    /** Where the pieces at the top of the store go. */
+    /** Where the pieces of the header, the strip and the results go. */
     readonly layout?: Layout;
 }

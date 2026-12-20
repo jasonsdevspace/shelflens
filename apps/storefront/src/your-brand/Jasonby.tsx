@@ -123,8 +123,9 @@ export const jasonbySuggestion: Part<Suggestion> = (suggestion, content) =>
     suggestion.kind === 'product' ? <JasonbyProduct product={suggestion.product} /> : content;
 
 /**
- * Where Jasonby puts the pieces at the top of the store: the logo, the categories and the search
- * field in a dark band, and who the visitor shops as beside the demo's two buttons in the strip.
+ * Where Jasonby puts the store's pieces: the logo, the categories and the search field in a dark
+ * band, who the visitor shops as beside the demo's two buttons in the strip, and the results on the
+ * whole width under one line of controls, with the drawers opening from the right.
  */
 export const jasonbyLayout: Layout = {
     masthead: ({ brand, categories, search }) => (
