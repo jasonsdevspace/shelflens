@@ -11,11 +11,10 @@ import {
 } from './support.js';
 
 /*
- * The results as Jasonby arranges them: every filter in a drawer at every width, and by kind
- * in a row of their own on a wide screen, the products on the whole width, and Sort and the chips
- * beside them. What is read is in the order it is
- * seen, a second row of products shows on a laptop, and focus holds its place through a failure, a
- * choice in the drawer and a zoom.
+ * The results as Jasonby arranges them: every filter in a drawer at every width, a button for each
+ * kind on a wide screen with Sort and the chips, and the products on the whole width. What is read
+ * is in the order it is seen, a second row of products shows on a laptop, and focus holds its place
+ * through a failure, a choice in the drawer and a zoom.
  */
 
 const THREE = '?q=jacket&brand=Northwind&brand=Ridgeback&color=Black';

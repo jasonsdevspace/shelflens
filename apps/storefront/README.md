@@ -98,10 +98,10 @@ the page.
   band with the search field last, and puts Explain ranking and Rules in the strip on a wide screen.
   It gives its products the whole width, with a button for each kind of filter where the line has
   room and every filter in a drawer from the right, and stands an open product's colors beside its
-  name. It uses the demo's worker, API and rules, and offers no
-  tour. The same token test holds its palette to every pairing the store's is held to. [Decision
-  record 22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry
-  and where a part takes over, [decision record
+  name. It uses the demo's worker, API and rules, and offers no tour. The same token test holds its
+  palette to every pairing the store's is held to. [Decision record
+  22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry and
+  where a part takes over, [decision record
   23](../../docs/decisions/0023-a-brand-arranges-the-top-of-the-store.md) how a brand arranges the
   page, with [an example below](#arranging-the-page), and [decision record
   24](../../docs/decisions/0024-a-brands-card-is-one-part.md) how it draws a card.
@@ -207,7 +207,7 @@ the page.
   Playwright against it on a desktop and a phone profile with the service worker answering, with
   an axe audit of each page it reaches. Nothing is mocked.
 - **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 117 KB, the
-  page for a visitor's own catalog under 125 KB, the store as another brand under 114 KB, the font
+  page for a visitor's own catalog under 125 KB, the store as another brand under 115 KB, the font
   of its headings under 12 KB as it is, the widget under 84 KB, the service worker under 85 KB and
   the catalog under 400 KB. A test bundles each entry and generates the catalog, and `npm run
 budget` measures what the build ships. Both fail past a budget, on anything from GraphQL in a page
@@ -273,14 +273,20 @@ a panel of its choices, with the drawer's button before them and Sort and the ch
 ```tsx
 import { FilterRow } from '../results/FilterRow.jsx';
 
-const results = ({ trail, heading, filters, filterKinds, sort, chips, products }) => (
-    <>
-        {trail}
-        {heading}
-        <FilterRow {...{ filters, filterKinds, sort, chips }} />
-        {products}
-    </>
-);
+export const layout: Layout = {
+    results: ({ trail, heading, filters, filterKinds, sort, chips, ...rest }) => (
+        <>
+            {trail}
+            {heading}
+            <FilterRow {...{ filters, filterKinds, sort, chips }} />
+            {rest.explain}
+            {rest.rules}
+            {rest.edit}
+            {rest.products}
+        </>
+    ),
+    filtersLabel: 'All filters',
+};
 ```
 
 Load `src/results/filter-row.css` after the store's sheet. It shows the buttons where the row is at

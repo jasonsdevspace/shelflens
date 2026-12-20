@@ -110,9 +110,18 @@ kind's button, keeps the row through a narrowing until the visitor moves on, so 
 away. `filtersLabel` names the button that opens every filter, so on Jasonby it says the same at
 every width.
 
+**The buttons stay the ones focus found in the row until it leaves,** whatever an answer adds or
+empties. Unticking the only choice that was left brought five more buttons and slid the open panel
+along with its own, and a price could take the Rating button away under an open panel. A kind a
+choice leaves empty keeps its button, and its panel says there is nothing to choose. An open panel
+always has focus or its button does, since design-kit closes one that focus leaves, so focus alone
+says when the visitor has moved on. The row keeps the kinds it found as its one piece of state. A
+failure takes the row away, and the kinds it kept with it.
+
 | Step                                               | Focus                                         |
 | -------------------------------------------------- | --------------------------------------------- |
 | A choice is made in a panel                        | Stays on it, through the answer               |
+| A choice is turned off and the answer lacks it     | The panel, which stays open                   |
 | A category is chosen in a panel                    | Its button, since its links are replaced      |
 | Escape or Done                                     | The panel's button                            |
 | A press outside, which also does what it lands on  | Where the press puts it                       |
@@ -120,8 +129,8 @@ every width.
 | Skip to results, the row's first stop              | The products, after the row and not before it |
 
 **On a page that arranges its results, the products alone say they are busy.** The frame around
-everything says so on the store's own page. A panel inside it would be in a part marked busy just
-as a visitor reads its new counts.
+everything says so on the store's own page. A panel inside it would be in a part marked busy just as
+a visitor reads its new counts.
 
 **Jasonby's Sort ends the line of its row, with the chips under it.** Without the row it stands
 beside All filters and before the chips. Either way the order seen is the order read.
@@ -167,10 +176,10 @@ its place would cost every visitor bytes, and would show a store that looks brok
   115,822 to 116,010 and the page for a visitor's own catalog from 124,602 to 124,656. The product
   page now reads the store's answer and the brand's parts from the context the cards read, in place
   of values handed down to it, which paid for part of it. No budget rose.
-- With the row of filters the store's page went from 119,048 bytes to 119,331, Jasonby's from
-  116,304 to 117,349 and the page for a visitor's own catalog from 124,903 to 125,210. The panel's
-  own script, the row's and the list the filters are drawn from are most of it. Jasonby's budget
-  rose from 114 KB to 115 KB and no other did.
+- With the row of filters the store's page went from 119,048 bytes to 119,347, Jasonby's from
+  116,304 to 117,510 and the page for a visitor's own catalog from 124,903 to 125,215. The row and
+  its panel are 895 bytes of Jasonby's and in no other page. The rest is mostly the list the filters
+  are drawn from. Jasonby's budget rose from 114 KB to 115 KB and no other did.
 - The page's content is at most 76rem wide, so with the Rules editor beside it the row never has its
   width, and Jasonby shows the one button there on every screen.
 - In a browser without anchor positioning a panel opens in the middle of the window, as design-kit's
@@ -195,10 +204,10 @@ its place would cost every visitor bytes, and would show a store that looks brok
   not load, both buttons waiting there and not on until Try again brings results, after a first
   failure and a later one, Rules closing the editor over a failure, and Explain ranking in the strip
   where nothing is found.
-- `apps/storefront/src/jasonby/results.test.tsx` holds focus on Jasonby's results through a
-  failure after each kind of change, a first failure and a chip removed, and that only the products
-  dim. After a first failure it holds that Try again alone moves focus to the loading line, on both
-  looks.
+- `apps/storefront/src/jasonby/results.test.tsx` holds focus on Jasonby's results through a failure
+  after each kind of change, a first failure and a chip removed, and that only the products dim and
+  say they are busy. After a first failure it holds that Try again alone moves focus to the loading
+  line, on both looks.
 - `apps/storefront/e2e/jasonby-results.spec.ts` holds two whole rows of four at 1280 by 900, the
   columns at 320 pixels, the order read to the order seen with the chips and the editor's buttons,
   and where the brand's line stands, beside a short heading and under a long one. It holds focus on
@@ -209,12 +218,15 @@ its place would cost every visitor bytes, and would show a store that looks brok
   failure, and the Rules editor back with the results.
 - `apps/storefront/src/App.filters.test.tsx` runs one set of tests of what each filter offers,
   counts and does to the address over the column, the drawer and the row. It holds which kinds get a
-  button, the count in words, and the panel closing for a link and for nothing else in it.
+  button, the count in words, and the panel closing as a link in it is followed and staying open for
+  a tick.
 - `apps/storefront/e2e/jasonby-filters.spec.ts` holds the filters to one line or one button at every
   width around the change, the same whichever way a width is reached, with filters on and at twice
   the text, and to one button beside the Rules editor. It holds a panel still and open, with focus,
-  through an answer on its way, and focus after each step above. It audits a panel of each kind and
-  measures its targets in both themes and in forced colors.
+  through an answer on its way, and focus after each step above but a press outside, where it holds
+  that the panel closes. It holds the buttons in place, and an emptied kind's among them, until
+  focus leaves the row. It audits the Category, Color, Price and Rating panels and measures their
+  targets in both themes and in forced colors.
 - `apps/storefront/e2e/jasonby-product.spec.ts` holds the two columns and the one, the order read
   to the order seen, the related products in whole rows, the table and those products equally far
   under what is over them, and the colors and the name on a short screen from a card and from a

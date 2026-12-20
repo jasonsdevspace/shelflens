@@ -160,7 +160,7 @@ address it was built at, `your-brand/`, has no forward, since nothing led to it.
   97,277, which leaves it 3 bytes under its limit of 95 KB. The store's budget rose to 116 KB with
   it.
 - Jasonby's page was 113,862 bytes before it drew its own suggestion and 114,221 after, and the
-  build measured it at 109.0 KB and 109.4 KB. Its budget is 114 KB.
+  build measured it at 109.0 KB and 109.4 KB. Its budget was 114 KB then.
 - The suggestions are asked for with each product's rating and whether its price is a member's,
   which the store and the widget do not show. Every page sends the one request, so an answer is kept
   once for all of them.

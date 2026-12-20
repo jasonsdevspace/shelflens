@@ -40,7 +40,8 @@
 
 /*
  * Sort by ends the line and the chips go under it. Each kind shows its own count, so the button that
- * opens them all shows none, and the first choice moves no button. A screen reader still hears it.
+ * opens them all shows none, and a choice does not move the button its panel hangs from. A screen
+ * reader still hears the count of them all.
  */
 @container (width >= 60.5rem) {
     .filter-row:has(> .filter-kinds) {

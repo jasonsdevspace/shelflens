@@ -107,7 +107,7 @@ test('the row holds at 1024 pixels with one of each kind on', async ({ page }) =
     await expect(kinds(page)).toBeVisible();
 });
 
-test('the Rules editor takes the row’s room, and one button stands for it at every width', async ({
+test('the Rules editor takes the row’s room, and one button stands for it from 1000 to 1920 pixels', async ({
     page,
 }) => {
     await open(page);
@@ -135,6 +135,7 @@ test('a choice keeps the panel open and still, with focus on it, while its answe
     await expect(box).toBeChecked();
     await expect(box).toBeFocused();
     expect(await panel.evaluate((own) => own.closest('[aria-busy="true"]'))).toBeNull();
+    expect(await panel.boundingBox()).toEqual(before);
     await answers(page, 'come');
     await expect(page.locator('.results-layout')).not.toHaveClass(/is-loading/);
     await expect(button(page, 'Color')).toHaveAccessibleName('Color 1 on');
@@ -143,6 +144,63 @@ test('a choice keeps the panel open and still, with focus on it, while its answe
     await expect(box).toBeFocused();
     // The counts on the buttons and the chips under them move nothing under the pointer.
     expect(await panel.boundingBox()).toEqual(before);
+});
+
+/** The kinds' own buttons, without the ones in their panels. */
+const named = (page: Page) => kinds(page).locator('> button').allTextContents();
+
+test('the only choice of a kind, unticked, stays with its panel and focus until the answer', async ({
+    page,
+}) => {
+    await holdAnswers(page);
+    // A color the store does not have, so nothing is found and its box is all there is to undo.
+    await page.goto('/jasonby/?q=jacket&color=Nowhere');
+    const panel = await openPanel(page, 'Color');
+    const place = () => panel.evaluate((it) => it.getBoundingClientRect().left);
+    const before = await place();
+    const box = panel.getByRole('checkbox', { name: 'Nowhere' });
+    await answers(page, 'wait');
+    await box.click();
+    await expect(page.locator('.results-layout')).toHaveClass(/is-loading/);
+    await expect(box).not.toBeChecked();
+    await expect(box).toBeFocused();
+    await answers(page, 'come');
+    // The answer has every color but that one, so its box goes and focus stays in the panel.
+    await expect(panel.getByRole('checkbox', { name: /^Black/ })).toBeVisible();
+    await expect(box).toHaveCount(0);
+    await expect(panel).toBeFocused();
+    expect(await place()).toBe(before);
+    expect(await named(page)).toHaveLength(1);
+    // The kinds the answer brings take their places once the visitor has left the row.
+    await page.keyboard.press('Escape');
+    await expect(button(page, 'Color')).toBeFocused();
+    expect(await named(page)).toHaveLength(1);
+    await page.locator('h1').focus();
+    await expect.poll(async () => (await named(page)).length).toBe(6);
+});
+
+test('a kind a choice leaves empty keeps its button until focus leaves the row', async ({
+    page,
+}) => {
+    // No tote of this brand from $100 to $200 has a rating.
+    await open(page, '?q=northwind+tote');
+    const all = (await named(page)).length;
+    const place = () => button(page, 'Price').evaluate((it) => it.getBoundingClientRect().left);
+    const panel = await openPanel(page, 'Price');
+    const before = await place();
+    await panel.getByRole('radio', { name: /^\$100 to \$200/ }).click();
+    await expect(button(page, 'Price')).toHaveAccessibleName('Price 1 on');
+    await settle(page);
+    await expect(button(page, 'Rating')).toBeVisible();
+    expect(await named(page)).toHaveLength(all);
+    expect(await place()).toBe(before);
+    const empty = await openPanel(page, 'Rating');
+    await expect(empty).toContainText('Nothing to choose');
+    await page.keyboard.press('Escape');
+    await expect(button(page, 'Rating')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('combobox', { name: 'Sort by' })).toBeFocused();
+    await expect(button(page, 'Rating')).toHaveCount(0);
 });
 
 test('two choices by keyboard are said once, when the results settle', async ({ page }) => {
@@ -280,7 +338,7 @@ for (const { name, colorScheme, forcedColors } of [
     { name: 'the dark theme', colorScheme: 'dark', forcedColors: 'none' },
     { name: 'forced colors', colorScheme: 'light', forcedColors: 'active' },
 ] as const) {
-    test(`an open panel of each kind passes axe and the target check, in ${name}`, async ({
+    test(`the Category, Color, Price and Rating panels pass axe and the target check, in ${name}`, async ({
         page,
     }) => {
         await page.emulateMedia({ colorScheme, forcedColors, reducedMotion: 'reduce' });

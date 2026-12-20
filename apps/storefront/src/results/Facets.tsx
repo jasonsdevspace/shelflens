@@ -182,6 +182,7 @@ const ListFacet = ({
     facet,
     name,
     state,
+    answered,
     onChange,
 }: FacetsProps & { readonly facet: Facet | undefined; readonly name: ListName }) => {
     const id = useId();
@@ -191,12 +192,13 @@ const ListFacet = ({
     const [revealed, setRevealed] = useState<readonly string[]>([]);
     const ticked = state[name].filter((value) => !revealed.includes(value));
     if (ticked.length > 0) setRevealed([...revealed, ...ticked]);
-    const answered = facet && 'buckets' in facet ? facet.buckets : [];
-    // A ticked value nothing else matches stays in its group, checked, so it can be unticked.
-    const stranded = state[name]
-        .filter((value) => !answered.some((bucket) => bucket.value === value))
+    const counted = facet && 'buckets' in facet ? facet.buckets : [];
+    // A ticked value nothing else matches stays in its group, checked, so it can be unticked, and
+    // stays under focus once it is, until the answer without it is in.
+    const stranded = [...new Set([...answered[name], ...state[name]])]
+        .filter((value) => !counted.some((bucket) => bucket.value === value))
         .map((value): { value: string; count?: number } => ({ value }));
-    const listed = [...answered, ...stranded];
+    const listed = [...counted, ...stranded];
     const buckets = all
         ? listed
         : listed.filter((bucket, index) => index < SHOWN || revealed.includes(bucket.value));
@@ -289,15 +291,21 @@ export const distinctBands = <T extends { readonly from: number; readonly count:
             index === 0 || band.count !== bands[index - 1]?.count || chosen === band.from
     );
 
-const RatingFacet = ({ facet, state, onChange }: FacetsProps & { readonly facet: Facet }) => {
+const RatingFacet = ({
+    facet,
+    state,
+    answered,
+    onChange,
+}: FacetsProps & { readonly facet: Facet }) => {
     const { locale } = useStoreInfo();
     if (!('ranges' in facet)) return null;
     const counted = facet.ranges.flatMap((bucket) =>
         bucket.count > 0 && bucket.from !== null ? [{ ...bucket, from: bucket.from }] : []
     );
     // A rating the address chose that no band counts stays shown, chosen, so the column and the
-    // chip above the results agree on what is on and it can be cleared here too.
-    const chosen = state.rating;
+    // chip above the results agree on what is on and it can be cleared here too. Cleared, it stays
+    // until the answer without it is in, as a ticked value does.
+    const chosen = state.rating ?? answered.rating;
     const stranded =
         chosen !== undefined && !counted.some((bucket) => bucket.from === chosen)
             ? [{ from: chosen, count: undefined }]
@@ -350,7 +358,8 @@ const RatingFacet = ({ facet, state, onChange }: FacetsProps & { readonly facet:
 
 /**
  * Each kind of filter that has anything to choose, in the order the store lists them, with how many
- * of its choices are on and the choices themselves as the store draws them.
+ * of its choices are on and the choices themselves as the store draws them. A kind turned off stays
+ * until the answer without it is in, so none goes from under focus.
  */
 export const kindsOf = (props: FacetsProps): FilterKind[] => {
     const { facets, state, answered, categories } = props;
@@ -384,14 +393,15 @@ export const kindsOf = (props: FacetsProps): FilterKind[] => {
         ...LISTS.flatMap((name) => {
             const facet = facetFor(name);
             const on = state[name].length;
-            return on > 0 || (facet && 'buckets' in facet && facet.buckets.length > 0)
+            return on + answered[name].length > 0 ||
+                (facet && 'buckets' in facet && facet.buckets.length > 0)
                 ? [kind(name, on, <ListFacet {...props} facet={facet} name={name} />)]
                 : [];
         }),
         ...(price && counted(price)
             ? [kind('price', state.price ? 1 : 0, <PriceFacet {...props} facet={price} />)]
             : []),
-        ...(rating && (counted(rating) || state.rating !== undefined)
+        ...(rating && (counted(rating) || (state.rating ?? answered.rating) !== undefined)
             ? [
                   kind(
                       'rating',

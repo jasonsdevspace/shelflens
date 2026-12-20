@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { jasonbyLayout } from './jasonby/Jasonby.jsx';
 import { nth } from './test/dom.js';
+import { network } from './test/network.js';
 import { cards, catalog, heading, open, settled } from './test/store.jsx';
 
 /*
@@ -195,6 +196,27 @@ describe.each(PLACES)('a filter in %s', (place, look, within_) => {
         ).toBeInTheDocument();
     });
 
+    it.each([
+        ['Color', '?color=Nowhere', 'checkbox', 'Nowhere'],
+        ['Rating', '?color=Nowhere&rating=5', 'radio', '5 stars and up'],
+    ] as const)(
+        'keeps the one choice of %s as it is turned off, until the answer is in',
+        async (title, search, role, name) => {
+            const net = network();
+            const { user, facet } = await openIn(search);
+            const choice = within(facet(title)).getByRole(role, { name });
+            const off = role === 'radio' ? { name: 'Any rating' } : { name };
+            net.holds = () => true;
+            await user.click(within(facet(title)).getByRole(role, off));
+            expect(choice).toBeInTheDocument();
+            expect(choice).not.toBeChecked();
+            net.holds = () => false;
+            net.landed();
+            await settled();
+            expect(choice).not.toBeInTheDocument();
+        }
+    );
+
     it('undoes a filter with the back button', async () => {
         const { user, facet } = await openIn();
         await user.click(nth(within(facet('Color')).getAllByRole('checkbox'), 0, 'a color'));
@@ -224,7 +246,7 @@ describe('the row of filters', () => {
         within(screen.getByRole('group', { name: 'Narrow the results' })).getAllByRole('button');
     const names = () => buttons().map((button) => button.textContent);
 
-    it('has a button for each kind that has choices, and none for a kind with none', async () => {
+    it('has a button for each kind that has choices, in the store’s order', async () => {
         await open('', JASONBY);
         await settled();
         expect(names()).toEqual(['Category', 'Brand', 'Color', 'Size', 'Price', 'Rating']);
@@ -256,7 +278,7 @@ describe('the row of filters', () => {
         );
     });
 
-    it('closes the panel as a link in it is followed, and for no other press in it', async () => {
+    it('closes the panel as a link in it is followed, and not for a tick or a click with a modifier', async () => {
         const user = await open('?category=clothing', JASONBY);
         await settled();
         closed.mockClear();

@@ -2,9 +2,9 @@
 export const PRODUCTS_ID = 'products';
 
 /**
- * The way past a run of filters, seen only when it has focus. Focus moves by script, so the address
- * and the history stay as they are. It wears design-kit's skip link, which the part around it holds
- * at its own inset.
+ * The way past what stands before the results, the filters or the Rules editor, seen only when it has
+ * focus. Focus moves by script, so the address and the history stay as they are. It wears
+ * design-kit's skip link, which the part around it holds at its own inset.
  */
 export const SkipToResults = ({ to }: { readonly to: string }) => (
     <a

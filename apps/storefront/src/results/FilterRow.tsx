@@ -1,5 +1,5 @@
-import { Button, usePopover } from '@jasonsdevspace/design-kit/react';
-import { useId } from 'react';
+import { Button, useKeptFocus, usePopover } from '@jasonsdevspace/design-kit/react';
+import { useId, useState } from 'react';
 
 import type { FilterKind, ResultsPieces } from '../app/parts.js';
 import { isPlainClick } from '../app/StateLink.jsx';
@@ -9,6 +9,8 @@ import { PRODUCTS_ID, SkipToResults } from './SkipToResults.jsx';
 const Kind = ({ title, chosen = 0, choices }: FilterKind) => {
     const id = useId();
     const button = usePopover();
+    // A choice the answer leaves out goes from under focus, which stays in the panel.
+    const panel = useKeptFocus<HTMLDivElement>(id);
     return (
         <>
             <Button ref={button} popoverTarget={id}>
@@ -30,6 +32,7 @@ const Kind = ({ title, chosen = 0, choices }: FilterKind) => {
             <div
                 className="dk-panel dk-popover"
                 id={id}
+                ref={panel}
                 popover=""
                 role="group"
                 aria-label={`Filter by ${title.toLowerCase()}`}
@@ -55,6 +58,52 @@ const Kind = ({ title, chosen = 0, choices }: FilterKind) => {
 };
 
 /**
+ * A button for each kind of filter.
+ *
+ * While focus is among them, which it is as long as a panel is open, the kinds stay the ones it
+ * found there. So no button moves from under a pointer or an open panel, and a kind a choice leaves
+ * empty says so in its panel. Once focus leaves, the kinds are the answer's again.
+ */
+const Kinds = ({ kinds }: { readonly kinds: readonly FilterKind[] }) => {
+    const [held, setHeld] = useState<readonly FilterKind[]>();
+    const shown =
+        held?.map(
+            ({ name, title }) =>
+                kinds.find((kind) => kind.name === name) ?? {
+                    name,
+                    title,
+                    choices: <div className="hint">Nothing to choose with these filters on.</div>,
+                }
+        ) ?? kinds;
+    return (
+        shown.length > 0 && (
+            <div
+                className="filter-kinds"
+                role="group"
+                aria-label="Narrow the results"
+                // Safari gives a button no focus as it is pressed, and the group takes it instead,
+                // so it does not leave before the press is over.
+                tabIndex={-1}
+                onFocus={() => setHeld(shown)}
+                onBlur={({ currentTarget, relatedTarget }) => {
+                    // A window that loses focus leaves it on the control, so it has not left.
+                    if (
+                        !currentTarget.contains(relatedTarget) &&
+                        !currentTarget.contains(document.activeElement)
+                    ) {
+                        setHeld(undefined);
+                    }
+                }}
+            >
+                {shown.map((kind) => (
+                    <Kind key={kind.name} {...kind} />
+                ))}
+            </div>
+        )
+    );
+};
+
+/**
  * The filters on one line: the way past them, the button that opens them all, one for each kind,
  * the sort, and the chips under them. `filter-row.css`, which a page that draws this loads, shows
  * the kinds where the line is wide enough for them, and otherwise leaves the rest as they would
@@ -63,21 +112,15 @@ const Kind = ({ title, chosen = 0, choices }: FilterKind) => {
  */
 export const FilterRow = ({
     filters,
-    filterKinds = [],
+    filterKinds,
     sort,
     chips,
 }: Pick<ResultsPieces, 'filters' | 'filterKinds' | 'sort' | 'chips'>) => (
     <div className="filter-line">
         <div className="filter-row">
-            {filterKinds.length > 0 && <SkipToResults to={PRODUCTS_ID} />}
+            {filterKinds?.length ? <SkipToResults to={PRODUCTS_ID} /> : null}
             {filters}
-            {filterKinds.length > 0 && (
-                <div className="filter-kinds" role="group" aria-label="Narrow the results">
-                    {filterKinds.map((kind) => (
-                        <Kind key={kind.name} {...kind} />
-                    ))}
-                </div>
-            )}
+            {filterKinds && <Kinds kinds={filterKinds} />}
             {sort}
             {chips}
         </div>
