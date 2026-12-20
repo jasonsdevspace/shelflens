@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 
 import { cleanup } from '@testing-library/react';
-import { afterEach, beforeEach } from 'vitest';
+import { afterAll, afterEach, beforeEach } from 'vitest';
 
 import { shippedRootLines } from './src/dev/shipped-roots.js';
 import { listenForStatus, stopListening } from './src/test/heard.js';
@@ -14,6 +14,15 @@ beforeEach(() => {
 afterEach(() => {
     stopListening();
     cleanup();
+});
+
+// Clearing the page away can take focus with it, and design-kit then moves focus a task after the
+// second frame. The last of a file's tests waits for that, so it never runs once the page is gone.
+afterAll(async () => {
+    if (typeof window === 'undefined') return;
+    await new Promise<void>((done) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)));
+    });
 });
 
 // The constant the page's build writes in, as the build writes it.
