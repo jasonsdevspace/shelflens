@@ -86,8 +86,9 @@ a product's card, with the color to lead with picked by the store
 the name beside it in capitals drawn for this page from straight lines and arcs, so no font's
 license applies and it is the same on every device. The word itself is there for a screen reader. In
 forced colors the name takes the link's color and the tile keeps its own two. The browser's tab has
-an icon of its own, `apps/storefront/your-brand/icon.svg`, the same J with no cut, since the cut
-blurs at 16 pixels. ShelfLens names no icon, so its tab shows the one at the root of the site.
+an icon of its own, `apps/storefront/your-brand/icon.svg`, the J drawn again for that size with no
+cut, since the cut blurs at 16 pixels. ShelfLens names no icon, so its tab shows the one at the root
+of the site.
 
 **Yellow is an accent.** `#FFC82E` stands at 1.55 to 1 on white, so on a light ground it is never
 the only sign of anything, and buttons, links and focus are ink. In the dark theme the focus ring,
@@ -125,8 +126,9 @@ same catalog as the store.
   sheet drew it in the quiet text until design-kit did, in 0.9.17.
 - Who the visitor shops as is not in the address, so the other look starts as a guest, as any load
   does, and a product for members only opens as missing until the visitor switches.
-- A change to the look is made in the page's own folder, with the two colors `index.html` names for
-  the browser's bar, which a test holds to the tokens.
+- A change to the look is made in the page's own folder, and beside the page's HTML, in the tab's
+  `icon.svg` and the two colors `index.html` names for the browser's bar. Tests hold the icon's tile
+  and colors to the logo's and the two colors to the tokens.
 
 ## How it is tested
 

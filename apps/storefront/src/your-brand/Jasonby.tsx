@@ -17,8 +17,8 @@ import { topRated } from './top-rated.js';
  * Jasonby's logo, which the masthead draws inside its link home: a plain J with one slanted cut
  * through its stem, on a yellow tile, and the name beside it. The name is drawn as shapes, so it is
  * the same on every device, over the word itself, which a screen reader hears. The tile keeps its
- * own two colors wherever it is drawn, forced colors included. The browser's tab has the same J
- * with no cut, in the `icon.svg` beside the page's HTML.
+ * own two colors wherever it is drawn, forced colors included. The browser's tab has the J with no
+ * cut, drawn again for that size in the `icon.svg` beside the page's HTML.
  */
 export const JasonbyLogo = () => (
     <>
