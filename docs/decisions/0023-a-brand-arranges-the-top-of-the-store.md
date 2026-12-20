@@ -110,6 +110,12 @@ kind's button, keeps the row through a narrowing until the visitor moves on, so 
 away. `filtersLabel` names the button that opens every filter, so on Jasonby it says the same at
 every width.
 
+**In a very wide system font, with several filters on, Sort by may take a line of its own,** at the
+far end under the buttons. Everyday system fonts hold the row and Sort by in 60.5rem with a count on
+every button that takes one. A font as wide as Verdana needs up to about 64rem. Holding the row back
+to that would take it from everyone with a window 1024 pixels wide, and narrowing the buttons would
+make them tighter for everyone.
+
 **The buttons stay the ones focus found in the row until it leaves,** whatever an answer adds or
 empties. Unticking the only choice that was left brought five more buttons and slid the open panel
 along with its own, and a price could take the Rating button away under an open panel. A kind a
@@ -222,11 +228,12 @@ its place would cost every visitor bytes, and would show a store that looks brok
   a tick.
 - `apps/storefront/e2e/jasonby-filters.spec.ts` holds the filters to one line or one button at every
   width around the change, the same whichever way a width is reached, with filters on and at twice
-  the text, and to one button beside the Rules editor. It holds a panel still and open, with focus,
-  through an answer on its way, and focus after each step above but a press outside, where it holds
-  that the panel closes. It holds the buttons in place, and an emptied kind's among them, until
-  focus leaves the row. It audits the Category, Color, Price and Rating panels and measures their
-  targets in both themes and in forced colors.
+  the text, and to one button beside the Rules editor. Sort by is on that line, and with a filter of
+  each kind on it may be alone at the far end of the next. It holds a panel still and open, with
+  focus, through an answer on its way, and focus after each step above but a press outside, where it
+  holds that the panel closes. It holds the buttons in place, and an emptied kind's among them,
+  until focus leaves the row. It audits the Category, Color, Price and Rating panels and measures
+  their targets in both themes and in forced colors.
 - `apps/storefront/e2e/jasonby-product.spec.ts` holds the two columns and the one, the order read
   to the order seen, the related products in whole rows, the table and those products equally far
   under what is over them, and the colors and the name on a short screen from a card and from a

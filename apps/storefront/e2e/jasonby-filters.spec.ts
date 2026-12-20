@@ -43,28 +43,49 @@ const openPanel = async (page: Page, title: string) => {
 };
 
 /**
- * How the filters stand at each of a run of widths: the one button, or the row and whether it and
- * Sort by are on one line, and whether the page reaches past the screen.
+ * How the filters stand at each of a run of widths: the one button or the row, whether its buttons
+ * are on one line, where Sort by is, and whether the page reaches past the screen. Sort by is beside
+ * the buttons, or alone on the line under them at its far end, or neither.
  */
 const forms = async (page: Page, widths: readonly number[]) => {
-    const found: { width: number; row: boolean; oneLine: boolean; past: boolean }[] = [];
+    const found: {
+        width: number;
+        row: boolean;
+        oneLine: boolean;
+        sort: 'beside' | 'under' | 'neither';
+        past: boolean;
+    }[] = [];
     for (const width of widths) {
         await page.setViewportSize({ width, height: 800 });
         await settle(page);
         const form = await page.locator('.filter-row').evaluate((line) => {
-            const row = line.querySelector('.filter-kinds')?.checkVisibility() ?? false;
-            const pieces = [
-                ...line.querySelectorAll(
-                    ':scope > .drawer > button, .filter-kinds > button, select'
-                ),
-            ].filter((piece) => piece.checkVisibility());
-            const middles = pieces.map((piece) => {
-                const { top, bottom } = piece.getBoundingClientRect();
-                return (top + bottom) / 2;
-            });
+            const boxOf = (part: Element | null) => {
+                if (!part) throw new Error('expected every part of the line');
+                return part.getBoundingClientRect();
+            };
+            const middleOf = ({ top, bottom }: DOMRect) => (top + bottom) / 2;
+            const buttons = [
+                ...line.querySelectorAll(':scope > .drawer > button, .filter-kinds > button'),
+            ]
+                .filter((button) => button.checkVisibility())
+                .map(boxOf);
+            const middles = buttons.map(middleOf);
+            const top = Math.min(...middles);
+            const sort = boxOf(line.querySelector(':scope > .sort'));
+            const chips = line.querySelector(':scope > .dk-pills');
+            const beside = Math.abs(middleOf(boxOf(line.querySelector('select'))) - top) < 4;
+            const under =
+                buttons.every(({ bottom }) => bottom <= sort.top) &&
+                (!chips || sort.bottom <= boxOf(chips).top) &&
+                Math.abs(sort.right - boxOf(line).right) < 1;
             return {
-                row,
-                oneLine: Math.max(...middles) - Math.min(...middles) < 4,
+                row: line.querySelector('.filter-kinds')?.checkVisibility() ?? false,
+                oneLine: Math.max(...middles) - top < 4,
+                sort: beside
+                    ? ('beside' as const)
+                    : under
+                      ? ('under' as const)
+                      : ('neither' as const),
                 past: document.documentElement.scrollWidth > window.innerWidth,
             };
         });
@@ -97,7 +118,13 @@ for (const [name, search, scale, from] of [
         expect(widening.filter(({ row }, at) => row !== widening[at - 1]?.row)).toHaveLength(2);
         // The same at a width whichever way it was reached.
         expect(narrowing.toReversed()).toEqual(widening);
-        expect(widening.filter(({ oneLine, past }) => !oneLine || past)).toEqual([]);
+        // With a filter of each kind on, a very wide system font leaves Sort by no room beside the
+        // row, so there alone it may take the next line to itself.
+        const sortFits = (form: (typeof widening)[number]) =>
+            form.sort === 'beside' || (search === ONE_OF_EACH && form.row && form.sort === 'under');
+        expect(widening.filter((form) => !form.oneLine || form.past || !sortFits(form))).toEqual(
+            []
+        );
         expect(broken).toEqual([]);
     });
 }
