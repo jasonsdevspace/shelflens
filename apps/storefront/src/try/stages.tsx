@@ -348,7 +348,7 @@ export const BeforeStore = ({
 }) => (
     <>
         <PageTop home="../" />
-        <main className="content try">
+        <main className="content try" id="main-content">
             {stage.kind === 'starting' && <Preparing />}
             {stage.kind === 'loading' && <Building products={stage.products} />}
             {stage.kind === 'failed' && (
