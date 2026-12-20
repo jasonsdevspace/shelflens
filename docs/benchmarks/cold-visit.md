@@ -70,19 +70,25 @@ marked by the page itself as it happens.
 
 Until 2026-12-20 this table ended in one figure, from the search box showing to the first
 suggestion. On the phone it read 135 ms on 2026-11-04, at `2d919c0`, and 257 ms on 2026-12-19, at
-`0bfdb12`. Both builds were then measured again in turn, on the same laptop, with the two figures
-that took its place. These are the medians for the phone, with the range of the runs:
+`0bfdb12`. Both builds were then measured again on the same laptop, by a script that visited them in
+turn and marked the two steps that took its place. These are the medians for the phone, with the
+range of the runs:
 
 | Build     | Box to results drawn | Key to suggestion   |
 | --------- | -------------------- | ------------------- |
-| `2d919c0` | 98 ms (93 to 114)    | 109 ms (108 to 110) |
-| `0bfdb12` | 145 ms (142 to 148)  | 109 ms (108 to 112) |
+| `2d919c0` | 88 ms (86 to 93)     | 109 ms (107 to 110) |
+| `0bfdb12` | 126 ms (123 to 139)  | 109 ms (108 to 110) |
 
-A key's answer is the same in both builds. The results are drawn about 45 ms later, in good part
+The runs behind the drawing, in milliseconds, were 93, 89, 88, 86, 87, 89, 87 and 88 at `2d919c0`,
+and 139, 127, 132, 123, 123, 133, 123 and 125 at `0bfdb12`. Compare these two builds with each other
+and not with the table above, since one build can read 10 ms apart or more from one set of runs to
+the next.
+
+A key's answer is the same in both builds. The results are drawn about 40 ms later, in good part
 because the pages took up the style sheets of design-kit, the author's design system, between the
 two. The browser tries many of their rules on each element it draws, and most are for pieces this
-page does not use. The largest single step came with the move to design-kit 0.9.11, which took that
-time from 115 ms to 134 ms.
+page does not use. The clearest single step came with the move to design-kit 0.9.11, which took that
+time from 115 ms to 134 ms in one set of runs and from 122 ms to 131 ms in another.
 
 The rest of the rise was the harness. It looked for the box at growing intervals and typed once it
 saw it. Once the results took longer to draw, its look usually fell during or after the drawing
