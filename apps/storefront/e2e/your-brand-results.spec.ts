@@ -140,21 +140,23 @@ test('the brand’s line is at the end of a short heading’s line, and under th
                 atEnd: Math.abs(box.right - title.right) <= 1,
             };
         });
-    const long = 'waterproof insulated jacket';
-    for (const [width, search] of [
-        [800, long],
-        [1280, `${long} for long wet winter walks over the hills and back`],
+    const long = 'waterproof insulated jacket for long wet winter walks over the hills and back';
+    // A short heading leaves room for the line at 1280 in any font, and at 800 only in some, so
+    // there the line's place is held to whether it fits.
+    for (const [width, words, wraps] of [
+        [800, 'boot', undefined],
+        [800, long, true],
+        [1280, 'boot', false],
+        [1280, long, true],
     ] as const) {
         await page.setViewportSize({ width, height: 900 });
-        for (const [words, where] of [
-            ['boot', { under: false, atStart: false, atEnd: true }],
-            [search, { under: true, atStart: true, atEnd: false }],
-        ] as const) {
-            await page.goto(`/your-brand/?q=${encodeURIComponent(words)}`);
-            await expect(heading(page)).toContainText(words);
-            await settle(page);
-            expect(await at(), `${String(width)} ${words}`).toEqual(where);
-        }
+        await page.goto(`/your-brand/?q=${encodeURIComponent(words)}`);
+        await expect(heading(page)).toContainText(words);
+        await settle(page);
+        const { under, atStart, atEnd } = await at();
+        const label = `${String(width)} ${words}`;
+        if (wraps !== undefined) expect(under, label).toBe(wraps);
+        expect({ atStart, atEnd }, label).toEqual({ atStart: under, atEnd: !under });
     }
 });
 
