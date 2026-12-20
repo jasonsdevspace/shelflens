@@ -424,57 +424,57 @@ const FACES = [
     ['a narrower face', "'Arial Narrow', 'Liberation Sans Narrow', sans-serif"],
 ] as const;
 
-for (const [face, family] of FACES) {
-    test(`the logo and the headings fit whole in ${face}, at each width and twice the text`, async ({
+for (const [face, family, of] of FACES.flatMap(([name, stack]) => [
+    [name, stack, 'a long search'] as const,
+    [name, stack, 'the longest name of a product'] as const,
+])) {
+    test(`the logo and the heading of ${of} fit whole in ${face}, at each width and twice the text`, async ({
         page,
         request,
     }) => {
-        // A long search, and the product with the longest name in the catalog.
         const { products } = await shippedCatalog(request);
         const longest = products.reduce((a, b) => (b.name.length > a.name.length ? b : a));
-        for (const search of [
-            '?q=waterproof+insulated+mountaineering+jacket',
-            `?product=${longest.sku}`,
-        ]) {
-            await page.setViewportSize({ width: 320, height: 640 });
-            await page.goto(`/jasonby/${search}`);
-            await expect(heading(page)).toBeVisible();
-            await page.evaluate((given) => {
-                const { style } = document.documentElement;
-                if (given) style.setProperty('--dk-display-font', given);
-                else style.removeProperty('--dk-display-font');
-            }, family);
-            for (const [width, scale] of [
-                [1280, 1],
-                [1280, 2],
-                [390, 1],
-                [390, 2],
-                [320, 1],
-                [320, 2],
-            ] as const) {
-                const at = `${search} in ${face} at ${String(width)}, ${String(scale)} times the text`;
-                await page.setViewportSize({ width, height: 640 });
-                await setTextSize(page, scale);
-                await settle(page);
-                const wide = await page.evaluate(() => document.documentElement.scrollWidth);
-                expect(wide, at).toBeLessThanOrEqual(width);
-                // A word may break in a face wider than the page names, and in no other.
-                if (face !== 'a wider face') {
-                    expect(await brokenWords(heading(page)), at).toEqual([]);
-                }
-                // No letter reaches past the heading's box or is cut off by it, and nothing beside
-                // the heading or below it is drawn over.
-                expect(await crowded(heading(page)), at).toEqual([]);
-                const logo = await brand(page, 'Jasonby').locator('svg').boundingBox();
-                expect(logo, at).not.toBeNull();
-                expect((logo?.x ?? 0) + (logo?.width ?? 0), at).toBeLessThanOrEqual(width);
-                // The whole drawing, scaled to the room it has.
-                expect((logo?.width ?? 0) / (logo?.height ?? 1), at).toBeCloseTo(124 / 32, 1);
-                await expect(page.locator('.jasonby-line')).toBeVisible();
-                expect(await smallTargets(page, '#root > header'), at).toEqual([]);
-                expect(await smallTargets(page, '.designs'), at).toEqual([]);
+        const search =
+            of === 'a long search'
+                ? '?q=waterproof+insulated+mountaineering+jacket'
+                : `?product=${longest.sku}`;
+        await page.setViewportSize({ width: 320, height: 640 });
+        await page.goto(`/jasonby/${search}`);
+        await expect(heading(page)).toBeVisible();
+        await page.evaluate((given) => {
+            const { style } = document.documentElement;
+            if (given) style.setProperty('--dk-display-font', given);
+            else style.removeProperty('--dk-display-font');
+        }, family);
+        for (const [width, scale] of [
+            [1280, 1],
+            [1280, 2],
+            [390, 1],
+            [390, 2],
+            [320, 1],
+            [320, 2],
+        ] as const) {
+            const at = `at ${String(width)}, ${String(scale)} times the text`;
+            await page.setViewportSize({ width, height: 640 });
+            await setTextSize(page, scale);
+            await settle(page);
+            const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+            expect(wide, at).toBeLessThanOrEqual(width);
+            // A word may break in a face wider than the page names, and in no other.
+            if (face !== 'a wider face') {
+                expect(await brokenWords(heading(page)), at).toEqual([]);
             }
-            await setTextSize(page, 1);
+            // No letter reaches past the heading's box or is cut off by it, and nothing beside
+            // the heading or below it is drawn over.
+            expect(await crowded(heading(page)), at).toEqual([]);
+            const logo = await brand(page, 'Jasonby').locator('svg').boundingBox();
+            expect(logo, at).not.toBeNull();
+            expect((logo?.x ?? 0) + (logo?.width ?? 0), at).toBeLessThanOrEqual(width);
+            // The whole drawing, scaled to the room it has.
+            expect((logo?.width ?? 0) / (logo?.height ?? 1), at).toBeCloseTo(124 / 32, 1);
+            await expect(page.locator('.jasonby-line')).toBeVisible();
+            expect(await smallTargets(page, '#root > header'), at).toEqual([]);
+            expect(await smallTargets(page, '.designs'), at).toEqual([]);
         }
     });
 }
