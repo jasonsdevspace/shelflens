@@ -16,14 +16,15 @@ import { NARROW, STRIP_NARROW } from './app/useMediaQuery.js';
  */
 
 /**
- * The sheets that hold the values, Jasonby's and the widget's light colors among them, the one that
- * says where Jasonby's face is, which cannot take a token, and the host pages' own, which are no
- * store sheet.
+ * The sheets that hold the values, Jasonby's, the tints of the guide's drawing and the widget's
+ * light colors among them, the one that says where Jasonby's face is, which cannot take a token, and
+ * the host pages' own, which are no store sheet.
  */
 const NOT_STORE_SHEETS = new Set([
     'tokens.css',
     'jasonby/tokens.css',
     'jasonby/font.css',
+    'customize/tokens.css',
     'widget/light-colors.css',
     'widget/host.css',
 ]);

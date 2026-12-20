@@ -67,8 +67,8 @@ open product each have a function that arranges them, as record 23 says.
 Three other ways for a design to reach a place lost. A setting of its own for each place, handed
 down from the page, gives a brand as many places to look as it has parts. A shared context the
 components read their parts from saves handing them down, and took the widget past its size limit
-when both were measured, since the widget carries the search box and draws no part. Named slots that
-a page fills with finished elements cannot see the product each option is for.
+when both were measured, since the widget carries the search box and draws no part. Named places
+that a page fills with finished elements cannot see the product each option is for.
 
 Every design but the store's own says that its brand is made up and links to the guide on building
 one. The words are in `apps/storefront/src/app/MadeUp.tsx`, so they are the same in each design, and

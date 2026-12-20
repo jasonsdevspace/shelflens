@@ -1,0 +1,11 @@
+/*
+ * The tints of the guide's drawing, which tell a token, a part and a style sheet apart beside their
+ * words and icons. They stay pale in both themes, since the words on them are ink in both.
+ */
+:root {
+    --drawing-ink: #1a1a1a;
+    --drawing-store: #dcdcdc;
+    --drawing-token: #d9c8ff;
+    --drawing-part: #a9d0ff;
+    --drawing-sheet: #b4e3be;
+}

@@ -37,10 +37,12 @@ const bare = (code: string) => code.replace(/\/\*[\s\S]*?\*\//g, '');
  * The section that covers each part, each region of the layout and each piece a region is handed.
  * The types name them all, so one added to the store does not compile until it has a section here.
  */
-const COVERED: Readonly<Record<keyof Parts | keyof Layout, string>> = {
+const PARTS: Readonly<Record<keyof Parts, string>> = {
     suggestion: 'suggestion',
     card: 'card',
     layout: 'layout',
+};
+const REGIONS: Readonly<Record<keyof Layout, string>> = {
     masthead: 'masthead',
     tools: 'tools',
     results: 'results',
@@ -115,10 +117,35 @@ describe('the guide to making the store your own', () => {
     });
 
     it.each([
-        ...Object.entries(COVERED),
+        ...Object.entries(PARTS),
+        ...Object.entries(REGIONS),
         ...Object.values(PIECES).flatMap((pieces) => Object.entries(pieces)),
     ])('names %s in the section on %s', (name, section) => {
         expect(namedIn(section)).toContain(name);
+    });
+
+    it('lists every part, each with what it changes and a link to its section', () => {
+        const rows = [...page.querySelectorAll('table[aria-labelledby="parts-all"] tbody tr')];
+        const listed = rows.map((row) => [
+            row.querySelector('th code')?.textContent,
+            row.querySelector('a')?.getAttribute('href'),
+        ]);
+        expect(listed).toEqual(Object.entries(PARTS).map(([name, id]) => [name, `#${id}`]));
+        expect(rows.filter((row) => !row.querySelector('td')?.textContent.trim())).toEqual([]);
+    });
+
+    it('names in each step of the drawing what is in its file, or in a file of a step before it', () => {
+        const steps = [...page.querySelectorAll('.drawing-words')];
+        expect(steps.length).toBeGreaterThan(0);
+        let files = '';
+        const lost = steps.flatMap((step) => {
+            const [path = '', ...names] = [...step.querySelectorAll('code')].map(
+                ({ textContent }) => textContent
+            );
+            files += read(path);
+            return names.filter((name) => !files.includes(name)).map((name) => `${path}: ${name}`);
+        });
+        expect(lost).toEqual([]);
     });
 
     it('links each of its contents, and every other link within it, to a heading or the contents', () => {

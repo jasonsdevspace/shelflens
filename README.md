@@ -413,8 +413,8 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
         - `tour/` holds the tour.
         - `about/` and `privacy-page/` hold the scripts of the page on how it works and the privacy
           page.
-        - `customize/` holds the script of the guide to a design of your own, the code it shows and
-          the pictures of both designs.
+        - `customize/` holds the script of the guide to a design of your own, the code it shows,
+          its drawing of a card and the pictures of both designs.
         - `try/` holds a visitor's own catalog.
         - `jasonby/` holds the second brand: its tokens, the font of its headings, its logo, its
           header, how it arranges the results and a product, its cards and how it draws a suggested
