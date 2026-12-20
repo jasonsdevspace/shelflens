@@ -199,13 +199,15 @@ test('the try page writes the role on every list it draws without markers, with 
     expect(lists.found()).toEqual([]);
 });
 
-test('the about page and the widget’s page write the role on every list they draw without markers', async ({
+test('the about page, the guide and the widget’s page write the role on every list they draw without markers', async ({
     page,
 }) => {
     const lists = gather();
-    await page.goto('about/');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await lists.look(page);
+    for (const path of ['about/', 'customize/']) {
+        await page.goto(path);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await lists.look(page);
+    }
     await page.goto('widget/');
     await page.getByRole('combobox', { name: 'Search the store' }).fill('boot');
     await expect(page.getByRole('listbox', { name: 'Suggestions' })).toBeVisible();

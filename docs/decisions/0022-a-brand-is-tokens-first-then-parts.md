@@ -64,6 +64,10 @@ tokens and from what `App` takes from any page: the name in the masthead, the ro
 store starts, a line above a product and the bar that links the demo's designs. Its results and an
 open product each have a function that arranges them, as record 23 says.
 
+Every design but the store's own says that its brand is made up and links to the guide on building
+one. The words are in `apps/storefront/src/app/MadeUp.tsx`, so they are the same in each design, and
+the design chooses their place. Jasonby has them beside its results heading and above a product.
+
 Three other ways for a design to reach a place lost. A setting of its own for each place, handed
 down from the page, gives a brand as many places to look as it has parts. A shared context the
 components read their parts from saves handing them down, and took the widget past its size limit
@@ -210,8 +214,11 @@ address it was built at, `your-brand/`, has no forward, since nothing led to it.
   to their role and count, the highlighted one to its name, and the announcement and Enter to what
   they are without it. `apps/storefront/src/App.start.test.tsx` holds `App` to handing the part on.
 - `apps/storefront/src/jasonby/Jasonby.test.tsx` holds the logo to the one word a screen reader
-  hears, the tab's icon to the logo's tile and colors, the line above a product to its words, to no
-  live region and to no link, and a suggested product to what is read for it, its rating once.
+  hears, the tab's icon to the logo's tile and colors, the line above a product to its words, to
+  its link to the guide and to no live region, and a suggested product to what is read for it, its
+  rating once.
+- `apps/storefront/e2e/customize.spec.ts` holds every design on the list but the first to showing
+  that line on its results and above a product, and follows its link.
 - `apps/storefront/src/app/shell.test.tsx` also holds every design on the list to a first screen
   with the whole bar in it, in order, its own link marked as the current page.
   `apps/storefront/src/App.start.test.tsx` holds the links to the address as the visitor changes it

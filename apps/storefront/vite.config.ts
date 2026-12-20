@@ -11,10 +11,11 @@ import { pageShell } from './src/dev/shell-plugin.js';
 import { shippedRootsDefine } from './src/dev/shipped-roots.js';
 
 /**
- * The page, the explainer beside it at about/, what the demo keeps and counts at privacy/, the
- * widget's host page, the page for a visitor's own catalog at try/, the widget's host page over that
- * catalog at try/widget/, and the store as another brand at jasonby/. The service worker is built
- * separately, by vite.sw.config.ts, because it has to be one file with no shared chunks.
+ * The page, the explainer beside it at about/, the guide to a design of your own at customize/, what
+ * the demo keeps and counts at privacy/, the widget's host page, the page for a visitor's own catalog
+ * at try/, the widget's host page over that catalog at try/widget/, and the store as another brand at
+ * jasonby/. The service worker is built separately, by vite.sw.config.ts, because it has to be one
+ * file with no shared chunks.
  *
  * BASE_PATH is the path the site is served under, "/shelflens/" on GitHub
  * Pages, and the root locally.
@@ -45,9 +46,24 @@ export default defineConfig({
         // preloads modules on its own, so the polyfill is left out.
         modulePreload: { polyfill: false },
         rolldownOptions: {
+            // What the guide's copy buttons and contents share with the store goes in the file every
+            // page loads already, the visit counter's, or it would be one more request on the
+            // store's first visit. The store's sheet is named with them so it stays linked before a
+            // design's own, whose values have to win.
+            output: {
+                codeSplitting: {
+                    groups: [
+                        {
+                            name: 'analytics',
+                            test: /src\/(?:analytics\.ts|styles\.css)$|plausible|design-kit\/dist\/(?:find|line|teardown)\.js$/,
+                        },
+                    ],
+                },
+            },
             input: {
                 main: fileURLToPath(new URL('./index.html', import.meta.url)),
                 about: fileURLToPath(new URL('./about/index.html', import.meta.url)),
+                customize: fileURLToPath(new URL('./customize/index.html', import.meta.url)),
                 privacy: fileURLToPath(new URL('./privacy/index.html', import.meta.url)),
                 widget: fileURLToPath(new URL('./widget/index.html', import.meta.url)),
                 try: fileURLToPath(new URL('./try/index.html', import.meta.url)),

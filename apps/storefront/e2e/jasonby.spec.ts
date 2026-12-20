@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { sep } from 'node:path';
 
+import { DESIGNS } from '../src/app/designs.js';
 import {
     audit,
     cards,
@@ -300,9 +301,9 @@ test('the store and Jasonby lead to each other, and search engines are asked to 
     for (const path of ['/', '/?q=jacket', '/jasonby/']) {
         await page.goto(path);
         // The links are there before the store is ready and after it, so the script leaves them be.
-        await expect(designs(page).getByRole('link')).toHaveText(['Default', 'Jasonby']);
+        await expect(designs(page).getByRole('link')).toHaveText(DESIGNS.map(({ name }) => name));
         await expect(heading(page)).toBeVisible();
-        await expect(designs(page).getByRole('link')).toHaveText(['Default', 'Jasonby']);
+        await expect(designs(page).getByRole('link')).toHaveText(DESIGNS.map(({ name }) => name));
         await expect(toJasonby, path).toHaveCount(1);
     }
     for (const path of ['/privacy/', '/try/', '/widget/', '/try/widget/']) {
@@ -310,7 +311,15 @@ test('the store and Jasonby lead to each other, and search engines are asked to 
         await expect(page.getByRole('contentinfo')).toBeVisible();
         await expect(page.locator('a[href*="jasonby"]'), path).toHaveCount(0);
     }
-    for (const path of ['/', '/about/', '/privacy/', '/try/', '/widget/', '/try/widget/']) {
+    for (const path of [
+        '/',
+        '/about/',
+        '/customize/',
+        '/privacy/',
+        '/try/',
+        '/widget/',
+        '/try/widget/',
+    ]) {
         await page.goto(path);
         await expect(page.locator('meta[name="robots"]'), path).toHaveCount(0);
     }
@@ -702,7 +711,7 @@ test('the strip, the bar of designs and the header are read in the order they ar
         expect(
             seen.map(({ name }) => name),
             String(width)
-        ).toEqual([...strip, ...switches, 'Default', 'Jasonby', ...header]);
+        ).toEqual([...strip, ...switches, ...DESIGNS.map(({ name }) => name), ...header]);
         expect(
             seen.filter(({ follows }) => !follows),
             String(width)

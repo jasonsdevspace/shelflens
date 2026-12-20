@@ -3,7 +3,8 @@
 The ShelfLens demo at [jasonsdevspace.com/shelflens](https://jasonsdevspace.com/shelflens/) is built
 to meet the Web Content Accessibility Guidelines, WCAG 2.2, at level AA, in the light theme and the
 dark one alike. That takes in the store, the store as another brand, the page on how it works, the
-page that searches a visitor's own products, and the search box on another site's page.
+guide to a design of your own, the page that searches a visitor's own products, and the search box
+on another site's page.
 
 ## How it is checked
 
@@ -43,10 +44,10 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
   the tour can be tapped with nothing over it, and the page is never zoomed out.
 - **Reflow.** No page scrolls sideways and no text is cut off at 320, 360, 375, 390, 412, 768 or
   1280 pixels wide. That holds with text at the browser's size and at one and a quarter, one and a
-  half and twice that size. The store, the store as another brand, the page on how it works and the
-  page for a visitor's own products are also checked before their script runs. Only a block of code
-  and a product's table of sizes and colors may scroll sideways, each in a frame of its own the
-  keyboard can reach.
+  half and twice that size. The store, the store as another brand, the page on how it works, the
+  guide to a design of your own and the page for a visitor's own products are also checked before
+  their script runs. Only a block of code, a table in the guide and a product's table of sizes and
+  colors may scroll sideways, each in a frame of its own the keyboard can reach.
 - **Text spacing.** The filters column fits every filter with the letter, word and line spacing WCAG
   asks a page to allow.
 - **Screenshots.** The results toolbar, a product's heading and its table, a card in explain mode
