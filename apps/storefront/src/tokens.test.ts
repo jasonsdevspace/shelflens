@@ -243,27 +243,33 @@ const contrast = (a: string, b: string) => {
  */
 const PALETTE_KIT = rulesFor(KIT_TOKENS, ':where(:root, :host, .dk-widget)');
 
-/** Jasonby's sheet, and the tokens it sets on the root and on the row of categories. */
+/** Jasonby's sheet of tokens. */
 const JASONBY_TOKENS = values(join(__dirname, 'jasonby', 'tokens.css'));
-const JASONBY = rulesFor(JASONBY_TOKENS, ':root');
-const JASONBY_TABS = rulesFor(JASONBY_TOKENS, '.dk-tabs');
 
 /** Where the palettes keep the accent a row of tabs sets for itself, which no sheet names. */
 const INDICATOR = 'the accent of a row of tabs';
 
 /**
- * The palette each look draws: design-kit's roles, with the store's own set over them, and on
- * Jasonby's page its own over both, in the order the pages load the sheets.
+ * The palette of the design in a folder: design-kit's roles, the store's own over them and the
+ * design's over both, in the order its page loads the sheets, with the accent of a row of tabs where
+ * the design sets one.
  */
-const PALETTES = {
-    'the store': new Map([...PALETTE_KIT, ...PAGE]),
-    Jasonby: new Map([
+const paletteOf = (folder: string): ReadonlyMap<string, string> => {
+    const sheet = values(join(__dirname, folder, 'tokens.css'));
+    const tabs = rulesFor(sheet, '.dk-tabs').get('--dk-accent');
+    return new Map([
         ...PALETTE_KIT,
         ...PAGE,
-        ...JASONBY,
-        [INDICATOR, JASONBY_TABS.get('--dk-accent') ?? ''],
-    ]),
-} as const;
+        ...rulesFor(sheet, ':root'),
+        ...(tabs === undefined ? [] : ([[INDICATOR, tabs]] as const)),
+    ]);
+};
+
+/** The palette each look draws, the store's own and each design's. */
+const PALETTES: Readonly<Record<string, ReadonlyMap<string, string>>> = {
+    'the store': new Map([...PALETTE_KIT, ...PAGE]),
+    Jasonby: paletteOf('jasonby'),
+};
 
 const GROUNDS = ['bg', 'surface', 'raised'];
 const TONES = ['highlight', 'success-bg', 'danger-bg'];

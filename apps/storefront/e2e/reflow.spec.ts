@@ -27,6 +27,7 @@ const PAGES = [
     ["a product on Jasonby's page", '/jasonby/?product=SL-00001'],
     ["a search that found nothing on Jasonby's page", '/jasonby/?q=zzqx%20jacket'],
     ['the about page', '/about/'],
+    ['the guide to a design of your own', '/customize/'],
     ['the privacy page', '/privacy/'],
     ["the page for a visitor's own catalog", '/try/'],
     ["the search box on another site's page", '/widget/'],
@@ -38,6 +39,7 @@ const SHELLS = [
     ['the store', '/'],
     ["Jasonby's page", '/jasonby/'],
     ['the about page', '/about/'],
+    ['the guide to a design of your own', '/customize/'],
     ['the privacy page', '/privacy/'],
     ["the page for a visitor's own catalog", '/try/'],
 ] as const;

@@ -1,3 +1,4 @@
+import { MadeUp } from '../app/MadeUp.jsx';
 import type { Layout, Part, ProductPieces, ShownCard } from '../app/parts.js';
 import { useStoreInfo } from '../app/StoreContext.jsx';
 import { useUrlState } from '../app/useUrlState.js';
@@ -38,12 +39,12 @@ export const JasonbyLogo = () => (
 );
 
 /**
- * Jasonby's line, which says the brand is made up. It is there when the store arrives and never
- * changes, so it is read in its place and is no live region.
+ * Jasonby's line, which says the brand is made up and leads to how it is built. It is there when the
+ * store arrives and never changes, so it is read in its place and is no live region.
  */
 const Line = () => (
     <p className="jasonby-line">
-        Jasonby is a <span className="jasonby-whole">made-up</span> brand.
+        <MadeUp name="Jasonby" />
     </p>
 );
 

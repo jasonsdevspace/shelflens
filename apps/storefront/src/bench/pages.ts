@@ -51,6 +51,7 @@ export const PAGES: readonly {
     { path: '/jasonby/?category=shoes', ready: storeReady },
     { path: '/jasonby/?product=SL-00001', ready: storeReady },
     { path: '/about/' },
+    { path: '/customize/' },
     { path: '/privacy/' },
     { path: '/widget/', ready: storeReady },
     { path: '/try/', ready: chooserReady },

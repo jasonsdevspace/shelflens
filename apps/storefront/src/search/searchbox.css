@@ -149,7 +149,8 @@ li[role='group'] + li[role='group'] {
     color: var(--dk-muted);
 }
 
-.swatch {
+/* Where a swatch is a card's picture, design-kit sizes it as the list draws its pictures. */
+.swatch:not(.dk-row-picture) {
     flex: none;
 }
 

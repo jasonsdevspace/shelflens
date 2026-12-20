@@ -72,6 +72,9 @@ const jasonby = (
     />
 );
 
+/** Each design's page as its script draws it, by the design's path on the list. */
+const DESIGN_PAGES: Readonly<Record<string, ReactNode>> = { '': store, 'jasonby/': jasonby };
+
 /**
  * Hydrates the page's first screen as the page's script does, and answers with what React found
  * wrong, which is nothing where the two match.
@@ -187,7 +190,11 @@ describe('the first screen in the page', () => {
 
     describe.each(DESIGNS)('in the design "$name"', ({ name, path }) => {
         const html = firstScreen(pageOf(path));
-        const page = path === '' ? store : jasonby;
+        const page = DESIGN_PAGES[path];
+
+        it('has its page here, drawn as its script draws it', () => {
+            expect(page, `DESIGN_PAGES has no page for ${path}`).toBeDefined();
+        });
 
         it('has a link to each design in order, its own marked as the current page', () => {
             const drawn = document.createElement('div');

@@ -1,0 +1,1466 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"
+        />
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
+        <!-- theme-script -->
+        <meta
+            name="description"
+            content="How to make the ShelfLens store look like your own brand, from its colors to the layout of a page, with the code of a finished example."
+        />
+        <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+        <title>Make the store your own, ShelfLens</title>
+        <link rel="stylesheet" href="/src/styles.css" />
+    </head>
+    <body>
+        <a class="dk-skip" href="#main-content">Skip to content</a>
+        <div class="dk-strip">
+            <nav class="dk-strip-links" aria-label="Portfolio">
+                <a href="https://jasonsdevspace.com/">Jason Poteet</a>
+                <a href="../about/">How it works</a>
+                <a href="https://github.com/jasonsdevspace/shelflens">Source on GitHub</a>
+            </nav>
+        </div>
+        <header class="dk-explainer-header">
+            <a class="brand" href="../">ShelfLens</a>
+        </header>
+        <main class="dk-page" id="main-content">
+            <h1>Make the store your own</h1>
+            <p class="dk-lead">
+                ShelfLens is a product search demo, and its store can look like any brand's. This
+                guide is for a developer with a copy of
+                <a href="https://github.com/jasonsdevspace/shelflens">the repository</a>. After the
+                setup, it starts with the smallest change, a color, and ends with the largest,
+                moving the pieces of a page. For the story without the code, read
+                <a href="../about/">how it works</a>.
+            </p>
+            <nav class="dk-contents" id="contents" tabindex="-1" aria-labelledby="contents-name">
+                <div class="dk-contents-list">
+                    <p class="dk-eyebrow" id="contents-name">On this page</p>
+                    <ul role="list">
+                        <li><a href="#designs">Two designs</a></li>
+                        <li><a href="#files">Your files</a></li>
+                        <li><a href="#tokens">Tokens</a></li>
+                        <li><a href="#name">Name and logo</a></li>
+                        <li><a href="#font">Heading font</a></li>
+                        <li><a href="#banner">Banner</a></li>
+                        <li><a href="#suggestion">Suggestions</a></li>
+                        <li><a href="#card">Product cards</a></li>
+                        <li>
+                            <a href="#layout">Page layout</a>
+                            <ul role="list">
+                                <li><a href="#masthead">Header</a></li>
+                                <li><a href="#tools">Strip</a></li>
+                                <li><a href="#results">Results</a></li>
+                                <li><a href="#filters">Filters</a></li>
+                                <li><a href="#product">Product</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="#limits">What stays the store's</a></li>
+                        <li><a href="#new-part">Add a part</a></li>
+                        <li><a href="#demo">Show it in the demo</a></li>
+                    </ul>
+                </div>
+            </nav>
+            <section>
+                <h2 id="designs">One store in two designs</h2>
+                <p>
+                    ShelfLens and Jasonby run the same code on the same products. Jasonby is a brand
+                    made up for this demo, and it is the worked example on this page.
+                </p>
+                <div class="dk-sections">
+                    <section>
+                        <p>
+                            <img
+                                class="dk-only-light"
+                                src="/src/customize/pictures/default-light.png"
+                                width="1280"
+                                height="800"
+                                loading="lazy"
+                                alt="The store in its own look, with the filters in a column beside small cards that each have a lettered square"
+                            /><img
+                                class="dk-only-dark"
+                                src="/src/customize/pictures/default-dark.png"
+                                width="1280"
+                                height="800"
+                                loading="lazy"
+                                alt="The store in its own look, with the filters in a column beside small cards that each have a lettered square"
+                            />
+                        </p>
+                        <p><a href="../">Open ShelfLens</a></p>
+                    </section>
+                    <section>
+                        <p>
+                            <img
+                                class="dk-only-light"
+                                src="/src/customize/pictures/jasonby-light.png"
+                                width="1280"
+                                height="800"
+                                loading="lazy"
+                                alt="The same products as Jasonby, under a dark header with its logo, a button for each kind of filter over wide cards that each lead with blocks of the product&#39;s colors"
+                            /><img
+                                class="dk-only-dark"
+                                src="/src/customize/pictures/jasonby-dark.png"
+                                width="1280"
+                                height="800"
+                                loading="lazy"
+                                alt="The same products as Jasonby, under a dark header with its logo, a button for each kind of filter over wide cards that each lead with blocks of the product&#39;s colors"
+                            />
+                        </p>
+                        <p><a href="../jasonby/">Open Jasonby</a></p>
+                    </section>
+                </div>
+            </section>
+            <section>
+                <h2 id="files">Where a design lives</h2>
+                <p>
+                    A design is a folder of its own and a page of HTML, and a few of the store's
+                    files list it. Jasonby's folder is <code>src/jasonby</code>, and its page is
+                    <code>jasonby/index.html</code>. Every path here is under
+                    <code>apps/storefront</code>, except where one says the top of the repository.
+                </p>
+                <p>
+                    The quickest start is a copy of Jasonby that opens, which you then change one
+                    file at a time.
+                </p>
+                <ol>
+                    <li>
+                        You need Node.js 24. At the top of the repository, run
+                        <code>npm ci</code> and then <code>npm run prepare</code>.
+                    </li>
+                    <li>
+                        Copy <code>src/jasonby</code> to a folder with your design's name, such as
+                        <code>src/acme</code>, and leave out the files whose names hold
+                        <code>.test.</code>, which test Jasonby. Copy the
+                        <code>jasonby</code> folder to <code>acme</code>, and
+                        <code>public/jasonby</code>, the license of the font, to
+                        <code>public/acme</code>.
+                    </li>
+                    <li>
+                        In the copies, change every <code>jasonby</code> to <code>acme</code> and
+                        every <code>Jasonby</code> to <code>Acme</code>, and rename
+                        <code>Jasonby.tsx</code> to <code>Acme.tsx</code>.
+                    </li>
+                    <li>
+                        Add your design to the files in the table "The store's files that list it"
+                        below, then run <code>npm run lint:fix</code> and
+                        <code>npm run format</code>, which put the new lines in order.
+                    </li>
+                    <li>
+                        Run <code>npm run dev</code> at the top of the repository and open
+                        <code>http://localhost:5173/acme/</code>.
+                    </li>
+                    <li>
+                        Run <code>npm run verify</code>, which checks the types, the style of the
+                        code and every test but the browser's. Run it again as you go.
+                    </li>
+                </ol>
+                <p class="dk-table-title" id="your-files">The files of a design</p>
+                <div
+                    class="dk-table-scroll"
+                    role="region"
+                    aria-labelledby="your-files"
+                    tabindex="0"
+                >
+                    <table class="dk-table" aria-labelledby="your-files">
+                        <thead>
+                            <tr>
+                                <th scope="col">File</th>
+                                <th scope="col">What it holds</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row"><code>main.tsx</code></th>
+                                <td>
+                                    Starts the store with your logo, your parts and your style
+                                    sheets
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>tokens.css</code></th>
+                                <td>Your <a href="#tokens">colors, corners and sizes</a></td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>Acme.tsx</code></th>
+                                <td>
+                                    Your <a href="#name">logo</a>, your parts and your
+                                    <a href="#layout">layout</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>page.css</code></th>
+                                <td>
+                                    Where the pieces of your layout stand, and how your parts look
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <code>font.css</code>, with the folder <code>font</code>
+                                </th>
+                                <td>The <a href="#font">font of the headings</a></td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>Rooms.tsx</code></th>
+                                <td>
+                                    What holds the place of the buttons in
+                                    <a href="#tools">the strip</a>, if you arrange it
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>top-rated.ts</code></th>
+                                <td>When Jasonby calls a product top rated, which its cards use</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <code>acme/index.html</code>, with <code>icon.svg</code>
+                                </th>
+                                <td>The page, its title and its tab icon</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="dk-table-title" id="store-files">The store's files that list it</p>
+                <div
+                    class="dk-table-scroll"
+                    role="region"
+                    aria-labelledby="store-files"
+                    tabindex="0"
+                >
+                    <table class="dk-table" aria-labelledby="store-files">
+                        <thead>
+                            <tr>
+                                <th scope="col">File</th>
+                                <th scope="col">What to add</th>
+                                <th scope="col">Without it</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row"><code>src/app/shell.tsx</code></th>
+                                <td>Your page in <code>PAGES</code></td>
+                                <td>The page does not open</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>vite.config.ts</code></th>
+                                <td>Your page in <code>input</code></td>
+                                <td>It opens in development and is missing from the build</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>src/tokens.test.ts</code></th>
+                                <td>
+                                    Your <code>tokens.css</code> and <code>font.css</code> in
+                                    <code>NOT_STORE_SHEETS</code>
+                                </td>
+                                <td>The test takes your colors for the store's and fails</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">The same file</th>
+                                <td>
+                                    Your palette in <code>PALETTES</code>, as
+                                    <code>Acme: paletteOf('acme')</code>
+                                </td>
+                                <td>
+                                    Nothing fails, and no one checks that your colors can be read
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>src/app/layout.test.tsx</code></th>
+                                <td>Your layout in <code>LAYOUTS</code></td>
+                                <td>Nothing fails, and a piece you leave out goes unseen</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <code>knip.jsonc</code>, at the top of the repository
+                                </th>
+                                <td>Your <code>main.tsx</code> in <code>entry</code></td>
+                                <td>The check for unused code fails</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="dk-code-head">
+                    <p class="dk-code-title" id="code-1">
+                        Jasonby's lines in <code>src/app/shell.tsx</code>, which draw its page
+                        before its script runs
+                    </p>
+                    <button type="button" class="dk-button dk-copy" hidden data-waits>
+                        <span class="dk-copy-words"
+                            ><span>Copy</span><span aria-hidden="true">Copied</span
+                            ><span aria-hidden="true">Selected</span></span
+                        >
+                        <span class="dk-visually-hidden">Jasonby's lines in shell.tsx</span>
+                    </button>
+                </div>
+                <pre
+                    class="dk-code"
+                    role="region"
+                    aria-labelledby="code-1"
+                    tabindex="0"
+                    translate="no"
+                ><code>'/jasonby/index.html': {
+    home: './',
+    main: 'content dk-padded',
+    brand: &lt;JasonbyLogo /&gt;,
+    room: jasonbyRoom,
+    layout: jasonbyLayout,
+},</code></pre>
+                <p>
+                    Your copy of <code>main.tsx</code> already gives the store a <code>brand</code>,
+                    <code>room</code>, <code>parts</code> and <code>banner</code>. When this page
+                    adds one of yours, change that one there and leave the others. The
+                    <code>brand</code>, <code>room</code> and <code>layout</code> are in
+                    <code>PAGES</code> too, and the two have to match, since the script takes over
+                    what those lines drew. To see what the demo will serve, run
+                    <code>npm run storefront</code> at the top of the repository, then
+                    <code>npx vite preview</code> in <code>apps/storefront</code>.
+                </p>
+                <p class="dk-contents-back"><a href="#contents">Back to contents</a></p>
+            </section>
+            <section>
+                <h2 id="tokens">Start with the tokens</h2>
+                <p>
+                    A token is a named value the whole store draws from, such as the color of a
+                    button or the corner of a card. Set one and every button or card follows, so
+                    start here and see how far it takes you. The sheet loads after the store's
+                    <code>styles.css</code>, so your values win, and what you leave out stays as the
+                    store has it.
+                </p>
+                <p>
+                    A color is a <code>light-dark()</code> of two, the first for the light theme and
+                    the second for the dark one. The visitor's own setting picks between them. This
+                    is the color of Jasonby's links and filled buttons.
+                </p>
+                <div class="dk-code-head">
+                    <p class="dk-code-title" id="code-2">
+                        One color, in <code>src/jasonby/tokens.css</code>
+                    </p>
+                    <button type="button" class="dk-button dk-copy" hidden data-waits>
+                        <span class="dk-copy-words"
+                            ><span>Copy</span><span aria-hidden="true">Copied</span
+                            ><span aria-hidden="true">Selected</span></span
+                        >
+                        <span class="dk-visually-hidden">one color</span>
+                    </button>
+                </div>
+                <pre
+                    class="dk-code"
+                    role="region"
+                    aria-labelledby="code-2"
+                    tabindex="0"
+                    translate="no"
+                ><code>--dk-accent: light-dark(#171812, #f7f5ea);</code></pre>
+                <p>
+                    The table has everything Jasonby sets for the whole page. The values are in
+                    <a
+                        href="https://github.com/jasonsdevspace/shelflens/blob/main/apps/storefront/src/jasonby/tokens.css"
+                        >its <code>tokens.css</code></a
+                    >, with a smaller title for a phone.
+                </p>
+                <p class="dk-table-title" id="token-list">What each token changes</p>
+                <div
+                    class="dk-table-scroll"
+                    role="region"
+                    aria-labelledby="token-list"
+                    tabindex="0"
+                >
+                    <table class="dk-table" aria-labelledby="token-list">
+                        <thead>
+                            <tr>
+                                <th scope="col">Token</th>
+                                <th scope="col">What it changes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row">
+                                    <code>--dk-bg</code>, <code>--dk-surface</code>,
+                                    <code>--dk-raised</code>
+                                </th>
+                                <td>The page, what is set into it, and what floats over it</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>--dk-fg</code>, <code>--dk-muted</code></th>
+                                <td>The text, and the quieter text beside it</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <code>--dk-line</code>, <code>--dk-control</code>
+                                </th>
+                                <td>
+                                    The lines between things, and the edges of fields and buttons
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <code>--dk-accent</code>, <code>--dk-on-accent</code>
+                                </th>
+                                <td>Links and filled buttons, and the words on those buttons</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>--dk-focus</code></th>
+                                <td>The ring around what the keyboard is on</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <code>--dk-highlight</code>, <code>--dk-danger</code>
+                                </th>
+                                <td>
+                                    What the pointer or the arrow keys are on, and errors or a
+                                    product out of stock
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>--rating</code></th>
+                                <td>The stars of a rating, a token of the store's own</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <code>--dk-badge-ground</code>, <code>--dk-badge-text</code>
+                                </th>
+                                <td>design-kit's badge, which Jasonby's "Top rated" label is</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>--jasonby-band</code></th>
+                                <td>
+                                    Jasonby's own name for its header's color, which its
+                                    <code>page.css</code> reads
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <code>--dk-display-font</code>,
+                                    <code>--dk-display-weight</code>,
+                                    <code>--dk-page-title-size</code>
+                                </th>
+                                <td>
+                                    The results heading and the product's name. The
+                                    <a href="#font">font</a> has a section of its own
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <code>--dk-radius-large</code>, <code>--dk-radius</code>,
+                                    <code>--dk-radius-small</code>
+                                </th>
+                                <td>The corners of cards, of controls and of labels</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>--dk-column</code></th>
+                                <td>How wide the page grows</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    The rest are on
+                    <a href="https://design-kit.dev/tokens/">the tokens page of design-kit</a>, the
+                    design system the store is drawn with.
+                </p>
+                <p>
+                    A token can also change in one place only. Jasonby's header is dark in both
+                    themes, so the line under its current category is yellow in both, while its
+                    links stay near white.
+                </p>
+                <div class="dk-code-head">
+                    <p class="dk-code-title" id="code-3">
+                        For the category tabs alone, in <code>src/jasonby/tokens.css</code>
+                    </p>
+                    <button type="button" class="dk-button dk-copy" hidden data-waits>
+                        <span class="dk-copy-words"
+                            ><span>Copy</span><span aria-hidden="true">Copied</span
+                            ><span aria-hidden="true">Selected</span></span
+                        >
+                        <span class="dk-visually-hidden">the category tabs token</span>
+                    </button>
+                </div>
+                <pre
+                    class="dk-code"
+                    role="region"
+                    aria-labelledby="code-3"
+                    tabindex="0"
+                    translate="no"
+                ><code>.dk-tabs {
+    --dk-accent: light-dark(#171812, #ffc82e);
+}</code></pre>
+                <h3 id="tokens-care">What you take care of in the tokens</h3>
+                <p>
+                    Colors have to stay readable. Text needs a contrast of 4.5 to 1 with what is
+                    behind it, and edges, stars and the focus ring need 3 to 1, in both themes. Once
+                    your palette is in <code>src/tokens.test.ts</code>, it names each pair that
+                    falls short. Write each color as a <code>light-dark()</code> of two six-digit
+                    values, so it can be read. The test does not check a label's two colors or a
+                    name of your own, such as <code>--jasonby-band</code>, so measure those
+                    yourself.
+                </p>
+                <p class="dk-contents-back"><a href="#contents">Back to contents</a></p>
+            </section>
+            <section>
+                <h2 id="name">The name, the logo and the tab icon</h2>
+                <p>
+                    <code>brand</code> is what the header shows inside the link home. It can be a
+                    word, a drawing or both.
+                </p>
+                <div class="dk-code-head">
+                    <p class="dk-code-title" id="code-4">
+                        A small logo, in <code>src/customize/Logo.tsx</code>
+                    </p>
+                    <button type="button" class="dk-button dk-copy" hidden data-waits>
+                        <span class="dk-copy-words"
+                            ><span>Copy</span><span aria-hidden="true">Copied</span
+                            ><span aria-hidden="true">Selected</span></span
+                        >
+                        <span class="dk-visually-hidden">the logo</span>
+                    </button>
+                </div>
+                <pre
+                    class="dk-code"
+                    role="region"
+                    aria-labelledby="code-4"
+                    tabindex="0"
+                    translate="no"
+                ><code>export const Logo = () =&gt; (
+    &lt;&gt;
+        &lt;svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"&gt;
+            &lt;path fill="currentColor" d="M12 2 22 12 12 22 2 12Z" /&gt;
+        &lt;/svg&gt;{' '}
+        Acme
+    &lt;/&gt;
+);</code></pre>
+                <p>
+                    Use it as the <code>brand</code>, in <code>main.tsx</code> and in
+                    <a href="#files"><code>PAGES</code></a
+                    >.
+                    <a
+                        href="https://github.com/jasonsdevspace/shelflens/blob/main/apps/storefront/src/jasonby/Jasonby.tsx"
+                        >Jasonby's logo</a
+                    >
+                    draws its name as shapes too, so it adds the word itself out of sight. The store
+                    keeps the link itself, where it leads and the focus ring around it.
+                </p>
+                <p>The title and the tab icon are in the page's own HTML.</p>
+                <div class="dk-code-head">
+                    <p class="dk-code-title" id="code-5">
+                        The tab icon and the title, in <code>jasonby/index.html</code>
+                    </p>
+                    <button type="button" class="dk-button dk-copy" hidden data-waits>
+                        <span class="dk-copy-words"
+                            ><span>Copy</span><span aria-hidden="true">Copied</span
+                            ><span aria-hidden="true">Selected</span></span
+                        >
+                        <span class="dk-visually-hidden">the tab icon and the title</span>
+                    </button>
+                </div>
+                <pre
+                    class="dk-code"
+                    role="region"
+                    aria-labelledby="code-5"
+                    tabindex="0"
+                    translate="no"
+                ><code>&lt;link rel="icon" type="image/svg+xml" href="./icon.svg" /&gt;
+&lt;title&gt;Jasonby, a made-up brand on ShelfLens&lt;/title&gt;</code></pre>
+                <h3 id="name-care">What you take care of in the name and the icon</h3>
+                <ul>
+                    <li>
+                        Say the name in words, since it is the link's name to a screen reader, and
+                        hide the drawing with <code>aria-hidden</code>.
+                    </li>
+                    <li>
+                        Draw in <code>currentColor</code>, or in colors that show on your header in
+                        both themes.
+                    </li>
+                    <li>
+                        Near the top of <code>index.html</code>, set the two
+                        <code>theme-color</code> lines to your light and dark <code>--dk-bg</code>.
+                        They color the browser's own bar, and a test holds them to your tokens.
+                    </li>
+                </ul>
+                <p class="dk-contents-back"><a href="#contents">Back to contents</a></p>
+            </section>
+            <section>
+                <h2 id="font">A font for the headings</h2>
+                <p>
+                    A font of your own reaches two places, the results heading and the product's
+                    name. Everything else stays in the visitor's system font, which is there from
+                    the start. The file goes in a <code>font</code> folder in your design's own.
+                </p>
+                <div class="dk-code-head">
+                    <p class="dk-code-title" id="code-6">
+                        Jasonby's font, in <code>src/jasonby/font.css</code>
+                    </p>
+                    <button type="button" class="dk-button dk-copy" hidden data-waits>
+                        <span class="dk-copy-words"
+                            ><span>Copy</span><span aria-hidden="true">Copied</span
+                            ><span aria-hidden="true">Selected</span></span
+                        >
+                        <span class="dk-visually-hidden">the font</span>
+                    </button>
+                </div>
+                <pre
+                    class="dk-code"
+                    role="region"
+                    aria-labelledby="code-6"
+                    tabindex="0"
+                    translate="no"
+                ><code>@font-face {
+    font-family: 'DINish';
+    src: url('./font/dinish-semibold.woff2') format('woff2');
+    font-weight: 600;
+    font-display: swap;
+}</code></pre>
+                <p>
+                    <code>--dk-display-font</code> then names it, among
+                    <a href="#tokens">your tokens</a>, with the fonts that stand in for it after it.
+                    The page's HTML asks for the file early, so it is there when the heading is
+                    drawn.
+                </p>
+                <div class="dk-code-head">
+                    <p class="dk-code-title" id="code-7">
+                        The early request, in <code>jasonby/index.html</code>
+                    </p>
+                    <button type="button" class="dk-button dk-copy" hidden data-waits>
+                        <span class="dk-copy-words"
+                            ><span>Copy</span><span aria-hidden="true">Copied</span
+                            ><span aria-hidden="true">Selected</span></span
+                        >
+                        <span class="dk-visually-hidden">the early request</span>
+                    </button>
+                </div>
+                <pre
+                    class="dk-code"
+                    role="region"
+                    aria-labelledby="code-7"
+                    tabindex="0"
+                    translate="no"
+                ><code>&lt;link
+    rel="preload"
+    as="font"
+    type="font/woff2"
+    href="/src/jasonby/font/dinish-semibold.woff2"
+    crossorigin
+/&gt;</code></pre>
+                <p>
+                    Until the file arrives, the heading is drawn in a font the device has. Jasonby
+                    sizes those to match, so a line ends on the same word before and after. They are
+                    further down
+                    <a
+                        href="https://github.com/jasonsdevspace/shelflens/blob/main/apps/storefront/src/jasonby/font.css"
+                        >its <code>font.css</code></a
+                    >.
+                </p>
+                <h3 id="font-care">What you take care of in a font</h3>
+                <ul>
+                    <li>
+                        Use a font whose license lets you serve it, and keep the license beside it,
+                        as
+                        <a
+                            href="https://github.com/jasonsdevspace/shelflens/blob/main/apps/storefront/public/jasonby/font/OFL.txt"
+                            >Jasonby does</a
+                        >.
+                    </li>
+                    <li>
+                        Keep to one weight and cut the file to the characters you need. Jasonby's is
+                        about 9 KB.
+                    </li>
+                    <li>
+                        Give a phone a smaller title, so a long word of a search stays whole on its
+                        line.
+                    </li>
+                </ul>
+                <p class="dk-contents-back"><a href="#contents">Back to contents</a></p>
+            </section>
+            <section>
+                <h2 id="banner">Add a banner</h2>
+                <p>
+                    <code>banner</code> is a line or a block of your own at the top of the page's
+                    main part, over the results or an open product. Jasonby shows its line there
+                    above a product and nowhere else.
+                </p>
+                <div class="dk-code-head">
+                    <p class="dk-code-title" id="code-8">
+                        Jasonby's banner, in <code>src/jasonby/Jasonby.tsx</code>
+                    </p>
+                    <button type="button" class="dk-button dk-copy" hidden data-waits>
+                        <span class="dk-copy-words"
+                            ><span>Copy</span><span aria-hidden="true">Copied</span
+                            ><span aria-hidden="true">Selected</span></span
+                        >
+                        <span class="dk-visually-hidden">the banner</span>
+                    </button>
+                </div>
+                <pre
+                    class="dk-code"
+                    role="region"
+                    aria-labelledby="code-8"
+                    tabindex="0"
+                    translate="no"
+                ><code>export const Banner = () =&gt; {
+    const [state] = useUrlState();
+    return state.product === undefined ? null : &lt;Line /&gt;;
+};</code></pre>
+                <p>
+                    It is a component, so it can ask what the page shows and draw nothing, as this
+                    one does on the results. The line Jasonby has beside its results heading comes
+                    from its <a href="#results">layout</a> and is no banner.
+                </p>
+                <p>
+                    The store keeps its notices, such as one that edited rules are in effect, under
+                    the banner and over the results.
+                </p>
+            </section>
+            <section>
+                <h2 id="suggestion">Draw a search suggestion</h2>
+                <p>
+                    Sometimes a token can't make the change, and then you draw that piece of the
+                    store yourself. The function that draws it is called a part. It is given what
+                    the store is showing and what the store would draw there, and it returns what to
+                    draw, so it can do three things.
+                </p>
+                <ul>
+                    <li><strong>Leave it.</strong> Return the store's content.</li>
+                    <li>
+                        <strong>Add to it.</strong> Return the store's content with something beside
+                        it.
+                    </li>
+                    <li><strong>Replace it.</strong> Return something else.</li>
+                </ul>
+                <p>
+                    The <code>suggestion</code> part is one line of the list under the search box.
+                    This one does all three.
+                </p>
+                <div class="dk-code-head">
+                    <p class="dk-code-title" id="code-9">
+                        A whole part, in <code>src/customize/suggestion.tsx</code>
+                    </p>
+                    <button type="button" class="dk-button dk-copy" hidden data-waits>
+                        <span class="dk-copy-words"
+                            ><span>Copy</span><span aria-hidden="true">Copied</span
+                            ><span aria-hidden="true">Selected</span></span
+                        >
+                        <span class="dk-visually-hidden">the suggestion part</span>
+                    </button>
+                </div>
+                <pre
+                    class="dk-code"
+                    role="region"
+                    aria-labelledby="code-9"
+                    tabindex="0"
+                    translate="no"
+                ><code>import type { Part } from '../app/parts.js';
+import type { Suggestion } from '../search/useSuggestions.js';
+
+export const suggestion: Part&lt;Suggestion&gt; = (shown, content) =&gt; {
+    // Leave a past search as the store draws it.
+    if (shown.kind === 'recent') return content;
+
+    // Replace a suggested phrase with words of your own.
+    if (shown.kind === 'query') return &lt;span&gt;Search for {shown.phrase}&lt;/span&gt;;
+
+    // Add a label to a product with many ratings.
+    const { rating } = shown.product;
+    if (!rating || rating.count &lt; 1000) return content;
+    return (
+        &lt;&gt;
+            {content} &lt;span className="dk-badge"&gt;Popular&lt;/span&gt;
+        &lt;/&gt;
+    );
+};</code></pre>
+                <p>
+                    In <code>main.tsx</code>, put it in <code>parts</code> as
+                    <code>suggestion</code>, in place of the one there.
+                </p>
+                <p class="dk-table-title" id="suggestion-data">What a suggestion is given</p>
+                <div
+                    class="dk-table-scroll"
+                    role="region"
+                    aria-labelledby="suggestion-data"
+                    tabindex="0"
+                >
+                    <table class="dk-table" aria-labelledby="suggestion-data">
+                        <thead>
+                            <tr>
+                                <th scope="col">Kind</th>
+                                <th scope="col">What comes with it</th>
+                                <th scope="col">What the store draws</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row"><code>recent</code></th>
+                                <td><code>phrase</code>, searched before in this browser</td>
+                                <td>The phrase</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>query</code></th>
+                                <td><code>phrase</code>, one the store suggests</td>
+                                <td>The phrase</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>product</code></th>
+                                <td>
+                                    <code>product</code>, with its name, brand, colors, price and
+                                    rating
+                                </td>
+                                <td>A color, the name, the brand and the price</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    Jasonby replaces a product and leaves the rest, with
+                    <code>JasonbyProduct</code>, in
+                    <a
+                        href="https://github.com/jasonsdevspace/shelflens/blob/main/apps/storefront/src/jasonby/Jasonby.tsx"
+                        >its <code>Jasonby.tsx</code></a
+                    >.
+                </p>
+                <h3 id="suggestion-keeps">What the store keeps in a suggestion</h3>
+                <p>
+                    The list, its place under the box, the arrow keys, the press that chooses a
+                    line, telling a screen reader which line is current, and the count it hears.
+                </p>
+                <h3 id="suggestion-care">What you take care of in a suggestion</h3>
+                <ul>
+                    <li>
+                        The words you draw are the line's name to a screen reader, so write them to
+                        make sense read in one go.
+                    </li>
+                    <li>
+                        Put no link, button or field in it. A press anywhere on the line chooses it,
+                        and a screen reader can't reach what is inside.
+                    </li>
+                    <li>
+                        Keep what you add short. On a phone it takes its room from the product's
+                        name.
+                    </li>
+                </ul>
+                <p class="dk-contents-back"><a href="#contents">Back to contents</a></p>
+            </section>
+            <section>
+                <h2 id="card">Draw a product card</h2>
+                <p>
+                    The <code>card</code> part draws the inside of every product's card: in the
+                    results, in what the store offers when a search finds nothing, and in the
+                    products that go with an open one. It works as
+                    <a href="#suggestion">a suggestion</a> does.
+                </p>
+                <div class="dk-code-head">
+                    <p class="dk-code-title" id="code-10">
+                        A whole part, in <code>src/customize/card.tsx</code>
+                    </p>
+                    <button type="button" class="dk-button dk-copy" hidden data-waits>
+                        <span class="dk-copy-words"
+                            ><span>Copy</span><span aria-hidden="true">Copied</span
+                            ><span aria-hidden="true">Selected</span></span
+                        >
+                        <span class="dk-visually-hidden">the card part</span>
+                    </button>
+                </div>
+                <pre
+                    class="dk-code"
+                    role="region"
+                    aria-labelledby="code-10"
+                    tabindex="0"
+                    translate="no"
+                ><code>import type { Part, ShownCard } from '../app/parts.js';
+import { useStoreInfo } from '../app/StoreContext.jsx';
+import { formatPriceRange } from '../format/money.js';
+import { COLOR_VALUES } from '../search/Swatch.jsx';
+
+const Card = ({ product, lead = '' }: ShownCard) =&gt; {
+    const { locale } = useStoreInfo();
+    return (
+        &lt;&gt;
+            &lt;svg className="dk-row-picture" viewBox="0 0 2 1" aria-hidden="true"&gt;
+                &lt;rect width="2" height="1" fill={COLOR_VALUES[lead] ?? 'none'} /&gt;
+            &lt;/svg&gt;
+            &lt;span className="dk-row-text"&gt;
+                &lt;span className="dk-row-title"&gt;{product.name}&lt;/span&gt;
+                &lt;span className="dk-visually-hidden"&gt;,&lt;/span&gt;{' '}
+                &lt;span&gt;{formatPriceRange(product.price.min, product.price.max, locale)}&lt;/span&gt;
+                {product.price.memberPrice &amp;&amp; &lt;span&gt;Member price&lt;/span&gt;}
+                {!product.inStock &amp;&amp; &lt;span&gt;Out of stock&lt;/span&gt;}
+            &lt;/span&gt;
+        &lt;/&gt;
+    );
+};
+
+export const card: Part&lt;ShownCard&gt; = (shown, content) =&gt; {
+    // Leave a product with no rating as the store draws it.
+    const { rating } = shown.product;
+    if (!rating) return content;
+
+    // Add a label to one with many ratings.
+    if (rating.count &gt;= 1000) {
+        return (
+            &lt;&gt;
+                {content} &lt;span className="dk-badge"&gt;Popular&lt;/span&gt;
+            &lt;/&gt;
+        );
+    }
+
+    // Replace the rest with a card that leads with a color.
+    return &lt;Card {...shown} /&gt;;
+};</code></pre>
+                <p>
+                    It goes in <code>parts</code> as <code>card</code>.
+                    <a
+                        href="https://github.com/jasonsdevspace/shelflens/blob/main/apps/storefront/src/jasonby/Jasonby.tsx"
+                        >Jasonby's card</a
+                    >
+                    replaces every one, with the product's other colors, its rating and its label.
+                </p>
+                <p class="dk-table-title" id="card-data">What a card is given</p>
+                <div class="dk-table-scroll" role="region" aria-labelledby="card-data" tabindex="0">
+                    <table class="dk-table" aria-labelledby="card-data">
+                        <thead>
+                            <tr>
+                                <th scope="col">Name</th>
+                                <th scope="col">What it is</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row"><code>product</code></th>
+                                <td>
+                                    The product, with its name, brand, colors, price and rating, and
+                                    whether it is in stock
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>lead</code></th>
+                                <td>
+                                    The color to lead with, which is the one filtered by where the
+                                    product comes in it, or else its first
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>content</code></th>
+                                <td>
+                                    What the store draws, a lettered square, the name, the brand,
+                                    the price and the rating, with a line for a member's price and
+                                    one for a product out of stock
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h3 id="card-keeps">What the store keeps in a card</h3>
+                <p>
+                    The link around it and where it leads, the focus that comes back to it when the
+                    product closes, and the reasons under it when Explain ranking is on.
+                </p>
+                <h3 id="card-care">What you take care of in a card</h3>
+                <ul>
+                    <li>The whole card is one link, so put no link, button or field in it.</li>
+                    <li>
+                        The words you draw are the link's name, so write the product's name first,
+                        with a pause after it, as the hidden comma in the sample is.
+                    </li>
+                    <li>
+                        Draw the picture first, with the class <code>dk-row-picture</code>, and then
+                        the words in <code>dk-row-text</code>. A picture runs to the card's edges,
+                        the store's square included once you have a card part.
+                    </li>
+                    <li>
+                        Say what a shopper has to know. The sample has the store's own lines,
+                        "Member price" and "Out of stock", and a card without them hides both.
+                    </li>
+                </ul>
+                <p class="dk-contents-back"><a href="#contents">Back to contents</a></p>
+            </section>
+            <section>
+                <h2 id="layout">Move the pieces of a page</h2>
+                <p>
+                    A <code>layout</code> is an object with a function for each region of the page
+                    you want to arrange: the header, the strip, the results and an open product.
+                    Each function is handed the region's finished pieces and returns where each one
+                    goes. Leave a region out and the store arranges it. The store keeps every piece
+                    itself, what it says and does, and where focus goes when results change or a
+                    product opens and closes.
+                </p>
+                <p>The same four things hold in every region.</p>
+                <ul>
+                    <li>
+                        <strong>Return every piece, once.</strong> The store can't tell that one is
+                        missing, and it is gone from the page. The test in
+                        <code>src/app/layout.test.tsx</code> can, once
+                        <a href="#files">your layout is in it</a>.
+                    </li>
+                    <li>
+                        <strong>Write them in the order they should be read.</strong> That is the
+                        order the keyboard and a screen reader take, so don't move one with a style
+                        sheet afterwards.
+                    </li>
+                    <li>
+                        <strong>Place a piece with an element of your own around it.</strong> While
+                        the store loads, a waiting piece sits in a wrapper that the real one does
+                        not have.
+                    </li>
+                    <li>
+                        <strong>Let that element look right empty.</strong> A piece with nothing to
+                        show, such as the sort when there are no results, is handed over as nothing.
+                    </li>
+                </ul>
+                <p>
+                    It goes in <code>parts</code> as <code>layout</code>, and in
+                    <a href="#files"><code>PAGES</code></a
+                    >.
+                </p>
+                <h3 id="masthead">The header</h3>
+                <p>
+                    <code>masthead</code> is handed <code>brand</code>, the link home with
+                    <a href="#name">your logo</a> in it, <code>search</code>, the search box, and
+                    <code>categories</code>, the tabs.
+                </p>
+                <div class="dk-code-head">
+                    <p class="dk-code-title" id="code-11">
+                        Jasonby's header, in <code>src/jasonby/Jasonby.tsx</code>
+                    </p>
+                    <button type="button" class="dk-button dk-copy" hidden data-waits>
+                        <span class="dk-copy-words"
+                            ><span>Copy</span><span aria-hidden="true">Copied</span
+                            ><span aria-hidden="true">Selected</span></span
+                        >
+                        <span class="dk-visually-hidden">Jasonby's header</span>
+                    </button>
+                </div>
+                <pre
+                    class="dk-code"
+                    role="region"
+                    aria-labelledby="code-11"
+                    tabindex="0"
+                    translate="no"
+                ><code>masthead: ({ brand, categories, search }) =&gt; (
+    &lt;div className="dk-look dk-look-dark jasonby-band"&gt;
+        {brand}
+        &lt;div className="jasonby-categories"&gt;{categories}&lt;/div&gt;
+        &lt;div className="jasonby-search"&gt;{search}&lt;/div&gt;
+    &lt;/div&gt;
+),</code></pre>
+                <p>
+                    <code>dk-look dk-look-dark</code> is design-kit's way to keep one part of a page
+                    dark in both themes. The rest is
+                    <a
+                        href="https://github.com/jasonsdevspace/shelflens/blob/main/apps/storefront/src/jasonby/page.css"
+                        >Jasonby's <code>page.css</code></a
+                    >. The header's color and its padding are yours to set. Use
+                    <code>--dk-band-left</code> and <code>--dk-band-right</code> for its sides, so
+                    it starts and ends where the page does.
+                </p>
+                <h3 id="tools">The strip at the top</h3>
+                <p>
+                    <code>tools</code> arranges the demo's own switches, at the end of the strip
+                    over the store. It is handed <code>viewer</code>, who the visitor shops as,
+                    <code>explain</code> and <code>rules</code>, the buttons "Explain ranking" and
+                    "Rules", and <code>tour</code>, where a page offers one. Jasonby's draws them in
+                    that order.
+                </p>
+                <p>
+                    On a wide screen the results leave out "Explain ranking" and "Rules" once there
+                    is a <code>tools</code> function, so one that drops them takes them off the
+                    page. On a narrow screen they stay in the results.
+                </p>
+                <p>
+                    The strip and the header show before the store is ready, and the
+                    <code>room</code> is what holds each piece's place until then. Your copy's
+                    <code>Rooms.tsx</code> has one for every piece, the two buttons included.
+                    Without a <code>tools</code> function, give <code>roomFor()</code> as it is.
+                </p>
+                <p class="dk-contents-back"><a href="#contents">Back to contents</a></p>
+                <h3 id="results">The results</h3>
+                <p><code>results</code> arranges the page a search or a category opens.</p>
+                <div class="dk-code-head">
+                    <p class="dk-code-title" id="code-12">
+                        Jasonby's results, in <code>src/jasonby/Jasonby.tsx</code>
+                    </p>
+                    <button type="button" class="dk-button dk-copy" hidden data-waits>
+                        <span class="dk-copy-words"
+                            ><span>Copy</span><span aria-hidden="true">Copied</span
+                            ><span aria-hidden="true">Selected</span></span
+                        >
+                        <span class="dk-visually-hidden">Jasonby's results</span>
+                    </button>
+                </div>
+                <pre
+                    class="dk-code"
+                    role="region"
+                    aria-labelledby="code-12"
+                    tabindex="0"
+                    translate="no"
+                ><code>results: ({
+    trail,
+    heading,
+    filters,
+    filterKinds,
+    sort,
+    chips,
+    explain,
+    rules,
+    edit,
+    products,
+}) =&gt; (
+    &lt;&gt;
+        {trail}
+        &lt;div className="jasonby-title"&gt;
+            {heading}
+            &lt;Line /&gt;
+        &lt;/div&gt;
+        &lt;div className="jasonby-bar"&gt;
+            &lt;FilterRow {...{ filters, filterKinds, sort, chips }} /&gt;
+        &lt;/div&gt;
+        &lt;div className="jasonby-bar"&gt;
+            {explain}
+            {rules}
+            {edit}
+        &lt;/div&gt;
+        {products}
+    &lt;/&gt;
+),</code></pre>
+                <p class="dk-table-title" id="results-data">What the results are handed</p>
+                <div
+                    class="dk-table-scroll"
+                    role="region"
+                    aria-labelledby="results-data"
+                    tabindex="0"
+                >
+                    <table class="dk-table" aria-labelledby="results-data">
+                        <thead>
+                            <tr>
+                                <th scope="col">Piece</th>
+                                <th scope="col">What it is</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row"><code>trail</code></th>
+                                <td>The way up through the categories</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>heading</code></th>
+                                <td>What was searched for, and how many were found</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>filters</code></th>
+                                <td>The button that opens every filter</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>filterKinds</code></th>
+                                <td>
+                                    Each kind of filter on its own, for
+                                    <a href="#filters">a button each</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>sort</code></th>
+                                <td>The choice of order</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>chips</code></th>
+                                <td>The filters that are on, each a button that takes it off</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>explain</code>, <code>rules</code></th>
+                                <td>
+                                    The two buttons, where <a href="#tools">the strip</a> does not
+                                    have them
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>edit</code></th>
+                                <td>On a phone, the button that opens the Rules editor</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>products</code></th>
+                                <td>
+                                    The cards, the page numbers and every notice, or what stands in
+                                    their place
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    While the first results load, and where a failure is all the page shows, only
+                    <code>products</code> is handed over. <code>Line</code> is Jasonby's own.
+                </p>
+                <p class="dk-contents-back"><a href="#contents">Back to contents</a></p>
+                <h3 id="filters">The filters</h3>
+                <p>
+                    A page with a <code>results</code> function has its filters in a drawer at every
+                    width, in place of the store's column. <code>filterKinds</code> is a list beside
+                    that, with a kind such as Color in each entry. <code>FilterRow</code>, used in
+                    Jasonby's results, draws a button for each, with its choices in a panel under
+                    it. It puts the drawer's button before them and the sort and the chips after, so
+                    place those only there.
+                </p>
+                <p>
+                    Load <code>src/results/filter-row.css</code> in your <code>main.tsx</code>,
+                    after the store's sheet. It shows the buttons where the row is at least 60.5rem
+                    wide, and the drawer's button alone where it is not. It leaves no room around
+                    the row, so space it yourself. <code>filterKinds</code> is the one piece you may
+                    leave out, and then the drawer is the only way to the filters.
+                </p>
+                <div class="dk-code-head">
+                    <p class="dk-code-title" id="code-13">
+                        Jasonby's drawer, in <code>src/jasonby/Jasonby.tsx</code>
+                    </p>
+                    <button type="button" class="dk-button dk-copy" hidden data-waits>
+                        <span class="dk-copy-words"
+                            ><span>Copy</span><span aria-hidden="true">Copied</span
+                            ><span aria-hidden="true">Selected</span></span
+                        >
+                        <span class="dk-visually-hidden">Jasonby's drawer</span>
+                    </button>
+                </div>
+                <pre
+                    class="dk-code"
+                    role="region"
+                    aria-labelledby="code-13"
+                    tabindex="0"
+                    translate="no"
+                ><code>drawers: 'end',
+filtersLabel: 'All filters',</code></pre>
+                <p>
+                    <code>drawers</code> says which side a drawer opens from, the start unless it
+                    says <code>'end'</code>. <code>filtersLabel</code> is what the drawer's button
+                    says, "Filters" unless you change it.
+                </p>
+                <h3 id="product">A product's page</h3>
+                <p>
+                    <code>product</code> arranges an open product. This one puts the sizes over the
+                    description.
+                </p>
+                <div class="dk-code-head">
+                    <p class="dk-code-title" id="code-14">
+                        A whole layout, in <code>src/customize/layout.tsx</code>
+                    </p>
+                    <button type="button" class="dk-button dk-copy" hidden data-waits>
+                        <span class="dk-copy-words"
+                            ><span>Copy</span><span aria-hidden="true">Copied</span
+                            ><span aria-hidden="true">Selected</span></span
+                        >
+                        <span class="dk-visually-hidden">the layout</span>
+                    </button>
+                </div>
+                <pre
+                    class="dk-code"
+                    role="region"
+                    aria-labelledby="code-14"
+                    tabindex="0"
+                    translate="no"
+                ><code>import type { Layout } from '../app/parts.js';
+
+export const layout: Layout = {
+    product: ({ back, summary, description, sizes, rail }) =&gt; (
+        &lt;&gt;
+            {back}
+            {summary}
+            {sizes}
+            {description}
+            {rail}
+        &lt;/&gt;
+    ),
+};</code></pre>
+                <p class="dk-table-title" id="product-data">What a product is handed</p>
+                <div
+                    class="dk-table-scroll"
+                    role="region"
+                    aria-labelledby="product-data"
+                    tabindex="0"
+                >
+                    <table class="dk-table" aria-labelledby="product-data">
+                        <thead>
+                            <tr>
+                                <th scope="col">Piece</th>
+                                <th scope="col">What it is</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row"><code>back</code></th>
+                                <td>The button that closes the product</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>summary</code></th>
+                                <td>Where it sits in the store, its name and the lines under it</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>description</code></th>
+                                <td>The description</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>sizes</code></th>
+                                <td>The table of sizes and colors, under its heading</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>rail</code></th>
+                                <td>The products that go with it, which come after the rest</td>
+                            </tr>
+                            <tr>
+                                <th scope="row"><code>product</code>, <code>lead</code></th>
+                                <td>
+                                    The product itself and the color to lead with, as
+                                    <a href="#card">a card</a> is given them
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    The store draws the page itself while a product is on its way, and when it is
+                    missing or fails.
+                    <a
+                        href="https://github.com/jasonsdevspace/shelflens/blob/main/apps/storefront/src/jasonby/Jasonby.tsx"
+                        >Jasonby's function</a
+                    >
+                    also draws the product's colors beside its name. The store's lettered square is
+                    no piece, so a page that arranges a product draws a picture of its own or has
+                    none.
+                </p>
+                <p class="dk-contents-back"><a href="#contents">Back to contents</a></p>
+            </section>
+            <section>
+                <h2 id="limits">What stays the store's</h2>
+                <p>
+                    Some things are the same in every design, so a brand can't break them by
+                    accident.
+                </p>
+                <ul>
+                    <li>What a search finds, its order, the prices and the counts.</li>
+                    <li>The addresses, so a link to a search works in any design.</li>
+                    <li>
+                        How each control works by touch, keyboard and screen reader. You can place a
+                        filter or the sort, and color it, and not rebuild it.
+                    </li>
+                    <li>
+                        The links in the strip, the "Demo design" bar and the footer, which belong
+                        to the demo.
+                    </li>
+                </ul>
+                <p>
+                    Decision records
+                    <a
+                        href="https://github.com/jasonsdevspace/shelflens/blob/main/docs/decisions/0022-a-brand-is-tokens-first-then-parts.md"
+                        >22</a
+                    >,
+                    <a
+                        href="https://github.com/jasonsdevspace/shelflens/blob/main/docs/decisions/0023-a-brand-arranges-the-top-of-the-store.md"
+                        >23</a
+                    >
+                    and
+                    <a
+                        href="https://github.com/jasonsdevspace/shelflens/blob/main/docs/decisions/0024-a-brands-card-is-one-part.md"
+                        >24</a
+                    >
+                    say why, on tokens and parts, on layouts and on the card.
+                </p>
+            </section>
+            <section>
+                <h2 id="new-part">Add a part that isn't here</h2>
+                <p>
+                    Try a <a href="#tokens">token</a> first, then a <a href="#layout">layout</a>.
+                    When neither can do it, add a part of your own.
+                </p>
+                <ol>
+                    <li>
+                        Name it in <code>Parts</code>, in
+                        <a
+                            href="https://github.com/jasonsdevspace/shelflens/blob/main/apps/storefront/src/app/parts.ts"
+                            ><code>src/app/parts.ts</code></a
+                        >, as a <code>Part</code> of what it will be given.
+                    </li>
+                    <li>
+                        In the component that draws the place, take it from
+                        <code>useStoreInfo().parts</code> and call it with what the place shows and
+                        the store's own content. Draw what comes back, or the store's content when
+                        nothing does.
+                        <a
+                            href="https://github.com/jasonsdevspace/shelflens/blob/main/apps/storefront/src/results/CardList.tsx"
+                            ><code>CardList.tsx</code></a
+                        >
+                        does this for <code>card</code>.
+                    </li>
+                    <li>Test it left, added to and replaced.</li>
+                    <li>
+                        Give it a section in this guide, and name that section in
+                        <code>src/customize/guide.test.ts</code>. The type check fails until you do.
+                    </li>
+                </ol>
+            </section>
+            <section>
+                <h2 id="demo">Put your design in the demo</h2>
+                <p>
+                    The "Demo design" bar is written from one list, so one line like Jasonby's puts
+                    your design on it, on every page that has the bar. The links keep the visitor's
+                    search and filters.
+                </p>
+                <div class="dk-code-head">
+                    <p class="dk-code-title" id="code-15">
+                        Jasonby's line in <code>src/app/designs.ts</code>
+                    </p>
+                    <button type="button" class="dk-button dk-copy" hidden data-waits>
+                        <span class="dk-copy-words"
+                            ><span>Copy</span><span aria-hidden="true">Copied</span
+                            ><span aria-hidden="true">Selected</span></span
+                        >
+                        <span class="dk-visually-hidden">Jasonby's line in designs.ts</span>
+                    </button>
+                </div>
+                <pre
+                    class="dk-code"
+                    role="region"
+                    aria-labelledby="code-15"
+                    tabindex="0"
+                    translate="no"
+                ><code>{ name: 'Jasonby', path: 'jasonby/' },</code></pre>
+                <p>A design on the list needs two more things.</p>
+                <ul>
+                    <li>
+                        <strong>Its page in <code>DESIGN_PAGES</code>,</strong> in
+                        <code>src/app/shell.test.tsx</code>, with the same settings as your
+                        <code>main.tsx</code>. The test holds what the page shows before its script
+                        runs to what the script draws, and fails without it.
+                    </li>
+                    <li>
+                        <strong
+                            >Keep the line that says the brand is made up and links to this
+                            guide,</strong
+                        >
+                        which your copy has already. A browser test fails for a design that doesn't
+                        show it.
+                    </li>
+                </ul>
+                <p>
+                    <code>npm run e2e</code> at the top of the repository runs the browser tests,
+                    after <code>npx playwright install chromium</code> once. To hold your page to
+                    what Jasonby's is held to on narrow screens and with large text, add it beside
+                    Jasonby's in <code>e2e/reflow.spec.ts</code>.
+                </p>
+                <p class="dk-contents-back"><a href="#contents">Back to contents</a></p>
+            </section>
+        </main>
+        <div class="dk-visually-hidden" role="log" aria-relevant="additions"></div>
+        <footer class="dk-footer">
+            <p class="dk-footer-links">
+                <a href="../about/">How it works</a><span aria-hidden="true">&nbsp;· </span
+                ><a href="https://github.com/jasonsdevspace/shelflens">Source on GitHub</a
+                ><span aria-hidden="true">&nbsp;· </span
+                ><a href="https://github.com/jasonsdevspace/shelflens/blob/main/LICENSE"
+                    >MIT license</a
+                ><span aria-hidden="true">&nbsp;· </span
+                ><a href="../try/">Search your own products</a>
+            </p>
+            <p>
+                The site counts visits with Plausible, without a cookie, and never counts a browser
+                that sends Global Privacy Control. <a href="../privacy/">Privacy</a>
+            </p>
+        </footer>
+        <script type="module" src="/src/customize/main.ts"></script>
+    </body>
+</html>

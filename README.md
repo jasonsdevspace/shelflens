@@ -100,15 +100,18 @@ The store can look like another shop. "Demo design" at the top of the page switc
 [Jasonby](https://jasonsdevspace.com/shelflens/jasonby/?q=jacket), a brand made up for this demo.
 The colors, the type, the header, the cards and the place of the filters change. The products, the
 prices and the way a search ranks them do not.
-[Decision record 22](docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) has how.
+[Make the store your own](https://jasonsdevspace.com/shelflens/customize/) shows a developer how to
+build a design, and
+[decision record 22](docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says why it works
+this way.
 
 <p><a href="https://jasonsdevspace.com/shelflens/"><picture>
-<source media="(prefers-color-scheme: dark)" srcset=".github/readme/default-dark.png">
-<img src=".github/readme/default-light.png" alt="The store in its own look, with the filters in a column beside small cards that each have a lettered square" width="49%">
+<source media="(prefers-color-scheme: dark)" srcset="apps/storefront/src/customize/pictures/default-dark.png">
+<img src="apps/storefront/src/customize/pictures/default-light.png" alt="The store in its own look, with the filters in a column beside small cards that each have a lettered square" width="49%">
 </picture></a>
 <a href="https://jasonsdevspace.com/shelflens/jasonby/"><picture>
-<source media="(prefers-color-scheme: dark)" srcset=".github/readme/jasonby-dark.png">
-<img src=".github/readme/jasonby-light.png" alt="The same products as Jasonby, under a dark header with its logo, a button for each kind of filter over wide cards that each lead with blocks of the product&#39;s colors" width="49%">
+<source media="(prefers-color-scheme: dark)" srcset="apps/storefront/src/customize/pictures/jasonby-dark.png">
+<img src="apps/storefront/src/customize/pictures/jasonby-light.png" alt="The same products as Jasonby, under a dark header with its logo, a button for each kind of filter over wide cards that each lead with blocks of the product&#39;s colors" width="49%">
 </picture></a></p>
 
 The rest of this page is for engineers.
@@ -186,9 +189,9 @@ accessibility audit of every page it reaches, and every control's edge, focus ri
 held to the design in both themes. Lighthouse must score a hundred for accessibility, and at least
 ninety for performance with the largest paint inside two and a half seconds and a layout shift of no
 more than a tenth on a first visit, on the home page, a results page in explain mode, a category, a
-product, the store as another brand with and without a search, the explainer, the privacy page, the
-widget's host page, and the page for a visitor's own catalog, both empty and with a file loaded, and
-the widget on a store's page over that file.
+product, the store as another brand with and without a search, the explainer, the guide to a design
+of your own, the privacy page, the widget's host page, and the page for a visitor's own catalog,
+both empty and with a file loaded, and the widget on a store's page over that file.
 
 ## How the parts fit
 
@@ -390,8 +393,8 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
   the operation naming step.
 - `apps/server/` holds the API behind HTTP, with a rate limit and a request id.
 - `apps/storefront/` holds the demo page and the widget's hosts, with design-kit's theme script.
-    - `about/`, `privacy/`, `jasonby/`, `try/` and `widget/` hold the pages built beside the
-      store's, the last two with the search box on another store's page.
+    - `about/`, `customize/`, `privacy/`, `jasonby/`, `try/` and `widget/` hold the pages built
+      beside the store's, the last two with the search box on another store's page.
     - `public/` holds the rules file, the license of Jasonby's font, and the catalog the build writes
       beside them.
     - `src/` holds `tokens.css`, the store's values over design-kit's, and `styles.css`, and
@@ -408,6 +411,8 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
         - `tour/` holds the tour.
         - `about/` and `privacy-page/` hold the scripts of the page on how it works and the privacy
           page.
+        - `customize/` holds the script of the guide to a design of your own, the code it shows and
+          the pictures of both designs.
         - `try/` holds a visitor's own catalog.
         - `jasonby/` holds the second brand: its tokens, the font of its headings, its logo, its
           header, how it arranges the results and a product, its cards and how it draws a suggested

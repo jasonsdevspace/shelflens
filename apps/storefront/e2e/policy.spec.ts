@@ -122,6 +122,7 @@ test('hands the next page the site and never the search', async ({ page }) => {
 const ICONS = [
     ['./', 'icon.svg'],
     ['about/', 'icon.svg'],
+    ['customize/', 'icon.svg'],
     ['privacy/', 'icon.svg'],
     ['try/', 'icon.svg'],
     ['widget/', 'icon.svg'],

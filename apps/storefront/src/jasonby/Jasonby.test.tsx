@@ -55,10 +55,11 @@ describe('the line above a product', () => {
         expect(container).toBeEmptyDOMElement();
     });
 
-    it('says the brand is made up, and holds no link', () => {
+    it('says the brand is made up, and leads to the guide on building one', () => {
         const { container } = render(<Banner />);
-        expect(container).toHaveTextContent(/^Jasonby is a made-up brand\.$/);
-        expect(screen.queryByRole('link')).toBeNull();
+        expect(container).toHaveTextContent(/^Jasonby is a made-up brand\. See how it's built$/);
+        const link = screen.getByRole('link', { name: "See how it's built" });
+        expect(link).toHaveAttribute('href', '../customize/');
     });
 
     it('is read in its place, as no live region', () => {

@@ -94,18 +94,22 @@ the page.
   type and corners as values for design-kit's tokens and the store's, and `font.css` the face of its
   headings, which the page serves and asks for early. The page gives the store a drawn logo, a
   `room` with the pieces it waits for, and a line beside the results heading, and above a product,
-  that says the brand is made up. Through the `parts` setting `App` takes, it draws the products
-  among the search box's suggestions and the product cards its own way, sets its header in a dark
-  band with the search field last, and puts Explain ranking and Rules in the strip on a wide screen.
-  It gives its products the whole width, with a button for each kind of filter where the line has
-  room and every filter in a drawer from the right, and stands an open product's colors beside its
-  name. It uses the demo's worker, API and rules, and offers no tour. The same token test holds its
-  palette to every pairing the store's is held to. [Decision record
-  22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry and
-  where a part takes over, [decision record
+  that says the brand is made up and links to the guide on building one. Through the `parts` setting
+  `App` takes, it draws the products among the search box's suggestions and the product cards its
+  own way, sets its header in a dark band with the search field last, and puts Explain ranking and
+  Rules in the strip on a wide screen. It gives its products the whole width, with a button for each
+  kind of filter where the line has room and every filter in a drawer from the right, and stands an
+  open product's colors beside its name. It uses the demo's worker, API and rules, and offers no
+  tour. The same token test holds its palette to every pairing the store's is held to. [Decision
+  record 22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry
+  and where a part takes over, [decision record
   23](../../docs/decisions/0023-a-brand-arranges-the-top-of-the-store.md) how a brand arranges the
-  page, with [an example below](#arranging-the-page), and [decision record
+  page, as [below](#arranging-the-page), and [decision record
   24](../../docs/decisions/0024-a-brands-card-is-one-part.md) how it draws a card.
+- **The guide, Make the store your own.** `customize/index.html` is static, as the page on how it
+  works is, and shows a developer each way to change the store's look, with the code of Jasonby and
+  of the files in `src/customize`. A test holds every sample to the file it names, and holds the
+  page to name each part, each region of a layout and each piece a region is handed.
 - **What this browser searched before.** The box offers the phrases this browser searched
   before, filtered as you type, under a visible heading with a "Clear" button beside it. They
   are kept in local storage and never sent anywhere, so Global Privacy Control, which is about
@@ -199,11 +203,11 @@ the page.
 - **Lighthouse audits every page the demo serves.** `npm run lighthouse` runs in a CI job of its
   own, beside the browser tests, over the pages `src/bench/pages.ts` lists: the home page, a results
   page in explain mode, a category, a product, the store as another brand with and without a search,
-  on a category and on a product, the explainer, the privacy page, the widget's host page, the page
-  for a visitor's own catalog empty and with the sample loaded, and the widget's host page over that
-  catalog. Each must score a hundred for accessibility, and on a first visit at least ninety for
-  performance, with the largest paint inside two and a half seconds and a layout shift of no more
-  than a tenth.
+  on a category and on a product, the explainer, the guide to a design of your own, the privacy
+  page, the widget's host page, the page for a visitor's own catalog empty and with the sample
+  loaded, and the widget's host page over that catalog. Each must score a hundred for accessibility,
+  and on a first visit at least ninety for performance, with the largest paint inside two and a half
+  seconds and a layout shift of no more than a tenth.
 - **A real browser in CI.** `npm run e2e` builds the production page, serves it, and runs
   Playwright against it on a desktop and a phone profile with the service worker answering, with
   an axe audit of each page it reaches. Nothing is mocked.
@@ -230,76 +234,5 @@ npm run e2e          # the browser tests, against that build
 
 ## Arranging the page
 
-A layout is a plain function for each region, as `src/jasonby/Jasonby.tsx` has for Jasonby:
-
-```tsx
-export const layout: Layout = {
-    masthead: ({ brand, categories, search }) => (
-        <div className="my-band">
-            {brand}
-            <div className="my-categories">{categories}</div>
-            <div className="my-search">{search}</div>
-        </div>
-    ),
-    tools: ({ viewer, explain, rules, tour }) => (
-        <>
-            {viewer}
-            {explain}
-            {rules}
-            {tour}
-        </>
-    ),
-};
-```
-
-Give it to `App` in `parts`, and give the same `layout` and `room` to the page's entry in
-`src/app/shell.tsx`, which draws its first screen. The header's ground and its padding are the
-page's own, with `--dk-band-left` and `--dk-band-right` for its sides. Place a piece by an element
-of your own around it, as above, since a piece on its way sits in a wrapper that the one that
-arrives does not have. Return every piece handed over. On a wide screen the results leave out
-Explain ranking and Rules once a page has a `tools` function, so one that drops them leaves the
-page without them.
-
-A `results` function places the pieces of the results page: `trail`, `heading`, `filters`,
-`filterKinds`, `sort`, `chips`, `explain`, `rules`, `edit` and `products`. While the first results
-load, and where a failure is all the page shows, it is called with `products` alone, so an element
-of your own around any other piece has to look right empty. A page with a `results` function has its
-filters in the drawer at every width. `drawers: 'end'` opens the drawers from the end of the line,
-and `filtersLabel` is what the button of the filters' drawer says.
-
-`filterKinds` is a list and not a finished piece: each kind of filter that has something to choose,
-for a page that gives each a place of its own. `FilterRow` draws them as a row of buttons, each over
-a panel of its choices, with the drawer's button before them and Sort and the chips after:
-
-```tsx
-import { FilterRow } from '../results/FilterRow.jsx';
-
-export const layout: Layout = {
-    results: ({ trail, heading, filters, filterKinds, sort, chips, ...rest }) => (
-        <>
-            {trail}
-            {heading}
-            <FilterRow {...{ filters, filterKinds, sort, chips }} />
-            {rest.explain}
-            {rest.rules}
-            {rest.edit}
-            {rest.products}
-        </>
-    ),
-    filtersLabel: 'All filters',
-};
-```
-
-Load `src/results/filter-row.css` after the store's sheet. It shows the buttons where the row is at
-least 60.5rem wide and leaves the drawer's button alone where it is not. The row keeps no room
-around itself, so the page spaces it from what comes next. A page that leaves `filterKinds` out has
-its filters in the drawer alone.
-
-A `product` function places the pieces of an open product: `back`, `summary`, `description`, `sizes`
-and `rail`. The `rail` of related products comes after the rest, so an element of your own around it
-has to look right empty. The function is also handed the `product` and the color to `lead` with, for
-a page that draws its colors. The store draws the page itself while a product is on its way, and
-where it fails or is not there.
-
-Put Explain ranking and Rules in the `room` too, as `src/jasonby/Rooms.tsx` does, and add the
-layout to `src/app/layout.test.tsx`.
+A layout is a function for each region, which says where its pieces go. [Make the store your
+own](https://jasonsdevspace.com/shelflens/customize/) shows each one, with Jasonby's as the example.

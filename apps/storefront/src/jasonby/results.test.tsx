@@ -187,7 +187,7 @@ describe('what the brand adds', () => {
         const products = results().querySelector('.results-products');
         expect(products).toContainElement(screen.getByRole('list', { name: 'Products' }));
         const line = document.querySelector<HTMLElement>('.jasonby-line');
-        expect(line).toHaveTextContent(/^Jasonby is a made-up brand\.$/);
+        expect(line).toHaveTextContent(/^Jasonby is a made-up brand\. See how it's built$/);
         expect(products).not.toContainElement(line);
         net.holds = () => false;
         net.landed();

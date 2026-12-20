@@ -347,6 +347,8 @@ test('the way past the row is its first stop, and leads to the first product', a
     await open(page);
     await page.locator('h1').focus();
     await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: "See how it's built" })).toBeFocused();
+    await page.keyboard.press('Tab');
     const skip = page.getByRole('link', { name: 'Skip to results' });
     await expect(skip).toBeFocused();
     await expect(skip).toBeInViewport();

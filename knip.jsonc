@@ -47,6 +47,7 @@
             "entry": [
                 "src/main.tsx",
                 "src/about/main.ts",
+                "src/customize/main.ts",
                 "src/privacy-page/main.ts",
                 "src/try/main.tsx",
                 "src/jasonby/main.tsx",

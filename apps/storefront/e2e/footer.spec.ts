@@ -19,11 +19,12 @@ const PAGES = readdirSync(new URL('../dist/', import.meta.url), { recursive: tru
     .map((path) => `/${path.replace(/index\.html$/, '')}`)
     .sort();
 
-test('walks the store in both looks, the explainer, the privacy page, the try page and both widget pages', () => {
+test('walks the store in both looks, the explainer, the guide, the privacy page, the try page and both widget pages', () => {
     expect(PAGES).toEqual(
         expect.arrayContaining([
             '/',
             '/about/',
+            '/customize/',
             '/privacy/',
             '/try/',
             '/try/widget/',

@@ -8,7 +8,7 @@ import { jasonbyLayout } from '../jasonby/Jasonby.jsx';
 import { jasonbyRoom } from '../jasonby/Rooms.jsx';
 import { jacket } from '../test/jacket.js';
 import { PageTop } from './PageTop.jsx';
-import type { MastheadPieces, ProductPieces, ResultsPieces, ToolPieces } from './parts.js';
+import type { Layout, MastheadPieces, ProductPieces, ResultsPieces, ToolPieces } from './parts.js';
 import { ViewerRoom, ViewerSwitch } from './ViewerSwitch.jsx';
 
 /*
@@ -97,6 +97,53 @@ describe.each([
             const rest = order.filter((name) => name !== absent);
             expect(read(arrange(rest)), `without ${absent}`).toEqual(rest);
         }
+    });
+});
+
+/** Each design's layout, by the name the "Demo design" bar gives the design. */
+const LAYOUTS: Readonly<Record<string, Layout>> = { Jasonby: jasonbyLayout };
+
+/** Every piece each region is handed, drawn by a layout, or nothing where it leaves the region. */
+const REGIONS: Readonly<
+    Record<
+        'masthead' | 'tools' | 'results' | 'product',
+        readonly [
+            names: readonly string[],
+            draw: (layout: Layout, pieces: Record<string, ReactNode>) => ReactNode,
+        ]
+    >
+> = {
+    masthead: [
+        Object.keys(MASTHEAD),
+        (layout, pieces) => layout.masthead?.({ brand: undefined, ...pieces }),
+    ],
+    tools: [Object.keys(TOOLS), (layout, pieces) => layout.tools?.(pieces)],
+    results: [
+        // The kinds of filter are the one piece a layout may leave, since the drawer holds them too.
+        Object.keys(RESULTS).filter((name) => name !== 'filterKinds'),
+        (layout, { filterKinds: _, ...pieces }) =>
+            layout.results?.({ products: undefined, ...pieces }),
+    ],
+    product: [
+        Object.keys(PRODUCT),
+        (layout, pieces) =>
+            layout.product?.({
+                product: jacket,
+                lead: 'Rust',
+                back: undefined,
+                summary: undefined,
+                description: undefined,
+                sizes: undefined,
+                ...pieces,
+            }),
+    ],
+};
+
+describe.each(Object.entries(LAYOUTS))('the layout of %s', (_, layout) => {
+    it.each(Object.entries(REGIONS))('draws every piece of the %s once', (__, [names, draw]) => {
+        const drawn = draw(layout, marked(names));
+        if (drawn === undefined) return;
+        expect(read(drawn).sort()).toEqual([...names].sort());
     });
 });
 

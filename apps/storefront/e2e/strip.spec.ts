@@ -46,6 +46,7 @@ for (const [name, path] of [
     ['the store', '/'],
     ["Jasonby's page", '/jasonby/'],
     ['the about page', '/about/'],
+    ['the guide to a design of your own', '/customize/'],
     ['the privacy page', '/privacy/'],
 ] as const) {
     test(`draws the strip on ${name} as every demo does, its links side by side in one row`, async ({
