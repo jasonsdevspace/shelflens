@@ -136,14 +136,20 @@
                         Copy <code>src/jasonby</code> to a folder with your design's name, such as
                         <code>src/acme</code>, and leave out the files whose names hold
                         <code>.test.</code>, which test Jasonby. Copy the
-                        <code>jasonby</code> folder to <code>acme</code>.
+                        <code>jasonby</code> folder to <code>acme</code>, and
+                        <code>public/jasonby</code>, the license of the font, to
+                        <code>public/acme</code>.
                     </li>
                     <li>
                         In the copies, change every <code>jasonby</code> to <code>acme</code> and
                         every <code>Jasonby</code> to <code>Acme</code>, and rename
                         <code>Jasonby.tsx</code> to <code>Acme.tsx</code>.
                     </li>
-                    <li>Add your design to the store's files in the second table below.</li>
+                    <li>
+                        Add your design to the store's files in the second table below, then run
+                        <code>npm run lint:fix</code> and <code>npm run format</code>, which put the
+                        new lines in order.
+                    </li>
                     <li>
                         Run <code>npm run dev</code> at the top of the repository and open
                         <code>http://localhost:5173/acme/</code>.
@@ -248,15 +254,28 @@
                                 <th scope="row"><code>src/tokens.test.ts</code></th>
                                 <td>
                                     Your <code>tokens.css</code> and <code>font.css</code> in
-                                    <code>NOT_STORE_SHEETS</code>, and your palette in
-                                    <code>PALETTES</code>
+                                    <code>NOT_STORE_SHEETS</code>
                                 </td>
-                                <td>The tests take your colors for the store's and fail</td>
+                                <td>The test takes your colors for the store's and fails</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">The same file</th>
+                                <td>Your palette in <code>PALETTES</code></td>
+                                <td>
+                                    Nothing fails, and no one checks that your colors can be read
+                                </td>
                             </tr>
                             <tr>
                                 <th scope="row"><code>src/app/layout.test.tsx</code></th>
                                 <td>Your layout in <code>LAYOUTS</code></td>
                                 <td>Nothing fails, and a piece you leave out goes unseen</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">
+                                    <code>knip.jsonc</code>, at the top of the repository
+                                </th>
+                                <td>Your <code>main.tsx</code> in <code>entry</code></td>
+                                <td>The check for unused code fails</td>
                             </tr>
                         </tbody>
                     </table>
@@ -1494,20 +1513,20 @@ export const layout: Layout = {
             <section>
                 <h2 id="demo">Put your design in the demo</h2>
                 <p>
-                    The "Demo design" bar is written from one list, so one line puts your design on
-                    it, on every page that has the bar. The links keep the visitor's search and
-                    filters.
+                    The "Demo design" bar is written from one list, so one line like Jasonby's puts
+                    your design on it, on every page that has the bar. The links keep the visitor's
+                    search and filters.
                 </p>
                 <div class="dk-code-head">
                     <p class="dk-code-title" id="code-19">
-                        The list, in <code>src/app/designs.ts</code>
+                        Jasonby's line in <code>src/app/designs.ts</code>
                     </p>
                     <button type="button" class="dk-button dk-copy" hidden data-waits>
                         <span class="dk-copy-words"
                             ><span>Copy</span><span aria-hidden="true">Copied</span
                             ><span aria-hidden="true">Selected</span></span
                         >
-                        <span class="dk-visually-hidden">the list of designs</span>
+                        <span class="dk-visually-hidden">Jasonby's line in designs.ts</span>
                     </button>
                 </div>
                 <pre
@@ -1516,10 +1535,7 @@ export const layout: Layout = {
                     aria-labelledby="code-19"
                     tabindex="0"
                     translate="no"
-                ><code>export const DESIGNS: readonly { readonly name: string; readonly path: string }[] = [
-    { name: 'Default', path: '' },
-    { name: 'Jasonby', path: 'jasonby/' },
-];</code></pre>
+                ><code>{ name: 'Jasonby', path: 'jasonby/' },</code></pre>
                 <p>A design on the list needs two more things.</p>
                 <ul>
                     <li>

@@ -227,7 +227,7 @@ test('the bar of designs has its own colors, the same on both pages and in both 
             await page.emulateMedia({ colorScheme: theme });
             await page.goto(path);
             await expect(cards(page).first()).toBeVisible();
-            const other = designs(page).locator('a:not([aria-current])');
+            const other = designs(page).locator('a:not([aria-current])').first();
             await other.focus();
             drawn.push(
                 await designs(page).evaluate((bar) => {
@@ -565,15 +565,24 @@ test('the headings are whole where their file is refused', async ({ page }) => {
     }
 });
 
-test('the face of the headings is one file, asked for early, once, and by this page alone', async ({
+test('the face of the headings is one file, asked for early, once, and by no page but a design’s own', async ({
     page,
 }) => {
     const dist = new URL('../dist/', import.meta.url);
-    const built = (file: string) => readFileSync(new URL(file, dist), 'utf8');
+    // What a page shows as code asks for nothing, so it is left out.
+    const built = (file: string) =>
+        readFileSync(new URL(file, dist), 'utf8').replace(/<pre[\s\S]*?<\/pre>/g, '');
     const FONT = /[\w./-]+\.(?:woff2?|[ot]tf)\b|data:(?:font|application\/(?:x-)?font)[^,]*/g;
+    // Any other design's own page and sheet, which may have a face of their own.
+    const others = DESIGNS.map(({ path }) => path.slice(0, -1)).filter(
+        (folder) => folder !== '' && folder !== 'jasonby'
+    );
     const naming = readdirSync(dist, { recursive: true, encoding: 'utf8' })
         .map((file) => file.split(sep).join('/'))
         .filter((file) => /\.(?:html|css|js)$/.test(file))
+        .filter(
+            (file) => !others.some((own) => file.replace('assets/', '').match(/^\w+/)?.[0] === own)
+        )
         .map((file) => [file, new Set(built(file).match(FONT) ?? [])] as const)
         .filter(([, fonts]) => fonts.size > 0);
     expect(naming.map(([file]) => file.replace(/-[\w-]+(?=\.css$)/, '')).sort()).toEqual([
