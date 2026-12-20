@@ -16,7 +16,7 @@ const chooserReady = (page: Page) =>
     page.getByRole('heading', { level: 1, name: 'Search your own products' }).waitFor();
 
 /** Loads the sample file through the page, as a visitor would, made here rather than read from the build. */
-const loadSample = async (page: Page, origin: string) => {
+export const loadSample = async (page: Page, origin: string) => {
     await page.goto(`${origin}/try/`);
     await page.getByLabel('Choose a file').setInputFiles({
         name: SAMPLE_FILE,

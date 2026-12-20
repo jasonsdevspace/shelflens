@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { PAGES } from '../src/bench/pages.js';
+import { loadSample, PAGES } from '../src/bench/pages.js';
 import { expect, rulesPanel, test } from './support.js';
 
 /*
@@ -133,8 +133,11 @@ const inspect = () => {
     );
 };
 
-/** The most Tab presses a page may take before focus comes back around. */
-const MOST_STOPS = 400;
+/**
+ * The most Tab presses a page may take before focus comes back around: about twice the longest
+ * page's, the guide's, so a page that holds focus fails on what it found, well inside its time.
+ */
+const MOST_STOPS = 250;
 
 /**
  * Each control focus reaches by Tab, and how its ring is drawn, until focus
@@ -191,24 +194,41 @@ const rings = async (page: Page): Promise<string[]> => {
     return [...problems, `focus did not come back around within ${String(MOST_STOPS)} stops`];
 };
 
+/**
+ * Stores a recent search, as a visit before this one would have, for the demo's store and for a
+ * visitor's own, so the button that clears them is among the controls.
+ */
+const searchedBefore = () => {
+    localStorage.setItem('shelflens.recent', JSON.stringify(['jacket']));
+    localStorage.setItem('shelflens.try.recent', JSON.stringify(['bag']));
+};
+
+/**
+ * What a page needs done first that its place in the shared list does not do itself. The list is
+ * walked in one browser, where the widget on a visitor's own catalog finds the catalog loaded by
+ * the page before it. Here each page starts with nothing stored.
+ */
+const SET_UP: Readonly<Record<string, (page: Page, origin: string) => Promise<void>>> = {
+    '/try/widget/': loadSample,
+};
+
 for (const colorScheme of ['light', 'dark'] as const) {
-    test(`every control stands out and draws the one focus ring, in the ${colorScheme} theme`, async ({
-        page,
-        baseURL,
-    }) => {
-        test.setTimeout(120_000);
-        await page.emulateMedia({ colorScheme });
-        const origin = new URL(baseURL ?? 'http://localhost:4173/').origin;
-        const problems: string[] = [];
-        for (const { path, prepare, ready } of PAGES) {
+    for (const { path, prepare = SET_UP[path], ready } of PAGES) {
+        test(`every control stands out and draws the one focus ring at ${path}, in the ${colorScheme} theme`, async ({
+            page,
+            baseURL,
+        }) => {
+            test.setTimeout(60_000);
+            await page.emulateMedia({ colorScheme });
+            await page.addInitScript(searchedBefore);
+            const origin = new URL(baseURL ?? 'http://localhost:4173/').origin;
             if (prepare) await prepare(page, origin);
             await page.goto(`${origin}${path}`);
             if (ready) await ready(page);
-            problems.push(...(await page.evaluate(inspect)).map((found) => `${path}: ${found}`));
-            problems.push(...(await rings(page)).map((found) => `${path}: ${found}`));
-        }
-        expect(problems, `controls in the ${colorScheme} theme`).toEqual([]);
-    });
+            const problems = [...(await page.evaluate(inspect)), ...(await rings(page))];
+            expect(problems, `controls of ${path} in the ${colorScheme} theme`).toEqual([]);
+        });
+    }
 }
 
 test('keeps the try page to the screen when a column name is long', async ({ page, isMobile }) => {
