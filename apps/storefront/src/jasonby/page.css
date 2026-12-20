@@ -281,11 +281,6 @@
     }
 }
 
-/* A word with a hyphen, which a line would otherwise break at. */
-.jasonby-whole {
-    white-space: nowrap;
-}
-
 /*
  * A suggested product, its color beside its words. Where the words would have less than seven times
  * their size, the color moves above them, as design-kit's rows move a picture, so a long word of a

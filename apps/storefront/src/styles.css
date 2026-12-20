@@ -102,6 +102,14 @@ select:not(:disabled),
 }
 
 /*
+ * In the line that says a brand is made up, the word with a hyphen and the link each go to the next
+ * line whole, and break only where a line has no room for one.
+ */
+.made-up {
+    display: inline-block;
+}
+
+/*
  * The page's column. The store's marks it dk-padded, so the kit's rows and empty state in it start on
  * its line, and its padding is at least the room their focus ring takes on each side at every width.
  */

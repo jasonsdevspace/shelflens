@@ -112,11 +112,11 @@ test('the results are read in the order they are seen, with the chips and the de
     ] as const) {
         await open(page, search, width);
         const seen = await read();
-        const named = seen.map(({ name }) => name);
+        const [top, guide, ...named] = seen.map(({ name }) => name);
         const label = `${String(width)} ${search}`;
-        expect(named[0], label).toBe('heading');
-        expect(named[1], label).toMatch(/^All filters/);
-        expect(named.slice(2, 3 + kinds.length + controls.length), label).toEqual([
+        expect([top, guide], label).toEqual(['heading', "See how it's built"]);
+        expect(named[0], label).toMatch(/^All filters/);
+        expect(named.slice(1, 2 + kinds.length + controls.length), label).toEqual([
             ...kinds,
             'Sort by',
             ...controls,
