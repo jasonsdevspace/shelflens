@@ -119,9 +119,15 @@ export const Drawer = ({
 };
 
 /** What the button of the filters' drawer says: how many facets are narrowing the results. */
-export const FiltersLabel = ({ active }: { readonly active: number }) => (
+export const FiltersLabel = ({
+    active,
+    words = 'Filters',
+}: {
+    readonly active: number;
+    readonly words?: string | undefined;
+}) => (
     <>
-        Filters
+        {words}
         {active > 0 && (
             <>
                 {/* The badge is the number alone, so it is said in words. */}

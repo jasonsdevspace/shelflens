@@ -108,7 +108,7 @@ prices and the way a search ranks them do not.
 </picture></a>
 <a href="https://jasonsdevspace.com/shelflens/jasonby/"><picture>
 <source media="(prefers-color-scheme: dark)" srcset=".github/readme/jasonby-dark.png">
-<img src=".github/readme/jasonby-light.png" alt="The same products as Jasonby, under a dark header with its logo, on wide cards that each lead with blocks of the product&#39;s colors" width="49%">
+<img src=".github/readme/jasonby-light.png" alt="The same products as Jasonby, under a dark header with its logo, a button for each kind of filter over wide cards that each lead with blocks of the product&#39;s colors" width="49%">
 </picture></a></p>
 
 The rest of this page is for engineers.
@@ -174,7 +174,7 @@ version, the tour's stops name them, and the table links each test file.
 | The API, bundled for a browser       | 90 KB               |
 | The page                             | 117 KB              |
 | The page for a visitor's own catalog | 125 KB              |
-| The store as another brand           | 114 KB              |
+| The store as another brand           | 115 KB              |
 | The font of that brand's headings    | 12 KB               |
 | The widget                           | 84 KB               |
 | The service worker                   | 85 KB               |

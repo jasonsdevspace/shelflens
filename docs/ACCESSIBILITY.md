@@ -12,7 +12,8 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
 - **Automated audits.** axe audits every page in both themes, on a desktop and a phone, with the
   page for a visitor's own products both empty and with a file loaded. It audits every page again
   at 320 pixels wide with text at twice its size, and again partway through the browser tests that
-  walk the store, the tour, the rules editor and the drawers.
+  walk the store, the tour, the rules editor, the drawers and the panels of the second brand's
+  filters.
 - **Contrast.** Every pairing of the store's palette, and of the second brand's, is measured in both
   themes: text at 4.5 to 1 on every ground and tint it sits on, and the edge of a control, the focus
   ring and the stars of a rating at 3 to 1. The second brand's dark header is a ground of its own,
@@ -26,8 +27,11 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
   suggestion list is a combobox, worked with the arrow keys and Escape. Opening a product moves
   focus to its name, going back returns focus to the card it was opened from, and Escape closes the
   filters drawer, which a phone has, a wide screen has while the Rules editor is open, and the
-  second brand's page has at every width. Where a failed request takes the place of the results,
-  "Try again" takes focus unless it is somewhere else on the page, such as in the search box.
+  second brand's page has at every width. On a wide screen that page also has a button for each kind
+  of filter, over a panel of its choices. A choice keeps focus and the panel open while the results
+  change, and a category closes it and goes back to its button, as Escape and Done do. "Skip to
+  results" leads past the row. Where a failed request takes the place of the results, "Try again"
+  takes focus unless it is somewhere else on the page, such as in the search box.
 - **Announcements.** Each page says what changed on design-kit's status line, which is in the
   page from its first screen. The results' count is said once the visitor pauses, so stepping
   through a filter's options with the arrow keys does not bury the one they stop on. The
@@ -69,7 +73,8 @@ box on another site's page draws its light colors in a browser without `light-da
 - Only a few tests run the pages in forced colors, where the system draws its own colors. They hold
   the suggestion the arrow keys reach, the line under the current category, the second brand's logo,
   the colors of its suggested products and of its cards, a card's focus ring and the edge of its Top
-  rated label, and screenshots of both mastheads and the store's suggestions.
+  rated label, four of the panels under its filter buttons, and screenshots of both mastheads and
+  the store's suggestions.
 - The wider text spacing WCAG asks a page to allow is measured on the filters column alone.
 - Where the search box on another site's page sits low, its list of suggestions can scroll, and
   axe's rule that a scrolling region take a tab stop is left out of the audit there. Focus stays in

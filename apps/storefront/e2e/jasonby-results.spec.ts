@@ -11,16 +11,16 @@ import {
 } from './support.js';
 
 /*
- * The results as Jasonby arranges them: every filter in a drawer at every width, the products on
- * the whole width, and one line for Filters, Sort and the chips. What is read is in the order it is
- * seen, a second row of products shows on a laptop, and focus holds its place through a failure, a
- * choice in the drawer and a zoom.
+ * The results as Jasonby arranges them: every filter in a drawer at every width, a button for each
+ * kind on a wide screen with Sort and the chips, and the products on the whole width. What is read
+ * is in the order it is seen, a second row of products shows on a laptop, and focus holds its place
+ * through a failure, a choice in the drawer and a zoom.
  */
 
 const THREE = '?q=jacket&brand=Northwind&brand=Ridgeback&color=Black';
 
 const heading = (page: Page) => page.getByRole('heading', { level: 1 });
-const filtersButton = (page: Page) => page.getByRole('button', { name: /^Filters/ });
+const filtersButton = (page: Page) => page.getByRole('button', { name: /^All filters/ });
 const drawerOf = (page: Page) => page.getByRole('dialog', { name: 'Filters' });
 
 const open = async (page: Page, search: string, width = 1280, height = 900) => {
@@ -102,20 +102,25 @@ test('the results are read in the order they are seen, with the chips and the de
         'Remove color Black',
         'Clear all',
     ];
+    const row = ['Category', 'Brand 2 on 2', 'Color 1 on 1', 'Size', 'Price', 'Rating'];
     const editing = ['Explain ranking', 'Rules', 'Edit rules'];
-    for (const [width, search, controls] of [
-        [1280, THREE, [...chips]],
-        [800, `${THREE}&explain=1&rules=1`, [...chips, 'Explain ranking', 'Rules']],
-        [390, `${THREE}&explain=1&rules=1`, [...chips, ...editing]],
-        [390, '?q=jacket&explain=1&rules=1', editing],
+    for (const [width, search, kinds, controls] of [
+        [1280, THREE, row, [...chips]],
+        [800, `${THREE}&explain=1&rules=1`, [], [...chips, 'Explain ranking', 'Rules']],
+        [390, `${THREE}&explain=1&rules=1`, [], [...chips, ...editing]],
+        [390, '?q=jacket&explain=1&rules=1', [], editing],
     ] as const) {
         await open(page, search, width);
         const seen = await read();
         const named = seen.map(({ name }) => name);
         const label = `${String(width)} ${search}`;
         expect(named[0], label).toBe('heading');
-        expect(named[1], label).toMatch(/^Filters/);
-        expect(named.slice(2, 3 + controls.length), label).toEqual(['Sort by', ...controls]);
+        expect(named[1], label).toMatch(/^All filters/);
+        expect(named.slice(2, 3 + kinds.length + controls.length), label).toEqual([
+            ...kinds,
+            'Sort by',
+            ...controls,
+        ]);
         expect(
             seen.filter(({ follows }) => !follows),
             label
@@ -261,7 +266,7 @@ test('two filters ticked in one opening are said once, counted on the buttons, a
     await expect(drawer.getByRole('button', { name: `Show ${count} results` })).toBeVisible();
     await expect(brands.nth(1)).toBeFocused();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: /^Filters ?, 2 on$/ })).toBeFocused();
+    await expect(page.getByRole('button', { name: /^All filters ?, 2 on$/ })).toBeFocused();
 });
 
 test('a category chosen in the drawer puts focus on the drawer’s heading', async ({ page }) => {

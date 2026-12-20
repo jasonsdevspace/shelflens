@@ -101,8 +101,8 @@
 
 /*
  * The heading with the line at its end, level with it, and the line under it where the two do not
- * fit. Then the filters, the sort and the chips on one line, and where the strip has no room for
- * Explain ranking and Rules, those on a line of their own.
+ * fit. Then the row of filters with the sort and the chips, which filter-row.css lays out, and where
+ * the strip has no room for Explain ranking and Rules, those on a line of their own.
  */
 .jasonby-title,
 .jasonby-bar {
@@ -231,8 +231,11 @@
     max-width: none;
 }
 
-/* With nothing in it, such as the buttons the strip has, a line takes no room. */
-.jasonby-bar:empty,
+/*
+ * With no button in it, as while the first results load or where the strip has Explain ranking and
+ * Rules, a line takes no room.
+ */
+.jasonby-bar:not(:has(button)),
 .jasonby-said:empty {
     display: none;
 }

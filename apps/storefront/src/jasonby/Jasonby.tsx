@@ -6,6 +6,7 @@ import { listOf } from '../format/list.js';
 import { formatPriceRange } from '../format/money.js';
 import { formatAverage, ratingText } from '../format/rating.js';
 import { memberLine } from '../product/lines.js';
+import { FilterRow } from '../results/FilterRow.jsx';
 import { Stars } from '../results/Stars.jsx';
 import { COLOR_VALUES } from '../search/Swatch.jsx';
 import type { Suggestion } from '../search/useSuggestions.js';
@@ -273,7 +274,18 @@ export const jasonbyLayout: Layout = {
             {tour}
         </>
     ),
-    results: ({ trail, heading, filters, sort, chips, explain, rules, edit, products }) => (
+    results: ({
+        trail,
+        heading,
+        filters,
+        filterKinds,
+        sort,
+        chips,
+        explain,
+        rules,
+        edit,
+        products,
+    }) => (
         <>
             {trail}
             <div className="jasonby-title">
@@ -281,9 +293,7 @@ export const jasonbyLayout: Layout = {
                 <Line />
             </div>
             <div className="jasonby-bar">
-                {filters}
-                {sort}
-                {chips}
+                <FilterRow {...{ filters, filterKinds, sort, chips }} />
             </div>
             <div className="jasonby-bar">
                 {explain}
@@ -319,4 +329,5 @@ export const jasonbyLayout: Layout = {
         );
     },
     drawers: 'end',
+    filtersLabel: 'All filters',
 };

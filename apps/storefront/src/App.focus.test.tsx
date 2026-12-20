@@ -132,7 +132,7 @@ describe.each(DRAWERS)('focus in the filters drawer, %s', (_, isPhone, look) => 
         if (isPhone) phone();
         const user = await open('?category=shoes&brand=Ridgeback', look);
         await settled();
-        await user.click(screen.getByRole('button', { name: /Filters/ }));
+        await user.click(screen.getByRole('button', { name: /filters/i }));
         const drawer = screen.getByRole('dialog', { name: 'Filters' });
         const clear = within(drawer).getByRole('button', { name: 'Clear all filters' });
         await user.click(clear);
@@ -147,7 +147,7 @@ describe.each(DRAWERS)('focus in the filters drawer, %s', (_, isPhone, look) => 
         if (isPhone) phone();
         const user = await open('?category=shoes', look);
         await settled();
-        await user.click(screen.getByRole('button', { name: /Filters/ }));
+        await user.click(screen.getByRole('button', { name: /filters/i }));
         const drawer = screen.getByRole('dialog', { name: 'Filters' });
         const link = childLink(drawer);
         if (!link) throw new Error('expected a category under shoes');

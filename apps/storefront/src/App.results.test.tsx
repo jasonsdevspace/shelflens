@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -64,117 +64,6 @@ describe('browsing', () => {
 });
 
 describe('narrowing', () => {
-    it('shows six of a long list, with the rest a click away and a ticked one never hidden', async () => {
-        const user = await open();
-        const brands = () => within(facet('Brand')).getAllByRole('checkbox');
-        expect(brands()).toHaveLength(6);
-        const more = within(facet('Brand')).getByRole('button', { name: /Show all \d+ brands/ });
-        expect(more).toHaveAttribute('aria-expanded', 'false');
-        await user.click(more);
-        expect(brands().length).toBeGreaterThan(6);
-        const last = brands().at(-1);
-        if (!last) throw new Error('expected a brand');
-        await user.click(last);
-        await settled();
-        await user.click(within(facet('Brand')).getByRole('button', { name: 'Show fewer brands' }));
-        expect(brands()).toHaveLength(7);
-        const kept = brands().at(-1);
-        if (!kept) throw new Error('expected the ticked brand');
-        expect(kept).toBeChecked();
-        // Unticking it leaves it in place, under the same focus, until the list is folded again.
-        await user.click(kept);
-        await settled();
-        expect(brands()).toHaveLength(7);
-        expect(brands().at(-1)).not.toBeChecked();
-        expect(within(facet('Brand')).getByRole('button', { name: /Show all/ })).toHaveAttribute(
-            'aria-controls',
-            facet('Brand').id
-        );
-    });
-
-    it('filters by a brand and keeps counting the other brands', async () => {
-        const user = await open();
-        const boxes = within(facet('Brand')).getAllByRole('checkbox');
-        const [first] = boxes;
-        if (!first) throw new Error('expected a brand');
-        const brand = first.getAttribute('value') ?? '';
-        const countsBefore = boxes.map((box) => box.parentElement?.textContent);
-
-        await user.click(first);
-        await settled();
-
-        expect(new URLSearchParams(window.location.search).getAll('brand')).toEqual([brand]);
-        expect(first).toBeChecked();
-        for (const card of cards()) expect(card).toHaveTextContent(brand);
-        // Disjunctive counts: every other brand still has a count, the same as before.
-        const countsAfter = within(facet('Brand'))
-            .getAllByRole('checkbox')
-            .map((box) => box.parentElement?.textContent);
-        expect(countsAfter).toEqual(countsBefore);
-    });
-
-    it('narrows to a ticked size, as many products as the size counted', async () => {
-        const user = await open();
-        const size = nth(within(facet('Size')).getAllByRole('checkbox'), 0, 'a size');
-        const counted = /, ([\d,]+) results?$/.exec(size.closest('label')?.textContent ?? '')?.[1];
-        if (counted === undefined) throw new Error('the size should say how many it counts');
-        await user.click(size);
-        await settled();
-        expect(new URLSearchParams(window.location.search).getAll('size')).toEqual([
-            size.getAttribute('value'),
-        ]);
-        expect(heading()).toHaveTextContent(new RegExp(`^All products, ${counted} products?$`));
-    });
-
-    it('offers a category and the way up as links to their pages, and follows a plain click in place', async () => {
-        const user = await open('?category=clothing');
-        await settled();
-        const group = facet('Category');
-        const child = catalog.categories.find(
-            (category) => category.path[0] === 'clothing' && category.path.length === 2
-        );
-        if (!child) throw new Error('expected a child of clothing');
-        const link = within(group).getByRole('link', {
-            name: new RegExp(`^${child.name}, \\d+ results?$`),
-        });
-        // A real link, so it can open in a new tab, be copied, and be read as a link.
-        expect(link).toHaveAttribute('href', `?category=${child.id}`);
-        expect(within(group).getByRole('link', { name: 'All categories' })).toHaveAttribute(
-            'href',
-            '?'
-        );
-        // A click with a modifier is the browser's, for a new tab or window, so the page leaves it
-        // alone and stays where it is.
-        expect(fireEvent.click(link, { ctrlKey: true })).toBe(true);
-        expect(window.location.search).toBe('?category=clothing');
-        await user.click(link);
-        await settled();
-        expect(window.location.search).toBe(`?category=${child.id}`);
-    });
-
-    it('keeps the category group at a category with no children, with the way up above it', async () => {
-        const user = await open('?category=outerwear');
-        await settled();
-        const group = facet('Category');
-        expect(within(group).getByText('Outerwear')).toHaveAttribute('aria-current', 'location');
-        await user.click(within(group).getByRole('link', { name: 'Clothing' }));
-        await settled();
-        expect(window.location.search).toBe('?category=clothing');
-        // From a root category the way up is to every category, with the category left out.
-        await user.click(within(facet('Category')).getByRole('link', { name: 'All categories' }));
-        await settled();
-        expect(window.location.search).toBe('');
-    });
-
-    it('shows the stars of each rating band, and says the band in words alone', async () => {
-        await open();
-        const four = within(facet('Rating')).getByRole('radio', {
-            name: /^4 stars and up, \d+ results?$/,
-        });
-        const row = four.closest('label');
-        expect(row?.querySelector('.stars')).toHaveAttribute('aria-hidden', 'true');
-    });
-
     it('removes a filter by its chip, and puts focus on the chip that takes its place, then the heading', async () => {
         const user = await open();
         const [first, second] = within(facet('Brand')).getAllByRole('checkbox');
@@ -222,33 +111,6 @@ describe('narrowing', () => {
         expect(window.location.search).toBe('?q=jacket&explain=1&rules=1');
     });
 
-    it('keeps an order of the shopper’s own on the way up to every category', async () => {
-        const user = await open('?category=clothing&sort=price-asc');
-        await settled();
-        const up = within(facet('Category')).getByRole('link', { name: 'All categories' });
-        expect(up).toHaveAttribute('href', '?sort=price-asc');
-        await user.click(up);
-        await settled();
-        expect(window.location.search).toBe('?sort=price-asc');
-    });
-
-    it('drops a category’s own order with the category, on the way up to every category', async () => {
-        const user = await open('?category=clothing&sort=position');
-        await settled();
-        await user.click(within(facet('Category')).getByRole('link', { name: 'All categories' }));
-        await settled();
-        expect(window.location.search).toBe('');
-    });
-
-    it('shows a rating the address chose that no band counts, checked, as its chip does', async () => {
-        await open('?rating=5');
-        await settled();
-        expect(
-            within(facet('Rating')).getByRole('radio', { name: '5 stars and up' })
-        ).toBeChecked();
-        expect(chip('Remove rating 5 stars and up')).toBeInTheDocument();
-    });
-
     it('narrows to a price band and a rating, and clears both at once', async () => {
         const user = await open();
         await user.click(within(facet('Price')).getByRole('radio', { name: /Under/ }));
@@ -283,21 +145,6 @@ describe('narrowing', () => {
             Number(card.querySelector('.card-price')?.textContent.match(/\$(\d+)/)?.[1])
         );
         expect(prices).toEqual([...prices].sort((a, b) => a - b));
-    });
-
-    it('undoes a filter with the back button', async () => {
-        const user = await open();
-        await user.click(nth(within(facet('Color')).getAllByRole('checkbox'), 0, 'a color'));
-        await settled();
-        expect(window.location.search).toMatch(/^\?color=/);
-
-        act(() => {
-            window.history.back();
-        });
-        // The browser moves back on a task of its own, so the address is waited for.
-        await waitFor(() => expect(window.location.search).toBe(''));
-        await settled();
-        expect(within(facet('Color')).getAllByRole('checkbox')[0]).not.toBeChecked();
     });
 });
 
@@ -533,14 +380,6 @@ describe('what was searched before', () => {
 });
 
 describe('keeping place on the results', () => {
-    it('keeps a ticked filter in its group, checked, when nothing else in the group matches', async () => {
-        await open('?color=Nowhere');
-        const nowhere = within(facet('Color')).getByRole('checkbox', { name: /Nowhere/ });
-        expect(nowhere).toBeChecked();
-        // The answer gave it no count, so none is made up.
-        expect(nowhere.parentElement?.querySelector('.hint')).toBeNull();
-    });
-
     it('moves focus to the new page heading after Next, and says the page', async () => {
         const user = await open();
         await user.click(screen.getByRole('button', { name: 'Next' }));

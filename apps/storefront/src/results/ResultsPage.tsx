@@ -29,12 +29,13 @@ import { useRecord } from '../events/EventsContext.jsx';
 import { count } from '../format/count.js';
 import { CardList } from './CardList.jsx';
 import { Drawer, type DrawerProps, FiltersLabel } from './Drawer.jsx';
-import { Facets } from './Facets.jsx';
+import { Facets, type FacetsProps, kindsOf } from './Facets.jsx';
 import { FilterChips } from './FilterChips.jsx';
 import { NoResults } from './NoResults.jsx';
 import { Pagination } from './Pagination.jsx';
 import { RulesPanel } from './RulesPanel.jsx';
 import { setAsideBySort, type SetAsideRule } from './setAside.js';
+import { PRODUCTS_ID, SkipToResults } from './SkipToResults.jsx';
 import {
     ExplainSwitch,
     headingFor,
@@ -99,26 +100,6 @@ export interface ResultsPageProps {
 }
 
 /**
- * The first stop in a column beside the results, seen only when it has
- * focus, that takes a keyboard past the column to the results heading.
- * Focus moves by script, so the address and the history stay as they are.
- * It wears the kit's skip link's look, which the positioned column holds at
- * its own inset.
- */
-const SkipToResults = ({ heading }: { readonly heading: string }) => (
-    <a
-        className="dk-skip"
-        href={`#${heading}`}
-        onClick={(event) => {
-            event.preventDefault();
-            document.getElementById(heading)?.focus();
-        }}
-    >
-        Skip to results
-    </a>
-);
-
-/**
  * A column beside the results on a wide screen, with the way past it first. It scrolls with the
  * page, and stays in view beside the results only while it fits on the screen.
  */
@@ -140,7 +121,7 @@ const SideColumn = ({
             className={fits ? 'results-side is-pinned' : 'results-side'}
             aria-label={label}
         >
-            <SkipToResults heading={heading} />
+            <SkipToResults to={heading} />
             {children}
         </aside>
     );
@@ -537,7 +518,7 @@ export const ResultsPage = ({
     searched,
     switches,
     onBare,
-    layout: { results: arrange, drawers } = {},
+    layout: { results: arrange, drawers, filtersLabel } = {},
 }: ResultsPageProps) => {
     const { locale } = useStoreInfo();
     const headingId = `${useId()}-heading`;
@@ -617,7 +598,8 @@ export const ResultsPage = ({
     const frame = (column: ReactNode, results: ReactNode, name?: string) => (
         <div
             className={layoutClass(dimmed && result !== undefined, !column)}
-            aria-busy={result !== undefined && loading}
+            // Left off where the products say it themselves, so they are the one part that does.
+            aria-busy={arrange ? undefined : result !== undefined && loading}
             ref={kept}
         >
             {column}
@@ -675,22 +657,22 @@ export const ResultsPage = ({
             />
         </Panel>
     );
+    const narrowing: FacetsProps = {
+        facets: result.facets,
+        state,
+        answered: shownState,
+        categories,
+        onChange: navigate,
+    };
     const filters = !facetless && (
         <Panel
             {...shared}
             inDrawer={filtersInDrawer}
-            opener={<FiltersLabel active={activeFilterCount(state)} />}
+            opener={<FiltersLabel active={activeFilterCount(state)} words={filtersLabel} />}
             title="Filters"
             done={`Show ${count(result.total, 'result', 'results', locale)}`}
         >
-            <Facets
-                facets={result.facets}
-                state={state}
-                answered={shownState}
-                categories={categories}
-                onChange={navigate}
-                offersClear={filtersInDrawer}
-            />
+            <Facets {...narrowing} offersClear={filtersInDrawer} />
         </Panel>
     );
     const { column, filtersDrawer, rulesDrawer } = placed(
@@ -739,9 +721,23 @@ export const ResultsPage = ({
                 />
             ),
             filters: filtersDrawer,
+            filterKinds: arrange && !facetless ? kindsOf(narrowing) : undefined,
             ...controlsOf(!empty, switches, headingId, { state, navigate, sortKey }),
             edit: rulesDrawer,
-            products: arrange ? <div className="results-products">{products}</div> : products,
+            products: arrange ? (
+                <div
+                    className="results-products"
+                    id={PRODUCTS_ID}
+                    role="group"
+                    aria-label="Results"
+                    tabIndex={-1}
+                    aria-busy={loading}
+                >
+                    {products}
+                </div>
+            ) : (
+                products
+            ),
         }),
         headingId
     );

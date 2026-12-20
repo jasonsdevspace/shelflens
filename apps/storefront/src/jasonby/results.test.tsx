@@ -54,7 +54,7 @@ describe('a request that fails', () => {
         [
             'after a tick in the open drawer',
             async (user: User) => {
-                await user.click(screen.getByRole('button', { name: /^Filters/ }));
+                await user.click(screen.getByRole('button', { name: /^All filters/ }));
                 const drawer = screen.getByRole('dialog', { name: 'Filters' });
                 const free = within(drawer)
                     .getAllByRole('checkbox')
@@ -137,6 +137,33 @@ describe('a request that fails', () => {
     );
 });
 
+describe('an answer held back', () => {
+    it.each([
+        ['Jasonby', LOOK, '.results-products'],
+        ['ShelfLens', {}, '.results-layout'],
+    ])('is waited for until it lands, and marks one part of %s busy', async (_, look, part) => {
+        const net = network();
+        const user = await open('?q=jacket', look);
+        await settled();
+        net.holds = () => true;
+        await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), 'price-asc');
+        let waited = false;
+        const waiting = settled().then(() => {
+            waited = true;
+        });
+        // Longer than it takes to look again.
+        await act(() => new Promise((next) => setTimeout(next, 200)));
+        expect(waited).toBe(false);
+        expect([...document.querySelectorAll('[aria-busy]')]).toEqual([
+            document.querySelector(part),
+        ]);
+        net.holds = () => false;
+        net.landed();
+        await waiting;
+        expect(waited).toBe(true);
+    });
+});
+
 describe('what the brand adds', () => {
     it('is not dimmed as the first results load, and its products alone are as the next do', async () => {
         vi.stubGlobal('matchMedia', undefined);
@@ -147,7 +174,6 @@ describe('what the brand adds', () => {
         // Longer than the wait before results dim.
         await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
         expect(results()).not.toHaveClass('is-loading');
-        expect(results()).toHaveAttribute('aria-busy', 'false');
         expectNamedWhereItCan();
         net.holds = () => false;
         net.landed();
