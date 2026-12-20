@@ -25,7 +25,7 @@ const drawerOf = (page: Page) => page.getByRole('dialog', { name: 'Filters' });
 
 const open = async (page: Page, search: string, width = 1280, height = 900) => {
     await page.setViewportSize({ width, height });
-    await page.goto(`/your-brand/${search}`);
+    await page.goto(`/jasonby/${search}`);
     await expect(cards(page).first()).toBeVisible();
     await settle(page);
 };
@@ -96,7 +96,6 @@ test('the results are read in the order they are seen, with the chips and the de
                 };
             });
         });
-    const start = ['heading', 'See this page as ShelfLens'];
     const chips = [
         'Remove brand Northwind',
         'Remove brand Ridgeback',
@@ -114,9 +113,9 @@ test('the results are read in the order they are seen, with the chips and the de
         const seen = await read();
         const named = seen.map(({ name }) => name);
         const label = `${String(width)} ${search}`;
-        expect(named.slice(0, 2), label).toEqual(start);
-        expect(named[2], label).toMatch(/^Filters/);
-        expect(named.slice(3, 4 + controls.length), label).toEqual(['Sort by', ...controls]);
+        expect(named[0], label).toBe('heading');
+        expect(named[1], label).toMatch(/^Filters/);
+        expect(named.slice(2, 3 + controls.length), label).toEqual(['Sort by', ...controls]);
         expect(
             seen.filter(({ follows }) => !follows),
             label
@@ -150,7 +149,7 @@ test('the brand’s line is at the end of a short heading’s line, and under th
         [1280, long, true],
     ] as const) {
         await page.setViewportSize({ width, height: 900 });
-        await page.goto(`/your-brand/?q=${encodeURIComponent(words)}`);
+        await page.goto(`/jasonby/?q=${encodeURIComponent(words)}`);
         await expect(heading(page)).toContainText(words);
         await settle(page);
         const { under, atStart, atEnd } = await at();
@@ -160,14 +159,16 @@ test('the brand’s line is at the end of a short heading’s line, and under th
     }
 });
 
-test('focus on the brand’s line stays while the results load, are found, fail and are found again', async ({
+test('focus on a link to the other design stays while the results load, are found, fail and are found again', async ({
     page,
 }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await holdAnswers(page);
-    await page.goto('/your-brand/?q=jacket#wait');
+    await page.goto('/jasonby/?q=jacket#wait');
     await expect(page.getByText('Loading products.')).toBeVisible();
-    const link = page.getByRole('main').getByRole('link', { name: 'See this page as ShelfLens' });
+    const link = page
+        .getByRole('navigation', { name: 'Demo design' })
+        .getByRole('link', { name: 'Default' });
     await link.focus();
     await answers(page, 'come');
     await expect(cards(page).first()).toBeVisible();
@@ -181,12 +182,12 @@ test('focus on the brand’s line stays while the results load, are found, fail 
             window.dispatchEvent(new PopStateEvent('popstate'));
         }, to);
     await answers(page, 'fail');
-    await search('/your-brand/?q=jacket&sort=price-desc');
+    await search('/jasonby/?q=jacket&sort=price-desc');
     await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
     await settle(page);
     await expect(link).toBeFocused();
     await answers(page, 'come');
-    await search('/your-brand/?q=jacket&sort=price-asc');
+    await search('/jasonby/?q=jacket&sort=price-asc');
     await expect(cards(page).first()).toBeVisible();
     await settle(page);
     await expect(link).toBeFocused();
@@ -194,7 +195,7 @@ test('focus on the brand’s line stays while the results load, are found, fail 
 
 for (const [look, at] of [
     ['ShelfLens', '/'],
-    ['Jasonby', '/your-brand/'],
+    ['Jasonby', '/jasonby/'],
 ] as const) {
     test(`after a first failure, Try again alone moves focus as the results load, on ${look}`, async ({
         page,
@@ -299,12 +300,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await audit(page);
         await openDrawer(page);
         await audit(page);
-        await page.goto('/your-brand/?q=zzzzzz');
+        await page.goto('/jasonby/?q=zzzzzz');
         await expect(heading(page)).toContainText('0 results');
         await audit(page);
         await holdAnswers(page);
         await page.goto('about:blank');
-        await page.goto('/your-brand/?q=jacket#fail');
+        await page.goto('/jasonby/?q=jacket#fail');
         await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
         await audit(page);
     });

@@ -14,25 +14,23 @@ import {
 } from './support.js';
 
 /*
- * The store as Jasonby, the page at your-brand/. It opens ShelfLens on the search the visitor is
- * on, and no other page links to it. It draws its own tokens over the store's, and its logo, its
- * line and its headings hold when the store does not start, in forced colors and at a phone's width
- * with large text. Its header is a dark band in both themes, read in the order it is seen, and
- * Explain ranking and Rules move between the strip and the results with focus kept.
+ * The store as Jasonby, the page at jasonby/. It and the store open each other on the search the
+ * visitor is on, from a bar that looks the same on both. It draws its own tokens over the store's,
+ * and its logo, its line and its headings hold when the store does not start, in forced colors and
+ * at a phone's width with large text. Its header is a dark band in both themes, read in the order
+ * it is seen, and Explain ranking and Rules move between the strip and the results with focus kept.
  */
 
-const SHELFLENS = 'See this page as ShelfLens';
-
 const heading = (page: Page) => page.getByRole('heading', { level: 1 });
-const footerLink = (page: Page, name: string) =>
-    page.getByRole('contentinfo').getByRole('link', { name });
-const lineLink = (page: Page) => page.getByRole('main').getByRole('link', { name: SHELFLENS });
+/** The bar that links the demo's designs, and one of its links. */
+const designs = (page: Page) => page.getByRole('navigation', { name: 'Demo design' });
+const design = (page: Page, name: string) => designs(page).getByRole('link', { name, exact: true });
 const brand = (page: Page, name: string) =>
     page.getByRole('banner').getByRole('link', { name, exact: true });
 
 /**
- * The colors a sheet of tokens sets for both themes, as the browser writes them, read from the sheet
- * so a change to either look needs none here.
+ * The colors a sheet of tokens sets for both themes, as the browser writes them, read from the
+ * sheet so a change to either look needs none here.
  */
 const colorsIn = (sheet: string) => {
     const css = readFileSync(new URL(`../src/${sheet}`, import.meta.url), 'utf8');
@@ -60,8 +58,8 @@ const drawn = (page: Page, tokens: readonly string[]) =>
     }, tokens);
 
 /**
- * The words of an element that are on more than one line, each broken to fit. A line may end after a
- * hyphen, so a word with one is read in its halves.
+ * The words of an element that are on more than one line, each broken to fit. A line may end after
+ * a hyphen, so a word with one is read in its halves.
  */
 const brokenWords = (element: Locator) =>
     element.evaluate((title) => {
@@ -78,10 +76,40 @@ const brokenWords = (element: Locator) =>
         return found;
     });
 
-test('the page opens ShelfLens on the same search, filters and product, as the visitor changes them', async ({
+/**
+ * What a heading runs into: its own box, where a letter is drawn past its side, and whatever stands
+ * beside it or below it in the page, where the two are drawn over each other.
+ */
+const crowded = (element: Locator) =>
+    element.evaluate((title) => {
+        const words = document.createRange();
+        words.selectNodeContents(title);
+        const drawn = [...words.getClientRects()];
+        const box = title.getBoundingClientRect();
+        const found = drawn.some((line) => line.left < box.left - 1 || line.right > box.right + 1)
+            ? ['its own box']
+            : [];
+        for (const other of document.querySelectorAll('main :is(p, button, select, li, svg, a)')) {
+            if (other.contains(title) || title.contains(other) || !other.checkVisibility())
+                continue;
+            const { left, right, top, bottom, width } = other.getBoundingClientRect();
+            if (width <= 1) continue;
+            const over = drawn.some(
+                (line) =>
+                    line.left < right - 1 &&
+                    line.right > left + 1 &&
+                    line.top + line.height / 4 < bottom &&
+                    line.bottom - line.height / 4 > top
+            );
+            if (over) found.push(other.textContent.trim().slice(0, 40) || other.localName);
+        }
+        return found;
+    });
+
+test('each design opens the other on the same search, filters, sort and product', async ({
     page,
 }) => {
-    await page.goto('/your-brand/?q=jacket');
+    await page.goto('/jasonby/?q=jacket');
     await expect(heading(page)).toContainText('results for "jacket"');
     await page.getByRole('button', { name: 'Filters' }).click();
     const filters = page.getByRole('dialog', { name: 'Filters' });
@@ -97,61 +125,173 @@ test('the page opens ShelfLens on the same search, filters and product, as the v
     const opened = new URL(page.url()).search;
     expect(opened).toMatch(/^\?q=jacket&brand=.+&product=/);
 
-    await footerLink(page, SHELFLENS).click();
+    await design(page, 'Default').click();
     await expect(page).toHaveURL(`/${opened}`);
     await expect(brand(page, 'ShelfLens')).toBeVisible();
+    await expect(design(page, 'Default')).toHaveAttribute('aria-current', 'page');
     await expect(heading(page)).toHaveText(name);
 
-    // Everything since is a change on the page, so a link written once would lead to the old search.
-    await page.goBack();
+    await design(page, 'Jasonby').click();
+    await expect(page).toHaveURL(`/jasonby/${opened}`);
+    await expect(heading(page)).toHaveText(name);
+
+    // From here it is the page that changes, so a link written once would lead to the old search.
     await page.getByRole('button', { name: 'Back to results' }).click();
     const search = page.getByRole('combobox', { name: 'Search the store' });
     await search.fill('boot');
     await search.press('Enter');
     await expect(heading(page)).toContainText('results for "boot"');
     await page.getByRole('combobox', { name: 'Sort by' }).selectOption('price-asc');
-    await expect(page).toHaveURL('/your-brand/?q=boot&sort=price-asc');
-    await expect(footerLink(page, SHELFLENS)).toHaveAttribute('href', '/?q=boot&sort=price-asc');
+    await expect(page).toHaveURL('/jasonby/?q=boot&sort=price-asc');
+    await expect(design(page, 'Default')).toHaveJSProperty(
+        'href',
+        new URL('/?q=boot&sort=price-asc', page.url()).href
+    );
 
-    await lineLink(page).click();
+    await design(page, 'Default').click();
     await expect(page).toHaveURL('/?q=boot&sort=price-asc');
     await expect(heading(page)).toContainText('results for "boot"');
     await expect(page.getByRole('combobox', { name: 'Sort by' })).toHaveValue('price-asc');
     await expect(page.getByRole('main').getByText('a made-up brand')).toHaveCount(0);
+    await design(page, 'Jasonby').click();
+    await expect(page).toHaveURL('/jasonby/?q=boot&sort=price-asc');
+    await expect(design(page, 'Jasonby')).toHaveAttribute('aria-current', 'page');
 });
 
-test('nothing the site serves leads to the page, and it asks search engines to leave it out', async ({
+test('a switch on a product lands at the top, and a product opened from it in view', async ({
     page,
 }) => {
-    for (const path of [
-        '/',
-        '/?q=jacket',
-        '/about/',
-        '/privacy/',
-        '/try/',
-        '/widget/',
-        '/try/widget/',
-    ]) {
+    await page.setViewportSize({ width: 390, height: 664 });
+    const focused = page.locator(':focus');
+    for (const [from, to, name] of [
+        ['/', '/jasonby/', 'Jasonby'],
+        ['/jasonby/', '/', 'Default'],
+    ] as const) {
+        await page.goto(`${from}?product=SL-00141`);
+        await expect(heading(page)).toBeFocused();
+        await design(page, name).click();
+        await expect(page).toHaveURL(`${to}?product=SL-00141`);
+        await expect(heading(page)).toBeFocused();
+        await settle(page);
+        // Everything that says which design this is stays on screen.
+        expect(await page.evaluate(() => window.scrollY), to).toBe(0);
+        await expect(designs(page)).toBeInViewport({ ratio: 1 });
+
+        // One opened from it is the visitor's own step down the page, so its name comes to them.
+        const first = (await heading(page).textContent()) ?? '';
+        await page.getByRole('main').locator('a[href*="product="]').last().click();
+        await expect(heading(page)).not.toHaveText(first);
+        await expect(heading(page)).toBeFocused();
+        await expect(heading(page)).toBeInViewport();
+        await page.goBack();
+        await expect(heading(page)).toHaveText(first);
+        await expect(heading(page)).toBeFocused();
+        await expect(heading(page)).toBeInViewport();
+    }
+
+    // A product that is not there takes focus the same way.
+    await page.goto('/jasonby/?product=SL-99999');
+    await expect(focused).toContainText('There is no product');
+    await settle(page);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('a member is still a member in the other design, and a guest again after a reload', async ({
+    page,
+}) => {
+    const viewer = page.getByRole('combobox', { name: 'Shopping as' });
+    await page.goto('/?q=jacket');
+    await viewer.selectOption('member');
+    await expect(page.locator('.card-member').first()).toHaveText('Member price');
+    await design(page, 'Jasonby').click();
+    await expect(brand(page, 'Jasonby')).toBeVisible();
+    await expect(viewer).toHaveValue('member');
+    await expect(page.getByRole('main').getByText('Member price').first()).toBeVisible();
+    // Nothing of it stays in the address, so an address copied from the browser opens as a guest.
+    await expect(page).toHaveURL('/jasonby/?q=jacket');
+    await design(page, 'Default').click();
+    await expect(brand(page, 'ShelfLens')).toBeVisible();
+    await expect(viewer).toHaveValue('member');
+    await page.reload();
+    await expect(viewer).toHaveValue('guest');
+});
+
+test('the bar of designs has its own colors, the same on both pages and in both themes', async ({
+    page,
+}) => {
+    const drawn = [];
+    for (const path of ['/', '/jasonby/']) {
+        for (const theme of ['light', 'dark'] as const) {
+            await page.emulateMedia({ colorScheme: theme });
+            await page.goto(path);
+            await expect(cards(page).first()).toBeVisible();
+            const other = designs(page).locator('a:not([aria-current])');
+            await other.focus();
+            drawn.push(
+                await designs(page).evaluate((bar) => {
+                    const of = (part: string, ...names: string[]) => {
+                        const element = bar.querySelector(part);
+                        if (!element) throw new Error(`expected ${part} in the bar`);
+                        const style = getComputedStyle(element);
+                        return names.map((name) => style.getPropertyValue(name));
+                    };
+                    return {
+                        bar: getComputedStyle(bar).backgroundColor,
+                        label: of('strong', 'color', 'font-size'),
+                        current: of('[aria-current]', 'color', 'border-top-color', 'border-radius'),
+                        other: of(
+                            'a:not([aria-current])',
+                            'color',
+                            'background-color',
+                            'border-radius',
+                            'outline-color',
+                            'outline-style'
+                        ),
+                    };
+                })
+            );
+        }
+    }
+    const [first, ...rest] = drawn;
+    expect(rest).toEqual(rest.map(() => first));
+});
+
+test('the store and Jasonby lead to each other, and search engines are asked to leave Jasonby out', async ({
+    page,
+}) => {
+    const toJasonby = page.locator('a[href*="/jasonby/"]');
+    for (const path of ['/', '/?q=jacket', '/jasonby/']) {
+        await page.goto(path);
+        // The links are there before the store is ready and after it, so the script leaves them be.
+        await expect(designs(page).getByRole('link')).toHaveText(['Default', 'Jasonby']);
+        await expect(heading(page)).toBeVisible();
+        await expect(designs(page).getByRole('link')).toHaveText(['Default', 'Jasonby']);
+        await expect(toJasonby, path).toHaveCount(1);
+    }
+    for (const path of ['/privacy/', '/try/', '/widget/', '/try/widget/']) {
         await page.goto(path);
         await expect(page.getByRole('contentinfo')).toBeVisible();
-        await expect(page.locator('a[href*="your-brand"]'), path).toHaveCount(0);
+        await expect(page.locator('a[href*="jasonby"]'), path).toHaveCount(0);
+    }
+    for (const path of ['/', '/about/', '/privacy/', '/try/', '/widget/', '/try/widget/']) {
+        await page.goto(path);
         await expect(page.locator('meta[name="robots"]'), path).toHaveCount(0);
     }
-    await page.goto('/your-brand/');
+    await page.goto('/jasonby/');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 });
 
 test("Jasonby's tokens win over the store's own, in both themes", async ({ page }) => {
     // Both looks set these on the root, so whichever sheet loads last is the one drawn.
     const store = colorsIn('tokens.css');
-    const jasonby = colorsIn('your-brand/tokens.css');
+    const jasonby = colorsIn('jasonby/tokens.css');
     const both = [...store.keys()].filter((name) => jasonby.has(name));
     expect(both.length).toBeGreaterThan(0);
     for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme });
         const looks = [
             ['/', store],
-            ['/your-brand/', jasonby],
+            ['/jasonby/', jasonby],
         ] as const;
         for (const [path, look] of looks) {
             await page.goto(path);
@@ -170,24 +310,27 @@ test("a store that does not start says so under Jasonby's name, with the way bac
 }) => {
     // The worker fetches the catalog while it installs. Refusing it fails the install.
     await context.route('**/catalog.json', (route) => route.abort());
-    await page.goto('/your-brand/?q=jacket');
+    await page.goto('/jasonby/?q=jacket');
     await expect(
         page.getByRole('alert').getByRole('heading', { name: 'The store could not start' })
     ).toBeVisible();
     await expect(brand(page, 'Jasonby')).toBeVisible();
-    await expect(footerLink(page, SHELFLENS)).toHaveAttribute('href', '/?q=jacket');
+    await expect(design(page, 'Default')).toHaveJSProperty(
+        'href',
+        new URL('/?q=jacket', page.url()).href
+    );
     await audit(page);
 });
 
 test('both headings take the sign face and a size for the screen', async ({ page }) => {
-    await page.goto('/your-brand/');
+    await page.goto('/jasonby/');
     for (const [width, rem] of [
         [390, 1.5],
         [1280, 2.25],
     ] as const) {
         await page.setViewportSize({ width, height: 800 });
         for (const search of ['?q=jacket', '?product=SL-00001']) {
-            await page.goto(`/your-brand/${search}`);
+            await page.goto(`/jasonby/${search}`);
             await expect(heading(page)).toBeVisible();
             await expect(heading(page)).toHaveCSS('font-size', `${String(rem * 16)}px`);
             await expect(heading(page)).toHaveCSS('font-family', /^"?DIN Alternate/);
@@ -195,11 +338,11 @@ test('both headings take the sign face and a size for the screen', async ({ page
     }
 });
 
-test('in the dark theme the ring, the stars and the current category are yellow, and buttons are not', async ({
+test('in the dark theme the ring, the stars and the current category are yellow, and the word Filters is not', async ({
     page,
 }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
-    await page.goto('/your-brand/?category=shoes');
+    await page.goto('/jasonby/?category=shoes');
     await expect(heading(page)).toContainText('Shoes');
     const yellow = 'rgb(255, 200, 46)';
     const current = page.getByRole('navigation', { name: 'Categories' }).locator('[aria-current]');
@@ -207,7 +350,8 @@ test('in the dark theme the ring, the stars and the current category are yellow,
     await expect(page.locator('.jasonby-star').first()).toHaveCSS('color', yellow);
     await page.keyboard.press('Tab');
     await expect(page.locator(':focus-visible')).toHaveCSS('outline-color', yellow);
-    await expect(lineLink(page)).toHaveCSS('color', 'rgb(247, 245, 234)');
+    await expect(page.getByRole('contentinfo')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Filters' })).not.toHaveCSS('color', yellow);
     // The row of five, which the suggestions draw where a card has one star.
     const list = await suggest(page, 'boot');
     await expect(list.locator('.stars-solid').first()).toHaveCSS('stroke', yellow);
@@ -216,10 +360,10 @@ test('in the dark theme the ring, the stars and the current category are yellow,
 test("the search field's hint is in the quiet text of the dark header in both themes", async ({
     page,
 }) => {
-    const quiet = colorsIn('your-brand/tokens.css').get('--dk-muted');
+    const quiet = colorsIn('jasonby/tokens.css').get('--dk-muted');
     for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme });
-        await page.goto('/your-brand/');
+        await page.goto('/jasonby/');
         const hint = await page
             .getByRole('combobox', { name: 'Search the store' })
             .evaluate((field) => {
@@ -234,7 +378,7 @@ test('in forced colors the name takes the link’s color and the mark keeps its 
     page,
 }) => {
     await page.emulateMedia({ forcedColors: 'active' });
-    await page.goto('/your-brand/');
+    await page.goto('/jasonby/');
     await expect(heading(page)).toBeVisible();
     const drawn = await brand(page, 'Jasonby').evaluate((link) => ({
         link: getComputedStyle(link).color,
@@ -264,7 +408,7 @@ test("a suggested product's color keeps an edge and its own fill in both themes 
 }) => {
     for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme });
-        await page.goto('/your-brand/');
+        await page.goto('/jasonby/');
         const color = (await suggest(page, 'boot')).locator('.jasonby-color').first();
         // A control's edge, in the colors the list itself is drawn in.
         const edge = await color.evaluate((drawn) => {
@@ -289,7 +433,7 @@ test('at 320 pixels with text at twice its size, every word of a suggestion is w
     page,
 }) => {
     await page.setViewportSize({ width: 320, height: 640 });
-    await page.goto('/your-brand/');
+    await page.goto('/jasonby/');
     await setTextSize(page, 2);
     await expect(page.locator('html')).toHaveCSS('font-size', '32px');
     // The brands with the longest words, products with no rating, and member prices.
@@ -309,38 +453,71 @@ test('at 320 pixels with text at twice its size, every word of a suggestion is w
     }
 });
 
-test('at 320 pixels with text at twice its size, the logo and the headings fit whole', async ({
-    page,
-    request,
-}) => {
-    // A long search, and the product with the longest name in the catalog.
-    const { products } = await shippedCatalog(request);
-    const longest = products.reduce((a, b) => (b.name.length > a.name.length ? b : a));
-    await page.setViewportSize({ width: 320, height: 640 });
-    for (const search of [
-        '?q=waterproof+insulated+mountaineering+jacket',
-        `?product=${longest.sku}`,
-    ]) {
-        await page.goto(`/your-brand/${search}`);
-        await expect(heading(page)).toBeVisible();
-        await setTextSize(page, 2);
-        await settle(page);
-        const wide = await page.evaluate(() => document.documentElement.scrollWidth);
-        expect(wide, search).toBeLessThanOrEqual(320);
-        expect(await brokenWords(heading(page)), search).toEqual([]);
-        const logo = await brand(page, 'Jasonby').locator('svg').boundingBox();
-        expect(logo, search).not.toBeNull();
-        expect((logo?.x ?? 0) + (logo?.width ?? 0), search).toBeLessThanOrEqual(320);
-        // The whole drawing, scaled to the room it has.
-        expect((logo?.width ?? 0) / (logo?.height ?? 1), search).toBeCloseTo(124 / 32, 1);
-        await expect(lineLink(page)).toBeVisible();
-        expect(await smallTargets(page, '#root > header'), search).toEqual([]);
-        expect(await smallTargets(page, '.jasonby-line'), search).toEqual([]);
-        await setTextSize(page, 1);
-    }
-});
+/*
+ * The faces a heading can be drawn in: the page's own first choice, the one a device with neither
+ * of its named faces falls to, and one wider and one narrower than its first choice, each with the
+ * one a Linux machine has in its place.
+ */
+const FACES = [
+    ['its own face', undefined],
+    ['the face it falls to', 'sans-serif'],
+    ['a wider face', "Verdana, 'DejaVu Sans', sans-serif"],
+    ['a narrower face', "'Arial Narrow', 'Liberation Sans Narrow', sans-serif"],
+] as const;
 
-test('the strip and the header are read in the order they are seen, at each width', async ({
+for (const [face, family, of] of FACES.flatMap(([name, stack]) => [
+    [name, stack, 'a long search'] as const,
+    [name, stack, 'the longest name of a product'] as const,
+])) {
+    test(`the logo is whole and ${of} keeps to its room in ${face}`, async ({ page, request }) => {
+        const { products } = await shippedCatalog(request);
+        const longest = products.reduce((a, b) => (b.name.length > a.name.length ? b : a));
+        const search =
+            of === 'a long search'
+                ? '?q=waterproof+insulated+mountaineering+jacket'
+                : `?product=${longest.sku}`;
+        await page.setViewportSize({ width: 320, height: 640 });
+        await page.goto(`/jasonby/${search}`);
+        await expect(heading(page)).toBeVisible();
+        await page.evaluate((given) => {
+            const { style } = document.documentElement;
+            if (given) style.setProperty('--dk-display-font', given);
+            else style.removeProperty('--dk-display-font');
+        }, family);
+        for (const [width, scale] of [
+            [1280, 1],
+            [1280, 2],
+            [390, 1],
+            [390, 2],
+            [320, 1],
+            [320, 2],
+        ] as const) {
+            const at = `at ${String(width)}, ${String(scale)} times the text`;
+            await page.setViewportSize({ width, height: 640 });
+            await setTextSize(page, scale);
+            await settle(page);
+            const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+            expect(wide, at).toBeLessThanOrEqual(width);
+            // A word may break in the wider face, and in no other here.
+            if (face !== 'a wider face') {
+                expect(await brokenWords(heading(page)), at).toEqual([]);
+            }
+            // No letter reaches past the heading's box or is cut off by it, and nothing beside
+            // the heading or below it is drawn over.
+            expect(await crowded(heading(page)), at).toEqual([]);
+            const logo = await brand(page, 'Jasonby').locator('svg').boundingBox();
+            expect(logo, at).not.toBeNull();
+            expect((logo?.x ?? 0) + (logo?.width ?? 0), at).toBeLessThanOrEqual(width);
+            // The whole drawing, scaled to the room it has.
+            expect((logo?.width ?? 0) / (logo?.height ?? 1), at).toBeCloseTo(124 / 32, 1);
+            await expect(page.locator('.jasonby-line')).toBeVisible();
+            expect(await smallTargets(page, '#root > header'), at).toEqual([]);
+            expect(await smallTargets(page, '.designs'), at).toEqual([]);
+        }
+    });
+}
+
+test('the strip, the bar of designs and the header are read in the order they are seen', async ({
     page,
 }) => {
     // What the keyboard stops at in the strip and the header, in the order it is written, and
@@ -349,7 +526,7 @@ test('the strip and the header are read in the order they are seen, at each widt
         page.evaluate(() => {
             const found = [
                 ...document.querySelectorAll<HTMLElement>(
-                    ['.dk-strip', '#root > header']
+                    ['.dk-strip', '.designs', '#root > header']
                         .map((part) => `${part} :is(a, button, select, input)`)
                         .join()
                 ),
@@ -375,13 +552,13 @@ test('the strip and the header are read in the order they are seen, at each widt
         [1280, ['Explain ranking', 'Rules']],
     ] as const) {
         await page.setViewportSize({ width, height: 800 });
-        await page.goto('/your-brand/?q=jacket');
+        await page.goto('/jasonby/?q=jacket');
         await expect(cards(page).first()).toBeVisible();
         const seen = await stops();
         expect(
             seen.map(({ name }) => name),
             String(width)
-        ).toEqual([...strip, ...switches, ...header]);
+        ).toEqual([...strip, ...switches, 'Default', 'Jasonby', ...header]);
         expect(
             seen.filter(({ follows }) => !follows),
             String(width)
@@ -393,7 +570,7 @@ test('Rules keeps focus as the editor opens, and a zoom in and back keeps a half
     page,
 }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/your-brand/?q=jacket');
+    await page.goto('/jasonby/?q=jacket');
     await expect(cards(page).first()).toBeVisible();
     const strip = page.getByRole('region', { name: 'Demo' });
     const column = page.locator('aside[aria-label="Rules"]');
@@ -463,7 +640,7 @@ test('a zoom with focus on a button of the strip leaves focus on the page where 
     ] as const) {
         await page.goto('about:blank');
         await page.setViewportSize({ width: 1280, height: 800 });
-        await page.goto(`/your-brand/?q=jacket#${stage}`);
+        await page.goto(`/jasonby/?q=jacket#${stage}`);
         if (stage === 'later') {
             await expect(cards(page).first()).toBeVisible();
             const search = page.getByRole('combobox', { name: 'Search the store' });
@@ -491,7 +668,7 @@ test('a whole product shows among the suggestions above a phone\u2019s keyboard'
         [390, 508],
     ] as const) {
         await page.setViewportSize({ width, height });
-        await page.goto('/your-brand/');
+        await page.goto('/jasonby/');
         const list = await suggest(page, 'jacket');
         await settle(page);
         await expect(list.getByRole('option').first()).toBeInViewport({ ratio: 1 });
@@ -502,7 +679,7 @@ test('at 320 pixels with text at twice its size, the hint is whole and the arrow
     page,
 }) => {
     await page.setViewportSize({ width: 320, height: 315 });
-    await page.goto('/your-brand/');
+    await page.goto('/jasonby/');
     await setTextSize(page, 2);
     await expect(page.locator('html')).toHaveCSS('font-size', '32px');
     const field = page.getByRole('combobox', { name: 'Search the store' });
@@ -557,11 +734,11 @@ test('at 320 pixels with text at twice its size, the hint is whole and the arrow
 test('the header is a dark band in both themes, its focus ring seen on it, and paper stays light', async ({
     page,
 }) => {
-    const colors = colorsIn('your-brand/tokens.css');
+    const colors = colorsIn('jasonby/tokens.css');
     const band = 'rgb(23, 24, 18)';
     for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme, media: 'screen' });
-        await page.goto('/your-brand/?category=shoes');
+        await page.goto('/jasonby/?category=shoes');
         await expect(heading(page)).toContainText('Shoes');
         const header = page.getByRole('banner').locator('> *');
         await expect(header, theme).toHaveCSS('background-color', band);
@@ -597,10 +774,10 @@ test('the header is a dark band in both themes, its focus ring seen on it, and p
 });
 
 test("the suggestions open from the dark header in the page's own colors", async ({ page }) => {
-    const colors = colorsIn('your-brand/tokens.css');
+    const colors = colorsIn('jasonby/tokens.css');
     for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme });
-        await page.goto('/your-brand/');
+        await page.goto('/jasonby/');
         const list = await suggest(page, 'boot');
         const own = (token: string) => colors.get(token)?.[theme] ?? '';
         const popover = page.locator('[popover]', { has: list });
@@ -628,7 +805,7 @@ test('the header lines up: the names level with the logo and the field, the line
         name: 'Shoes',
     });
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/your-brand/?category=shoes');
+    await page.goto('/jasonby/?category=shoes');
     await expect(heading(page)).toContainText('Shoes');
     const logo = await box(brand(page, 'Jasonby').locator('svg'));
     const word = await box(shoes.locator('.dk-tab-label'));
@@ -649,7 +826,7 @@ test('the header lines up: the names level with the logo and the field, the line
 });
 
 test('the J of the logo is whole but for one cut through its stem', async ({ page }) => {
-    await page.goto('/your-brand/');
+    await page.goto('/jasonby/');
     const stem = await brand(page, 'Jasonby')
         .locator('svg > path:not(.jasonby-name)')
         .evaluate((mark) => {
@@ -685,7 +862,7 @@ test('the logo keeps its size beside the text, at each width and at twice the te
     const found: number[] = [];
     for (const width of [1280, 390, 320]) {
         await page.setViewportSize({ width, height: 900 });
-        await page.goto('/your-brand/');
+        await page.goto('/jasonby/');
         await expect(heading(page)).toBeVisible();
         found.push(await ems());
         await setTextSize(page, 2);
@@ -701,7 +878,7 @@ test('the page names an icon for its tab that its policy lets in, and the store 
     page,
 }) => {
     const icon = page.locator('link[rel="icon"]');
-    await page.goto('/your-brand/');
+    await page.goto('/jasonby/');
     await expect(icon).toHaveAttribute('type', 'image/svg+xml');
     const answered = await icon.evaluate(async (link) => {
         if (!(link instanceof HTMLLinkElement)) throw new Error('expected a link');
@@ -719,7 +896,7 @@ test('the page names an icon for its tab that its policy lets in, and the store 
 });
 
 test('the N and the B of the logo stand as far apart as they are drawn', async ({ page }) => {
-    await page.goto('/your-brand/');
+    await page.goto('/jasonby/');
     const gap = await page.locator('.jasonby-name').evaluate((name) => {
         if (!(name instanceof SVGGeometryElement)) throw new Error('expected a drawing');
         const svg = name.ownerSVGElement;

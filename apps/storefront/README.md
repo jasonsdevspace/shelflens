@@ -83,19 +83,23 @@ the page.
   and, for a select, its caret, in both themes and on a phone. [Decision record
   19](../../docs/decisions/0019-the-pages-are-drawn-from-the-design-kit.md) has what moved to
   design-kit and what stayed the store's.
-- **The store as another brand.** The page at `your-brand/`, in `src/your-brand`, draws the same
-  store as Jasonby, a made-up brand. `tokens.css` there, loaded after the store's sheet, holds its
-  colors, type and corners as values for design-kit's tokens and the store's. The page gives the
-  store a drawn logo, a `room` with the pieces it waits for, and a line beside the results heading,
-  and above a product, that says the brand is made up, with a link to ShelfLens on the search in the
-  address. Through the `parts` setting `App` takes, it draws the products among the search box's
-  suggestions and the product cards its own way, sets its header in a dark band with the search
-  field last, and puts Explain ranking and Rules in the strip on a wide screen. It gives its
-  products the whole width, with every filter in a drawer from the right, and stands an open
-  product's colors beside its name. It uses the demo's worker, API and rules, and offers no tour.
-  The same token test holds its palette to every pairing the store's is held to. [Decision record
-  22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry and
-  where a part takes over, [decision record
+- **A bar switches between the demo's designs.** The build writes it into the HTML of the store's
+  page and of Jasonby's, from the one list in `src/app/designs.ts`, so the store's script carries no
+  other design's name. `src/app/useDesigns.ts` keeps its links on the search, the filters, the sort,
+  an open product and who the visitor shops as, and `src/app/reload.ts` keeps the last as the page
+  loads itself again.
+- **The store as another brand.** The page at `jasonby/`, in `src/jasonby`, draws the same store as
+  Jasonby, a made-up brand. `tokens.css` there, loaded after the store's sheet, holds its colors,
+  type and corners as values for design-kit's tokens and the store's. The page gives the store a
+  drawn logo, a `room` with the pieces it waits for, and a line beside the results heading, and
+  above a product, that says the brand is made up. Through the `parts` setting `App` takes, it draws
+  the products among the search box's suggestions and the product cards its own way, sets its header
+  in a dark band with the search field last, and puts Explain ranking and Rules in the strip on a
+  wide screen. It gives its products the whole width, with every filter in a drawer from the right,
+  and stands an open product's colors beside its name. It uses the demo's worker, API and rules, and
+  offers no tour. The same token test holds its palette to every pairing the store's is held to.
+  [Decision record 22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what
+  tokens carry and where a part takes over, [decision record
   23](../../docs/decisions/0023-a-brand-arranges-the-top-of-the-store.md) how a brand arranges the
   page, with [an example below](#arranging-the-page), and [decision record
   24](../../docs/decisions/0024-a-brands-card-is-one-part.md) how it draws a card.
@@ -141,7 +145,8 @@ the page.
   member, with the demo's tour beside it, apart from what a shopper uses. The prices change and say
   so, a product only members may see appears and says so, one line under the toolbar says what the
   switch changed on the page, and nothing in the URL or the query asked for it: the viewer travels
-  in a header, and every cache keys on it.
+  in a header, and every cache keys on it. A switch to the demo's other design takes it along after
+  the `#` in the link, and the page that opens takes it out of the address.
 - **The URL is the page.** `src/app` holds the state every page reads from the query string:
   the phrase, the category, each facet, the sort, the page and the product being looked at.
   Parse and serialize are pure and tested. A filter is a history entry, so the back button
@@ -191,14 +196,15 @@ the page.
 - **Lighthouse audits every page the demo serves.** `npm run lighthouse` runs in a CI job of its
   own, beside the browser tests, over the pages `src/bench/pages.ts` lists: the home page, a results
   page in explain mode, a category, a product, the store as another brand with and without a search,
-  the explainer, the privacy page, the widget's host page, the page for a visitor's own catalog
-  empty and with the sample loaded, and the widget's host page over that catalog. Each must score a
-  hundred for accessibility, and on a first visit at least ninety for performance, with the largest
-  paint inside two and a half seconds and a layout shift of no more than a tenth.
+  on a category and on a product, the explainer, the privacy page, the widget's host page, the page
+  for a visitor's own catalog empty and with the sample loaded, and the widget's host page over that
+  catalog. Each must score a hundred for accessibility, and on a first visit at least ninety for
+  performance, with the largest paint inside two and a half seconds and a layout shift of no more
+  than a tenth.
 - **A real browser in CI.** `npm run e2e` builds the production page, serves it, and runs
   Playwright against it on a desktop and a phone profile with the service worker answering, with
   an axe audit of each page it reaches. Nothing is mocked.
-- **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 116 KB, the
+- **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 117 KB, the
   page for a visitor's own catalog under 125 KB, the store as another brand under 114 KB, the widget
   under 84 KB, the service worker under 85 KB and the catalog under 400 KB. A test bundles each
   entry and generates the catalog, and `npm run budget` measures what the build ships. Both fail
@@ -220,7 +226,7 @@ npm run e2e          # the browser tests, against that build
 
 ## Arranging the page
 
-A layout is a plain function for each region, as `src/your-brand/Jasonby.tsx` has for Jasonby:
+A layout is a plain function for each region, as `src/jasonby/Jasonby.tsx` has for Jasonby:
 
 ```tsx
 export const layout: Layout = {
@@ -262,5 +268,5 @@ has to look right empty. The function is also handed the `product` and the color
 a page that draws its colors. The store draws the page itself while a product is on its way, and
 where it fails or is not there.
 
-Put Explain ranking and Rules in the `room` too, as `src/your-brand/Rooms.tsx` does, and add the
+Put Explain ranking and Rules in the `room` too, as `src/jasonby/Rooms.tsx` does, and add the
 layout to `src/app/layout.test.tsx`.

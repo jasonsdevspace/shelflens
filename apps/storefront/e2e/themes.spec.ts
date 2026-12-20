@@ -31,7 +31,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
  * theme color the page names for each scheme, so the bar follows the saved choice and not only the
  * system's scheme.
  */
-for (const path of ['/', '/your-brand/']) {
+for (const path of ['/', '/jasonby/']) {
     test(`the browser's bar follows the theme the page draws at ${path}`, async ({ page }) => {
         // Both metas name the ground the page draws, whatever the theme, read as the browser draws it.
         const barOf = async (theme: 'light' | 'dark') => {

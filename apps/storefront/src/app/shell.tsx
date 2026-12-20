@@ -2,8 +2,9 @@ import { StatusProvider } from '@jasonsdevspace/design-kit/react';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import { jasonbyLayout, JasonbyLogo } from '../your-brand/Jasonby.jsx';
-import { jasonbyRoom } from '../your-brand/Rooms.jsx';
+import { jasonbyLayout, JasonbyLogo } from '../jasonby/Jasonby.jsx';
+import { jasonbyRoom } from '../jasonby/Rooms.jsx';
+import { DESIGNS } from './designs.js';
 import { PageTop } from './PageTop.jsx';
 import type { Arriving, Layout } from './parts.js';
 import { NoScript, Preparing } from './Preparing.jsx';
@@ -21,6 +22,8 @@ interface FirstScreen {
     readonly room?: Arriving;
     /** Where the page puts them, where it arranges them itself. */
     readonly layout?: Layout;
+    /** What its "Demo design" bar holds, as HTML. */
+    readonly designs?: string | undefined;
 }
 
 /**
@@ -40,7 +43,7 @@ const PAGES: Readonly<Record<string, FirstScreen>> = {
         main: 'content dk-padded',
         room: STORE_ROOM,
     },
-    '/your-brand/index.html': {
+    '/jasonby/index.html': {
         home: './',
         main: 'content dk-padded',
         brand: <JasonbyLogo />,
@@ -66,11 +69,67 @@ export const WIDGET_WAITING = renderToStaticMarkup(
     </>
 );
 
+/** The file a design's page is written to, as the build names it. */
+export const pageOf = (path: string) => `/${path}index.html`;
+
+/**
+ * What the "Demo design" bar holds on a design's page: its label and a link to each design, the
+ * others filled in and the page's own checked and marked as the current page. Each leads to the
+ * design's page alone, and the script adds the visitor's search. Nothing on a page in no design.
+ */
+const designsOn = (page: string): string | undefined =>
+    DESIGNS.some(({ path }) => pageOf(path) === page)
+        ? renderToStaticMarkup(
+              <div className="dk-actions">
+                  <strong>Demo design</strong>
+                  <div className="dk-actions" role="list">
+                      {DESIGNS.map(({ name, path }) => {
+                          const href = `${import.meta.env.BASE_URL}${path}`;
+                          return (
+                              <div key={path} role="listitem">
+                                  {pageOf(path) === page ? (
+                                      <a
+                                          className="dk-button dk-button-small"
+                                          href={href}
+                                          aria-current="page"
+                                      >
+                                          <svg
+                                              className="dk-icon"
+                                              viewBox="0 0 16 16"
+                                              aria-hidden="true"
+                                          >
+                                              <path d="M3 8.5 6.5 12 13 4.5" />
+                                          </svg>
+                                          {name}
+                                      </a>
+                                  ) : (
+                                      <a
+                                          className="dk-button dk-button-small dk-button-accent"
+                                          href={href}
+                                      >
+                                          {name}
+                                      </a>
+                                  )}
+                              </div>
+                          );
+                      })}
+                  </div>
+              </div>
+          )
+        : undefined;
+
 /** A first screen as the HTML carries it. */
-export const drawFirst = ({ home, main, brand, room, layout }: FirstScreen): string =>
+export const drawFirst = ({ home, main, brand, room, layout, designs }: FirstScreen): string =>
     renderToStaticMarkup(
         <StatusProvider>
-            <PageTop home={home} brand={brand} waiting room={room} layout={layout} />
+            <PageTop
+                home={home}
+                brand={brand}
+                waiting
+                room={room}
+                layout={layout}
+                designs={designs}
+            />
             <main className={main}>
                 <Preparing />
             </main>
@@ -81,5 +140,5 @@ export const drawFirst = ({ home, main, brand, room, layout }: FirstScreen): str
 export const firstScreen = (page: string): string => {
     const shell = PAGES[page];
     if (!shell) throw new Error(`no first screen is written for ${page}`);
-    return drawFirst(shell);
+    return drawFirst({ ...shell, designs: designsOn(page) });
 };

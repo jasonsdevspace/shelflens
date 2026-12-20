@@ -24,7 +24,7 @@ const related = (page: Page) => page.locator('.jasonby-rail').getByRole('listite
 
 const open = async (page: Page, width: number, height = 900, search = JACKET) => {
     await page.setViewportSize({ width, height });
-    await page.goto(`/your-brand/${search}`);
+    await page.goto(`/jasonby/${search}`);
     await expect(related(page).first()).toBeVisible();
     await settle(page);
 };
@@ -102,7 +102,7 @@ test('the page is read in the order it is seen at both widths, the brand’s lin
             read.map(({ part }) => part),
             String(width)
         ).toEqual([
-            'Jasonby is a made-up brand. See this page as ShelfLens',
+            'Jasonby is a made-up brand.',
             'button',
             'svg',
             'Clothing / Outerwear',
@@ -191,7 +191,7 @@ test('the colors and the whole name are on screen on a phone, from a card and fr
 }) => {
     await page.setViewportSize({ width: 375, height: 553 });
     for (const at of [2, 5]) {
-        await page.goto('/your-brand/?q=jacket');
+        await page.goto('/jasonby/?q=jacket');
         await cards(page).nth(at).getByRole('link').focus();
         await page.keyboard.press('Enter');
         const opened = await onScreen(page);
@@ -215,12 +215,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
         await open(page, 1280);
         await audit(page);
-        await page.goto('/your-brand/?product=SL-00000');
+        await page.goto('/jasonby/?product=SL-00000');
         await expect(page.getByRole('heading', { name: 'No such product' })).toBeVisible();
         await audit(page);
         await holdAnswers(page, 'product');
         await page.goto('about:blank');
-        await page.goto('/your-brand/?product=SL-00141#fail');
+        await page.goto('/jasonby/?product=SL-00141#fail');
         await expect(
             page.getByRole('heading', { name: 'This product could not be loaded.' })
         ).toBeVisible();

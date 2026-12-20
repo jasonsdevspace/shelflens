@@ -424,7 +424,9 @@ select:not(:disabled),
     color: var(--dk-muted);
 }
 
+/* Never wider than its row, so a word too long for it in a page's own face breaks there. */
 .results-heading {
+    min-width: 0;
     margin: 0 auto 0 0;
 }
 

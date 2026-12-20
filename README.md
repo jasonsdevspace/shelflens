@@ -93,6 +93,24 @@ works](https://jasonsdevspace.com/shelflens/about/).
    catalog that starts within two seconds on a phone, as [the catalog size
    benchmark](docs/benchmarks/catalog-size.md) records.
 
+## Another design, the same store
+
+The store can look like another shop. "Demo design" at the top of the page switches between
+[ShelfLens](https://jasonsdevspace.com/shelflens/), which it calls "Default", and
+[Jasonby](https://jasonsdevspace.com/shelflens/jasonby/?q=jacket), a brand made up for this demo.
+The colors, the type, the header, the cards and the place of the filters change. The products, the
+prices and the way a search ranks them do not.
+[Decision record 22](docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) has how.
+
+<p><a href="https://jasonsdevspace.com/shelflens/"><picture>
+<source media="(prefers-color-scheme: dark)" srcset=".github/readme/default-dark.png">
+<img src=".github/readme/default-light.png" alt="The store in its own look, with the filters in a column beside small cards that each have a lettered square" width="49%">
+</picture></a>
+<a href="https://jasonsdevspace.com/shelflens/jasonby/"><picture>
+<source media="(prefers-color-scheme: dark)" srcset=".github/readme/jasonby-dark.png">
+<img src=".github/readme/jasonby-light.png" alt="The same products as Jasonby, under a dark header with its logo, on wide cards that each lead with blocks of the product&#39;s colors" width="49%">
+</picture></a></p>
+
 The rest of this page is for engineers.
 
 ## The gotchas, and the test behind each
@@ -154,7 +172,7 @@ version, the tour's stops name them, and the table links each test file.
 | ------------------------------------ | ------------------- |
 | The catalog                          | 400 KB              |
 | The API, bundled for a browser       | 90 KB               |
-| The page                             | 116 KB              |
+| The page                             | 117 KB              |
 | The page for a visitor's own catalog | 125 KB              |
 | The store as another brand           | 114 KB              |
 | The widget                           | 84 KB               |
@@ -371,7 +389,7 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
   the operation naming step.
 - `apps/server/` holds the API behind HTTP, with a rate limit and a request id.
 - `apps/storefront/` holds the demo page and the widget's hosts, with design-kit's theme script.
-    - `about/`, `privacy/`, `your-brand/`, `try/` and `widget/` hold the pages built beside the
+    - `about/`, `privacy/`, `jasonby/`, `try/` and `widget/` hold the pages built beside the
       store's, the last two with the search box on another store's page.
     - `public/` holds the rules file, and the catalog the build writes beside it.
     - `src/` holds `tokens.css`, the store's values over design-kit's, and `styles.css`, and
@@ -389,8 +407,8 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
         - `about/` and `privacy-page/` hold the scripts of the page on how it works and the privacy
           page.
         - `try/` holds a visitor's own catalog.
-        - `your-brand/` holds the second brand: its tokens, its logo, its header, how it
-          arranges the results and a product, its cards and how it draws a suggested product.
+        - `jasonby/` holds the second brand: its tokens, its logo, its header, how it arranges the
+          results and a product, its cards and how it draws a suggested product.
         - `widget/` holds the search box for other pages.
         - `worker/` holds the API as a service worker, and the events, rules and catalog it keeps.
         - `dev/` holds the API inside the dev server, the first screen, each built page's policy and

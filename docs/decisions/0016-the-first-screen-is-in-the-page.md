@@ -83,7 +83,7 @@ follows the masthead's, so a page that gives none keeps neither. The masthead's 
 the shipped catalog, so the page at `try/` gives none. A page may also give the masthead another
 name, in its first screen and in its script alike, and `PageTop` draws both.
 
-**Amended with the store as another brand.** The page at `your-brand/` has a first screen of its own
+**Amended with the store as another brand.** The page at `jasonby/` has a first screen of its own
 in `firstScreen`, the store's with Jasonby's logo in the masthead
 ([record 22](0022-a-brand-is-tokens-first-then-parts.md)). A page over the shipped catalog gives the
 masthead's room, since its tabs are named for that catalog's roots, so this page gives one as the
@@ -98,6 +98,15 @@ will be drawn, in place of one setting for the masthead and one for the strip
 ones that arrive, and hides them itself. Jasonby's script and its first screen are given the same
 room, with the store's own Explain ranking and Rules in it, so the page keeps no copy of its own.
 The room of the viewer switch is still a copy, which a test holds to the switch.
+
+**Amended when the designs were linked.** The store's page and Jasonby's each hold a bar that links
+the demo's designs ([record 22](0022-a-brand-is-tokens-first-then-parts.md)). `shell.tsx` writes its
+links from the list of designs, and gives them to `PageTop` as HTML. Each page's script reads that
+HTML back from the page before it hydrates, and gives `PageTop` the same, so the build and the
+script draw the bar with one component and neither script holds the list. An empty string in its
+place, with React's warning turned off, also keeps the links as long as the rest of the page
+matches. Where anything else differs, as a word changed by a browser extension does, React draws the
+page again from what it was given, and the bar would come back empty.
 
 ## Consequences
 
@@ -124,16 +133,19 @@ The room of the viewer switch is still a copy, which a test holds to the switch.
 - `apps/storefront/src/app/shell.test.tsx`: while the store is still starting, the store's first
   render is exactly `firstScreen('/index.html')` as the browser reads it, and the page at `try/` is
   exactly `firstScreen('/try/index.html')`, and Jasonby's page is exactly
-  `firstScreen('/your-brand/index.html')`, and each hydrates its first screen with nothing for React
+  `firstScreen('/jasonby/index.html')`, and each hydrates its first screen with nothing for React
   to report, keeping its waiting lines. The page's markup carries the line for a browser without
-  JavaScript, a page with no first screen is refused, and the wait is said in the kit's waiting
+  JavaScript, a page with no first screen is refused, the links between the designs are the same
+  elements before and after the script takes over and are all there where React has to draw the page
+  again, and the wait is said in the kit's waiting
   lines, each a status of its own, the later ones waiting longer.
 - `apps/storefront/src/App.start.test.tsx`: the masthead keeps its room only while the store is
   on its way, so a store that cannot start gives it up. A page with no tour keeps the room it
   gives, and a page that gives none keeps none. A name the page gives is in the masthead while the
   store is on its way, and the same link holds it once the store is ready.
 - `apps/storefront/e2e/start.spec.ts`, with JavaScript turned off: the strip and the brand show on
-  the store's page, on `try/` and on `your-brand/`, each says what to do, and the kit's sheet takes
+  the store's page, on `try/` and on `jasonby/`, the store's page and Jasonby's have the links to
+  each other, each says what to do, and the kit's sheet takes
   out the widget page's waiting line with no style in its head. With JavaScript on, the store holds
   the waiting lines from its HTML, and none is taken out as the script takes over. The waiting
   masthead is the height of the ready one at every width at the default text size and on a phone, a

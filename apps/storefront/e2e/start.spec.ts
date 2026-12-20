@@ -87,11 +87,18 @@ test('the strip and the brand are in the page itself, and a browser without Java
     for (const [path, brand] of [
         ['/', 'ShelfLens'],
         ['/try/', 'ShelfLens'],
-        ['/your-brand/', 'Jasonby'],
+        ['/jasonby/', 'Jasonby'],
     ] as const) {
         await page.goto(path);
         await expect(page.getByRole('navigation', { name: 'Portfolio' })).toBeVisible();
-        await expect(page.getByRole('link', { name: brand, exact: true })).toBeVisible();
+        const banner = page.getByRole('banner');
+        await expect(banner.getByRole('link', { name: brand, exact: true })).toBeVisible();
+        // The way to each design is in the HTML too, on the pages that have more than one.
+        const designs = page.getByRole('navigation', { name: 'Demo design' }).getByRole('link');
+        const hrefs = await designs.evaluateAll((links: HTMLAnchorElement[]) =>
+            links.map((link) => new URL(link.href).pathname)
+        );
+        expect(hrefs, path).toEqual(path === '/try/' ? [] : ['/', '/jasonby/']);
         expect(await noScript.textContent()).toContain('ShelfLens needs JavaScript.');
     }
     await page.goto('/widget/');
@@ -253,9 +260,9 @@ const ROOMS = [
     ...[320, 375, 768, 1920].map((width) => ({ width, scale: 2 })),
 ].flatMap((room) => [
     { ...room, path: '', search: 'q=jacket' },
-    { ...room, path: 'your-brand/', search: 'q=jacket' },
+    { ...room, path: 'jasonby/', search: 'q=jacket' },
     // A product page has no Explain ranking and no Rules, whose room the strip keeps all the same.
-    { ...room, path: 'your-brand/', search: 'product=SL-00141' },
+    { ...room, path: 'jasonby/', search: 'product=SL-00141' },
 ]);
 
 for (const { width, scale, path, search } of ROOMS) {
@@ -352,7 +359,7 @@ test.describe('before the script runs', () => {
         request,
     }) => {
         const { categories } = await shippedCatalog(request);
-        for (const path of ['/', '/your-brand/']) {
+        for (const path of ['/', '/jasonby/']) {
             await page.goto(path);
             const kept = await page
                 .locator('header .dk-room-copy .dk-tab')

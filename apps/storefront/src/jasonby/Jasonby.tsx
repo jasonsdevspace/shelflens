@@ -1,7 +1,5 @@
 import type { Layout, Part, ProductPieces, ShownCard } from '../app/parts.js';
-import type { OtherLook } from '../app/Portfolio.jsx';
 import { useStoreInfo } from '../app/StoreContext.jsx';
-import { serializeSearchState } from '../app/url.js';
 import { useUrlState } from '../app/useUrlState.js';
 import { formatCount } from '../format/count.js';
 import { listOf } from '../format/list.js';
@@ -38,26 +36,15 @@ export const JasonbyLogo = () => (
     </>
 );
 
-/** The store as ShelfLens, which the line and the footer both lead back to. */
-export const shelfLens: OtherLook = {
-    href: import.meta.env.BASE_URL,
-    words: 'See this page as ShelfLens',
-};
-
 /**
- * Jasonby's line, which says the brand is made up and links to the same page as ShelfLens, on the
- * search the visitor is on. It is there when the store arrives and never changes but for where its
- * link leads, so it is read in its place and is no live region.
+ * Jasonby's line, which says the brand is made up. It is there when the store arrives and never
+ * changes, so it is read in its place and is no live region.
  */
-const Line = () => {
-    const [state] = useUrlState();
-    return (
-        <p className="jasonby-line">
-            Jasonby is a <span className="jasonby-whole">made-up</span> brand.{' '}
-            <a href={`${shelfLens.href}${serializeSearchState(state)}`}>{shelfLens.words}</a>
-        </p>
-    );
-};
+const Line = () => (
+    <p className="jasonby-line">
+        Jasonby is a <span className="jasonby-whole">made-up</span> brand.
+    </p>
+);
 
 /** The line above a product, since the results have it beside their heading. */
 export const Banner = () => {

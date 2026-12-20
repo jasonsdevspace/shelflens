@@ -35,7 +35,7 @@ store keeps what the part does.
 
 ## Decision
 
-**Tokens carry everything that is a value.** `apps/storefront/src/your-brand/tokens.css` holds
+**Tokens carry everything that is a value.** `apps/storefront/src/jasonby/tokens.css` holds
 Jasonby's palette in both themes, the face, the weight and the size of the two page headings, the
 corners and the width of the column. It sets design-kit's tokens and the store's own on the root.
 Two of design-kit's pieces take a value of their own, as design-kit lets a page do. The row of
@@ -61,8 +61,8 @@ press or to focus, and whatever a visitor needs from it is in words.
 Jasonby's part draws a product as a block of its first color, its whole name, its price, its rating
 and a member price in words. A phrase keeps what the store draws. The rest of the page is drawn from
 tokens and from what `App` takes from any page: the name in the masthead, the room kept while the
-store starts, a line above a product and the link to the other look. Its results and an open product
-each have a function that arranges them, as record 23 says.
+store starts, a line above a product and the bar that links the demo's designs. Its results and an
+open product each have a function that arranges them, as record 23 says.
 
 Three other ways for a design to reach a place lost. A setting of its own for each place, handed
 down from the page, gives a brand as many places to look as it has parts. A shared context the
@@ -86,7 +86,7 @@ a product's card, with the color to lead with picked by the store
 the name beside it in capitals drawn for this page from straight lines and arcs, so no font's
 license applies and it is the same on every device. The word itself is there for a screen reader. In
 forced colors the name takes the link's color and the tile keeps its own two. The browser's tab has
-an icon of its own, `apps/storefront/your-brand/icon.svg`, the J drawn again for that size with no
+an icon of its own, `apps/storefront/jasonby/icon.svg`, the J drawn again for that size with no
 cut, since the cut blurs at 16 pixels. ShelfLens names no icon, so its tab shows the one at the root
 of the site.
 
@@ -96,9 +96,39 @@ the stars and the line under the current category are yellow, and buttons and li
 
 **The same store underneath.** The page sits in the scope of the demo's worker and uses its API and
 its rules, so saved rules, recent searches and clicks are shared by the two looks. It offers no
-tour, whose stops tell ShelfLens's story. It leads to ShelfLens on the search in the address, and
-the store's script names nothing of it. It asks search engines to leave it out, since it holds the
-same catalog as the store.
+tour, whose stops tell ShelfLens's story. The store's script names nothing of it. It asks search
+engines to leave it out, since it holds the same catalog as the store.
+
+**A bar of its own links the designs, on each of them.** It stands under the portfolio strip and
+over the store's header, labeled "Demo design", with a link to each design in one order. "Default"
+is its name for ShelfLens's own look and is used nowhere else. The one on screen has a check and is
+marked as the current page, and the others are filled in, since they are what a visitor can press.
+The strip says whose work this is and who the visitor shops as, where a link to another design reads
+as one more of those, and the footer is at the end of the whole page. The links are there at every
+width, since two fit one row at 320 pixels and a select would hide the other design's name.
+
+The bar's slate is the same over every design and in both themes, so it reads as the demo's and not
+as part of either store. Its colors are one rule on design-kit's own names in `tokens.css`, with the
+store's other values, which the widget loads too and never draws.
+
+**The list of designs is in each page's HTML.** The build writes the bar from
+`src/app/designs.ts`, which no page's script imports, and the script keeps the links on the search,
+the filters, the sort and an open product
+([record 16](0016-the-first-screen-is-in-the-page.md) has how it takes the bar over). The links
+work before the script runs, and a design added to the list is a link on every page and adds nothing
+to the store's script.
+
+**A switch takes along who the visitor shops as, and nothing keeps it.** A link to another design
+ends in `#member` while the visitor shops as a member, and the page that opens reads it once and
+takes it out of the address. Kept in the tab's storage, it would hold for every later load, so a
+step that starts with choosing "Member" would be wrong for anyone who already had. A visitor's own
+reload and an address copied from the browser each start as a guest, as they did. The page also
+loads itself again, when a new build takes over or when "Try again" is pressed, and the member was
+lost there too. A new build can take over seconds after the store is ready, so holding on to the
+`#member` a switch brings is not enough, and the page puts it back only as it loads itself again.
+
+**Jasonby is at `jasonby/`,** by its own name, since each design is a page beside the store. The
+address it was built at, `your-brand/`, has no forward, since nothing led to it.
 
 ## Consequences
 
@@ -124,8 +154,16 @@ same catalog as the store.
   side on a phone. The products under a product took the same width when Jasonby drew its own cards.
 - The browser's gray for a field's hint falls short of 4.5 to 1 on Jasonby's grounds. The page's own
   sheet drew it in the quiet text until design-kit did, in 0.9.17.
-- Who the visitor shops as is not in the address, so the other look starts as a guest, as any load
-  does, and a product for members only opens as missing until the visitor switches.
+- The link to the design on screen takes no `#member`, since a link to the page's own address with
+  only that added would put it back without a load. Pressed by a member, it loads the page again as
+  a guest, as a reload does.
+- The bar costs the store's script the upkeep of its links. The bundle test measured the store's
+  page at 118,734 bytes before it and 119,048 after, Jasonby's at 116,028 and 116,259, the page for
+  a visitor's own catalog at 124,656 and 124,903, and the widget at 84,271 and 84,360. The store's
+  budget rose to 117 KB with it.
+- The heading has not been looked at on a Windows machine. A browser test draws it in the face the
+  stack falls to, in a wider one and in a narrower one, at three widths and twice the text. In the
+  wider one, a long word breaks where it does not fit.
 - A change to the look is made in the page's own folder, and beside the page's HTML, in the tab's
   `icon.svg` and the two colors `index.html` names for the browser's bar. Tests hold the icon's tile
   and colors to the logo's and the two colors to the tokens.
@@ -143,18 +181,27 @@ same catalog as the store.
 - `apps/storefront/src/search/SearchBox.test.tsx` gives the search box a part and holds the options
   to their role and count, the highlighted one to its name, and the announcement and Enter to what
   they are without it. `apps/storefront/src/App.start.test.tsx` holds `App` to handing the part on.
-- `apps/storefront/src/your-brand/Jasonby.test.tsx` holds the logo to the one word a screen reader
+- `apps/storefront/src/jasonby/Jasonby.test.tsx` holds the logo to the one word a screen reader
   hears, the tab's icon to the logo's tile and colors, the line above a product to its words, to no
-  live region and to a link that follows the address, and a suggested product to what is read for
-  it, its rating once.
-- `apps/storefront/e2e/your-brand.spec.ts` follows the links to ShelfLens with a search, a filter
-  and an open product, and after the search has changed. It holds every other page to no link to
-  this one. It reads every design-kit color both looks set, from their sheets, so loading the two in
-  the wrong order fails. It holds the logo and the headings whole at 320 pixels with text at twice
-  its size, a store that does not start to Jasonby's name, and the logo in forced colors. It holds
-  the J to its one cut, the logo to one size beside the text, and the tab's icon to the page's
-  policy, with none named on the store. It holds every word of a suggestion whole at that width and
-  size, and its color to its edge in both themes and to its own fill in forced colors.
+  live region and to no link, and a suggested product to what is read for it, its rating once.
+- `apps/storefront/src/app/shell.test.tsx` also holds every design on the list to a first screen
+  with the whole bar in it, in order, its own link marked as the current page.
+  `apps/storefront/src/App.start.test.tsx` holds the links to the address as the visitor changes it
+  and goes back, and the group to one switch, with a `#` of any other kind left alone. The token
+  test holds the bar's pairings to their ratios. `apps/storefront/e2e/worker.spec.ts` holds a member
+  to one as a new build takes over and as "Try again" is pressed, and to a guest after a reload of
+  their own.
+- `apps/storefront/e2e/jasonby.spec.ts` follows the links both ways with a search, a filter, a sort
+  and an open product, and after the search has changed, and as a member. It holds a switch on a
+  product to the top of the page with focus on the name, and a product opened from there to one in
+  view. It holds the bar to one set of colors on both pages in both themes, and the widget's, the
+  privacy and the visitor's own catalog's pages to no link to this one. It reads every design-kit
+  color both looks set, from their sheets, so loading the two in the wrong order fails. It holds the
+  logo whole, and the headings to their room, at 1280, 390 and 320 pixels and at twice the text, in
+  each of the faces above, a store that does not start to Jasonby's name, and the logo in forced
+  colors. It holds the J to its one cut, the logo to one size beside the text, and the tab's icon to
+  the page's policy, with none named on the store. It holds every word of a suggestion whole at that
+  width and size, and its color to its edge in both themes and to its own fill in forced colors.
 - The bundle test refuses Jasonby's name in the store's script and in that of the page for a
   visitor's own catalog, and `npm run budget` refuses its ground in the stylesheets of either.
 - The page is in the axe, reflow, control, footer, policy and masthead checks, the Lighthouse audit

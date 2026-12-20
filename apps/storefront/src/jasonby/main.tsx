@@ -10,19 +10,13 @@ import { hydrateRoot } from 'react-dom/client';
 
 import { startAnalytics } from '../analytics.js';
 import { App } from '../App.jsx';
-import { controlledByWorker } from '../worker/register.js';
-import {
-    Banner,
-    jasonbyCard,
-    jasonbyLayout,
-    JasonbyLogo,
-    jasonbySuggestion,
-    shelfLens,
-} from './Jasonby.jsx';
+import { reloadPage } from '../app/reload.js';
+import { browserHost, controlledByWorker } from '../worker/register.js';
+import { Banner, jasonbyCard, jasonbyLayout, JasonbyLogo, jasonbySuggestion } from './Jasonby.jsx';
 import { jasonbyRoom } from './Rooms.jsx';
 
 /**
- * The page at your-brand/, the same store as another brand. It is the store's own App over the
+ * The page at jasonby/, the same store as another brand. It is the store's own App over the
  * demo's worker, API and rules, and what makes it Jasonby is its tokens, its logo, its header, how
  * it arranges the results with its own line beside their heading, and how it draws a suggested
  * product. It offers no tour, since the tour's stops tell ShelfLens's story.
@@ -32,6 +26,9 @@ startAnalytics();
 const base = import.meta.env.BASE_URL;
 const root = document.getElementById('root');
 if (!root) throw new Error('the page has no root element');
+
+// The links to the demo's designs, which only the page's HTML holds.
+const designs = root.querySelector('.designs')?.innerHTML;
 
 // The build puts the page's first screen in its HTML, and the page hydrates it rather than drawing
 // it again, so the waiting lines in it keep their elements and their wait.
@@ -53,7 +50,7 @@ const render = (ready: Promise<void>) => {
                         layout: jasonbyLayout,
                     }}
                     banner={<Banner />}
-                    otherLook={shelfLens}
+                    designs={designs}
                 />
             </StatusProvider>
         </StrictMode>
@@ -61,4 +58,8 @@ const render = (ready: Promise<void>) => {
 };
 
 // In development the dev server answers the API. In production the worker does.
-render(import.meta.env.DEV ? Promise.resolve() : controlledByWorker(`${base}sw.js`, base));
+render(
+    import.meta.env.DEV
+        ? Promise.resolve()
+        : controlledByWorker(`${base}sw.js`, base, browserHost(reloadPage))
+);

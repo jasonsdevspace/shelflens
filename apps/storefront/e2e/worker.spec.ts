@@ -2,7 +2,7 @@ import { expect, test } from './support.js';
 
 /*
  * The worker taking charge of a page it did not load, and a new build of it taking over a page
- * the last build answers.
+ * the last build answers, for a guest and for a member.
  */
 
 test('a page loaded past the worker is claimed by it and can search', async ({ page }) => {
@@ -59,4 +59,45 @@ test('a new worker that takes over a page reloads it once, and the page searches
     await search.press('Enter');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('results for "jacket"');
     expect(loads).toBe(1);
+});
+
+test('a member stays one as the page reloads itself, and is a guest after a reload of their own', async ({
+    page,
+    context,
+}) => {
+    const viewer = page.getByRole('combobox', { name: 'Shopping as' });
+    const designs = page.getByRole('navigation', { name: 'Demo design' });
+    await page.goto('/?q=jacket');
+    await viewer.selectOption('member');
+    await designs.getByRole('link', { name: 'Jasonby' }).click();
+    await expect(page).toHaveURL('/jasonby/?q=jacket');
+    await expect(viewer).toHaveValue('member');
+
+    // A new build takes over once the page is in use, well after the store was ready.
+    const loaded = page.waitForEvent('load');
+    await page.evaluate(async () => {
+        await navigator.serviceWorker.register('/sw.js?build=next', { type: 'module', scope: '/' });
+    });
+    await loaded;
+    await expect(viewer).toHaveValue('member');
+    await expect(page).toHaveURL('/jasonby/?q=jacket');
+
+    await page.reload();
+    await expect(viewer).toHaveValue('guest');
+
+    // A switch to a page whose store does not start, which "Try again" loads afresh.
+    await page.evaluate(async () => {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registrations.map((registration) => registration.unregister()));
+    });
+    await context.route('**/catalog.json', (route) => route.abort());
+    await page.goto('about:blank');
+    await page.goto('/jasonby/?q=jacket#member');
+    const again = page.getByRole('button', { name: 'Try again' });
+    await expect(again).toBeVisible();
+    await expect(page).toHaveURL('/jasonby/?q=jacket');
+    await context.unroute('**/catalog.json');
+    await again.click();
+    await expect(viewer).toHaveValue('member');
+    await expect(page).toHaveURL('/jasonby/?q=jacket');
 });

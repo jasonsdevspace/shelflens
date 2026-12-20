@@ -44,6 +44,7 @@ const openAt = async (page: Page, path: string, width: number) => {
 
 for (const [name, path] of [
     ['the store', '/'],
+    ["Jasonby's page", '/jasonby/'],
     ['the about page', '/about/'],
     ['the privacy page', '/privacy/'],
 ] as const) {
