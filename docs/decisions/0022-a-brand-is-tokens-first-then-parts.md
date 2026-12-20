@@ -61,8 +61,8 @@ press or to focus, and whatever a visitor needs from it is in words.
 Jasonby's part draws a product as a block of its first color, its whole name, its price, its rating
 and a member price in words. A phrase keeps what the store draws. The rest of the page is drawn from
 tokens and from what `App` takes from any page: the name in the masthead, the room kept while the
-store starts, a line above a product and the link to the other look. Its results and an
-open product are each arranged by a function of its own, as record 23 says.
+store starts, a line above a product and the link to the other look. Its results and an open product
+each have a function that arranges them, as record 23 says.
 
 Three other ways for a design to reach a place lost. A setting of its own for each place, handed
 down from the page, gives a brand as many places to look as it has parts. A shared context the

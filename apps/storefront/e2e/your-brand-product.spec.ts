@@ -13,10 +13,11 @@ import {
 /*
  * A product as Jasonby arranges it: its colors beside its name on a wide screen and over it on a
  * phone, read in one order, with the related products in whole rows, and both the colors and the
- * name on screen wherever the page stood as it opened.
+ * name on an upright phone's screen wherever the page stood as it opened.
  */
 
 const JACKET = '?q=jacket&color=Rust&product=SL-00141';
+const OUT_OF_STOCK = '?product=SL-00145';
 
 const name = (page: Page) => page.locator('#product-heading');
 const related = (page: Page) => page.locator('.jasonby-rail').getByRole('listitem');
@@ -35,7 +36,10 @@ const rows = (page: Page) =>
         return [...new Set(tops)].map((row) => tops.filter((top) => top === row).length);
     });
 
-/** Where the colors and the name stand, once the name has focus, its ring's line included. */
+/**
+ * Where the colors and the name stand, once the name has focus. The name draws no ring, and the few
+ * pixels one would take are counted under it.
+ */
 const onScreen = async (page: Page) => {
     await expect(name(page)).toBeFocused();
     await settle(page);
@@ -136,6 +140,35 @@ test('related products stand three across, two on a phone and one in large text,
     await setTextSize(page, 2);
     await settle(page);
     expect(await rows(page)).toEqual([1, 1, 1, 1, 1, 1]);
+});
+
+test('the table and the related products stand equally far under what is over them', async ({
+    page,
+}) => {
+    for (const search of [JACKET, OUT_OF_STOCK]) {
+        for (const width of [1280, 800, 390]) {
+            await open(page, width, 900, search);
+            const under = await page.evaluate(() => {
+                const edge = (selector: string, side: 'top' | 'bottom') => {
+                    const found = document.querySelector(selector);
+                    if (!found) throw new Error(`expected ${selector}`);
+                    return found.getBoundingClientRect()[side];
+                };
+                const over = Math.max(
+                    edge('.jasonby-picture', 'bottom'),
+                    edge('.product-description', 'bottom')
+                );
+                return {
+                    table: edge('#product-variants', 'top') - over,
+                    related:
+                        edge('.jasonby-rail h2', 'top') -
+                        edge('.jasonby-view ~ .dk-table-scroll', 'bottom'),
+                };
+            });
+            const label = `${search} at ${String(width)}`;
+            expect.soft(Math.abs(under.table - under.related), label).toBeLessThanOrEqual(1);
+        }
+    }
 });
 
 test('the rating of a related product ends at its card’s edge', async ({ page }) => {

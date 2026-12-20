@@ -131,7 +131,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         );
 
         test(
-            "a product's name and lines on Jasonby's page",
+            "a product's colors, name and facts on Jasonby's page",
             { tag: ['@desktop', '@phone'] },
             async ({ page }) => {
                 await page.goto('/your-brand/?product=SL-00241');

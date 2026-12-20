@@ -106,9 +106,9 @@ them on either look, and the address brings them back on the way out.
 **Jasonby's product stands its colors beside its name,** at 4 to 3, from the drawing its cards have
 at 2 to 1. The table is under both, at the page's full width, where each of its columns has room. On
 a phone the colors are over the name. The name takes focus as a product opens, so its scroll margins
-bring the colors on screen with it, wherever the page stood. The colors are named in words and are
-no buttons, since nothing on the page is picked. design-kit has no piece for a picture beside its
-facts, so the page lays the two out with classes of its own.
+bring the colors on screen with it on a phone held upright, wherever the page stood. The colors are
+named in words and are no buttons, since nothing on the page is picked. design-kit has no piece for
+a picture beside its facts, so the page lays the two out with classes of its own.
 
 **The band is design-kit's dark part.** It wears `dk-look dk-look-dark`, so every color design-kit
 draws in it takes its dark value, the quiet text and the focus ring included. What opens from the
@@ -168,9 +168,9 @@ its place would cost every visitor bytes, and would show a store that looks brok
   the color a product leads with to its card's, focus back on that card and on the name after a
   failure, and the Rules editor back with the results.
 - `apps/storefront/e2e/your-brand-product.spec.ts` holds the two columns and the one, the order read
-  to the order seen, the related products in whole rows, and the colors and the name on a short
-  screen from a card and from a related product. It audits a product, a failure and a product that
-  is not there in both themes.
+  to the order seen, the related products in whole rows, the table and those products equally far
+  under what is over them, and the colors and the name on a short screen from a card and from a
+  related product. It audits a product, a failure and a product that is not there in both themes.
 - `apps/storefront/e2e/phone.spec.ts` runs how the drawer closes, and what is said in it, on both
   looks.
 - `apps/storefront/src/tokens.test.ts` holds the sheet to the width the script moves the buttons at.

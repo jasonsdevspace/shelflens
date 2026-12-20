@@ -1,8 +1,8 @@
 /*
- * What Jasonby's page draws itself: its header and its results and where the pieces in each stand,
- * its logo, its line beside the results heading, its product cards and a product among the
- * suggestions. Everything else on the page is the store's, drawn from the tokens beside this sheet,
- * so no rule here names one of the store's classes.
+ * What Jasonby's page draws itself: its header, its results and an open product and where the
+ * pieces in each stand, its logo, its line beside the results heading, its product cards and a
+ * product among the suggestions. Everything else on the page is the store's, drawn from the tokens
+ * beside this sheet, so no rule here names one of the store's classes.
  */
 
 /*
@@ -190,7 +190,12 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     gap: var(--dk-space-4) var(--dk-space-6);
-    margin: var(--dk-space-4) 0;
+    margin: var(--dk-space-4) 0 var(--dk-space-6);
+}
+
+/* The last of the facts leaves the room under it to the view, as the colors beside it do. */
+.jasonby-view > div > :last-child {
+    margin-bottom: 0;
 }
 
 /* The facts of a product with no color have the width of the page. */
@@ -262,7 +267,7 @@
     }
 
     /* The name takes focus as a product opens, and the colors over it come on screen with it. Where
-       the page moves down to it, the line of its focus ring is on screen too. */
+       the page moves down to it, a little room under it is on screen too. */
     .jasonby-view h1 {
         scroll-margin-top: 60vh;
         scroll-margin-bottom: 10vh;

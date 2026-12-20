@@ -256,9 +256,11 @@ failure is all the page shows, it is called with `products` alone, so an element
 any other piece has to look right empty. A page with a `results` function has its filters in the
 drawer at every width, and `drawers: 'end'` opens the drawers from the end of the line.
 
-A `product` function arranges an open product in the same way. It is also handed the product and the
-color to lead with, for a page that draws its colors. The store draws the page itself while a
-product is on its way, and where it fails or is not there.
+A `product` function places the pieces of an open product: `back`, `summary`, `description`, `sizes`
+and `rail`. The `rail` of related products comes after the rest, so an element of your own around it
+has to look right empty. The function is also handed the `product` and the color to `lead` with, for
+a page that draws its colors. The store draws the page itself while a product is on its way, and
+where it fails or is not there.
 
 Put Explain ranking and Rules in the `room` too, as `src/your-brand/Rooms.tsx` does, and add the
 layout to `src/app/layout.test.tsx`.
