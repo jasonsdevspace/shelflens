@@ -1018,27 +1018,6 @@ test('the logo keeps its size beside the text, at each width and at twice the te
     for (const size of found) expect(size).toBeCloseTo(first, 1);
 });
 
-test('the page names an icon for its tab that its policy lets in, and the store names none', async ({
-    page,
-}) => {
-    const icon = page.locator('link[rel="icon"]');
-    await page.goto('/jasonby/');
-    await expect(icon).toHaveAttribute('type', 'image/svg+xml');
-    const answered = await icon.evaluate(async (link) => {
-        if (!(link instanceof HTMLLinkElement)) throw new Error('expected a link');
-        // An image is held to the same part of the policy as a tab's icon.
-        const image = new Image();
-        image.src = link.href;
-        await image.decode();
-        const { ok, headers } = await fetch(link.href);
-        return { ok, type: headers.get('content-type') };
-    });
-    expect(answered).toEqual({ ok: true, type: 'image/svg+xml' });
-    await page.goto('/');
-    await expect(heading(page)).toBeVisible();
-    await expect(icon).toHaveCount(0);
-});
-
 test('the N and the B of the logo stand as far apart as they are drawn', async ({ page }) => {
     await page.goto('/jasonby/');
     const gap = await page.locator('.jasonby-name').evaluate((name) => {

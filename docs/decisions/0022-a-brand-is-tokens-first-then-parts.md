@@ -87,8 +87,8 @@ the name beside it in capitals drawn for this page from straight lines and arcs,
 license applies and it is the same on every device. The word itself is there for a screen reader. In
 forced colors the name takes the link's color and the tile keeps its own two. The browser's tab has
 an icon of its own, `apps/storefront/jasonby/icon.svg`, the J drawn again for that size with no
-cut, since the cut blurs at 16 pixels. ShelfLens names no icon, so its tab shows the one at the root
-of the site.
+cut, since the cut blurs at 16 pixels. ShelfLens's own pages share
+`apps/storefront/icon.svg`, a filled lens with goods on a shelf inside it, on a blue tile.
 
 **The headings have a face of their own, served with the page.** A brand's lettering should not
 change with the phone in a visitor's hand, and it did. Apple's devices drew it in DIN Alternate,
@@ -228,14 +228,15 @@ address it was built at, `your-brand/`, has no forward, since nothing led to it.
   sheets, so loading the two in the wrong order fails. It holds the logo whole, and the headings to
   their room, at 1280, 390 and 320 pixels and at twice the text, in each of the faces above, a store
   that does not start to Jasonby's name, and the logo in forced colors. It holds the J to its one
-  cut, the logo to one size beside the text, and the tab's icon to the page's policy, with none
-  named on the store. It holds every word of a suggestion whole at that width and size, and its
-  color to its edge in both themes and to its own fill in forced colors.
+  cut, and the logo to one size beside the text. It holds every word of a suggestion whole at that
+  width and size, and its color to its edge in both themes and to its own fill in forced colors.
 - That file also holds the font back until the headings can be read, then lets it through and holds
   every part of the results and of a product to its place, at four widths. It holds the headings
   whole where the font is refused, the page to one request for it at the address its sheet names and
   to asking for every face that stands in, and every other page, sheet and script to naming none.
   The bundle test holds the font to its limit and to the hash in its notice.
+- `apps/storefront/e2e/policy.spec.ts` holds each page's tab to its own brand's icon, loaded within
+  the page's policy.
 - The bundle test refuses Jasonby's name in the store's script and in that of the page for a
   visitor's own catalog, and `npm run budget` refuses its ground in the stylesheets of either.
 - The page is in the axe, reflow, control, footer, policy and masthead checks, the Lighthouse audit
