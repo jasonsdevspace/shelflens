@@ -86,15 +86,16 @@ the page.
 - **The store as another brand.** The page at `your-brand/`, in `src/your-brand`, draws the same
   store as Jasonby, a made-up brand. `tokens.css` there, loaded after the store's sheet, holds its
   colors, type and corners as values for design-kit's tokens and the store's. The page gives the
-  store a drawn logo, a `room` with the pieces it waits for, and a line beside the results heading
-  that says the brand is made up, with a link to ShelfLens on the search in the address. Through the
-  `parts` setting `App` takes, it draws the products among the search box's suggestions and the
-  product cards its own way, sets its header in a dark band with the search field last, and puts
-  Explain ranking and Rules in the strip on a wide screen. It gives its products the whole width,
-  with every filter in a drawer from the right, and stands an open product's colors beside its name.
-  It uses the demo's worker, API and rules, and offers no tour. The same token test holds its palette to every pairing the store's is held to. [Decision
-  record 22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry
-  and where a part takes over, [decision record
+  store a drawn logo, a `room` with the pieces it waits for, and a line beside the results heading,
+  and above a product, that says the brand is made up, with a link to ShelfLens on the search in the
+  address. Through the `parts` setting `App` takes, it draws the products among the search box's
+  suggestions and the product cards its own way, sets its header in a dark band with the search
+  field last, and puts Explain ranking and Rules in the strip on a wide screen. It gives its
+  products the whole width, with every filter in a drawer from the right, and stands an open
+  product's colors beside its name. It uses the demo's worker, API and rules, and offers no tour.
+  The same token test holds its palette to every pairing the store's is held to. [Decision record
+  22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry and
+  where a part takes over, [decision record
   23](../../docs/decisions/0023-a-brand-arranges-the-top-of-the-store.md) how a brand arranges the
   page, with [an example below](#arranging-the-page), and [decision record
   24](../../docs/decisions/0024-a-brands-card-is-one-part.md) how it draws a card.
@@ -247,9 +248,17 @@ page's own, with `--dk-band-left` and `--dk-band-right` for its sides. Place a p
 of your own around it, as above, since a piece on its way sits in a wrapper that the one that
 arrives does not have. Return every piece handed over. On a wide screen the results leave out
 Explain ranking and Rules once a page has a `tools` function, so one that drops them leaves the
-page without them. Put Explain ranking and Rules in the `room` too, as `src/your-brand/Rooms.tsx`
-does, and add the layout to `src/app/layout.test.tsx`.
+page without them.
 
-`results` and `product` arrange the results and an open product in the same way. `product` is also
-handed the product and the color to lead with, for a page that draws its colors. The store draws the
-page itself while a product is on its way, and where it fails or is not there.
+A `results` function places the pieces of the results page: `trail`, `heading`, `filters`, `sort`,
+`chips`, `explain`, `rules`, `edit` and `products`. While the first results load, and where a
+failure is all the page shows, it is called with `products` alone, so an element of your own around
+any other piece has to look right empty. A page with a `results` function has its filters in the
+drawer at every width, and `drawers: 'end'` opens the drawers from the end of the line.
+
+A `product` function arranges an open product in the same way. It is also handed the product and the
+color to lead with, for a page that draws its colors. The store draws the page itself while a
+product is on its way, and where it fails or is not there.
+
+Put Explain ranking and Rules in the `room` too, as `src/your-brand/Rooms.tsx` does, and add the
+layout to `src/app/layout.test.tsx`.

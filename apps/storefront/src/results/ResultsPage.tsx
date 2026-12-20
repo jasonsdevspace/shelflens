@@ -69,7 +69,9 @@ export interface ResultsPageProps {
      * 56rem.
      */
     readonly switches: boolean;
-    /** Told whether a failure is all the page shows, so Explain ranking and Rules have no results. */
+    /**
+     * Told whether a failure is all the page shows, so Explain ranking and Rules have no results.
+     */
     readonly onBare: (bare: boolean) => void;
     /** Where the page puts the pieces of the results, and the side its drawers open from. */
     readonly layout: Layout | undefined;
@@ -427,8 +429,9 @@ const DIM_AFTER_MS = 100;
 
 /**
  * Where the filters and the editor go. The editor takes the column beside the results from the
- * filters, which are then in their drawer at every width. On a phone both are in drawers, and the
- * filters' stays the same one as the editor comes and goes.
+ * filters, which are then in their drawer at every width, as they always are on a page that
+ * arranges its results. On a phone both are in drawers, and the filters' stays the same one as the
+ * editor comes and goes.
  */
 const placed = (
     { narrow, editing, inDrawer }: Readonly<Record<'narrow' | 'editing' | 'inDrawer', boolean>>,
@@ -581,9 +584,11 @@ export const ResultsPage = ({
     const kept = useKeptFocus<HTMLDivElement>(headingId);
     const shownState = useAnsweredState(state, answered);
     const [cameBack] = useState(focusSku !== undefined);
-    // A first failure goes as Try again is pressed, so the wait in its place is an arrival too.
-    const waiting = useArrivalFocus<HTMLElement>(bare);
     const { arrival, turn } = useTurnArrival(answered, cameBack);
+    // Try again goes as it is pressed, so the wait in its place is an arrival too. A new search or
+    // a category ends a failure as well, and its control is still there and keeps focus.
+    const [tries, setTries] = useState(0);
+    const waiting = useArrivalFocus<HTMLElement>(tries);
     const toPage = (page: number) => {
         if (page === state.page) return;
         turn();
@@ -601,6 +606,7 @@ export const ResultsPage = ({
             heading={alone}
             retryRef={retryRefFor(result !== undefined, state.rules === true)}
             onRetry={() => {
+                setTries(tries + 1);
                 turn();
                 retry();
             }}

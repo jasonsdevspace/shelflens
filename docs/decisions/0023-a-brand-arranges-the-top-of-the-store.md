@@ -79,26 +79,27 @@ search box that takes focus and does nothing.
 
 **The results are a region too.** `results` is handed the category trail, the heading, the Filters
 button with its drawer, Sort, the chips, Explain ranking, Rules, Edit rules with its drawer, and the
-products. The notices, a failure, the loading line, a search that found nothing and the pages all
-come inside the products, so a brand cannot leave one out. The store keeps the status line, the
-notice of edited rules, the Rules editor's column and the frame around them all. It calls the
-function in every state, with the products alone while the first ones load and where they fail. What
-a brand adds, such as Jasonby's line, then holds still and keeps focus through all of them.
+products. The notices about the answer, a failure, the loading line, a search that found nothing and
+the pages all come inside the products, so a brand that places the products has them all. The store
+keeps the status line, the notice of edited rules, the Rules editor's column and the frame around
+them all. It calls the function in every state, with the products alone while the first ones load
+and where a failure is all the page shows. What a brand adds, such as Jasonby's line, then holds
+still and keeps focus through all of them.
 
 **A page that arranges its results has every filter in the drawer, at every width,** so the products
 take the whole width. The editor keeps its column on a wide screen, with Filters still in reach
 beside it. `drawers` says which side the drawers open from, the start of the line unless it says the
 end. While the next results load, only the products dim, so a brand's own line keeps its color.
 
-**Jasonby's Sort stands beside Filters and not at the far end of the line.** There, the chips would
-be seen before it and read after it.
+**Jasonby's Sort stands beside Filters and not at the far end of the line.** Moved to the end by the
+sheet, it would be seen after the chips and read before them.
 
-**A product is a region too.** `product` is handed the button back, the product's name with the lines
-around it, its description, the table of sizes and the related products. It is also handed the
-product itself and the color to lead with, the one its card led with
-([record 24](0024-a-brands-card-is-one-part.md)), so a brand can draw its colors. The store keeps
-the article, the focus on the name, the name of the tab, and the page with no product on it: one on
-its way, one that failed and one that is not there. A page with no such region draws the store's own
+**A product is a region too.** `product` is handed the button back, the product's name with the
+lines around it, its description, the table of sizes and the related products. It is also handed the
+product itself and the color to lead with, the one its card led with ([record
+24](0024-a-brands-card-is-one-part.md)), so a brand can draw its colors. The store keeps the
+article, the focus on the name, the name of the tab, and the page with no product on it: one on its
+way, one that failed and one that is not there. A page with no such region draws the store's own
 order. Explain ranking, Rules and the editor belong to the results, so an open product has none of
 them on either look, and the address brings them back on the way out.
 
@@ -126,16 +127,17 @@ its place would cost every visitor bytes, and would show a store that looks brok
   page for a visitor's own catalog from 123,742 to 124,300, as the bundle test measures them. The
   widget has none of this, and design-kit 0.9.17, which the band needs, took it from 84,181 to
   84,289. No budget rose.
-- With the results region the store's page went from 118,446 bytes to 118,556, Jasonby's from 114,962
-  to 115,183 and the page for a visitor's own catalog from 124,300 to 124,462. The filters and the
-  rules now share one panel, in a column or a drawer, which paid for part of it. No budget rose.
-- With the product region the store's page went from 118,692 bytes to 118,731, Jasonby's from 115,817
-  to 115,992 and the page for a visitor's own catalog from 124,587 to 124,624. The product page now
-  reads the store's answer and the brand's parts from the context the cards read, in place of values
-  handed down to it, which paid for part of it. No budget rose.
-- From Rules in the strip, a keyboard passes the header and the line above the results before it
-  reaches the editor, where in ShelfLens the editor follows the results' own buttons. In return the
-  button stays where it was pressed as the editor opens.
+- With the results region the store's page went from 118,446 bytes to 118,576, Jasonby's from
+  114,962 to 115,198 and the page for a visitor's own catalog from 124,300 to 124,472. The filters
+  and the rules now share one panel, in a column or a drawer, which paid for part of it. No budget
+  rose.
+- With the product region the store's page went from 118,707 bytes to 118,734, Jasonby's from
+  115,816 to 116,004 and the page for a visitor's own catalog from 124,602 to 124,656. The product
+  page now reads the store's answer and the brand's parts from the context the cards read, in place
+  of values handed down to it, which paid for part of it. No budget rose.
+- From Rules in the strip, a keyboard passes the header before it reaches the editor, where in
+  ShelfLens the editor follows the results' own buttons. In return the button stays where it was
+  pressed as the editor opens.
 - At 320 pixels with text at twice its size, the field and a phone's keyboard leave too little for a
   whole suggestion. There the first shows no color, so the first line of its name is whole, and a
   drag or the arrow keys bring the rest into view.
@@ -153,12 +155,15 @@ its place would cost every visitor bytes, and would show a store that looks brok
   not load, both buttons waiting there and not on until Try again brings results, after a first
   failure and a later one, Rules closing the editor over a failure, and Explain ranking in the strip
   where nothing is found.
-- `apps/storefront/src/your-brand/results.test.tsx` holds focus on Jasonby's results through a failure
-  after each kind of change, a first failure and a chip removed, and that only the products dim.
+- `apps/storefront/src/your-brand/results.test.tsx` holds focus on Jasonby's results through a
+  failure after each kind of change, a first failure and a chip removed, and that only the products
+  dim. After a first failure it holds that Try again alone moves focus to the loading line, on both
+  looks.
 - `apps/storefront/e2e/your-brand-results.spec.ts` holds two whole rows of four at 1280 by 900, the
-  columns at 320 pixels, and the order read to the order seen with the chips and the editor's
-  buttons. It holds focus on the brand's line through every state, and in the drawer through two
-  choices and a zoom. It audits the drawer, nothing found and a failure in both themes.
+  columns at 320 pixels, the order read to the order seen with the chips and the editor's buttons,
+  and where the brand's line stands, beside a short heading and under a long one. It holds focus on
+  the brand's line through every state, and in the drawer through two choices and a zoom. It audits
+  the drawer, nothing found and a failure in both themes.
 - `apps/storefront/src/your-brand/product.test.tsx` holds the colors Jasonby draws and their words,
   the color a product leads with to its card's, focus back on that card and on the name after a
   failure, and the Rules editor back with the results.

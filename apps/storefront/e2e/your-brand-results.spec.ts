@@ -124,6 +124,40 @@ test('the results are read in the order they are seen, with the chips and the de
     }
 });
 
+test('the brand’s line is at the end of a short heading’s line, and under the start of a long one', async ({
+    page,
+}) => {
+    const line = page.locator('.jasonby-title > .jasonby-line');
+    const at = () =>
+        line.evaluate((own) => {
+            const title = own.parentElement?.getBoundingClientRect();
+            const beside = own.previousElementSibling?.getBoundingClientRect();
+            const box = own.getBoundingClientRect();
+            if (!title || !beside) throw new Error('expected the line beside its heading');
+            return {
+                under: box.top >= beside.bottom - 1,
+                atStart: Math.abs(box.left - beside.left) <= 1,
+                atEnd: Math.abs(box.right - title.right) <= 1,
+            };
+        });
+    const long = 'waterproof insulated jacket';
+    for (const [width, search] of [
+        [800, long],
+        [1280, `${long} for long wet winter walks over the hills and back`],
+    ] as const) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const [words, where] of [
+            ['boot', { under: false, atStart: false, atEnd: true }],
+            [search, { under: true, atStart: true, atEnd: false }],
+        ] as const) {
+            await page.goto(`/your-brand/?q=${encodeURIComponent(words)}`);
+            await expect(heading(page)).toContainText(words);
+            await settle(page);
+            expect(await at(), `${String(width)} ${words}`).toEqual(where);
+        }
+    }
+});
+
 test('focus on the brand’s line stays while the results load, are found, fail and are found again', async ({
     page,
 }) => {
@@ -155,6 +189,53 @@ test('focus on the brand’s line stays while the results load, are found, fail 
     await settle(page);
     await expect(link).toBeFocused();
 });
+
+for (const [look, at] of [
+    ['ShelfLens', '/'],
+    ['Jasonby', '/your-brand/'],
+] as const) {
+    test(`after a first failure, Try again alone moves focus as the results load, on ${look}`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await holdAnswers(page);
+        const loading = page
+            .getByRole('main')
+            .locator('section')
+            .filter({
+                has: page.getByText('Loading products.'),
+            });
+        const box = page.getByRole('combobox', { name: 'Search the store' });
+        const category = page.getByRole('banner').getByRole('link', { name: 'Shoes' });
+        const retry = page.getByRole('button', { name: 'Try again' });
+        for (const [way, ask, waits, found] of [
+            [
+                'a new search',
+                async () => {
+                    await box.fill('boot');
+                    await box.press('Enter');
+                },
+                box,
+                box,
+            ],
+            ['a category', () => category.press('Enter'), category, heading(page)],
+            ['Try again', () => retry.press('Enter'), loading.last(), heading(page)],
+        ] as const) {
+            await page.goto('about:blank');
+            await page.goto(`${at}?q=jacket#fail`);
+            await expect(retry, way).toBeVisible();
+            await answers(page, 'wait');
+            await ask();
+            await expect(loading.last(), way).toBeVisible();
+            await settle(page);
+            await expect(waits, way).toBeFocused();
+            await answers(page, 'come');
+            await expect(cards(page).first(), way).toBeVisible();
+            await settle(page);
+            await expect(found, way).toBeFocused();
+        }
+    });
+}
 
 test('two filters ticked in one opening are said once, counted on the buttons, and keep focus', async ({
     page,
