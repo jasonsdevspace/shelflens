@@ -113,7 +113,7 @@ the page.
   parts are with one belt drawn four times, from the store's card to Jasonby's, with the tokens, the
   part and its sheet added one at a time. `src/dev/guide-drawing-plugin.ts` draws the cards at build
   time from the store's own list and Jasonby's own sheets, and a browser test holds them to the
-  cards both stores draw.
+  cards both designs draw.
 - **What this browser searched before.** The box offers the phrases this browser searched
   before, filtered as you type, under a visible heading with a "Clear" button beside it. They
   are kept in local storage and never sent anywhere, so Global Privacy Control, which is about

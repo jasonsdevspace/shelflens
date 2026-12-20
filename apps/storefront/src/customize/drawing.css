@@ -52,6 +52,11 @@
     /* filled */
 }
 
+/* A step up from its notes, so each title leads them. */
+.drawing-words > h4 {
+    font-size: var(--dk-text-body);
+}
+
 /* What made the change, said in a word and drawn as an icon, with a tint as well. */
 .drawing-kind {
     --dk-badge-text: var(--drawing-ink);
@@ -86,6 +91,12 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: var(--dk-space-2);
+}
+
+/* A name moves to the next line whole, and breaks only where it is longer than a line. */
+.drawing-notes code {
+    display: inline-block;
+    max-width: 100%;
 }
 
 /* What the list adds up to. */

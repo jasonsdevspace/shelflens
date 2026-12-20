@@ -37,8 +37,8 @@
                 guide is for a developer with a copy of
                 <a href="https://github.com/jasonsdevspace/shelflens">the repository</a>. A design
                 is made of <a href="#tokens">tokens</a>, which are values such as a color, and
-                <a href="#parts">parts</a>, which are functions that draw a piece of the store your
-                way. After the setup, it starts with the smallest change, a color, and ends with the
+                <a href="#parts">parts</a>, which draw or place pieces of the store your way. After
+                the setup, the guide starts with the smallest change, a color, and ends with the
                 largest, moving the pieces of a page. For the story without the code, read
                 <a href="../about/">how it works</a>.
             </p>
@@ -123,10 +123,13 @@
             <section>
                 <h2 id="parts">What parts are</h2>
                 <p>
-                    A part is a function you give the store that draws one piece of it your way. The
-                    store gives it two things: the data, and <code>content</code>, which is what the
-                    store would draw there. A part can keep that content, add to it or replace it.
-                    The files named here are under <code>apps/storefront</code>.
+                    <code>parts</code> is the property of <code>App</code> that lets you draw pieces
+                    of the store your way. Most parts are a function. The store hands it the data
+                    and <code>content</code>, which is what the store would draw there, and it
+                    returns what to draw. It can leave that content as it is, add to it or replace
+                    it. The <code>layout</code> part is an object of functions instead, and each one
+                    places pieces the store has already drawn. The files named here are under
+                    <code>apps/storefront</code>.
                 </p>
                 <div class="dk-code-head">
                     <p class="dk-code-title" id="parts-given">
@@ -191,8 +194,8 @@
                 </p>
                 <h3 id="parts-card">One belt, from the store's card to Jasonby's</h3>
                 <p>
-                    The product stays the same. Each step adds one thing, and each card is drawn by
-                    the store's own code.
+                    The product stays the same. Each step adds one file, and the cards are drawn by
+                    the same code the two designs run.
                 </p>
                 <ol class="dk-steps" role="list">
                     <li>
@@ -204,6 +207,7 @@
                                 ><span class="drawing-pin drawing-end drawing-at-rating">c</span>
                             </div>
                             <div class="drawing-words">
+                                <h4>1. The store's card</h4>
                                 <p>
                                     <span class="dk-badge drawing-kind drawing-store"
                                         ><svg
@@ -217,11 +221,13 @@
                                     >
                                     <code>src/results/ProductCard.tsx</code>
                                 </p>
-                                <h4>1. The store's card</h4>
                                 <ul class="drawing-notes" role="list">
                                     <li>
                                         <span class="drawing-pin" aria-hidden="true">a</span
-                                        ><span>A square with the brand's first letter</span>
+                                        ><span
+                                            >A square in the belt's first color, with the brand's
+                                            first letter</span
+                                        >
                                     </li>
                                     <li>
                                         <span class="drawing-pin" aria-hidden="true">b</span
@@ -253,6 +259,7 @@
                                 ><span class="drawing-pin drawing-end drawing-at-rating">c</span>
                             </div>
                             <div class="drawing-words">
+                                <h4>2. The same pieces, new colors and corners</h4>
                                 <p>
                                     <span class="dk-badge drawing-kind drawing-token"
                                         ><svg
@@ -268,7 +275,6 @@
                                     >
                                     <code>src/jasonby/tokens.css</code>
                                 </p>
-                                <h4>2. The same pieces in new colors</h4>
                                 <ul class="drawing-notes" role="list">
                                     <li>
                                         <span class="drawing-pin" aria-hidden="true">a</span
@@ -309,6 +315,7 @@
                                 ><span class="drawing-pin drawing-end drawing-at-colors">d</span>
                             </div>
                             <div class="drawing-words">
+                                <h4>3. New pieces</h4>
                                 <p>
                                     <span class="dk-badge drawing-kind drawing-part"
                                         ><svg
@@ -322,13 +329,13 @@
                                     >
                                     <code>src/jasonby/Jasonby.tsx</code>
                                 </p>
-                                <h4>3. New pieces</h4>
                                 <ul class="drawing-notes" role="list">
                                     <li>
                                         <span class="drawing-pin" aria-hidden="true">a</span
                                         ><span
                                             ><strong>Every color of the belt</strong>, in place of
-                                            the letter, drawn by <code>Field</code></span
+                                            the letter, drawn by <code>Field</code>. The store runs
+                                            a part's picture across the top of the card</span
                                         >
                                     </li>
                                     <li>
@@ -342,8 +349,9 @@
                                         <span class="drawing-pin" aria-hidden="true">c</span
                                         ><span
                                             ><strong>Top rated</strong>, when
-                                            <code>topRated</code> says so. Its yellow was waiting in
-                                            the tokens, <code>--dk-badge-ground</code></span
+                                            <code>topRated</code> finds 4.5 stars or more from at
+                                            least 100 ratings. Its yellow was waiting in the tokens,
+                                            <code>--dk-badge-ground</code></span
                                         >
                                     </li>
                                     <li>
@@ -357,8 +365,8 @@
                                         <span class="drawing-pin drawing-gone" aria-hidden="true"
                                             >–</span
                                         ><span
-                                            ><strong>The brand and the arrow</strong> are left
-                                            out</span
+                                            ><strong>The brand's own line and the arrow</strong> are
+                                            left out</span
                                         >
                                     </li>
                                 </ul>
@@ -378,6 +386,7 @@
                                 ><span class="drawing-pin drawing-at-label">d</span>
                             </div>
                             <div class="drawing-words">
+                                <h4>4. The new pieces, set in place</h4>
                                 <p>
                                     <span class="dk-badge drawing-kind drawing-sheet"
                                         ><svg
@@ -393,7 +402,6 @@
                                     >
                                     <code>src/jasonby/page.css</code>
                                 </p>
-                                <h4>4. The new pieces, set in place</h4>
                                 <ul class="drawing-notes" role="list">
                                     <li>
                                         <span class="drawing-pin" aria-hidden="true">a</span
@@ -414,18 +422,16 @@
                                         <span class="drawing-pin" aria-hidden="true">c</span
                                         ><span
                                             ><strong>The rating</strong> a size smaller,
-                                            <code>.jasonby-rated</code>, with
-                                            <code>.jasonby-star</code> asking for
-                                            <code>--rating</code></span
+                                            <code>.jasonby-rated</code>, and its star yellow in the
+                                            dark theme, <code>.jasonby-star</code></span
                                         >
                                     </li>
                                     <li>
                                         <span class="drawing-pin" aria-hidden="true">d</span
                                         ><span
                                             ><strong>A little room</strong> over the last line,
-                                            <code>.jasonby-last</code>, and on a wide screen a
-                                            little less at the sides,
-                                            <code>--dk-card-inset</code></span
+                                            <code>.jasonby-last</code>, and slimmer sides on a wide
+                                            screen, <code>--dk-card-inset</code></span
                                         >
                                     </li>
                                 </ul>

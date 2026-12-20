@@ -2,12 +2,13 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { type Plugin, runnerImport } from 'vite';
+import { normalizePath, type Plugin, runnerImport } from 'vite';
 
 import { shippedRootsDefine } from './shipped-roots.js';
 
 const DRAWING = fileURLToPath(new URL('../customize/Drawing.tsx', import.meta.url));
-const SHEET = fileURLToPath(new URL('../customize/drawing.css', import.meta.url));
+/** Written as Vite names a file, with forward slashes on Windows too. */
+const SHEET = normalizePath(fileURLToPath(new URL('../customize/drawing.css', import.meta.url)));
 
 /** Where the guide holds a card, named by which one it is. */
 const CARD = /<!-- card: (\w+) -->/g;
@@ -25,6 +26,8 @@ type Drawing = typeof import('../customize/Drawing.jsx');
  */
 export const guideDrawing = (): Plugin => {
     let base = '/';
+    let building = false;
+    let filledIn = false;
     const load = () =>
         runnerImport<Drawing>(DRAWING, {
             configFile: false,
@@ -38,10 +41,16 @@ export const guideDrawing = (): Plugin => {
         enforce: 'pre',
         configResolved: (config) => {
             base = config.base;
+            building = config.command === 'build';
         },
         async transform(code, id) {
             if (id.split('?')[0] !== SHEET) return null;
+            // A sheet with none of them would draw Jasonby's cards as the store's, and say nothing.
+            if (!code.includes(FILLED) || code.search(FROM) === -1) {
+                this.error("the guide's drawing has no place for the sheets it is drawn from");
+            }
             const { FILLED: filled } = await load();
+            filledIn = true;
             return code
                 .replace(FILLED, () => `width: ${filled};`)
                 .replace(FROM, (_, path: string) => {
@@ -51,6 +60,11 @@ export const guideDrawing = (): Plugin => {
                         .replace(/\/\*[\s\S]*?\*\//g, '')
                         .replaceAll(':root', '&');
                 });
+        },
+        buildEnd(error) {
+            if (building && !error && !filledIn) {
+                this.error("the guide's drawing never took the sheets it is drawn from");
+            }
         },
         transformIndexHtml: {
             order: 'pre',
