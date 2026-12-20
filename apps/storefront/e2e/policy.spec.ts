@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+
 import { expect, type Page, test } from './support.js';
 
 /*
@@ -5,7 +7,8 @@ import { expect, type Page, test } from './support.js';
  * origin, its one inline script and a connection to Plausible. Anything the
  * page does that the policy refuses shows up as a violation, so the store,
  * the explainer, the widget and the page for a visitor's catalog are each
- * used here with every violation collected, and none is allowed.
+ * used here with every violation collected, and none is allowed. Each page's
+ * tab icon is loaded under the same policy.
  */
 
 const watch = async (page: Page): Promise<string[]> => {
@@ -114,3 +117,54 @@ test('hands the next page the site and never the search', async ({ page }) => {
     expect(referrer).toBe(`${new URL(page.url()).origin}/`);
     expect(referrer).not.toContain('jacket');
 });
+
+/** Each page a visitor opens, with the drawing its tab shows, from the storefront's folder. */
+const ICONS = [
+    ['./', 'icon.svg'],
+    ['about/', 'icon.svg'],
+    ['privacy/', 'icon.svg'],
+    ['try/', 'icon.svg'],
+    ['widget/', 'icon.svg'],
+    ['try/widget/', 'icon.svg'],
+    ['jasonby/', 'jasonby/icon.svg'],
+] as const;
+
+for (const [address, drawing] of ICONS) {
+    test(`${address} names its own brand's icon for its tab, and it loads with nothing logged`, async ({
+        page,
+    }) => {
+        const logged: string[] = [];
+        page.on('console', (message) => {
+            // The pages for a visitor's catalog ask whether one is kept, and a browser logs the 404
+            // that says none is.
+            if (!message.location().url.endsWith('/try/catalog')) logged.push(message.text());
+        });
+        page.on('pageerror', (error) => logged.push(error.message));
+        await page.goto(address);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        const icon = page.locator('link[rel="icon"]');
+        await expect(icon).toHaveAttribute('type', 'image/svg+xml');
+        const served = await icon.evaluate(async (link) => {
+            if (!(link instanceof HTMLLinkElement)) throw new Error('expected a link');
+            // An image is held to the same part of the policy as a tab's icon.
+            const image = new Image();
+            image.src = link.href;
+            await image.decode();
+            const answer = await fetch(link.href);
+            return {
+                // A file of the site's, where an address that holds the drawing has no origin.
+                origin: new URL(link.href).origin,
+                ok: answer.ok,
+                type: answer.headers.get('content-type'),
+                drawing: await answer.text(),
+            };
+        });
+        expect(served).toEqual({
+            origin: new URL(page.url()).origin,
+            ok: true,
+            type: 'image/svg+xml',
+            drawing: await readFile(`apps/storefront/${drawing}`, 'utf8'),
+        });
+        expect(logged).toEqual([]);
+    });
+}
