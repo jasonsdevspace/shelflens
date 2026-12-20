@@ -1,8 +1,8 @@
 /*
  * What Jasonby's page draws itself: its header and its results and where the pieces in each stand,
- * its logo, its line beside the results heading and a product among the suggestions. Everything
- * else on the page is the store's, drawn from the tokens beside this sheet, so no rule here names
- * one of the store's classes.
+ * its logo, its line beside the results heading, its product cards and a product among the
+ * suggestions. Everything else on the page is the store's, drawn from the tokens beside this sheet,
+ * so no rule here names one of the store's classes.
  */
 
 /*
@@ -149,7 +149,10 @@
     gap: 0 var(--dk-space-2);
 }
 
-/* The rating ends at the card's edge while it has the price's line, and starts the next below it. */
+/*
+ * The rating ends at the card's edge while it has the price's line, or 18rem in on a wide card, so
+ * the two stay near each other. Where it does not fit, it starts the next line.
+ */
 .jasonby-cost {
     justify-content: space-between;
     max-width: 18rem;
@@ -163,6 +166,11 @@
 
 .jasonby-star {
     color: var(--rating);
+}
+
+/* Two lines of even length, so a range of prices is not cut between them. */
+.jasonby-member {
+    text-wrap: balance;
 }
 
 /* Top rated and the colors stand a little off the facts over them, and off each other in two lines. */

@@ -128,7 +128,10 @@ export const jasonbySuggestion: Part<Suggestion> = (suggestion, content) =>
 /** How wide a color that does not lead is, where the field is 2 wide and 1 tall. */
 const BAND = 0.24;
 
-/** A product's colors as a field at 2 to 1, the first filling it and the rest in bands at its end. */
+/**
+ * A product's colors as a field at 2 to 1, the rest in bands at its end and the first in all the
+ * room they leave.
+ */
 const Field = ({ colors }: { readonly colors: readonly string[] }) => {
     const wide = 2 - BAND * Math.max(colors.length - 1, 0);
     return (
@@ -197,7 +200,9 @@ const JasonbyCard = ({ product, lead }: ShownCard) => {
                 {price.memberPrice && (
                     <>
                         <Pause />
-                        <span className="dk-row-detail">{memberLine(price, locale)}</span>
+                        <span className="dk-row-detail jasonby-member">
+                            {memberLine(price, locale)}
+                        </span>
                     </>
                 )}
                 {!product.inStock && (

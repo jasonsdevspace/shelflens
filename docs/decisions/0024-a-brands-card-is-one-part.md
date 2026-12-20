@@ -43,16 +43,17 @@ the results on the page answer.
 **A brand's picture runs to the card's edges.** A list of cards drawn by a part wears design-kit's
 `dk-rows-pictures-flush` in place of `dk-rows-pictures-beside`, so the first element of the part is
 the picture. Jasonby's page writes no rule over a tile. In explain mode the cards stand in one
-column and the picture is beside the words, at the width and the shape the page sets.
+column and the picture is beside the words, in the shape the page sets and at its width, up to a
+quarter of the screen.
 
 **The part reaches a card through the store's context.** Cards are drawn in four places, and the
 context already goes to each. [Record 22](0022-a-brand-is-tokens-first-then-parts.md) turned that
 down for a suggestion, since it cost the widget bytes. The widget draws no card and did not grow.
 
 **Jasonby's card says its colors in words.** It shows the color it leads with and counts the rest,
-such as "Rust + 2 more", since every name wrapped on most phones. A screen reader hears them all.
-"Top rated" is 4.5 or more from at least 100 ratings. The rule is Jasonby's own, in
-`apps/storefront/src/your-brand/top-rated.ts`.
+such as "Rust + 2 more", since all the names together wrapped on most cards on a phone. A screen
+reader hears them all. "Top rated" is 4.5 or more from at least 100 ratings. The rule is Jasonby's
+own, in `apps/storefront/src/your-brand/top-rated.ts`.
 
 **A member price says what guests pay.** "Member price, $345 to $360 for guests" could be read as
 the member's own price. The line now reads "Member price, guests pay $345 to $360", on Jasonby's
@@ -60,14 +61,15 @@ cards and on the product page of both looks.
 
 ## Consequences
 
-- The store's page went from 118,576 bytes to 118,707, Jasonby's from 115,198 to 115,816 and the
+- The store's page went from 118,576 bytes to 118,707, Jasonby's from 115,198 to 115,822 and the
   page for a visitor's own catalog from 124,472 to 124,602, as the bundle test measures them. No
   budget rose.
 - A card's request asks for the price guests pay, which the store's own card does not show. Every
   page sends the one request, so an answer is kept once for all of them.
 - Jasonby's card needs design-kit 0.9.17, for the picture at a tile's edges, the badge and the shape
   of a picture beside the words.
-- On a phone, and where the text is large, the rating moves to a line under the price.
+- Where the price and the rating do not fit on one line, as with a price range at 320 pixels, the
+  rating moves to the next.
 
 ## How it is tested
 
@@ -79,7 +81,9 @@ cards and on the product page of both looks.
   the next results land, in the results, a shorter phrase's and the popular products, and after a
   failure. It holds the plain click, the click for a new tab and focus on the way back.
 - `apps/storefront/src/your-brand/top-rated.test.ts` holds the rule at its edges.
-- `apps/storefront/e2e/your-brand-cards.spec.ts` holds two whole rows on a laptop, to a guest and to
-  a member, the field's shape and its reach to the card's edges, the rating at the edge and then on
-  its own line, and the short field in explain mode. It holds the edge of each color in both themes
-  and its fill in forced colors, and runs axe over each list of cards.
+- `apps/storefront/e2e/your-brand-cards.spec.ts` holds two whole rows on a laptop, to a guest and,
+  in Arial, to a member, the field's shape and its reach to the card's edges, the rating at the edge
+  and then on its own line, a range of what guests pay whole on one line, and the short field in
+  explain mode. It holds the edge of each color in both themes and its fill in forced colors, and
+  runs axe for a member over the results, explain mode, the popular products and the products under
+  a product, in both themes.

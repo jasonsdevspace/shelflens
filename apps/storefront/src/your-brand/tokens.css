@@ -5,9 +5,10 @@
  * and its dark value, and a test holds them to the pairings the store's palette is held to.
  *
  * Signal yellow stands at 1.55 to 1 on white, so on a light ground it is only ever the tile in the
- * logo, and buttons, links, the focus ring, the stars and the line under the current category are
- * ink. The dark theme keeps yellow for the last three, so it stays an accent there too. The
- * header's band is dark in both themes and takes the dark values in each.
+ * logo and the ground of the Top rated label, whose words are ink. Buttons, links, the focus ring,
+ * the stars and the line under the current category are ink there too. The dark theme draws the last
+ * three in yellow, so it stays an accent. The header's band is dark in both themes and takes the
+ * dark values in each.
  */
 :root {
     --dk-bg: light-dark(#fafaf7, #121310);
@@ -40,7 +41,7 @@
     --dk-radius: 0.75rem;
     --dk-radius-small: 0.25rem;
 
-    /* Room for a card's name on two lines and its rating on one, beside the filters. */
+    /* Room for four cards across, each with its price and its rating on one line. */
     --dk-column: 78rem;
 }
 
@@ -60,8 +61,8 @@
 }
 
 /*
- * A card's swatch is a drawing with corners of its own, which design-kit's usual corner fits. A
- * control's larger one would cut the line around it short at each corner.
+ * The short field beside a card's words in explain mode takes design-kit's usual corner. A control's
+ * larger one would cut the line around its colors short at each corner.
  */
 .dk-row-picture {
     --dk-radius: 0.375rem;

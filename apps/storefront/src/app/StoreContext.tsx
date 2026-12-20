@@ -8,7 +8,7 @@ import type { Parts } from './parts.js';
  * What the store says about itself that every page reads: the currency
  * amounts are in and the locale they are formatted for. Provided once by
  * the app from the store query, so no component types a symbol or
- * guesses a separator.
+ * guesses a separator, with the card the page draws beside it.
  */
 export interface StoreInfo {
     readonly currency: string;
