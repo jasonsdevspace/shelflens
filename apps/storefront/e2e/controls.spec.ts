@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { PAGES } from '../src/bench/pages.js';
+import { loadSample, PAGES } from '../src/bench/pages.js';
 import { expect, rulesPanel, test } from './support.js';
 
 /*
@@ -133,8 +133,11 @@ const inspect = () => {
     );
 };
 
-/** The most Tab presses a page may take before focus comes back around. */
-const MOST_STOPS = 400;
+/**
+ * The most Tab presses a page may take before focus comes back around: about twice the longest
+ * page's, the guide's, so a page that holds focus fails on what it found, well inside its time.
+ */
+const MOST_STOPS = 250;
 
 /**
  * Each control focus reaches by Tab, and how its ring is drawn, until focus
@@ -200,13 +203,17 @@ const searchedBefore = () => {
     localStorage.setItem('shelflens.try.recent', JSON.stringify(['bag']));
 };
 
-for (const colorScheme of ['light', 'dark'] as const) {
-    for (const [index, { path, ready }] of PAGES.entries()) {
-        // The list keeps storage from one page to the next, and each test starts with none, so a
-        // page with nothing to do first does what the last one before it did. The widget on a
-        // visitor's own catalog is one, and opens only once a catalog is loaded.
-        const prepare = PAGES.slice(0, index + 1).findLast((at) => at.prepare)?.prepare;
+/**
+ * What a page needs done first that its place in the shared list does not do itself. The list is
+ * walked in one browser, where the widget on a visitor's own catalog finds the catalog loaded by
+ * the page before it. Here each page starts with nothing stored.
+ */
+const SET_UP: Readonly<Record<string, (page: Page, origin: string) => Promise<void>>> = {
+    '/try/widget/': loadSample,
+};
 
+for (const colorScheme of ['light', 'dark'] as const) {
+    for (const { path, prepare = SET_UP[path], ready } of PAGES) {
         test(`every control stands out and draws the one focus ring at ${path}, in the ${colorScheme} theme`, async ({
             page,
             baseURL,
