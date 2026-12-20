@@ -6,6 +6,7 @@ import { defaultClientConditions, defineConfig } from 'vite';
 
 import { SOURCE_CONDITION } from '../../source-condition.js';
 import { storeApi } from './src/dev/api-plugin.js';
+import { guideDrawing } from './src/dev/guide-drawing-plugin.js';
 import { pagePolicy } from './src/dev/page-policy-plugin.js';
 import { scriptlessPages } from './src/dev/scriptless-plugin.js';
 import { pageShell } from './src/dev/shell-plugin.js';
@@ -28,6 +29,7 @@ export default defineConfig({
         react(),
         storeApi(),
         themeScriptPlugin(),
+        guideDrawing(),
         pagePolicy(),
         pageShell(),
         scriptlessPages(),

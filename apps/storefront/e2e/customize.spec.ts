@@ -1,5 +1,7 @@
+import type { Locator } from '@playwright/test';
+
 import { DESIGNS } from '../src/app/designs.js';
-import { audit, expect, type Page, settle, test } from './support.js';
+import { audit, expect, type Page, setTextSize, settle, test } from './support.js';
 
 /*
  * The guide on making the store a brand's own: the way past its top and back to the keyboard's
@@ -86,6 +88,132 @@ for (const colorScheme of ['light', 'dark'] as const) {
         }
     });
 }
+
+/**
+ * A card as it is drawn: its markup with the link and the width of its stars left out, since the
+ * drawing has neither in its markup, and how each piece of it looks. Sizes are left out, since the
+ * drawing is as wide as the guide gives it.
+ */
+const drawnAs = (card: Locator) =>
+    card.evaluate((row) => {
+        const LOOK = [
+            'align-items',
+            'background-color',
+            'border-top-color',
+            'border-top-left-radius',
+            'border-top-width',
+            'color',
+            'column-gap',
+            'display',
+            'fill',
+            'font-family',
+            'font-size',
+            'font-weight',
+            'justify-content',
+            'line-height',
+            'margin-left',
+            'margin-top',
+            'padding-left',
+            'padding-top',
+            'row-gap',
+            'stroke',
+            'stroke-width',
+        ];
+        return {
+            list: row.closest('ul')?.className,
+            markup: row.innerHTML.replace(/ style="[^"]*"/g, ''),
+            look: [row, ...row.querySelectorAll('*')].map((piece) => {
+                const style = getComputedStyle(piece);
+                const said = LOOK.map((name) => `${name}: ${style.getPropertyValue(name)}`);
+                return `${piece.getAttribute('class') ?? piece.tagName} ${said.join(', ')}`;
+            }),
+            filled: [...row.querySelectorAll('.stars-fill')].map((solid) =>
+                (
+                    solid.getBoundingClientRect().width /
+                    (solid.parentElement?.getBoundingClientRect().width ?? 1)
+                ).toFixed(2)
+            ),
+        };
+    });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+    test(`the drawing's cards are the ones the store and Jasonby draw, in the ${colorScheme} theme`, async ({
+        page,
+    }) => {
+        await page.emulateMedia({ colorScheme });
+        const real = async (path: string) => {
+            await page.goto(`${path}?q=Brightwater+Studio+Belt`);
+            const card = page.locator('main a[data-sku="SL-00003"]');
+            await expect(card).toBeVisible();
+            return drawnAs(card);
+        };
+        const store = await real('/');
+        const jasonby = await real('/jasonby/');
+        await page.goto(GUIDE);
+        const steps = await Promise.all(
+            (await page.locator('.drawing-stage .dk-row').all()).map(drawnAs)
+        );
+        const [first, tokens, part, last] = steps;
+        expect(steps).toHaveLength(4);
+        expect(first).toEqual(store);
+        expect(last).toEqual(jasonby);
+        // The tokens change how the store's card looks and the part what it holds, each alone.
+        expect(tokens?.markup).toBe(store.markup);
+        expect(tokens?.look).not.toEqual(store.look);
+        expect(part?.markup).toBe(jasonby.markup);
+        expect(part?.look).not.toEqual(jasonby.look);
+    });
+}
+
+test('each letter stands level with a piece of its card, at its edge and off its words', async ({
+    page,
+}) => {
+    for (const [width, scale] of [
+        [1280, 1],
+        [320, 2],
+    ] as const) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(GUIDE);
+        await setTextSize(page, scale);
+        await settle(page);
+        const drawing = page.locator('.drawing-card');
+        await expect(drawing).toHaveCount(4);
+        const wrong = await drawing.evaluateAll((cards) =>
+            cards.flatMap((card, at) => {
+                const row = card.querySelector('.dk-row')?.getBoundingClientRect();
+                const words = [...card.querySelectorAll('.dk-row-text > *')]
+                    .filter((piece) => !piece.matches('.dk-visually-hidden'))
+                    .map((piece) => piece.getBoundingClientRect());
+                const letters = [...card.querySelectorAll(':scope > .drawing-pin')];
+                const listed = card.nextElementSibling?.querySelectorAll(
+                    '.drawing-notes .drawing-pin:not(.drawing-gone)'
+                );
+                const same =
+                    letters.map(({ textContent }) => textContent).join('') ===
+                    [...(listed ?? [])].map(({ textContent }) => textContent).join('');
+                const off = letters.filter((letter) => {
+                    const box = letter.getBoundingClientRect();
+                    if (!row) return true;
+                    const level = box.bottom > row.top && box.top < row.bottom;
+                    const edge = [row.left, row.right].some((x) => box.left < x && box.right > x);
+                    const covers = words.some(
+                        (word) =>
+                            box.right > word.left + 1 &&
+                            box.left < word.right - 1 &&
+                            box.bottom > word.top &&
+                            box.top < word.bottom
+                    );
+                    return !level || !edge || covers;
+                });
+                return [
+                    ...(same && letters.length > 0 ? [] : [`step ${String(at + 1)} lists others`]),
+                    ...off.map(({ textContent }) => `step ${String(at + 1)}, ${textContent}`),
+                ];
+            })
+        );
+        expect(wrong, `${String(width)} wide`).toEqual([]);
+    }
+});
 
 /** The designs a visitor can switch to, the store's own first. */
 const OTHERS = DESIGNS.slice(1);
