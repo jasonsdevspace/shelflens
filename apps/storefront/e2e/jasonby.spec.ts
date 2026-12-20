@@ -582,6 +582,11 @@ test('the face of the headings is one file, asked for early, once, and by this p
     await page.goto('/jasonby/?product=SL-00001');
     await expect(heading(page)).toBeVisible();
     await expect.poll(() => faceIsIn(page)).toBe(true);
+    // The page's script asks for the faces that stand in too, each by the name its sheet gives it.
+    const unasked = await page.evaluate(() =>
+        [...document.fonts].filter(({ status }) => status === 'unloaded').map((face) => face.family)
+    );
+    expect(unasked).toEqual([]);
     const preload = page.locator('link[rel="preload"][as="font"]');
     await expect(preload).toHaveCount(1);
     expect(asked).toEqual([await preload.getAttribute('href')]);

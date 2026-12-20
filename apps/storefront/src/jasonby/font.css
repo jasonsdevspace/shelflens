@@ -1,7 +1,7 @@
 /*
  * The face of Jasonby's headings, DINish SemiBold, served with the page so they look the same on
  * every device. The page's HTML asks for the file early, and the words are drawn in a face the
- * device has until it arrives. Its source, its licenses and how it was cut are in
+ * device has until it arrives. Its source, its license and how it was cut are in
  * public/jasonby/font/, which the page serves too.
  */
 @font-face {

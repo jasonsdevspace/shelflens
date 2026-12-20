@@ -100,9 +100,10 @@ Its license and a notice with its source and the command that cut it are served 
 
 The page's HTML asks for the file early, so it is in before the catalog is and the first heading is
 drawn in it. Where it is late or refused, the words are drawn in the device's Arial or Roboto, sized
-so that real headings come out as wide as they do in DINish, and nothing on the page moves as the
-file arrives. Without that size the results moved by a line on a phone, which Lighthouse does not
-see. The file holds one weight, so the quiet words after a heading are drawn in it too.
+so that real headings come out as wide as they do in DINish, and the page holds still as the file
+arrives, but for a rare heading that ends a line on another word. Without that size the results
+moved by a line on a phone, which Lighthouse does not see. The file holds one weight, so the quiet
+words after a heading are drawn in it too.
 
 **Yellow is an accent.** `#FFC82E` stands at 1.55 to 1 on white, so on a light ground it is never
 the only sign of anything, and buttons, links and focus are ink. In the dark theme the focus ring,
@@ -167,8 +168,9 @@ address it was built at, `your-brand/`, has no forward, since nothing led to it.
   since a module that only this page and the store's share would be a file of its own in the build,
   one more request on the store's first visit. The room now comes from a module both already load.
 - The face of the headings costs Jasonby's page one request of 9,416 bytes, with a limit of 12 KB,
-  and its script 45 bytes to have Firefox ready the faces that stand in for it. No other page asks
-  for it.
+  and its script 45 bytes to ask for the faces that stand in, which Firefox otherwise leaves until
+  the file is in. Now and then Firefox still draws a heading without them. No other page asks for
+  the file.
 - The faces that stand in match the width of real headings on the whole and not one by one, so a
   rare heading can still end a line on another word when the file is late. A character the file does
   not have is drawn in the same faces.
@@ -190,8 +192,9 @@ address it was built at, `your-brand/`, has no forward, since nothing led to it.
   wider one and in a narrower one, at three widths and twice the text. In the wider one, a long word
   breaks where it does not fit.
 - A change to the look is made in the page's own folder, and beside the page's HTML, in the tab's
-  `icon.svg` and the two colors `index.html` names for the browser's bar. Tests hold the icon's tile
-  and colors to the logo's and the two colors to the tokens.
+  `icon.svg` and in what `index.html` names, the two colors for the browser's bar and the font's
+  address. A new font also changes its license and notice in `apps/storefront/public/jasonby/font/`.
+  Tests hold the icon's tile and colors to the logo's and the two colors to the tokens.
 
 ## How it is tested
 
@@ -230,9 +233,9 @@ address it was built at, `your-brand/`, has no forward, since nothing led to it.
   color to its edge in both themes and to its own fill in forced colors.
 - That file also holds the font back until the headings can be read, then lets it through and holds
   every part of the results and of a product to its place, at four widths. It holds the headings
-  whole where the font is refused, the page to one request for it at the address its sheet names,
-  and every other page, sheet and script to naming none. The bundle test holds the font to its limit
-  and to the hash in its notice.
+  whole where the font is refused, the page to one request for it at the address its sheet names and
+  to asking for every face that stands in, and every other page, sheet and script to naming none.
+  The bundle test holds the font to its limit and to the hash in its notice.
 - The bundle test refuses Jasonby's name in the store's script and in that of the page for a
   visitor's own catalog, and `npm run budget` refuses its ground in the stylesheets of either.
 - The page is in the axe, reflow, control, footer, policy and masthead checks, the Lighthouse audit
