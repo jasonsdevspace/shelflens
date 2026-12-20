@@ -708,7 +708,9 @@ for (const { title, opener, path, choose } of [
             page,
         }) => {
             await page.goto(`${at}${path}`);
-            await expect(page.locator('.results-layout')).toHaveAttribute('aria-busy', 'false');
+            // What says it is busy is the whole page in one look and the products in the other.
+            await expect(page.locator('.results-main [data-sku]').first()).toBeVisible();
+            await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
             const lines = await listenToLines(page);
             await page.getByRole('button', { name: opener }).click();
             const drawer = page.getByRole('dialog', { name: title });
