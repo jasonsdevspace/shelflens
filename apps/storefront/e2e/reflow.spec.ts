@@ -29,7 +29,7 @@ const PAGES = [
     ['the about page', '/about/'],
     ['the guide to a design of your own', '/customize/'],
     ['the privacy page', '/privacy/'],
-    ['the page for an address that has none', '/404.html'],
+    ['the not-found page', '/404.html'],
     ["the page for a visitor's own catalog", '/try/'],
     ["the search box on another site's page", '/widget/'],
     ["the search box on another site's page, over a visitor's own catalog", '/try/widget/'],
@@ -42,7 +42,7 @@ const SHELLS = [
     ['the about page', '/about/'],
     ['the guide to a design of your own', '/customize/'],
     ['the privacy page', '/privacy/'],
-    ['the page for an address that has none', '/404.html'],
+    ['the not-found page', '/404.html'],
     ["the page for a visitor's own catalog", '/try/'],
 ] as const;
 

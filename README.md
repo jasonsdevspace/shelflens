@@ -190,9 +190,9 @@ held to the design in both themes. Lighthouse must score a hundred for accessibi
 ninety for performance with the largest paint inside two and a half seconds and a layout shift of no
 more than a tenth on a first visit, on the home page, a results page in explain mode, a category, a
 product, the store as another brand with and without a search, the explainer, the guide to a design
-of your own, the privacy page, the page for an address that has none, the widget's host page, and
-the page for a visitor's own catalog, both empty and with a file loaded, and the widget on a store's
-page over that file.
+of your own, the privacy page, the not-found page, the widget's host page, and the page for a
+visitor's own catalog, both empty and with a file loaded, and the widget on a store's page over that
+file.
 
 ## How the parts fit
 
@@ -396,7 +396,7 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
 - `apps/storefront/` holds the demo page and the widget's hosts, with design-kit's theme script.
     - `about/`, `customize/`, `privacy/`, `jasonby/`, `try/` and `widget/` hold the pages built
       beside the store's, the last two with the search box on another store's page, and `404.html` is
-      the page for an address that has none.
+      the not-found page.
     - `public/` holds the rules file, the license of Jasonby's font, and the catalog the build writes
       beside them.
     - `src/` holds `tokens.css`, the store's values over design-kit's, and `styles.css`, and

@@ -1,8 +1,8 @@
 import { audit, expect, type Page, test } from './support.js';
 
 /*
- * The page for an address that has none. GitHub Pages serves the build's 404.html there with a
- * status of 404, at whatever depth was asked for, so each address here is answered the same way.
+ * The not-found page. GitHub Pages serves the build's 404.html, with a status of 404, for any
+ * address the site has no page at, however deep, so each address here is answered the same way.
  */
 
 const FILE = 'apps/storefront/dist/404.html';

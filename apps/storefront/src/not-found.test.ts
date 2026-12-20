@@ -8,7 +8,7 @@ import { expect, it } from 'vitest';
  * folder before the address of a sheet or an icon and leaves a link as it is written, so a link
  * written from the page or from the domain works on this machine and leads nowhere on the live site.
  */
-it('the page for an address that has none starts every link from the folder the site is in', () => {
+it('the not-found page starts every link from the folder the site is in', () => {
     const page = new DOMParser().parseFromString(
         readFileSync(join(__dirname, '..', '404.html'), 'utf8'),
         'text/html'

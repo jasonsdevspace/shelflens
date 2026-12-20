@@ -3,8 +3,8 @@
 The ShelfLens demo at [jasonsdevspace.com/shelflens](https://jasonsdevspace.com/shelflens/) is built
 to meet the Web Content Accessibility Guidelines, WCAG 2.2, at level AA, in the light theme and the
 dark one alike. That takes in the store, the store as another brand, the page on how it works, the
-guide to a design of your own, the page for an address that has none, the page that searches a
-visitor's own products, and the search box on another site's page.
+guide to a design of your own, the not-found page, the page that searches a visitor's own products,
+and the search box on another site's page.
 
 ## How it is checked
 

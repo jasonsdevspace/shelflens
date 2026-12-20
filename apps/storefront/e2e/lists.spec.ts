@@ -199,7 +199,7 @@ test('the try page writes the role on every list it draws without markers, with 
     expect(lists.found()).toEqual([]);
 });
 
-test('the about page, the guide, the page for no address and the widget’s page write the role on every list they draw without markers', async ({
+test('the about page, the guide, the not-found page and the widget’s page write the role on every list they draw without markers', async ({
     page,
 }) => {
     const lists = gather();

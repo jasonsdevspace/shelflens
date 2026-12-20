@@ -48,7 +48,7 @@ for (const [name, path] of [
     ['the about page', '/about/'],
     ['the guide to a design of your own', '/customize/'],
     ['the privacy page', '/privacy/'],
-    ['the page for an address that has none', '/404.html'],
+    ['the not-found page', '/404.html'],
 ] as const) {
     test(`draws the strip on ${name} as every demo does, its links side by side in one row`, async ({
         page,

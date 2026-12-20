@@ -143,10 +143,10 @@ the page.
   can follow. A test holds its links to the README's steps and its stop count to the tour's, and a
   link from it into the store marks the tour seen, so the tour does not open over what the reader
   was sent to see.
-- **A page for an address that has none.** `404.html` is served by GitHub Pages, at whatever depth a
-  visitor asked for, so each of its links starts from the folder the site is served under. It says
-  nothing is there and links to the store, the page on how it works and the guide. It runs no visit
-  counter, which would send the address the visitor typed, and no script of its own, which
+- **The not-found page.** `404.html` is served by GitHub Pages, at whatever depth a visitor asked
+  for, so each of its links starts from the folder the site is served under. It says nothing is
+  there and links to the store, the page on how it works and the guide. It runs no visit counter,
+  which would send the address the visitor typed, and no script of its own, which
   `src/dev/scriptless-plugin.ts` holds the build to.
 - **The tour is the acceptance check.** `src/tour` is a panel that opens itself on a first visit, or
   on a phone a short bar that opens it on Start, and walks the gotchas the project exists to show,
@@ -209,10 +209,10 @@ the page.
   own, beside the browser tests, over the pages `src/bench/pages.ts` lists: the home page, a results
   page in explain mode, a category, a product, the store as another brand with and without a search,
   on a category and on a product, the explainer, the guide to a design of your own, the privacy
-  page, the page for an address that has none, the widget's host page, the page for a visitor's own
-  catalog empty and with the sample loaded, and the widget's host page over that catalog. Each must
-  score a hundred for accessibility, and on a first visit at least ninety for performance, with the
-  largest paint inside two and a half seconds and a layout shift of no more than a tenth.
+  page, the not-found page, the widget's host page, the page for a visitor's own catalog empty and
+  with the sample loaded, and the widget's host page over that catalog. Each must score a hundred
+  for accessibility, and on a first visit at least ninety for performance, with the largest paint
+  inside two and a half seconds and a layout shift of no more than a tenth.
 - **A real browser in CI.** `npm run e2e` builds the production page, serves it, and runs
   Playwright against it on a desktop and a phone profile with the service worker answering, with
   an axe audit of each page it reaches. Nothing is mocked.
