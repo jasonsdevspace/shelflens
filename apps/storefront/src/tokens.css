@@ -62,3 +62,25 @@
     /* The store's name, which is a mark rather than a heading. */
     --weight-mark: 700;
 }
+
+/*
+ * The "Demo design" bar, which belongs to the demo and to neither store. Its slate is the same over
+ * every design and in both themes, so it never reads as part of the store under it, and the design
+ * a visitor can switch to is the one thing filled in. A test holds its pairings to their ratios.
+ * Its corners and its room are the bar's own too, since a design may set design-kit's. The gap is a
+ * step closer, which keeps two designs beside the label on the narrowest phone.
+ */
+.designs {
+    --dk-bg: #3d4555;
+    --dk-surface: #3d4555;
+    --dk-fg: #ffffff;
+    --dk-control: #a9b1c0;
+    --dk-highlight: transparent;
+    --dk-accent: #ffffff;
+    --dk-on-accent: #1a1a1a;
+    --dk-focus: #ffffff;
+    --dk-band-room: var(--dk-space-1);
+    --dk-radius: 0.375rem;
+    --dk-space-2: 0.375rem;
+    --dk-text-body: var(--dk-text-small);
+}

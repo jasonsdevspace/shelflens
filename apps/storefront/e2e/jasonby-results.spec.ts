@@ -96,7 +96,6 @@ test('the results are read in the order they are seen, with the chips and the de
                 };
             });
         });
-    const start = ['heading', 'See this page as ShelfLens'];
     const chips = [
         'Remove brand Northwind',
         'Remove brand Ridgeback',
@@ -114,9 +113,9 @@ test('the results are read in the order they are seen, with the chips and the de
         const seen = await read();
         const named = seen.map(({ name }) => name);
         const label = `${String(width)} ${search}`;
-        expect(named.slice(0, 2), label).toEqual(start);
-        expect(named[2], label).toMatch(/^Filters/);
-        expect(named.slice(3, 4 + controls.length), label).toEqual(['Sort by', ...controls]);
+        expect(named[0], label).toBe('heading');
+        expect(named[1], label).toMatch(/^Filters/);
+        expect(named.slice(2, 3 + controls.length), label).toEqual(['Sort by', ...controls]);
         expect(
             seen.filter(({ follows }) => !follows),
             label
@@ -160,14 +159,16 @@ test('the brand’s line is at the end of a short heading’s line, and under th
     }
 });
 
-test('focus on the brand’s line stays while the results load, are found, fail and are found again', async ({
+test('focus on a link to the other design stays while the results load, are found, fail and are found again', async ({
     page,
 }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await holdAnswers(page);
     await page.goto('/jasonby/?q=jacket#wait');
     await expect(page.getByText('Loading products.')).toBeVisible();
-    const link = page.getByRole('main').getByRole('link', { name: 'See this page as ShelfLens' });
+    const link = page
+        .getByRole('navigation', { name: 'Demo design' })
+        .getByRole('link', { name: 'Default' });
     await link.focus();
     await answers(page, 'come');
     await expect(cards(page).first()).toBeVisible();

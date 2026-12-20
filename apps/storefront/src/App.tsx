@@ -5,12 +5,13 @@ import type { CategoryTree } from './app/categories.js';
 import { CategoryNav } from './app/CategoryNav.jsx';
 import { PageTop } from './app/PageTop.jsx';
 import type { Arriving, Parts } from './app/parts.js';
-import { Footer, type OtherLook } from './app/Portfolio.jsx';
+import { Footer } from './app/Portfolio.jsx';
 import { Preparing } from './app/Preparing.jsx';
 import { SetApart } from './app/SetApart.jsx';
 import { StartFailure } from './app/StartFailure.jsx';
 import { type StoreInfo, storeInfoOf, StoreProvider } from './app/StoreContext.jsx';
-import { EMPTY_STATE, searchKey, type SearchState, serializeSearchState } from './app/url.js';
+import { EMPTY_STATE, searchKey, type SearchState } from './app/url.js';
+import { groupAtStart, useDesigns } from './app/useDesigns.js';
 import { STRIP_NARROW, useMediaQuery } from './app/useMediaQuery.js';
 import { type Readiness, startOf, useStore, useStoreClient } from './app/useStore.js';
 import { type Navigate, useUrlState } from './app/useUrlState.js';
@@ -62,10 +63,11 @@ export interface AppProps {
      */
     readonly onTry?: boolean;
     /**
-     * The same store on a page with another look, which the footer links to with the search, the
-     * filters and any open product kept.
+     * What the "Demo design" bar holds, read from the page's HTML before the store draws, on a page
+     * that has one. Its links are then kept on the search, the filters, any open product and who the
+     * visitor shops as.
      */
-    readonly otherLook?: OtherLook;
+    readonly designs?: string | undefined;
     /** Starts the store again after it did not start. A fresh load of the page unless a test passes its own. */
     readonly retry?: (() => void) | undefined;
 }
@@ -290,13 +292,14 @@ export const App = ({
     parts,
     banner,
     onTry,
-    otherLook,
+    designs,
     retry,
 }: AppProps) => {
     const [state, navigate] = useUrlState();
     const { closedSku, focused } = useClosedProduct(state.product);
     const direct = useDirectVisit(state.product);
-    const [group, setGroup] = useState<CustomerGroup>('guest');
+    const [group, setGroup] = useState<CustomerGroup>(groupAtStart);
+    useDesigns(state, group);
     // The search the viewer was last switched on, so its results can say what changed.
     const [switchedOn, setSwitchedOn] = useState<string>();
     // Whether the switch has been said, so a screen reader hears it once, not on each return.
@@ -355,6 +358,7 @@ export const App = ({
                         navigate(fresh);
                     }}
                     layout={layout}
+                    designs={designs}
                     pieces={
                         isReady
                             ? {
@@ -432,13 +436,7 @@ export const App = ({
                         />
                     )}
                 </main>
-                {readiness !== 'waiting' && (
-                    <Footer
-                        onTry={onTry}
-                        otherLook={otherLook}
-                        search={serializeSearchState(state)}
-                    />
-                )}
+                {readiness !== 'waiting' && <Footer onTry={onTry} />}
             </StoreProvider>
         </EventsProvider>
     );

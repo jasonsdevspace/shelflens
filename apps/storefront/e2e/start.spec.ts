@@ -91,7 +91,14 @@ test('the strip and the brand are in the page itself, and a browser without Java
     ] as const) {
         await page.goto(path);
         await expect(page.getByRole('navigation', { name: 'Portfolio' })).toBeVisible();
-        await expect(page.getByRole('link', { name: brand, exact: true })).toBeVisible();
+        const banner = page.getByRole('banner');
+        await expect(banner.getByRole('link', { name: brand, exact: true })).toBeVisible();
+        // The way to each design is in the HTML too, on the pages that have more than one.
+        const designs = page.getByRole('navigation', { name: 'Demo design' }).getByRole('link');
+        const hrefs = await designs.evaluateAll((links: HTMLAnchorElement[]) =>
+            links.map((link) => new URL(link.href).pathname)
+        );
+        expect(hrefs, path).toEqual(path === '/try/' ? [] : ['/', '/jasonby/']);
         expect(await noScript.textContent()).toContain('ShelfLens needs JavaScript.');
     }
     await page.goto('/widget/');

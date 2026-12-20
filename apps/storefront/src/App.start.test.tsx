@@ -1,6 +1,7 @@
 import { StatusProvider } from '@jasonsdevspace/design-kit/react';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { StrictMode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { App, type AppProps } from './App.jsx';
@@ -630,22 +631,57 @@ describe('what a page gives the store', () => {
         expect(screen.getByRole('region', { name: 'Demo' })).toContainElement(explain());
     });
 
-    it('links to the same store in another look from the footer, on the search the visitor is on', async () => {
-        window.history.replaceState(null, '', '/?q=jacket');
-        render(
-            <App
-                {...urls}
-                ready={Promise.resolve()}
-                otherLook={{ href: '/another/', words: 'See this page in another look' }}
-            />,
-            { wrapper: StatusProvider }
-        );
-        const link = await screen.findByRole('link', { name: 'See this page in another look' });
-        expect(screen.getByRole('contentinfo')).toContainElement(link);
-        expect(link).toHaveAttribute('href', '/another/?q=jacket');
-        await userEvent.setup().click(await within(banner()).findByRole('link', { name: 'Shoes' }));
+    /** A bar as the page's HTML holds it, with the first design on screen. */
+    const designs = '<a href="/" aria-current="page">Default</a> <a href="/another/">Another</a>';
+    const drawIn = (element = <App {...urls} ready={Promise.resolve()} designs={designs} />) =>
+        render(<StrictMode>{element}</StrictMode>, { wrapper: StatusProvider });
+    const to = (name: string) => screen.getByRole<HTMLAnchorElement>('link', { name }).href;
+    const at = (path: string) => new URL(path, window.location.origin).href;
+
+    it('keeps the links to the other designs on the page as the visitor changes it, and as they go back', async () => {
+        window.history.replaceState(null, '', '/?q=jacket&utm_source=card');
+        drawIn();
+        const link = screen.getByRole('link', { name: 'Another' });
+        // From the first screen on, before the store is ready.
+        expect(to('Another')).toBe(at('/another/?q=jacket'));
+        const shoes = await within(banner()).findByRole('link', { name: 'Shoes' });
+        await userEvent.setup().click(shoes);
         expect(window.location.search).toContain('category=shoes');
-        expect(link).toHaveAttribute('href', `/another/${window.location.search}`);
+        expect(to('Another')).toBe(at(`/another/${window.location.search}`));
+        expect(to('Default')).toBe(window.location.href);
+        window.history.back();
+        await waitFor(() => expect(to('Another')).toBe(at('/another/?q=jacket')));
+        expect(link).toBeInTheDocument();
+    });
+
+    it('takes who the visitor shops as along to another design, and to no reload or copied link', async () => {
+        window.history.replaceState(null, '', '/?q=jacket&utm_source=card#member');
+        const { unmount } = drawIn();
+        expect(window.location.hash).toBe('');
+        expect(window.location.search).toBe('?q=jacket&utm_source=card');
+        const viewer = await screen.findByRole('combobox', { name: 'Shopping as' });
+        expect(viewer).toHaveValue('member');
+        expect(to('Another')).toBe(at('/another/?q=jacket#member'));
+        // Its own address, so it loads the page again as any link to it does.
+        expect(to('Default')).toBe(at('/?q=jacket'));
+        await userEvent.setup().selectOptions(viewer, 'guest');
+        expect(to('Another')).toBe(at('/another/?q=jacket'));
+        unmount();
+        drawIn();
+        expect(await screen.findByRole('combobox', { name: 'Shopping as' })).toHaveValue('guest');
+    });
+
+    it('leaves a part of the page named in the address where it is', async () => {
+        window.history.replaceState(null, '', '/?q=jacket#elsewhere');
+        drawIn();
+        expect(await screen.findByRole('combobox', { name: 'Shopping as' })).toHaveValue('guest');
+        expect(window.location.hash).toBe('#elsewhere');
+    });
+
+    it('draws no bar where the page gives no designs', async () => {
+        drawIn(<App {...urls} ready={Promise.resolve()} />);
+        await screen.findByRole('heading', { level: 1 });
+        expect(screen.queryByRole('navigation', { name: 'Demo design' })).toBeNull();
     });
 });
 

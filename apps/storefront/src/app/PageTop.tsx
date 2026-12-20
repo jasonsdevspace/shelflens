@@ -63,7 +63,7 @@ const toolsOf = (
 
 /**
  * The top of the store's pages: the portfolio strip, with the demo's own switches in a section of
- * their own at its end, and the masthead with the brand and whatever the masthead holds once the
+ * their own at its end, the bar that links the demo's designs, and the masthead with the brand and whatever the masthead holds once the
  * store is ready. The switches are the demo's, not the store's, so they sit in the strip that says
  * whose work it is, and the masthead is what a shopper uses. The build puts the same markup into
  * the page's own HTML, so it shows before the script runs and nothing moves when the script takes
@@ -77,6 +77,7 @@ export const PageTop = ({
     room,
     pieces,
     layout,
+    designs,
 }: {
     /** Where the brand leads, relative to the page. */
     readonly home: string;
@@ -94,6 +95,12 @@ export const PageTop = ({
     readonly pieces?: Arriving | undefined;
     /** Where the pieces go, on a page that arranges them. */
     readonly layout?: Layout | undefined;
+    /**
+     * What the "Demo design" bar holds, as HTML, on a page that has one. The build writes it, and
+     * the page's script reads it back from the page, so both draw the same bar and the script
+     * carries no list of designs. React sets it again if it has to draw the page afresh.
+     */
+    readonly designs?: string | undefined;
 }) => {
     const held = waiting ? room : undefined;
     const { search, categories } = held
@@ -120,6 +127,13 @@ export const PageTop = ({
                     )
                 }
             />
+            {designs && (
+                <nav
+                    className="dk-look dk-look-dark dk-band dk-band-apart dk-hidden-in-print designs"
+                    aria-label="Demo design"
+                    dangerouslySetInnerHTML={{ __html: designs }}
+                />
+            )}
             {layout?.masthead ? (
                 <header>{layout.masthead({ brand: link, search, categories })}</header>
             ) : (

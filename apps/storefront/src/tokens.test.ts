@@ -387,6 +387,30 @@ describe('the design tokens', () => {
         }
     }
 
+    it('holds the bar of designs to its ratios, in its one set of colors over every design', () => {
+        const bar = rulesFor(STORE_TOKENS, '.designs');
+        const short = (
+            [
+                // The label and the current design, then the words of a design to switch to.
+                ['fg', 'surface', 4.5],
+                ['on-accent', 'accent', 4.5],
+                // The fill of a design to switch to, the edge of the current one and the ring.
+                ['accent', 'surface', 3],
+                ['control', 'surface', 3],
+                ['focus', 'surface', 3],
+            ] as const
+        ).flatMap(([front, back, ratio]) => {
+            const [a = '', b = ''] = [bar.get(`--dk-${front}`), bar.get(`--dk-${back}`)];
+            const measured = contrast(a, b);
+            return measured >= ratio ? [] : [`${front} on ${back}: ${measured.toFixed(2)}`];
+        });
+        expect(short).toEqual([]);
+        // The current design has no fill of its own, so its words stand on the bar's.
+        expect(bar.get('--dk-highlight')).toBe('transparent');
+        // Named for the bar's ground in and out of a band set apart, so nothing of a design's shows.
+        expect(bar.get('--dk-bg')).toBe(bar.get('--dk-surface'));
+    });
+
     it("sets Jasonby's look in tokens on the root and on design-kit's own pieces, and in nothing else", () => {
         const rules = [...JASONBY_TOKENS.matchAll(/([^{};]+)\{([^{}]*)\}/g)].map(
             ([, head = '', body = '']) => ({ on: head.trim(), body })

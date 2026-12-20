@@ -7,8 +7,6 @@ import { COLOR_VALUES } from '../search/Swatch.jsx';
 import type { Suggestion } from '../search/useSuggestions.js';
 import { Banner, JasonbyLogo, jasonbySuggestion } from './Jasonby.jsx';
 
-const linkBack = () => screen.getByRole('link', { name: 'See this page as ShelfLens' });
-
 /** Goes to an address as the store does, by the history and the event the browser's back sends. */
 const goTo = (address: string) =>
     act(() => {
@@ -57,27 +55,15 @@ describe('the line above a product', () => {
         expect(container).toBeEmptyDOMElement();
     });
 
-    it('says the brand is made up, and the way to ShelfLens', () => {
+    it('says the brand is made up, and holds no link', () => {
         const { container } = render(<Banner />);
-        expect(container).toHaveTextContent(
-            /^Jasonby is a made-up brand\. See this page as ShelfLens$/
-        );
+        expect(container).toHaveTextContent(/^Jasonby is a made-up brand\.$/);
+        expect(screen.queryByRole('link')).toBeNull();
     });
 
     it('is read in its place, as no live region', () => {
         const { container } = render(<Banner />);
         expect(container.querySelector('[role], [aria-live]')).toBeNull();
-    });
-
-    it('leads back on the search in the address, and follows it as the visitor changes it', () => {
-        goTo('/?q=jacket&brand=Ridgeback&product=SL-00141');
-        render(<Banner />);
-        expect(linkBack()).toHaveAttribute('href', '/?q=jacket&brand=Ridgeback&product=SL-00141');
-        goTo('/?q=boot&sort=price-asc&page=2&product=SL-00002&explain=1&rules=1');
-        expect(linkBack()).toHaveAttribute(
-            'href',
-            '/?q=boot&sort=price-asc&page=2&product=SL-00002&explain=1&rules=1'
-        );
     });
 });
 

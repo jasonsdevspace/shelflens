@@ -160,9 +160,9 @@ describe('what the brand adds', () => {
         await waitFor(() => expect(results()).toHaveClass('is-loading'));
         const products = results().querySelector('.results-products');
         expect(products).toContainElement(screen.getByRole('list', { name: 'Products' }));
-        expect(products).not.toContainElement(
-            screen.getByRole('link', { name: 'See this page as ShelfLens' })
-        );
+        const line = document.querySelector<HTMLElement>('.jasonby-line');
+        expect(line).toHaveTextContent(/^Jasonby is a made-up brand\.$/);
+        expect(products).not.toContainElement(line);
         net.holds = () => false;
         net.landed();
         await settled();

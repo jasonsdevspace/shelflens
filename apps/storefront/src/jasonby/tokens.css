@@ -51,7 +51,7 @@
  */
 @media (max-width: 48rem) {
     :root {
-        --dk-page-title-size: min(1.5rem, 11vw);
+        --dk-page-title-size: min(1.5rem, 10.5vw);
     }
 }
 

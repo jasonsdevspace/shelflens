@@ -19,10 +19,6 @@ const PAGES = readdirSync(new URL('../dist/', import.meta.url), { recursive: tru
     .map((path) => `/${path.replace(/index\.html$/, '')}`)
     .sort();
 
-/** The store as Jasonby, whose footer alone has the way to the other look. */
-const JASONBY = '/jasonby/';
-const AS_SHELFLENS = 'See this page as ShelfLens';
-
 test('walks the store in both looks, the explainer, the privacy page, the try page and both widget pages', () => {
     expect(PAGES).toEqual(
         expect.arrayContaining([
@@ -32,7 +28,7 @@ test('walks the store in both looks, the explainer, the privacy page, the try pa
             '/try/',
             '/try/widget/',
             '/widget/',
-            JASONBY,
+            '/jasonby/',
         ])
     );
 });
@@ -54,14 +50,7 @@ for (const path of PAGES) {
             'Source on GitHub',
             'MIT license',
             'Search your own products',
-            ...(path === JASONBY ? [AS_SHELFLENS] : []),
         ]);
-        if (path === JASONBY) {
-            await expect(links.getByRole('link', { name: AS_SHELFLENS })).toHaveAttribute(
-                'href',
-                '/'
-            );
-        }
         await expect(notice).toHaveText(
             'The site counts visits with Plausible, without a cookie, and never counts a browser ' +
                 'that sends Global Privacy Control. Privacy'

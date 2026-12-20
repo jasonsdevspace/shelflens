@@ -48,6 +48,8 @@ export const PAGES: readonly {
     { path: '/?product=SL-00001', ready: storeReady },
     { path: '/jasonby/', ready: storeReady },
     { path: '/jasonby/?q=jacket&explain=1', ready: storeReady },
+    { path: '/jasonby/?category=shoes', ready: storeReady },
+    { path: '/jasonby/?product=SL-00001', ready: storeReady },
     { path: '/about/' },
     { path: '/privacy/' },
     { path: '/widget/', ready: storeReady },

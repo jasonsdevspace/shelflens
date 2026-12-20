@@ -16,6 +16,9 @@ const base = import.meta.env.BASE_URL;
 const root = document.getElementById('root');
 if (!root) throw new Error('the page has no root element');
 
+// The links to the demo's designs, which only the page's HTML holds.
+const designs = root.querySelector('.designs')?.innerHTML;
+
 // The build puts the page's first screen in its HTML, and the store hydrates it rather than drawing
 // it again, so the waiting lines in it keep their elements and their wait.
 const render = (ready: Promise<void>) => {
@@ -30,6 +33,7 @@ const render = (ready: Promise<void>) => {
                     ready={ready}
                     tour={GUIDED_TOUR}
                     room={STORE_ROOM}
+                    designs={designs}
                 />
             </StatusProvider>
         </StrictMode>

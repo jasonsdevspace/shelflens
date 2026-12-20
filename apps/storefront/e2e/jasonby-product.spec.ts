@@ -102,7 +102,7 @@ test('the page is read in the order it is seen at both widths, the brand’s lin
             read.map(({ part }) => part),
             String(width)
         ).toEqual([
-            'Jasonby is a made-up brand. See this page as ShelfLens',
+            'Jasonby is a made-up brand.',
             'button',
             'svg',
             'Clothing / Outerwear',

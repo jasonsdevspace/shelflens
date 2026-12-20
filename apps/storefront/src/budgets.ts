@@ -34,9 +34,13 @@
  * 111.4 KB before and 111.9 KB after. Raised to 116 KB when the search box
  * took a part, which lets a page draw a suggestion's content: the bundle
  * test measured the page at 117,750 bytes before and 117,796 after, and the
- * build at 113.2 KB before and after.
+ * build at 113.2 KB before and after. Raised to 117 KB when the store took a
+ * bar that links the demo's designs, whose links follow the visitor's search
+ * and take along who they shop as: the bundle test measured the page at
+ * 118,734 bytes before and 118,936 after, and the build at 114.0 KB before
+ * and 114.1 KB after.
  */
-export const BUDGET_BYTES = 116 * 1024;
+export const BUDGET_BYTES = 117 * 1024;
 
 /**
  * The widget's budget. It carries the box, the client, a React of its own
