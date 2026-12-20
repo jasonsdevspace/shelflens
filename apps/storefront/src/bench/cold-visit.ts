@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-import { chromium } from '@playwright/test';
+import { chromium, type Page } from '@playwright/test';
 
 import { formatCount } from '../format/count.js';
 import { DEFAULT_LOCALE } from '../format/locale.js';
@@ -27,10 +27,11 @@ import { PHONE_SLOWDOWN } from './sizes.js';
  *
  * Then the same for a visitor's own catalog at the cap: a file of that
  * many products loaded at try/ as a visitor loads it, timed from picking
- * it to the review, from pressing search to the store answering, and to
- * the first suggestion. Once as the laptop runs it, and once with the
- * processor slowed four times, as Lighthouse slows it for a phone, since
- * the cap was chosen for a phone to start its store within two seconds.
+ * it to the review, from pressing search to the store answering, from the
+ * search box to the first results drawn, and from a key to its
+ * suggestion. Once as the laptop runs it, and once with the processor
+ * slowed four times, as Lighthouse slows it for a phone, since the cap was
+ * chosen for a phone to start its store within two seconds.
  */
 
 const PORT = 4175;
@@ -49,8 +50,93 @@ interface Marks {
     started?: StartedMessage;
 }
 
+/** When the search box and what it answers were seen, by the page itself, as performance.now(). */
+interface SearchMarks {
+    ready?: number;
+    rested?: number;
+    typed?: number;
+    suggested?: number;
+}
+
 /** The page's window, with the marks the benchmark leaves on it for the harness to read. */
-type Marked = Window & { marks?: Marks; capMarks?: CapMarks };
+type Marked = Window & { marks?: Marks; searchMarks?: SearchMarks; capMarks?: CapMarks };
+
+/**
+ * Marks the box showing, the first results drawn, the first key and the first suggestion from
+ * inside the page, on the store's page and at try/ alike. The harness looks for what it waits for
+ * at growing intervals of up to half a second, so a figure it timed would hold the wait to its
+ * next look.
+ */
+const markSearch = () => {
+    const marks: SearchMarks = {};
+    const shared: Marked = window;
+    shared.searchMarks = marks;
+    document.addEventListener(
+        'input',
+        (event) => {
+            if (event.target instanceof Element && event.target.role === 'combobox') {
+                marks.typed ??= performance.now();
+            }
+        },
+        true
+    );
+    let drawing = false;
+    new MutationObserver(() => {
+        const now = performance.now();
+        if (document.querySelector('[role="combobox"]')) marks.ready ??= now;
+        if (marks.ready !== undefined && !drawing && document.querySelector('main [data-sku]')) {
+            drawing = true;
+            // The first turn after the frame that draws the results, since working out their styles
+            // and layout holds the page as long as writing them does.
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    marks.rested = performance.now();
+                });
+            });
+        }
+        if (marks.typed !== undefined && document.querySelector('[role="option"]')) {
+            marks.suggested ??= now;
+        }
+    }).observe(document, { childList: true, subtree: true, attributes: true });
+};
+
+/**
+ * Types once the first results are drawn, so a key never waits behind them, and gives each step as
+ * the page marked it.
+ */
+const firstSuggestion = async (page: Page, phrase: string): Promise<Required<SearchMarks>> => {
+    await page.waitForFunction(
+        () => {
+            const shared: Marked = window;
+            return shared.searchMarks?.rested !== undefined;
+        },
+        undefined,
+        { timeout: 120_000 }
+    );
+    await page.getByRole('combobox', { name: 'Search the store' }).fill(phrase);
+    // The listbox can appear before it has anything in it, so the wait is for an option inside
+    // the one named Suggestions. The page's own selects hold options too, and those are never
+    // shown, and a list of recent searches is named by its heading instead.
+    await page
+        .getByRole('listbox', { name: 'Suggestions' })
+        .getByRole('option')
+        .first()
+        .waitFor({ timeout: 60_000 });
+    const marks = await page.evaluate(() => {
+        const shared: Marked = window;
+        return shared.searchMarks ?? {};
+    });
+    const { ready, rested, typed, suggested } = marks;
+    if (
+        ready === undefined ||
+        rested === undefined ||
+        typed === undefined ||
+        suggested === undefined
+    ) {
+        throw new Error(`the page did not mark every step: ${JSON.stringify(marks)}`);
+    }
+    return { ready, rested, typed, suggested };
+};
 
 const visit = async (origin: string): Promise<Run> => {
     const browser = await chromium.launch();
@@ -84,18 +170,9 @@ const visit = async (origin: string): Promise<Run> => {
             }
         });
     });
+    await page.addInitScript(markSearch);
     await page.goto(`${origin}/`);
-    const search = page.getByRole('combobox', { name: 'Search the store' });
-    await search.waitFor();
-    const readyMs = await page.evaluate(() => performance.now());
-
-    const typedAt = await page.evaluate(() => performance.now());
-    await search.fill('trail');
-    // The listbox can appear before it has anything in it, so the wait is for an option inside
-    // the one named Suggestions. The page's own selects hold options too, and those are never
-    // shown, and a list of recent searches is named by its heading instead.
-    await page.getByRole('listbox', { name: 'Suggestions' }).getByRole('option').first().waitFor();
-    const shownAt = await page.evaluate(() => performance.now());
+    const { ready, typed, suggested } = await firstSuggestion(page, 'trail');
     const { started } = await page.evaluate(() => {
         const shared: Marked = window;
         if (!shared.marks) throw new Error('the page script never ran, so nothing was marked');
@@ -104,10 +181,10 @@ const visit = async (origin: string): Promise<Run> => {
     await browser.close();
     if (!started) throw new Error('the worker never said how the store started');
     return {
-        readyMs,
+        readyMs: ready,
         downloadMs: started.downloadMs,
         buildMs: started.buildMs,
-        firstSuggestionMs: shownAt - typedAt,
+        firstSuggestionMs: suggested - typed,
     };
 };
 
@@ -118,7 +195,10 @@ interface CapRun {
     readonly buildMs: number;
     /** The worker's share of that: reading the catalog, checking it and building the store. */
     readonly workerMs: number;
-    readonly firstSuggestionMs: number;
+    /** From the search box showing to the first results drawn, when the page can take a key. */
+    readonly restMs: number;
+    /** From a key in the box, once the page is at rest, to its first suggestion. */
+    readonly answerMs: number;
 }
 
 /** The worker's own timing of a catalog load, from the Server-Timing header it answers with. */
@@ -130,8 +210,6 @@ interface CapMarks {
     picked?: number;
     reviewed?: number;
     pressed?: number;
-    ready?: number;
-    suggested?: number;
 }
 
 /**
@@ -160,22 +238,6 @@ const markCapSteps = () => {
             if (buttons.some((b) => /^Search [\d,]+ products$/.test(b.textContent)))
                 marks.reviewed = now;
         }
-        if (marks.pressed !== undefined && marks.ready === undefined) {
-            if (
-                document.querySelector(
-                    '[role="combobox"][aria-label="Search the store"], input[placeholder="Search the store"]'
-                )
-            ) {
-                marks.ready = now;
-            }
-        }
-        if (
-            marks.ready !== undefined &&
-            marks.suggested === undefined &&
-            document.querySelector('[role="option"]')
-        ) {
-            marks.suggested = now;
-        }
     }).observe(document, { childList: true, subtree: true, attributes: true });
 };
 
@@ -190,6 +252,7 @@ const capVisit = async (origin: string, file: string, slowdown: number): Promise
             await cdp.send('Emulation.setCPUThrottlingRate', { rate: slowdown });
         }
         await page.addInitScript(markCapSteps);
+        await page.addInitScript(markSearch);
         await page.goto(`${origin}/try/`);
         await page.getByRole('heading', { level: 1, name: 'Search your own products' }).waitFor();
         await page.getByLabel('Choose a file').setInputFiles(file);
@@ -202,29 +265,23 @@ const capVisit = async (origin: string, file: string, slowdown: number): Promise
         );
         await search.click();
         const workerMs = workerShare((await loaded).headers()['server-timing']);
-        const box = page.getByRole('combobox', { name: 'Search the store' });
-        await box.waitFor({ timeout: 120_000 });
-        await box.fill('bag');
-        await page
-            .getByRole('listbox', { name: 'Suggestions' })
-            .getByRole('option')
-            .first()
-            .waitFor({ timeout: 60_000 });
+        const { ready, rested, typed, suggested } = await firstSuggestion(page, 'bag');
         const marks = await page.evaluate(() => {
             const shared: Marked = window;
             if (!shared.capMarks)
                 throw new Error('the page script never ran, so nothing was marked');
             return shared.capMarks;
         });
-        const { picked, reviewed, pressed, ready, suggested } = marks;
-        if ([picked, reviewed, pressed, ready, suggested].some((mark) => mark === undefined)) {
+        const { picked, reviewed, pressed } = marks;
+        if (picked === undefined || reviewed === undefined || pressed === undefined) {
             throw new Error(`the page did not mark every step: ${JSON.stringify(marks)}`);
         }
         return {
-            readMs: (reviewed ?? 0) - (picked ?? 0),
-            buildMs: (ready ?? 0) - (pressed ?? 0),
+            readMs: reviewed - picked,
+            buildMs: ready - pressed,
             workerMs,
-            firstSuggestionMs: (suggested ?? 0) - (ready ?? 0),
+            restMs: rested - ready,
+            answerMs: suggested - typed,
         };
     } finally {
         await browser.close();
@@ -273,7 +330,9 @@ ${runs
 "Ready to search" is measured from the start of navigation to the search box appearing, which
 happens once the worker has claimed the page. The worker reports its own two timings. The first
 suggestion is measured from typing to the first suggestion appearing, and includes the popover's
-pause for the typing to stop.
+pause for the typing to stop. The page marks each of these moments itself, and the typing starts
+once the first results are drawn. Records before 2026-12-20 timed both from outside the page, which
+added the wait until the harness next looked.
 `;
 
 /**
@@ -284,12 +343,13 @@ const phoneWait = (run: CapRun): number => run.buildMs + run.workerMs * (PHONE_S
 
 const capRows = (label: string, runs: readonly CapRun[], phone: boolean): string => {
     const row = (name: string, run: CapRun, wait: number | undefined) =>
-        `| ${name} | ${ms(run.readMs)} | ${ms(run.buildMs)} | ${ms(run.workerMs)} | ${wait === undefined ? 'as measured' : ms(wait)} | ${ms(run.firstSuggestionMs)} |`;
+        `| ${name} | ${ms(run.readMs)} | ${ms(run.buildMs)} | ${ms(run.workerMs)} | ${wait === undefined ? 'as measured' : ms(wait)} | ${ms(run.restMs)} | ${ms(run.answerMs)} |`;
     const middle: CapRun = {
         readMs: median(runs.map((r) => r.readMs)),
         buildMs: median(runs.map((r) => r.buildMs)),
         workerMs: median(runs.map((r) => r.workerMs)),
-        firstSuggestionMs: median(runs.map((r) => r.firstSuggestionMs)),
+        restMs: median(runs.map((r) => r.restMs)),
+        answerMs: median(runs.map((r) => r.answerMs)),
     };
     return [
         ...runs.map((run, i) => row(`${label} ${i + 1}`, run, phone ? phoneWait(run) : undefined)),
@@ -313,18 +373,47 @@ can slow only the page and not its worker, so the worker times its own share and
 phone scales that share too. The cap was chosen for a phone to start its store within two
 seconds, and that column is the wait.
 
-| Run | Reading the file | Pressing search to searching | The worker's share | Wait on a phone | First suggestion |
-| --- | ---------------- | ---------------------------- | ------------------ | --------------- | ---------------- |
+| Run | Reading the file | Pressing search to searching | The worker's share | Wait on a phone | Box to results drawn | Key to suggestion |
+| --- | ---------------- | ---------------------------- | ------------------ | --------------- | -------------------- | ----------------- |
 ${capRows('Laptop', laptop, false)}
 ${capRows('Phone', phone, true)}
 
 "Reading the file" is from picking it to the review being ready, and includes guessing the
 mapping and making the whole catalog. "Pressing search to searching" includes sending the
 catalog to the worker, its check, the build and the store's first page, as measured, with the
-worker at full speed. The worker's share is its own work: reading the catalog it was sent, checking it, versioning it
-and building the store, without the transfer of the file or any wait behind another build. Every
-interval is marked by the page itself as it happens. The first suggestion includes the popover's pause for the typing to stop,
-and on a phone its answer from the worker is not slowed either.
+worker at full speed. The worker's share is its own work: reading the catalog it was sent, checking
+it, versioning it and building the store, without the transfer of the file or any wait behind
+another build. "Box to results drawn" is from the search box showing to the first results being
+drawn, and a key pressed in that time can wait for the drawing. "Key to suggestion" is from typing,
+once those results are drawn, to the first suggestion. It includes the popover's pause for the
+typing to stop, and on a phone its answer from the worker is not slowed either. Every interval is
+marked by the page itself as it happens.
+
+### What the last column held before
+
+Until 2026-12-20 this table ended in one figure, from the search box showing to the first
+suggestion. On the phone it read 135 ms on 2026-11-04, at \`2d919c0\`, and 257 ms on 2026-12-19, at
+\`0bfdb12\`. Both builds were then measured again in turn, on the same laptop, with the two figures
+that took its place. These are the medians for the phone, with the range of the runs:
+
+| Build | Box to results drawn | Key to suggestion |
+| ----- | -------------------- | ----------------- |
+| \`2d919c0\` | 98 ms (93 to 114) | 109 ms (108 to 110) |
+| \`0bfdb12\` | 145 ms (142 to 148) | 109 ms (108 to 112) |
+
+A key's answer is the same in both builds. The results are drawn about 45 ms later, in good part
+because the pages took up the style sheets of design-kit, the author's design system, between the
+two. The browser tries many of their rules on each element it draws, and most are for pieces this
+page does not use. The largest single step came with the move to design-kit 0.9.11, which took that
+time from 115 ms to 134 ms.
+
+The rest of the rise was the harness. It looked for the box at growing intervals and typed once it
+saw it. Once the results took longer to draw, its look usually fell during or after the drawing
+instead of before it, so it typed about 130 ms later. Even one build could read 100 ms apart from
+run to run.
+
+The phone is simulated: Chromium on a laptop, with the page's processor slowed 4 times. None of
+this was measured on a real phone.
 `;
 
 const gzipped = (path: string): number => gzipSync(readFileSync(path)).length;
