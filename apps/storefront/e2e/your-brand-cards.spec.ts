@@ -64,6 +64,12 @@ test('two whole rows of four show on a laptop, to a guest and to a member', asyn
         });
     expect(await rows()).toEqual({ across: 4, whole: true });
     await asMember(page);
+    // A member's card has a line more, so how wide the letters are decides whether the row fits. It
+    // is held in Arial, which a machine has or draws in a face of the same widths.
+    await page.evaluate(() => {
+        document.documentElement.style.setProperty('--dk-font-sans', 'Arial');
+    });
+    await settle(page);
     expect(await rows()).toEqual({ across: 4, whole: true });
 });
 
@@ -101,6 +107,30 @@ test('the rating ends at the card’s edge beside the price, and starts the next
     const narrow = await firstPrice(page);
     expect(narrow.sameLine).toBe(false);
     expect(narrow.fromLeft).toBeLessThanOrEqual(1);
+});
+
+test('a range of what guests pay is not cut between two lines of a member’s card', async ({
+    page,
+}) => {
+    for (const width of [1280, 390]) {
+        await open(page, '?q=jacket', width);
+        await asMember(page);
+        const cut = await cards(page)
+            .getByText(/^Member price, guests pay .+ to /)
+            .evaluateAll((lines) =>
+                lines.map((line) => {
+                    const words = line.firstChild;
+                    if (!(words instanceof Text)) throw new Error('expected the line in words');
+                    const range = document.createRange();
+                    range.setStart(words, words.data.indexOf('$'));
+                    range.setEnd(words, words.length);
+                    const tops = [...range.getClientRects()].map(({ top }) => Math.round(top));
+                    return new Set(tops).size > 1;
+                })
+            );
+        expect(cut.length, String(width)).toBeGreaterThan(0);
+        expect(cut, String(width)).not.toContain(true);
+    }
 });
 
 test('each color keeps an edge in both themes, and its own fill in forced colors', async ({

@@ -135,8 +135,8 @@ const colorsOf = ({ product, lead }: Pick<ProductPieces, 'product' | 'lead'> | S
         : [lead, ...product.colors.filter((color) => color !== lead)];
 
 /**
- * A product's colors as a field, the first filling it and the rest in bands at its end. It is 2 to 1
- * on a card and 4 to 3 on the product's own page.
+ * A product's colors as a field, the rest in bands at its end and the first in all the room they
+ * leave. It is 2 to 1 on a card and 4 to 3 on the product's own page.
  */
 const Field = ({
     colors,
@@ -219,7 +219,9 @@ const JasonbyCard = ({ product, lead }: ShownCard) => {
                 {price.memberPrice && (
                     <>
                         <Pause />
-                        <span className="dk-row-detail">{memberLine(price, locale)}</span>
+                        <span className="dk-row-detail jasonby-member">
+                            {memberLine(price, locale)}
+                        </span>
                     </>
                 )}
                 {!product.inStock && (

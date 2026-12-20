@@ -79,9 +79,9 @@ export const TRY_BUDGET_BYTES = 125 * 1024;
 
 /**
  * Jasonby's page at your-brand/: the store's page in another brand's look, without the tour, and
- * with a logo, a line that says the brand is made up, its own arrangement and its own drawing of a
- * suggested product. When the budget was set, before the last two, the bundle test measured the
- * page at 113,862 bytes and the build at 109.0 KB.
+ * with a logo, a line that says the brand is made up, its own arrangement, its own cards and its own
+ * drawing of a suggested product. When the budget was set, before the last three, the bundle test
+ * measured the page at 113,862 bytes and the build at 109.0 KB.
  */
 export const JASONBY_BUDGET_BYTES = 114 * 1024;
 

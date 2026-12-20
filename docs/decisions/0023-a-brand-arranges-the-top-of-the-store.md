@@ -132,7 +132,7 @@ its place would cost every visitor bytes, and would show a store that looks brok
   and the rules now share one panel, in a column or a drawer, which paid for part of it. No budget
   rose.
 - With the product region the store's page went from 118,707 bytes to 118,734, Jasonby's from
-  115,816 to 116,004 and the page for a visitor's own catalog from 124,602 to 124,656. The product
+  115,822 to 116,010 and the page for a visitor's own catalog from 124,602 to 124,656. The product
   page now reads the store's answer and the brand's parts from the context the cards read, in place
   of values handed down to it, which paid for part of it. No budget rose.
 - From Rules in the strip, a keyboard passes the header before it reaches the editor, where in

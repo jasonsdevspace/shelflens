@@ -150,9 +150,9 @@ the page.
   the pages from a single search response, so they can never disagree. The facets count past their
   own filter, choosing "Red" never zeroes "Blue", and the category facet offers the children of
   wherever the shopper is, with the way up above it. The filters that are on show as chips under
-  the heading, each removing itself, and the rating bands show the stars a card does. The tests run
-  the whole page over the worker's handler, so the counts, the sort fallbacks and the pages are the
-  real ones.
+  the heading, each removing itself, and the rating bands show the stars ShelfLens's cards do. The
+  tests run the whole page over the worker's handler, so the counts, the sort fallbacks and the
+  pages are the real ones.
 - **A phone gets the same page, laid out for it.** The facets become a drawer, design-kit's
   panel from the side, which is modal while open. Focus starts on its title and Tab stays inside
   it. Escape, its Close, the button at its foot that shows the results and a tap on the scrim each
