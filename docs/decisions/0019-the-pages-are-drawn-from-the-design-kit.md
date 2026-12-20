@@ -377,6 +377,16 @@ focus on the page's body, and a browser test now holds it. The dialog's `returnT
 heading too, so a drawer that closes once the button that opened it is gone hands focus there rather
 than to the main content.
 
+**Amended when the store got a link past its top.** "Skip to content" is the first stop on both
+designs and on the page for a visitor's own products. The store's `SkipLink` wears `dk-skip` and
+moves focus by script, since design-kit's own link writes to the address, which the store reads, and
+adds a step that Back passes with nothing to show. The main part never keeps a `tabindex`. The link
+lends it one, until focus moves on or the part is pressed. Kept, it would do two things. In Chromium
+a press on plain text gives focus to the nearest part that takes it, so the next Tab would go back
+to the first control in the main part, with a jump. design-kit also hands focus that has lost its
+place to a main part that takes it, so Try again would not get it after a failure. The products on
+Jasonby's page, where its "Skip to results" leads, are lent one the same way.
+
 The kit sets the footer's links on lines at least 24 pixels apart on a phone through
 `dk-footer-links` on the links paragraph. The kit's `DemoFooter` writes it, and the explainer, the
 privacy page and both widget host pages write it by hand, which the chrome test holds. The store

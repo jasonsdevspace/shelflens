@@ -23,7 +23,8 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
   3 to 1, through its edge or its fill. That holds on every page, in both themes, on a desktop and a
   phone.
 - **Keyboard and focus.** Tab reaches every control on every page and comes back around, and each
-  control draws the same focus ring, in the accent color or the one a brand sets for it. The
+  control draws the same focus ring, in the accent color or the one a brand sets for it. The first
+  stop on each page is "Skip to content", and a product opened by its address starts past it. The
   suggestion list is a combobox, worked with the arrow keys and Escape. Opening a product moves
   focus to its name, going back returns focus to the card it was opened from, and Escape closes the
   filters drawer, which a phone has, a wide screen has while the Rules editor is open, and the

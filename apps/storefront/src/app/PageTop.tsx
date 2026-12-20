@@ -5,6 +5,7 @@ import { SearchBoxRoom } from '../search/SearchBox.jsx';
 import { CategoryRoom } from './CategoryNav.jsx';
 import type { Arriving, Layout } from './parts.js';
 import { Strip } from './Portfolio.jsx';
+import { SkipLink } from './SkipLink.jsx';
 import { ViewerRoom } from './ViewerSwitch.jsx';
 
 /**
@@ -113,6 +114,7 @@ export const PageTop = ({
     );
     return (
         <>
+            <SkipLink to="main-content">Skip to content</SkipLink>
             {/* The strip draws the switches in a landmark of their own, named for them, so a screen
                 reader finds them. While it only keeps their room, the section is unnamed, so no
                 landmark is offered for it. */}

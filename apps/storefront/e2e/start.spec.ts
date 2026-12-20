@@ -61,7 +61,9 @@ test('says whose work it is before anything else, and follows the theme the port
         page.getByRole('contentinfo').locator('a[href="https://jasonsdevspace.com/"]')
     ).toHaveCount(0);
     await expect(strip.getByRole('link', { name: 'Source on GitHub' })).toBeVisible();
-    // The first Tab from the top lands on the way back, before the storefront's own chrome.
+    // The way back comes next after the link past the top, before the storefront's own chrome.
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(work).toBeFocused();
 

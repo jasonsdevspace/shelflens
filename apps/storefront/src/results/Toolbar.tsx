@@ -60,6 +60,9 @@ export const ResultsHeading = ({
     );
 };
 
+/** The id of the products on a page that arranges its results, where the way past the filters leads. */
+export const PRODUCTS_ID = 'products';
+
 /** The Sort by control's id, beside the results heading it belongs to. */
 export const sortIdOf = (heading: string) => `${heading}-sort`;
 

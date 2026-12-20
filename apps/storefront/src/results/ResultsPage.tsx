@@ -11,6 +11,7 @@ import { ancestry, type CategoryTree } from '../app/categories.js';
 import { LoadFailure } from '../app/LoadFailure.jsx';
 import type { Layout } from '../app/parts.js';
 import { SetApart } from '../app/SetApart.jsx';
+import { SkipLink } from '../app/SkipLink.jsx';
 import { StateLink } from '../app/StateLink.jsx';
 import { useStoreInfo } from '../app/StoreContext.jsx';
 import {
@@ -35,10 +36,10 @@ import { NoResults } from './NoResults.jsx';
 import { Pagination } from './Pagination.jsx';
 import { RulesPanel } from './RulesPanel.jsx';
 import { setAsideBySort, type SetAsideRule } from './setAside.js';
-import { PRODUCTS_ID, SkipToResults } from './SkipToResults.jsx';
 import {
     ExplainSwitch,
     headingFor,
+    PRODUCTS_ID,
     ResultsHeading,
     RulesSwitch,
     SortField,
@@ -121,7 +122,7 @@ const SideColumn = ({
             className={fits ? 'results-side is-pinned' : 'results-side'}
             aria-label={label}
         >
-            <SkipToResults to={heading} />
+            <SkipLink to={heading}>Skip to results</SkipLink>
             {children}
         </aside>
     );
@@ -730,7 +731,6 @@ export const ResultsPage = ({
                     id={PRODUCTS_ID}
                     role="group"
                     aria-label="Results"
-                    tabIndex={-1}
                     aria-busy={loading}
                 >
                     {products}

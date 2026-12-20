@@ -2,8 +2,9 @@ import { Button, useKeptFocus, usePopover } from '@jasonsdevspace/design-kit/rea
 import { useId, useState } from 'react';
 
 import type { FilterKind, ResultsPieces } from '../app/parts.js';
+import { SkipLink } from '../app/SkipLink.jsx';
 import { isPlainClick } from '../app/StateLink.jsx';
-import { PRODUCTS_ID, SkipToResults } from './SkipToResults.jsx';
+import { PRODUCTS_ID } from './Toolbar.jsx';
 
 /** One kind of filter: a button that says how many of its choices are on, over its own panel. */
 const Kind = ({ title, chosen = 0, choices }: FilterKind) => {
@@ -118,7 +119,7 @@ export const FilterRow = ({
 }: Pick<ResultsPieces, 'filters' | 'filterKinds' | 'sort' | 'chips'>) => (
     <div className="filter-line">
         <div className="filter-row">
-            {filterKinds?.length ? <SkipToResults to={PRODUCTS_ID} /> : null}
+            {filterKinds?.length ? <SkipLink to={PRODUCTS_ID}>Skip to results</SkipLink> : null}
             {filters}
             {filterKinds && <Kinds kinds={filterKinds} />}
             {sort}
