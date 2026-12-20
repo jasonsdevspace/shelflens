@@ -13,7 +13,7 @@ const HOST = 'http://127.0.0.1:4175/';
 const DEMO = 'http://localhost:4173/';
 const API = 'http://127.0.0.1:4174/graphql';
 
-test('mounts on a page from another origin, gets suggestions from the server, and sends a search to the store', async ({
+test('mounts on a page from another origin and names no tab icon there, gets suggestions from the server, and sends a search to the store', async ({
     page,
 }) => {
     // The browser's preflight is its own affair, which a test never sees. The answer
@@ -31,6 +31,8 @@ test('mounts on a page from another origin, gets suggestions from the server, an
     await expect(listbox).toBeVisible();
     await expect(listbox.getByRole('option').first()).toBeVisible();
     expect(allowedFor).toContain(new URL(HOST).origin);
+    // The tab stays the shop's, so the widget names no icon for it.
+    await expect(page.locator('link[rel~="icon"]')).toHaveCount(0);
     await search.press('Enter');
     await expect(page).toHaveURL(`${DEMO}?q=boot`);
 });
