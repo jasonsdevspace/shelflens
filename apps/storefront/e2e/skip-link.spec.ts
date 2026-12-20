@@ -14,8 +14,8 @@ import {
 
 /*
  * "Skip to content", the first stop on both designs and on the page for a visitor's own products:
- * where it leads on every state of the page, what it leaves alone, and a press before the script
- * runs. Then a press on plain text after it, which Tab goes on from and not from the top.
+ * where it leads on the opening page, results, nothing found, a failure and a product, what it
+ * leaves alone, and a press before the script runs. Then a press on plain text after it, which Tab goes on from and not from the top.
  */
 
 const DESIGNS = ['/', '/jasonby/'] as const;
@@ -116,6 +116,28 @@ for (const design of DESIGNS) {
         await expect(viewer).toHaveValue('member');
     });
 
+    test(`${design} returns to the card on Back with focus still where the link led`, async ({
+        page,
+    }) => {
+        await page.goto(`${design}?q=jacket`);
+        const card = cards(page).nth(2).getByRole('link');
+        await expect(card).toBeVisible();
+        await card.press('Enter');
+        await expect(heading(page)).toBeFocused();
+        await useLink(page);
+        await page.goBack();
+        await expect(card).toBeFocused();
+        // After a use of the link that Back did not follow, it leaves focus a visitor has moved on.
+        await card.press('Enter');
+        await expect(heading(page)).toBeFocused();
+        await useLink(page);
+        const search = page.getByRole('combobox', { name: 'Search the store' });
+        await search.focus();
+        await page.goBack();
+        await expect(cards(page).first()).toBeVisible();
+        await expect(search).toBeFocused();
+    });
+
     test(`${design} has the link before its script runs, and keeps the place it led to`, async ({
         page,
     }) => {
@@ -131,7 +153,7 @@ for (const design of DESIGNS) {
         await expect(skip(page)).toBeAttached();
         await page.keyboard.press('Tab');
         await expect(skip(page)).toBeFocused();
-        // The script's start leaves focus on the link, and the link still works.
+        // A second page, where the link is pressed before the script runs.
         const early = await page.context().newPage();
         await early.route('**/assets/*.js', async (route) => {
             await script;
@@ -143,6 +165,7 @@ for (const design of DESIGNS) {
         await early.keyboard.press('Enter');
         run();
         await expect(cards(page).first()).toBeVisible();
+        // The script's start leaves focus on the link, and the link still works.
         await expect(skip(page)).toBeFocused();
         await page.keyboard.press('Enter');
         await expect(main(page)).toBeFocused();
@@ -184,7 +207,7 @@ test('the page for a visitor’s own products has the link before a file and aft
     await tabsToFirstControl(page);
 });
 
-/** Presses the plain text given, then Tab, which is to go on to the next control without a jump. */
+/** Presses the plain text given, then Tab, which is to land after the text and not before it. */
 const tabsOnFrom = async (page: Page, text: Locator) => {
     await text.evaluate((element) => element.scrollIntoView({ block: 'center' }));
     await settle(page);
@@ -242,7 +265,7 @@ for (const design of DESIGNS) {
         { name: 'the light theme', width: 390, media: { colorScheme: 'light' }, scale: 1 },
         { name: 'the dark theme', width: 390, media: { colorScheme: 'dark' }, scale: 1 },
         { name: 'forced colors', width: 390, media: { forcedColors: 'active' }, scale: 1 },
-        { name: 'twice the text', width: 320, media: {}, scale: 2 },
+        { name: 'text at twice its size', width: 320, media: {}, scale: 2 },
     ] as const) {
         test(`${design} passes axe and fits the screen with the link showing, in ${name}`, async ({
             page,

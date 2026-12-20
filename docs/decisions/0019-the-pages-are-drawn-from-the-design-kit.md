@@ -377,16 +377,6 @@ focus on the page's body, and a browser test now holds it. The dialog's `returnT
 heading too, so a drawer that closes once the button that opened it is gone hands focus there rather
 than to the main content.
 
-**Amended when the store got a link past its top.** "Skip to content" is the first stop on both
-designs and on the page for a visitor's own products. The store's `SkipLink` wears `dk-skip` and
-moves focus by script, since design-kit's own link writes to the address, which the store reads, and
-adds a step that Back passes with nothing to show. The main part never keeps a `tabindex`. The link
-lends it one, until focus moves on or the part is pressed. Kept, it would do two things. In Chromium
-a press on plain text gives focus to the nearest part that takes it, so the next Tab would go back
-to the first control in the main part, with a jump. design-kit also hands focus that has lost its
-place to a main part that takes it, so Try again would not get it after a failure. The products on
-Jasonby's page, where its "Skip to results" leads, are lent one the same way.
-
 The kit sets the footer's links on lines at least 24 pixels apart on a phone through
 `dk-footer-links` on the links paragraph. The kit's `DemoFooter` writes it, and the explainer, the
 privacy page and both widget host pages write it by hand, which the chrome test holds. The store
@@ -412,6 +402,23 @@ at 320 pixels where it took two. At 48rem wide or less the strip is 8 pixels tal
 controls keep a gap from its edges. At 320 pixels and twice the text, the section headings of the
 page on how the store works and of the privacy page are a little smaller, so fewer of them break
 over several lines. Nothing in the store changed for any of these.
+
+**Amended when the store got a link past its top.** "Skip to content" is the first stop on both
+designs and on the page for a visitor's own products. The store's `SkipLink` wears `dk-skip` and
+moves focus by script, since design-kit's own link writes to the address, which the store reads, and
+adds a step that Back passes with nothing to show. Pressed before the script runs, it is the
+browser's own jump, which does both. A member arriving from a switch of design then shops as a
+guest, since the jump takes the place of the `#member` that carried the choice. That is left as it
+is. On a switch the script took the link over in under 20 milliseconds, and choosing Member again
+puts it right.
+
+The main part never keeps a `tabindex`. The link lends it one, until focus moves on, the part is
+pressed or the visitor goes back. Kept, it would do two things. In Chromium a press on plain text
+gives focus to the nearest part that takes it, so the next Tab would go back to the first control in
+the main part, with a jump. design-kit also hands focus that has lost its place to a main part that
+takes it, so Try again would not get it after a failure. The products on Jasonby's page, where its
+"Skip to results" leads, are lent one the same way. Back drops it since a product's card takes focus
+on the way out only where focus is free.
 
 ## Consequences
 
@@ -484,3 +491,7 @@ over several lines. Nothing in the store changed for any of these.
   focus ring, and each select to its caret, in both themes and on a phone.
 - The end to end tests, the axe audits, the Lighthouse audits, the size budgets and the screenshot
   comparison ran on every layer, and each changed screenshot was accepted with the reason for it.
+- `apps/storefront/e2e/skip-link.spec.ts` holds where "Skip to content" leads on both designs and on
+  the page for a visitor's own products, the address and the history as it is used, the return to a
+  product's card on Back, a press before the script runs, focus on Try again after it, and a press
+  on plain text followed by Tab.

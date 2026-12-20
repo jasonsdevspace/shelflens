@@ -74,8 +74,8 @@ box on another site's page draws its light colors in a browser without `light-da
 - Only a few tests run the pages in forced colors, where the system draws its own colors. They hold
   the suggestion the arrow keys reach, the line under the current category, the second brand's logo,
   the colors of its suggested products and of its cards, a card's focus ring and the edge of its Top
-  rated label, four of the panels under its filter buttons, and screenshots of both mastheads and
-  the store's suggestions.
+  rated label, four of the panels under its filter buttons, the link past the top of both designs,
+  and screenshots of both mastheads and the store's suggestions.
 - The wider text spacing WCAG asks a page to allow is measured on the filters column alone.
 - Where the search box on another site's page sits low, its list of suggestions can scroll, and
   axe's rule that a scrolling region take a tab stop is left out of the audit there. Focus stays in
