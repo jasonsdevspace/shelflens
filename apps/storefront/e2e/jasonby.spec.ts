@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { sep } from 'node:path';
 
 import {
     audit,
@@ -369,7 +370,7 @@ test('both headings take the sign face and a size for the screen', async ({ page
             await page.goto(`/jasonby/${search}`);
             await expect(heading(page)).toBeVisible();
             await expect(heading(page)).toHaveCSS('font-size', `${String(rem * 16)}px`);
-            await expect(heading(page)).toHaveCSS('font-family', /^"?DIN Alternate/);
+            await expect(heading(page)).toHaveCSS('font-family', /^"?DINish/);
         }
     }
 });
@@ -489,14 +490,120 @@ test('at 320 pixels with text at twice its size, every word of a suggestion is w
     }
 });
 
+/** Whether the headings' own face is in, which is served with the page under this name. */
+const faceIsIn = (page: Page) =>
+    page.evaluate(() =>
+        [...document.fonts].some(
+            ({ family, status }) => family.replaceAll('"', '') === 'DINish' && status === 'loaded'
+        )
+    );
+
+test('nothing moves on the page as the face of its headings arrives late', async ({ page }) => {
+    for (const search of ['', '?q=lightweight+jacket', '?product=SL-00001']) {
+        for (const width of [320, 412, 768, 1280]) {
+            const at = `${search || 'every product'} at ${String(width)}`;
+            await page.setViewportSize({ width, height: 900 });
+            let send = () => {};
+            const held = new Promise<void>((done) => (send = done));
+            await page.route('**/*.woff2', async (route) => {
+                await held;
+                await route.continue();
+            });
+            // The load waits for the file, which is held until the headings have been read.
+            await page.goto(`/jasonby/${search}`, { waitUntil: 'commit' });
+            await expect(heading(page), at).toBeVisible();
+            await expect(page.getByRole('contentinfo'), at).toBeVisible();
+            await settle(page);
+            const places = () =>
+                page
+                    .getByRole('main')
+                    .locator('*')
+                    .evaluateAll((parts) => parts.map((part) => part.getBoundingClientRect().top));
+            expect(await faceIsIn(page), at).toBe(false);
+            const before = await places();
+            send();
+            await expect.poll(() => faceIsIn(page), at).toBe(true);
+            await settle(page);
+            const after = await places();
+            expect(after.length, at).toBe(before.length);
+            const moved = after.map((top, index) => Math.abs(top - (before[index] ?? 0)));
+            expect(Math.max(...moved), at).toBeLessThanOrEqual(1);
+            await page.unroute('**/*.woff2');
+        }
+    }
+});
+
+test('the headings are whole where their file is refused', async ({ page }) => {
+    let refused = 0;
+    await page.route('**/*.woff2', async (route) => {
+        refused += 1;
+        await route.abort();
+    });
+    for (const search of ['?q=waterproof+insulated+jacket', '?product=SL-00001']) {
+        for (const width of [320, 1280]) {
+            const at = `${search} at ${String(width)}`;
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto(`/jasonby/${search}`);
+            await expect(heading(page), at).toBeVisible();
+            await settle(page);
+            expect(refused, at).toBeGreaterThan(0);
+            expect(await faceIsIn(page), at).toBe(false);
+            expect(await brokenWords(heading(page)), at).toEqual([]);
+            expect(await crowded(heading(page)), at).toEqual([]);
+            const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+            expect(wide, at).toBeLessThanOrEqual(width);
+        }
+    }
+});
+
+test('the face of the headings is one file, asked for early, once, and by this page alone', async ({
+    page,
+}) => {
+    const dist = new URL('../dist/', import.meta.url);
+    const built = (file: string) => readFileSync(new URL(file, dist), 'utf8');
+    const FONT = /[\w./-]+\.(?:woff2?|[ot]tf)\b|data:(?:font|application\/(?:x-)?font)[^,]*/g;
+    const naming = readdirSync(dist, { recursive: true, encoding: 'utf8' })
+        .map((file) => file.split(sep).join('/'))
+        .filter((file) => /\.(?:html|css|js)$/.test(file))
+        .map((file) => [file, new Set(built(file).match(FONT) ?? [])] as const)
+        .filter(([, fonts]) => fonts.size > 0);
+    expect(naming.map(([file]) => file.replace(/-[\w-]+(?=\.css$)/, '')).sort()).toEqual([
+        'assets/jasonby.css',
+        'jasonby/index.html',
+    ]);
+    // Both name the one address, or the page would ask for the file twice.
+    const named = naming.flatMap(([, fonts]) => [...fonts]);
+    expect(new Set(named.map((font) => font.replace(/^.*assets\//, ''))).size).toBe(1);
+
+    const asked: string[] = [];
+    page.on('request', (request) => {
+        if (request.resourceType() === 'font') asked.push(new URL(request.url()).pathname);
+    });
+    await page.goto('/jasonby/?product=SL-00001');
+    await expect(heading(page)).toBeVisible();
+    await expect.poll(() => faceIsIn(page)).toBe(true);
+    // The page's script asks for the faces that stand in too, each by the name its sheet gives it.
+    const unasked = await page.evaluate(() =>
+        [...document.fonts].filter(({ status }) => status === 'unloaded').map((face) => face.family)
+    );
+    expect(unasked).toEqual([]);
+    const preload = page.locator('link[rel="preload"][as="font"]');
+    await expect(preload).toHaveCount(1);
+    expect(asked).toEqual([await preload.getAttribute('href')]);
+    // Every heading is drawn in it, the product's name and the quiet words after a count alike.
+    await page.goto('/jasonby/');
+    await expect(heading(page)).toHaveCSS('font-family', /^"?DINish/);
+});
+
 /*
- * The faces a heading can be drawn in: the page's own first choice, the one a device with neither
- * of its named faces falls to, and one wider and one narrower than its first choice, each with the
- * one a Linux machine has in its place.
+ * The faces a heading can be drawn in: the page's own, the ones that stand in for it until it
+ * arrives, the device's own where it has neither of those, and one wider and one narrower, each
+ * with the one a Linux machine has in its place.
  */
 const FACES = [
     ['its own face', undefined],
-    ['the face it falls to', 'sans-serif'],
+    ['the faces that stand in for it', "'Jasonby Arial', 'Jasonby Roboto', sans-serif"],
+    ['the face of the device', 'sans-serif'],
     ['a wider face', "Verdana, 'DejaVu Sans', sans-serif"],
     ['a narrower face', "'Arial Narrow', 'Liberation Sans Narrow', sans-serif"],
 ] as const;
@@ -520,6 +627,7 @@ for (const [face, family, of] of FACES.flatMap(([name, stack]) => [
             if (given) style.setProperty('--dk-display-font', given);
             else style.removeProperty('--dk-display-font');
         }, family);
+        await expect.poll(() => faceIsIn(page)).toBe(true);
         for (const [width, scale] of [
             [1280, 1],
             [1280, 2],

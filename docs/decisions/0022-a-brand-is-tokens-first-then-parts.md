@@ -90,6 +90,21 @@ an icon of its own, `apps/storefront/jasonby/icon.svg`, the J drawn again for th
 cut, since the cut blurs at 16 pixels. ShelfLens names no icon, so its tab shows the one at the root
 of the site.
 
+**The headings have a face of their own, served with the page.** A brand's lettering should not
+change with the phone in a visitor's hand, and it did. Apple's devices drew it in DIN Alternate,
+Windows in Bahnschrift, and Android and Linux in their own plain face. It is now DINish SemiBold,
+from the same German road lettering, cut to the characters the headings use. It comes from this site
+and not from a font service, so the page asks no other site for anything. The file is in the
+repository and not in a package, since a font that never changes gains nothing from a dependency.
+Its license and a notice with its source and the command that cut it are served beside the page.
+
+The page's HTML asks for the file early, so it is in before the catalog is and the first heading is
+drawn in it. Where it is late or refused, the words are drawn in the device's Arial or Roboto, sized
+so that real headings come out as wide as they do in DINish, and the page holds still as the file
+arrives, but for a rare heading that ends a line on another word. Without that size the results
+moved by a line on a phone, which Lighthouse does not see. The file holds one weight, so the quiet
+words after a heading are drawn in it too.
+
 **Yellow is an accent.** `#FFC82E` stands at 1.55 to 1 on white, so on a light ground it is never
 the only sign of anything, and buttons, links and focus are ink. In the dark theme the focus ring,
 the stars and the line under the current category are yellow, and buttons and links are pale.
@@ -152,8 +167,13 @@ address it was built at, `your-brand/`, has no forward, since nothing led to it.
 - The page drew the room it keeps while the store starts from a copy of its own until record 23,
   since a module that only this page and the store's share would be a file of its own in the build,
   one more request on the store's first visit. The room now comes from a module both already load.
-- The heading face is one that Apple's devices and Windows each have, `DIN Alternate` or
-  `Bahnschrift`, and nothing is downloaded. Android and Linux draw the headings in their own face.
+- The face of the headings costs Jasonby's page one request of 9,416 bytes, with a limit of 12 KB,
+  and its script 45 bytes to ask for the faces that stand in, which Firefox otherwise leaves until
+  the file is in. Now and then Firefox still draws a heading without them. No other page asks for
+  the file.
+- The faces that stand in match the width of real headings on the whole and not one by one, so a
+  rare heading can still end a line on another word when the file is late. A character the file does
+  not have is drawn in the same faces.
 - A page's title size holds at every width, so the sheet sets a phone's in a media query. On a
   narrow phone at a large text size it follows the screen's width, so a long word stays whole.
 - Cards kept the store's least width until Jasonby arranged its results, where two stand side by
@@ -167,12 +187,14 @@ address it was built at, `your-brand/`, has no forward, since nothing led to it.
   page at 118,734 bytes before it and 119,048 after, Jasonby's at 116,028 and 116,259, the page for
   a visitor's own catalog at 124,656 and 124,903, and the widget at 84,271 and 84,360. The store's
   budget rose to 117 KB with it.
-- The heading has not been looked at on a Windows machine. A browser test draws it in the face the
-  stack falls to, in a wider one and in a narrower one, at three widths and twice the text. In the
-  wider one, a long word breaks where it does not fit.
+- The heading has not been looked at on a Windows machine, which now draws it from the same file. A
+  browser test draws it in that face, in the ones that stand in for it, in the device's own, in a
+  wider one and in a narrower one, at three widths and twice the text. In the wider one, a long word
+  breaks where it does not fit.
 - A change to the look is made in the page's own folder, and beside the page's HTML, in the tab's
-  `icon.svg` and the two colors `index.html` names for the browser's bar. Tests hold the icon's tile
-  and colors to the logo's and the two colors to the tokens.
+  `icon.svg` and in what `index.html` names, the two colors for the browser's bar and the font's
+  address. A new font also changes its license and notice in `apps/storefront/public/jasonby/font/`.
+  Tests hold the icon's tile and colors to the logo's and the two colors to the tokens.
 
 ## How it is tested
 
@@ -209,6 +231,11 @@ address it was built at, `your-brand/`, has no forward, since nothing led to it.
   cut, the logo to one size beside the text, and the tab's icon to the page's policy, with none
   named on the store. It holds every word of a suggestion whole at that width and size, and its
   color to its edge in both themes and to its own fill in forced colors.
+- That file also holds the font back until the headings can be read, then lets it through and holds
+  every part of the results and of a product to its place, at four widths. It holds the headings
+  whole where the font is refused, the page to one request for it at the address its sheet names and
+  to asking for every face that stands in, and every other page, sheet and script to naming none.
+  The bundle test holds the font to its limit and to the hash in its notice.
 - The bundle test refuses Jasonby's name in the store's script and in that of the page for a
   visitor's own catalog, and `npm run budget` refuses its ground in the stylesheets of either.
 - The page is in the axe, reflow, control, footer, policy and masthead checks, the Lighthouse audit

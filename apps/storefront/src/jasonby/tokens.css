@@ -29,11 +29,11 @@
     --jasonby-band: light-dark(#171812, #171812);
 
     /*
-     * The results heading and the product's name in a sign face that Apple's devices and Windows
-     * each have one of, so no font is downloaded. Elsewhere they take the device's own.
+     * The results heading and the product's name in a sign face served with this page, or in the
+     * faces that stand in for it until it arrives, which font.css has. The file holds one weight.
      */
-    --dk-display-font: 'DIN Alternate', Bahnschrift, sans-serif;
-    --dk-display-weight: 700;
+    --dk-display-font: 'DINish', 'Jasonby Arial', 'Jasonby Roboto', sans-serif;
+    --dk-display-weight: 600;
     --dk-page-title-size: 2.25rem;
 
     /* Cards, then controls, then small labels. */

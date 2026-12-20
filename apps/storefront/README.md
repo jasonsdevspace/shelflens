@@ -90,16 +90,17 @@ the page.
   loads itself again.
 - **The store as another brand.** The page at `jasonby/`, in `src/jasonby`, draws the same store as
   Jasonby, a made-up brand. `tokens.css` there, loaded after the store's sheet, holds its colors,
-  type and corners as values for design-kit's tokens and the store's. The page gives the store a
-  drawn logo, a `room` with the pieces it waits for, and a line beside the results heading, and
-  above a product, that says the brand is made up. Through the `parts` setting `App` takes, it draws
-  the products among the search box's suggestions and the product cards its own way, sets its header
-  in a dark band with the search field last, and puts Explain ranking and Rules in the strip on a
-  wide screen. It gives its products the whole width, with every filter in a drawer from the right,
-  and stands an open product's colors beside its name. It uses the demo's worker, API and rules, and
-  offers no tour. The same token test holds its palette to every pairing the store's is held to.
-  [Decision record 22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what
-  tokens carry and where a part takes over, [decision record
+  type and corners as values for design-kit's tokens and the store's, and `font.css` the face of its
+  headings, which the page serves and asks for early. The page gives the store a drawn logo, a
+  `room` with the pieces it waits for, and a line beside the results heading, and above a product,
+  that says the brand is made up. Through the `parts` setting `App` takes, it draws the products
+  among the search box's suggestions and the product cards its own way, sets its header in a dark
+  band with the search field last, and puts Explain ranking and Rules in the strip on a wide screen.
+  It gives its products the whole width, with every filter in a drawer from the right, and stands an
+  open product's colors beside its name. It uses the demo's worker, API and rules, and offers no
+  tour. The same token test holds its palette to every pairing the store's is held to. [Decision
+  record 22](../../docs/decisions/0022-a-brand-is-tokens-first-then-parts.md) says what tokens carry
+  and where a part takes over, [decision record
   23](../../docs/decisions/0023-a-brand-arranges-the-top-of-the-store.md) how a brand arranges the
   page, with [an example below](#arranging-the-page), and [decision record
   24](../../docs/decisions/0024-a-brands-card-is-one-part.md) how it draws a card.
@@ -205,15 +206,16 @@ the page.
   Playwright against it on a desktop and a phone profile with the service worker answering, with
   an axe audit of each page it reaches. Nothing is mocked.
 - **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 117 KB, the
-  page for a visitor's own catalog under 125 KB, the store as another brand under 114 KB, the widget
-  under 84 KB, the service worker under 85 KB and the catalog under 400 KB. A test bundles each
-  entry and generates the catalog, and `npm run budget` measures what the build ships. Both fail
-  past a budget, on anything from GraphQL in a page or the widget, and on a test fixture in a
-  script, and `npm run budget` also refuses a fixture in the catalog and a color of the second
-  brand's in the stylesheets of the store and of the page for a visitor's own catalog. The API
-  package holds its browser bundle under 90 KB. Another test times every suggestion on the demo
-  catalog and fails past the popover's share of its 150 ms budget, and `npm run bench:popover`
-  records the measurement in [docs/benchmarks](../../docs/benchmarks/popover.md).
+  page for a visitor's own catalog under 125 KB, the store as another brand under 114 KB, the font
+  of its headings under 12 KB as it is, the widget under 84 KB, the service worker under 85 KB and
+  the catalog under 400 KB. A test bundles each entry and generates the catalog, and `npm run
+budget` measures what the build ships. Both fail past a budget, on anything from GraphQL in a page
+  or the widget, and on a test fixture in a script, and `npm run budget` also refuses a fixture in
+  the catalog and a color of the second brand's in the stylesheets of the store and of the page for
+  a visitor's own catalog. The API package holds its browser bundle under 90 KB. Another test times
+  every suggestion on the demo catalog and fails past the popover's share of its 150 ms budget, and
+  `npm run bench:popover` records the measurement in
+  [docs/benchmarks](../../docs/benchmarks/popover.md).
 
 ```bash
 npm run dev          # the page with hot reloading, API answered by the dev server

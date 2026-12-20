@@ -90,6 +90,13 @@ export const TRY_BUDGET_BYTES = 125 * 1024;
 export const JASONBY_BUDGET_BYTES = 114 * 1024;
 
 /**
+ * The face of Jasonby's headings, which its page alone downloads. A font file is compressed as it
+ * is, so this counts its own bytes. Measured at 9,416 bytes when the budget was set. The rest is
+ * room for a few more characters.
+ */
+export const JASONBY_FONT_BUDGET_BYTES = 12 * 1024;
+
+/**
  * The service worker, which a visit downloads once and keeps. It carries
  * the engine, the API with its schema and its persisted operations, and
  * GraphQL itself, which is the most of it and the reason the pages carry

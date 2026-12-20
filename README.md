@@ -175,6 +175,7 @@ version, the tour's stops name them, and the table links each test file.
 | The page                             | 117 KB              |
 | The page for a visitor's own catalog | 125 KB              |
 | The store as another brand           | 114 KB              |
+| The font of that brand's headings    | 12 KB               |
 | The widget                           | 84 KB               |
 | The service worker                   | 85 KB               |
 
@@ -391,7 +392,8 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
 - `apps/storefront/` holds the demo page and the widget's hosts, with design-kit's theme script.
     - `about/`, `privacy/`, `jasonby/`, `try/` and `widget/` hold the pages built beside the
       store's, the last two with the search box on another store's page.
-    - `public/` holds the rules file, and the catalog the build writes beside it.
+    - `public/` holds the rules file, the license of Jasonby's font, and the catalog the build writes
+      beside them.
     - `src/` holds `tokens.css`, the store's values over design-kit's, and `styles.css`, and
       these folders:
         - `app/` holds the URL as state, categories, the store context, the first screen, focus and
@@ -407,8 +409,9 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
         - `about/` and `privacy-page/` hold the scripts of the page on how it works and the privacy
           page.
         - `try/` holds a visitor's own catalog.
-        - `jasonby/` holds the second brand: its tokens, its logo, its header, how it arranges the
-          results and a product, its cards and how it draws a suggested product.
+        - `jasonby/` holds the second brand: its tokens, the font of its headings, its logo, its
+          header, how it arranges the results and a product, its cards and how it draws a suggested
+          product.
         - `widget/` holds the search box for other pages.
         - `worker/` holds the API as a service worker, and the events, rules and catalog it keeps.
         - `dev/` holds the API inside the dev server, the first screen, each built page's policy and
@@ -436,3 +439,9 @@ service. The implementation, the names and the schema are this project's own.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+The font of Jasonby's headings is not under it. It is cut from
+[DINish](https://github.com/playbeing/dinish), under the [SIL Open Font
+License](apps/storefront/public/jasonby/font/OFL.txt), and [its
+notice](apps/storefront/public/jasonby/font/NOTICE.txt) says where it comes from and how it was
+cut.

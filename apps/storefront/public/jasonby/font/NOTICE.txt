@@ -1,0 +1,30 @@
+The results heading and the product's name on Jasonby's page are drawn in DINish SemiBold, under the
+SIL Open Font License, Version 1.1, which is in OFL.txt beside this file. The rest of the demo is
+under the MIT License.
+
+DINish, Copyright 2021-2024 The DINish Project Authors (https://github.com/playbeing/dinish)
+Copyright (c) 2023-2024 Stefan Peev (https://github.com/StefanPeev/dinish/tree/cyrillic)
+
+Based on Altinn-DIN, Copyright (C) 2019 Altinn https://github.com/Altinn/altinn-din, with Reserved
+Font Names "Altinn-DIN", "Altinn-DIN Condensed" and "Altinn-DIN Expanded".
+
+Based on D-DIN, Copyright (C) 2017 Datto Inc. https://www.datto.com/fonts/d-din, with Reserved Font
+Names "D-DIN", "D-DIN Condensed" and "D-DIN Expanded".
+
+The file is cut from the one its makers publish, to the characters the headings use and to its
+kerning and ligatures, and is compressed as WOFF2. The letters are drawn as their makers drew them.
+
+Source    https://github.com/playbeing/dinish
+Commit    56416a590a5b4ef7f121d1c20cbbd173ebbfab51
+File      fonts/ttf/DINish/DINish-SemiBold.ttf, version 4.007
+Git blob  3a2031c2f90ca8452e747bc284f0991c3072d8b3
+SHA-256   136624ef2a63e0bf6e91735ecadab99ec8248daff6ffd6cf89fa044a249a6ab7
+
+The cut, made with fontTools 4.69.1 and Brotli 1.2.1
+
+pyftsubset DINish-SemiBold.ttf \
+    --unicodes="U+0020-007E,U+00A0,U+00E9,U+2018-2019,U+201C-201D,U+2026" \
+    --layout-features=kern,liga --name-IDs='*' --hinting --flavor=woff2 \
+    --output-file=dinish-semibold.woff2
+
+SHA-256   7ca31f7fd0ea88d3a6a5c22c86b06dfd1d1d415d69d3f7fbfd576459b73cc8da
