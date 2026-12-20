@@ -70,7 +70,7 @@ const sheetsOf = (page: string): readonly string[] =>
  * The ground Jasonby's page sets, as the build writes it in the sheet that page loads and the store
  * does not, so a change to the look needs none here. Nothing where that sheet sets none.
  */
-const JASONBY_GROUND = sheetsOf('your-brand/index.html')
+const JASONBY_GROUND = sheetsOf('jasonby/index.html')
     .filter((file) => !sheetsOf('index.html').includes(file))
     .map((file) => /--dk-bg:[^;}]+/.exec(readFileSync(new URL(file, DIST), 'utf8'))?.[0])
     .find((ground) => ground !== undefined);
@@ -90,7 +90,7 @@ const SHIPPED: readonly {
     },
     {
         what: 'Jasonby’s page',
-        files: scriptsOf('your-brand/index.html'),
+        files: scriptsOf('jasonby/index.html'),
         budget: JASONBY_BUDGET_BYTES,
     },
     { what: 'the widget', files: ['widget.js'], budget: WIDGET_BUDGET_BYTES },

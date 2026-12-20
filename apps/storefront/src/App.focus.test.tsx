@@ -1,8 +1,8 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { jasonbyLayout } from './jasonby/Jasonby.jsx';
 import { facet, heading, open, settled } from './test/store.jsx';
-import { jasonbyLayout } from './your-brand/Jasonby.jsx';
 
 /*
  * Where focus goes when an answer takes away the control that had it, which the kit's kept focus

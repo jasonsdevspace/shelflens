@@ -7,7 +7,7 @@ import { audit, cards, expect, type Page, setTextSize, settle, test } from './su
 
 const open = async (page: Page, search: string, width = 1280, height = 900) => {
     await page.setViewportSize({ width, height });
-    await page.goto(`/your-brand/${search}`);
+    await page.goto(`/jasonby/${search}`);
     await expect(cards(page).first()).toBeVisible();
     await settle(page);
 };
@@ -214,7 +214,7 @@ test('in explain mode the cards stand in one column, each with a short field bes
 test('nothing scrolls sideways at 320 pixels with text at twice its size', async ({ page }) => {
     for (const search of ['?q=jacket', '?q=jacket&explain=1', '?q=zzqx']) {
         await page.setViewportSize({ width: 320, height: 640 });
-        await page.goto(`/your-brand/${search}`);
+        await page.goto(`/jasonby/${search}`);
         await expect(page.locator('svg.dk-row-picture').first()).toBeVisible();
         await setTextSize(page, 2);
         await settle(page);
@@ -229,7 +229,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }) => {
         await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
         for (const search of ['?q=jacket', '?q=jacket&explain=1', '?q=zzqx', '?product=SL-00241']) {
-            await page.goto(`/your-brand/${search}`);
+            await page.goto(`/jasonby/${search}`);
             await expect(page.locator('a svg.dk-row-picture').first()).toBeVisible();
             await asMember(page);
             await audit(page);

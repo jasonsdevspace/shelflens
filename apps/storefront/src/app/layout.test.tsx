@@ -4,9 +4,9 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
+import { jasonbyLayout } from '../jasonby/Jasonby.jsx';
+import { jasonbyRoom } from '../jasonby/Rooms.jsx';
 import { jacket } from '../test/jacket.js';
-import { jasonbyLayout } from '../your-brand/Jasonby.jsx';
-import { jasonbyRoom } from '../your-brand/Rooms.jsx';
 import { PageTop } from './PageTop.jsx';
 import type { MastheadPieces, ProductPieces, ResultsPieces, ToolPieces } from './parts.js';
 import { ViewerRoom, ViewerSwitch } from './ViewerSwitch.jsx';

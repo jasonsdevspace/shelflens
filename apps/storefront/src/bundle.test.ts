@@ -131,7 +131,7 @@ describe('the page in a browser', () => {
     }, 60_000);
 
     it('keeps Jasonby’s page within its own budget, with nothing from GraphQL, a test or the tour', async () => {
-        const { code, compressed } = await bundled('./your-brand/main.tsx');
+        const { code, compressed } = await bundled('./jasonby/main.tsx');
         // Held here, so the pages above are searched for a name this one still carries.
         expect(code).toMatch(JASONBY_PROBE);
         expect(STOPS.filter((stop) => code.includes(stop.title))).toEqual([]);

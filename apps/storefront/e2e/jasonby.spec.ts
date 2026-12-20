@@ -14,7 +14,7 @@ import {
 } from './support.js';
 
 /*
- * The store as Jasonby, the page at your-brand/. It opens ShelfLens on the search the visitor is
+ * The store as Jasonby, the page at jasonby/. It opens ShelfLens on the search the visitor is
  * on, and no other page links to it. It draws its own tokens over the store's, and its logo, its
  * line and its headings hold when the store does not start, in forced colors and at a phone's width
  * with large text. Its header is a dark band in both themes, read in the order it is seen, and
@@ -81,7 +81,7 @@ const brokenWords = (element: Locator) =>
 test('the page opens ShelfLens on the same search, filters and product, as the visitor changes them', async ({
     page,
 }) => {
-    await page.goto('/your-brand/?q=jacket');
+    await page.goto('/jasonby/?q=jacket');
     await expect(heading(page)).toContainText('results for "jacket"');
     await page.getByRole('button', { name: 'Filters' }).click();
     const filters = page.getByRole('dialog', { name: 'Filters' });
@@ -110,7 +110,7 @@ test('the page opens ShelfLens on the same search, filters and product, as the v
     await search.press('Enter');
     await expect(heading(page)).toContainText('results for "boot"');
     await page.getByRole('combobox', { name: 'Sort by' }).selectOption('price-asc');
-    await expect(page).toHaveURL('/your-brand/?q=boot&sort=price-asc');
+    await expect(page).toHaveURL('/jasonby/?q=boot&sort=price-asc');
     await expect(footerLink(page, SHELFLENS)).toHaveAttribute('href', '/?q=boot&sort=price-asc');
 
     await lineLink(page).click();
@@ -134,24 +134,24 @@ test('nothing the site serves leads to the page, and it asks search engines to l
     ]) {
         await page.goto(path);
         await expect(page.getByRole('contentinfo')).toBeVisible();
-        await expect(page.locator('a[href*="your-brand"]'), path).toHaveCount(0);
+        await expect(page.locator('a[href*="jasonby"]'), path).toHaveCount(0);
         await expect(page.locator('meta[name="robots"]'), path).toHaveCount(0);
     }
-    await page.goto('/your-brand/');
+    await page.goto('/jasonby/');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 });
 
 test("Jasonby's tokens win over the store's own, in both themes", async ({ page }) => {
     // Both looks set these on the root, so whichever sheet loads last is the one drawn.
     const store = colorsIn('tokens.css');
-    const jasonby = colorsIn('your-brand/tokens.css');
+    const jasonby = colorsIn('jasonby/tokens.css');
     const both = [...store.keys()].filter((name) => jasonby.has(name));
     expect(both.length).toBeGreaterThan(0);
     for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme });
         const looks = [
             ['/', store],
-            ['/your-brand/', jasonby],
+            ['/jasonby/', jasonby],
         ] as const;
         for (const [path, look] of looks) {
             await page.goto(path);
@@ -170,7 +170,7 @@ test("a store that does not start says so under Jasonby's name, with the way bac
 }) => {
     // The worker fetches the catalog while it installs. Refusing it fails the install.
     await context.route('**/catalog.json', (route) => route.abort());
-    await page.goto('/your-brand/?q=jacket');
+    await page.goto('/jasonby/?q=jacket');
     await expect(
         page.getByRole('alert').getByRole('heading', { name: 'The store could not start' })
     ).toBeVisible();
@@ -180,14 +180,14 @@ test("a store that does not start says so under Jasonby's name, with the way bac
 });
 
 test('both headings take the sign face and a size for the screen', async ({ page }) => {
-    await page.goto('/your-brand/');
+    await page.goto('/jasonby/');
     for (const [width, rem] of [
         [390, 1.5],
         [1280, 2.25],
     ] as const) {
         await page.setViewportSize({ width, height: 800 });
         for (const search of ['?q=jacket', '?product=SL-00001']) {
-            await page.goto(`/your-brand/${search}`);
+            await page.goto(`/jasonby/${search}`);
             await expect(heading(page)).toBeVisible();
             await expect(heading(page)).toHaveCSS('font-size', `${String(rem * 16)}px`);
             await expect(heading(page)).toHaveCSS('font-family', /^"?DIN Alternate/);
@@ -199,7 +199,7 @@ test('in the dark theme the ring, the stars and the current category are yellow,
     page,
 }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
-    await page.goto('/your-brand/?category=shoes');
+    await page.goto('/jasonby/?category=shoes');
     await expect(heading(page)).toContainText('Shoes');
     const yellow = 'rgb(255, 200, 46)';
     const current = page.getByRole('navigation', { name: 'Categories' }).locator('[aria-current]');
@@ -216,10 +216,10 @@ test('in the dark theme the ring, the stars and the current category are yellow,
 test("the search field's hint is in the quiet text of the dark header in both themes", async ({
     page,
 }) => {
-    const quiet = colorsIn('your-brand/tokens.css').get('--dk-muted');
+    const quiet = colorsIn('jasonby/tokens.css').get('--dk-muted');
     for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme });
-        await page.goto('/your-brand/');
+        await page.goto('/jasonby/');
         const hint = await page
             .getByRole('combobox', { name: 'Search the store' })
             .evaluate((field) => {
@@ -234,7 +234,7 @@ test('in forced colors the name takes the link’s color and the mark keeps its 
     page,
 }) => {
     await page.emulateMedia({ forcedColors: 'active' });
-    await page.goto('/your-brand/');
+    await page.goto('/jasonby/');
     await expect(heading(page)).toBeVisible();
     const drawn = await brand(page, 'Jasonby').evaluate((link) => ({
         link: getComputedStyle(link).color,
@@ -264,7 +264,7 @@ test("a suggested product's color keeps an edge and its own fill in both themes 
 }) => {
     for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme });
-        await page.goto('/your-brand/');
+        await page.goto('/jasonby/');
         const color = (await suggest(page, 'boot')).locator('.jasonby-color').first();
         // A control's edge, in the colors the list itself is drawn in.
         const edge = await color.evaluate((drawn) => {
@@ -289,7 +289,7 @@ test('at 320 pixels with text at twice its size, every word of a suggestion is w
     page,
 }) => {
     await page.setViewportSize({ width: 320, height: 640 });
-    await page.goto('/your-brand/');
+    await page.goto('/jasonby/');
     await setTextSize(page, 2);
     await expect(page.locator('html')).toHaveCSS('font-size', '32px');
     // The brands with the longest words, products with no rating, and member prices.
@@ -321,7 +321,7 @@ test('at 320 pixels with text at twice its size, the logo and the headings fit w
         '?q=waterproof+insulated+mountaineering+jacket',
         `?product=${longest.sku}`,
     ]) {
-        await page.goto(`/your-brand/${search}`);
+        await page.goto(`/jasonby/${search}`);
         await expect(heading(page)).toBeVisible();
         await setTextSize(page, 2);
         await settle(page);
@@ -375,7 +375,7 @@ test('the strip and the header are read in the order they are seen, at each widt
         [1280, ['Explain ranking', 'Rules']],
     ] as const) {
         await page.setViewportSize({ width, height: 800 });
-        await page.goto('/your-brand/?q=jacket');
+        await page.goto('/jasonby/?q=jacket');
         await expect(cards(page).first()).toBeVisible();
         const seen = await stops();
         expect(
@@ -393,7 +393,7 @@ test('Rules keeps focus as the editor opens, and a zoom in and back keeps a half
     page,
 }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/your-brand/?q=jacket');
+    await page.goto('/jasonby/?q=jacket');
     await expect(cards(page).first()).toBeVisible();
     const strip = page.getByRole('region', { name: 'Demo' });
     const column = page.locator('aside[aria-label="Rules"]');
@@ -463,7 +463,7 @@ test('a zoom with focus on a button of the strip leaves focus on the page where 
     ] as const) {
         await page.goto('about:blank');
         await page.setViewportSize({ width: 1280, height: 800 });
-        await page.goto(`/your-brand/?q=jacket#${stage}`);
+        await page.goto(`/jasonby/?q=jacket#${stage}`);
         if (stage === 'later') {
             await expect(cards(page).first()).toBeVisible();
             const search = page.getByRole('combobox', { name: 'Search the store' });
@@ -491,7 +491,7 @@ test('a whole product shows among the suggestions above a phone\u2019s keyboard'
         [390, 508],
     ] as const) {
         await page.setViewportSize({ width, height });
-        await page.goto('/your-brand/');
+        await page.goto('/jasonby/');
         const list = await suggest(page, 'jacket');
         await settle(page);
         await expect(list.getByRole('option').first()).toBeInViewport({ ratio: 1 });
@@ -502,7 +502,7 @@ test('at 320 pixels with text at twice its size, the hint is whole and the arrow
     page,
 }) => {
     await page.setViewportSize({ width: 320, height: 315 });
-    await page.goto('/your-brand/');
+    await page.goto('/jasonby/');
     await setTextSize(page, 2);
     await expect(page.locator('html')).toHaveCSS('font-size', '32px');
     const field = page.getByRole('combobox', { name: 'Search the store' });
@@ -557,11 +557,11 @@ test('at 320 pixels with text at twice its size, the hint is whole and the arrow
 test('the header is a dark band in both themes, its focus ring seen on it, and paper stays light', async ({
     page,
 }) => {
-    const colors = colorsIn('your-brand/tokens.css');
+    const colors = colorsIn('jasonby/tokens.css');
     const band = 'rgb(23, 24, 18)';
     for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme, media: 'screen' });
-        await page.goto('/your-brand/?category=shoes');
+        await page.goto('/jasonby/?category=shoes');
         await expect(heading(page)).toContainText('Shoes');
         const header = page.getByRole('banner').locator('> *');
         await expect(header, theme).toHaveCSS('background-color', band);
@@ -597,10 +597,10 @@ test('the header is a dark band in both themes, its focus ring seen on it, and p
 });
 
 test("the suggestions open from the dark header in the page's own colors", async ({ page }) => {
-    const colors = colorsIn('your-brand/tokens.css');
+    const colors = colorsIn('jasonby/tokens.css');
     for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme });
-        await page.goto('/your-brand/');
+        await page.goto('/jasonby/');
         const list = await suggest(page, 'boot');
         const own = (token: string) => colors.get(token)?.[theme] ?? '';
         const popover = page.locator('[popover]', { has: list });
@@ -628,7 +628,7 @@ test('the header lines up: the names level with the logo and the field, the line
         name: 'Shoes',
     });
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/your-brand/?category=shoes');
+    await page.goto('/jasonby/?category=shoes');
     await expect(heading(page)).toContainText('Shoes');
     const logo = await box(brand(page, 'Jasonby').locator('svg'));
     const word = await box(shoes.locator('.dk-tab-label'));
@@ -649,7 +649,7 @@ test('the header lines up: the names level with the logo and the field, the line
 });
 
 test('the J of the logo is whole but for one cut through its stem', async ({ page }) => {
-    await page.goto('/your-brand/');
+    await page.goto('/jasonby/');
     const stem = await brand(page, 'Jasonby')
         .locator('svg > path:not(.jasonby-name)')
         .evaluate((mark) => {
@@ -685,7 +685,7 @@ test('the logo keeps its size beside the text, at each width and at twice the te
     const found: number[] = [];
     for (const width of [1280, 390, 320]) {
         await page.setViewportSize({ width, height: 900 });
-        await page.goto('/your-brand/');
+        await page.goto('/jasonby/');
         await expect(heading(page)).toBeVisible();
         found.push(await ems());
         await setTextSize(page, 2);
@@ -701,7 +701,7 @@ test('the page names an icon for its tab that its policy lets in, and the store 
     page,
 }) => {
     const icon = page.locator('link[rel="icon"]');
-    await page.goto('/your-brand/');
+    await page.goto('/jasonby/');
     await expect(icon).toHaveAttribute('type', 'image/svg+xml');
     const answered = await icon.evaluate(async (link) => {
         if (!(link instanceof HTMLLinkElement)) throw new Error('expected a link');
@@ -719,7 +719,7 @@ test('the page names an icon for its tab that its policy lets in, and the store 
 });
 
 test('the N and the B of the logo stand as far apart as they are drawn', async ({ page }) => {
-    await page.goto('/your-brand/');
+    await page.goto('/jasonby/');
     const gap = await page.locator('.jasonby-name').evaluate((name) => {
         if (!(name instanceof SVGGeometryElement)) throw new Error('expected a drawing');
         const svg = name.ownerSVGElement;

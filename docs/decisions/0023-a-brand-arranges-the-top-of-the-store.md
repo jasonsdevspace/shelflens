@@ -155,19 +155,19 @@ its place would cost every visitor bytes, and would show a store that looks brok
   not load, both buttons waiting there and not on until Try again brings results, after a first
   failure and a later one, Rules closing the editor over a failure, and Explain ranking in the strip
   where nothing is found.
-- `apps/storefront/src/your-brand/results.test.tsx` holds focus on Jasonby's results through a
+- `apps/storefront/src/jasonby/results.test.tsx` holds focus on Jasonby's results through a
   failure after each kind of change, a first failure and a chip removed, and that only the products
   dim. After a first failure it holds that Try again alone moves focus to the loading line, on both
   looks.
-- `apps/storefront/e2e/your-brand-results.spec.ts` holds two whole rows of four at 1280 by 900, the
+- `apps/storefront/e2e/jasonby-results.spec.ts` holds two whole rows of four at 1280 by 900, the
   columns at 320 pixels, the order read to the order seen with the chips and the editor's buttons,
   and where the brand's line stands, beside a short heading and under a long one. It holds focus on
   the brand's line through every state, and in the drawer through two choices and a zoom. It audits
   the drawer, nothing found and a failure in both themes.
-- `apps/storefront/src/your-brand/product.test.tsx` holds the colors Jasonby draws and their words,
+- `apps/storefront/src/jasonby/product.test.tsx` holds the colors Jasonby draws and their words,
   the color a product leads with to its card's, focus back on that card and on the name after a
   failure, and the Rules editor back with the results.
-- `apps/storefront/e2e/your-brand-product.spec.ts` holds the two columns and the one, the order read
+- `apps/storefront/e2e/jasonby-product.spec.ts` holds the two columns and the one, the order read
   to the order seen, the related products in whole rows, the table and those products equally far
   under what is over them, and the colors and the name on a short screen from a card and from a
   related product. It audits a product, a failure and a product that is not there in both themes.
@@ -177,7 +177,7 @@ its place would cost every visitor bytes, and would show a store that looks brok
 - `apps/storefront/e2e/start.spec.ts` holds the strip and the header to one height, and the strip's
   switches to one width, before and after the store is ready. It does so at each width and at twice
   the text, on the store, on Jasonby's results and on one of its products.
-- `apps/storefront/e2e/your-brand.spec.ts` holds the order read to the order seen at 320, 800 and
+- `apps/storefront/e2e/jasonby.spec.ts` holds the order read to the order seen at 320, 800 and
   1280 pixels. It narrows and widens the page over a rule half typed, with focus on each button, and
   narrows it with focus in the editor, after the products fail and while they load. It holds a whole
   product above a phone's keyboard. At 320 pixels with twice the text it holds the hint and the

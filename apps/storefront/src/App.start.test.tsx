@@ -13,11 +13,11 @@ import {
     SearchDocument,
     StoreDocument,
 } from './generated/operations.js';
+import { jasonbyLayout } from './jasonby/Jasonby.jsx';
 import { regionSaying } from './test/dom.js';
 import { catalog, featured, open, shopAs } from './test/store.jsx';
 import { GUIDED_TOUR } from './tour/guided.js';
 import { StoreDidNotStart, WorkerUnsupported } from './worker/register.js';
-import { jasonbyLayout } from './your-brand/Jasonby.jsx';
 
 /* How the store starts, what it says when something does not load or it cannot start, and whose work it is. */
 

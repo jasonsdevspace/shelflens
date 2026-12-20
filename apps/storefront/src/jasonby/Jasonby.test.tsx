@@ -35,7 +35,7 @@ describe("Jasonby's logo", () => {
     it('has the tile and the ink of the icon in the browser’s tab', () => {
         const { container } = render(<JasonbyLogo />);
         const icon = new DOMParser().parseFromString(
-            readFileSync('apps/storefront/your-brand/icon.svg', 'utf8'),
+            readFileSync('apps/storefront/jasonby/icon.svg', 'utf8'),
             'image/svg+xml'
         );
         const look = (within: ParentNode) =>

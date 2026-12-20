@@ -5,10 +5,10 @@ import { hydrateRoot, type Root } from 'react-dom/client';
 import { describe, expect, it, vi } from 'vitest';
 
 import { App } from '../App.jsx';
+import { jasonbyLayout, JasonbyLogo } from '../jasonby/Jasonby.jsx';
+import { jasonbyRoom } from '../jasonby/Rooms.jsx';
 import { GUIDED_TOUR } from '../tour/guided.js';
 import { TryPage } from '../try/TryPage.jsx';
-import { jasonbyLayout, JasonbyLogo } from '../your-brand/Jasonby.jsx';
-import { jasonbyRoom } from '../your-brand/Rooms.jsx';
 import { roomFor } from './PageTop.jsx';
 import { Preparing } from './Preparing.jsx';
 import { drawFirst, firstScreen, WIDGET_WAITING } from './shell.jsx';
@@ -104,7 +104,7 @@ describe('the first screen in the page', () => {
     });
 
     it("is what Jasonby's page draws first, under its own name", () => {
-        const html = firstScreen('/your-brand/index.html');
+        const html = firstScreen('/jasonby/index.html');
         const { container } = render(jasonby, { wrapper: StatusProvider });
         expect(container.innerHTML).toBe(asRead(html));
         expect(screen.getByRole('link', { name: 'Jasonby' })).toHaveAttribute('href', './');
@@ -133,7 +133,7 @@ describe('the first screen in the page', () => {
 
     it("is hydrated by Jasonby's page, which keeps its waiting lines", async () => {
         const hydrated = await hydrate(
-            firstScreen('/your-brand/index.html'),
+            firstScreen('/jasonby/index.html'),
             <StatusProvider>{jasonby}</StatusProvider>
         );
         expect(hydrated.problems).toEqual([]);

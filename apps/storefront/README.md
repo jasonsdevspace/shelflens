@@ -83,7 +83,7 @@ the page.
   and, for a select, its caret, in both themes and on a phone. [Decision record
   19](../../docs/decisions/0019-the-pages-are-drawn-from-the-design-kit.md) has what moved to
   design-kit and what stayed the store's.
-- **The store as another brand.** The page at `your-brand/`, in `src/your-brand`, draws the same
+- **The store as another brand.** The page at `jasonby/`, in `src/jasonby`, draws the same
   store as Jasonby, a made-up brand. `tokens.css` there, loaded after the store's sheet, holds its
   colors, type and corners as values for design-kit's tokens and the store's. The page gives the
   store a drawn logo, a `room` with the pieces it waits for, and a line beside the results heading,
@@ -220,7 +220,7 @@ npm run e2e          # the browser tests, against that build
 
 ## Arranging the page
 
-A layout is a plain function for each region, as `src/your-brand/Jasonby.tsx` has for Jasonby:
+A layout is a plain function for each region, as `src/jasonby/Jasonby.tsx` has for Jasonby:
 
 ```tsx
 export const layout: Layout = {
@@ -262,5 +262,5 @@ has to look right empty. The function is also handed the `product` and the color
 a page that draws its colors. The store draws the page itself while a product is on its way, and
 where it fails or is not there.
 
-Put Explain ranking and Rules in the `room` too, as `src/your-brand/Rooms.tsx` does, and add the
+Put Explain ranking and Rules in the `room` too, as `src/jasonby/Rooms.tsx` does, and add the
 layout to `src/app/layout.test.tsx`.

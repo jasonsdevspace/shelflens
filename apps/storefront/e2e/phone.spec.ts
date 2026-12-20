@@ -42,7 +42,7 @@ test('the facets open in a drawer, narrow the results, and close back to them', 
 /** The store's own page and one that arranges its results, whose drawers open from the other side. */
 const LOOKS = [
     { look: 'ShelfLens', at: '/', scrimAtEnd: true },
-    { look: 'Jasonby', at: '/your-brand/', scrimAtEnd: false },
+    { look: 'Jasonby', at: '/jasonby/', scrimAtEnd: false },
 ] as const;
 
 /** Opens the filters drawer and waits for it to finish sliding in, as a tap on its scrim asks. */

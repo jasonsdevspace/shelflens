@@ -53,7 +53,7 @@ down for a suggestion, since it cost the widget bytes. The widget draws no card 
 **Jasonby's card says its colors in words.** It shows the color it leads with and counts the rest,
 such as "Rust + 2 more", since all the names together wrapped on most cards on a phone. A screen
 reader hears them all. "Top rated" is 4.5 or more from at least 100 ratings. The rule is Jasonby's
-own, in `apps/storefront/src/your-brand/top-rated.ts`.
+own, in `apps/storefront/src/jasonby/top-rated.ts`.
 
 **A member price says what guests pay.** "Member price, $345 to $360 for guests" could be read as
 the member's own price. The line now reads "Member price, guests pay $345 to $360", on Jasonby's
@@ -76,12 +76,12 @@ cards and on the product page of both looks.
 - `apps/storefront/src/results/CardList.test.tsx` gives the list a part and holds what it is handed,
   each way the color is picked, the store's card where the part returns nothing, and the list to one
   of design-kit's two picture classes.
-- `apps/storefront/src/your-brand/cards.test.tsx` holds the whole name of Jasonby's card for a
+- `apps/storefront/src/jasonby/cards.test.tsx` holds the whole name of Jasonby's card for a
   guest, a member and each thing a product can lack. Over the real store it holds the color until
   the next results land, in the results, a shorter phrase's and the popular products, and after a
   failure. It holds the plain click, the click for a new tab and focus on the way back.
-- `apps/storefront/src/your-brand/top-rated.test.ts` holds the rule at its edges.
-- `apps/storefront/e2e/your-brand-cards.spec.ts` holds two whole rows on a laptop, to a guest and,
+- `apps/storefront/src/jasonby/top-rated.test.ts` holds the rule at its edges.
+- `apps/storefront/e2e/jasonby-cards.spec.ts` holds two whole rows on a laptop, to a guest and,
   in Arial, to a member, the field's shape and its reach to the card's edges, the rating at the edge
   and then on its own line, a range of what guests pay whole on one line, and the short field in
   explain mode. It holds the edge of each color in both themes and its fill in forced colors, and

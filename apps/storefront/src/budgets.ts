@@ -78,7 +78,7 @@ export const WIDGET_BUDGET_BYTES = 84 * 1024;
 export const TRY_BUDGET_BYTES = 125 * 1024;
 
 /**
- * Jasonby's page at your-brand/: the store's page in another brand's look, without the tour, and
+ * Jasonby's page at jasonby/: the store's page in another brand's look, without the tour, and
  * with a logo, a line that says the brand is made up, its own arrangement, its own cards and its own
  * drawing of a suggested product. When the budget was set, before the last three, the bundle test
  * measured the page at 113,862 bytes and the build at 109.0 KB.

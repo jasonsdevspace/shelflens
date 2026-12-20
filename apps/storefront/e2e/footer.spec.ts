@@ -20,7 +20,7 @@ const PAGES = readdirSync(new URL('../dist/', import.meta.url), { recursive: tru
     .sort();
 
 /** The store as Jasonby, whose footer alone has the way to the other look. */
-const JASONBY = '/your-brand/';
+const JASONBY = '/jasonby/';
 const AS_SHELFLENS = 'See this page as ShelfLens';
 
 test('walks the store in both looks, the explainer, the privacy page, the try page and both widget pages', () => {

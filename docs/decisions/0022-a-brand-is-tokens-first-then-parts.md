@@ -35,7 +35,7 @@ store keeps what the part does.
 
 ## Decision
 
-**Tokens carry everything that is a value.** `apps/storefront/src/your-brand/tokens.css` holds
+**Tokens carry everything that is a value.** `apps/storefront/src/jasonby/tokens.css` holds
 Jasonby's palette in both themes, the face, the weight and the size of the two page headings, the
 corners and the width of the column. It sets design-kit's tokens and the store's own on the root.
 Two of design-kit's pieces take a value of their own, as design-kit lets a page do. The row of
@@ -86,7 +86,7 @@ a product's card, with the color to lead with picked by the store
 the name beside it in capitals drawn for this page from straight lines and arcs, so no font's
 license applies and it is the same on every device. The word itself is there for a screen reader. In
 forced colors the name takes the link's color and the tile keeps its own two. The browser's tab has
-an icon of its own, `apps/storefront/your-brand/icon.svg`, the J drawn again for that size with no
+an icon of its own, `apps/storefront/jasonby/icon.svg`, the J drawn again for that size with no
 cut, since the cut blurs at 16 pixels. ShelfLens names no icon, so its tab shows the one at the root
 of the site.
 
@@ -143,11 +143,11 @@ same catalog as the store.
 - `apps/storefront/src/search/SearchBox.test.tsx` gives the search box a part and holds the options
   to their role and count, the highlighted one to its name, and the announcement and Enter to what
   they are without it. `apps/storefront/src/App.start.test.tsx` holds `App` to handing the part on.
-- `apps/storefront/src/your-brand/Jasonby.test.tsx` holds the logo to the one word a screen reader
+- `apps/storefront/src/jasonby/Jasonby.test.tsx` holds the logo to the one word a screen reader
   hears, the tab's icon to the logo's tile and colors, the line above a product to its words, to no
   live region and to a link that follows the address, and a suggested product to what is read for
   it, its rating once.
-- `apps/storefront/e2e/your-brand.spec.ts` follows the links to ShelfLens with a search, a filter
+- `apps/storefront/e2e/jasonby.spec.ts` follows the links to ShelfLens with a search, a filter
   and an open product, and after the search has changed. It holds every other page to no link to
   this one. It reads every design-kit color both looks set, from their sheets, so loading the two in
   the wrong order fails. It holds the logo and the headings whole at 320 pixels with text at twice

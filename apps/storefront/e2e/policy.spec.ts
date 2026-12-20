@@ -48,7 +48,7 @@ test('the store in both looks, the explainer, the widget and the try page run wi
     await page.goto('./?product=SL-00001');
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 
-    await page.goto('your-brand/?q=jacket');
+    await page.goto('jasonby/?q=jacket');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('results for "jacket"');
 
     await page.goto('about/');

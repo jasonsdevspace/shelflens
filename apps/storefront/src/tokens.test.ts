@@ -21,7 +21,7 @@ import { NARROW, STRIP_NARROW } from './app/useMediaQuery.js';
  */
 const NOT_STORE_SHEETS = new Set([
     'tokens.css',
-    'your-brand/tokens.css',
+    'jasonby/tokens.css',
     'widget/light-colors.css',
     'widget/host.css',
 ]);
@@ -242,7 +242,7 @@ const contrast = (a: string, b: string) => {
 const PALETTE_KIT = rulesFor(KIT_TOKENS, ':where(:root, :host, .dk-widget)');
 
 /** Jasonby's sheet, and the tokens it sets on the root and on the row of categories. */
-const JASONBY_TOKENS = values(join(__dirname, 'your-brand', 'tokens.css'));
+const JASONBY_TOKENS = values(join(__dirname, 'jasonby', 'tokens.css'));
 const JASONBY = rulesFor(JASONBY_TOKENS, ':root');
 const JASONBY_TABS = rulesFor(JASONBY_TOKENS, '.dk-tabs');
 
@@ -308,7 +308,7 @@ const valueOf = (palette: ReadonlyMap<string, string>, role: string): string =>
 describe('the design tokens', () => {
     it('read every store sheet, the ones split off included', () => {
         expect(SHEETS).toEqual(
-            expect.arrayContaining(['styles.css', 'widget/page.css', 'your-brand/page.css'])
+            expect.arrayContaining(['styles.css', 'widget/page.css', 'jasonby/page.css'])
         );
     });
 
@@ -403,7 +403,7 @@ describe('the design tokens', () => {
             ...[...KIT_TOKENS.matchAll(/(--dk-[\w-]+):/g)].map(([, name = '']) => name),
             ...reads(KIT_COMPONENTS),
             ...PAGE.keys(),
-            ...reads(sheet('your-brand/page.css')),
+            ...reads(sheet('jasonby/page.css')),
         ]);
         const set = rules.flatMap(({ body }) =>
             body

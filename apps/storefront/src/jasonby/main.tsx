@@ -22,7 +22,7 @@ import {
 import { jasonbyRoom } from './Rooms.jsx';
 
 /**
- * The page at your-brand/, the same store as another brand. It is the store's own App over the
+ * The page at jasonby/, the same store as another brand. It is the store's own App over the
  * demo's worker, API and rules, and what makes it Jasonby is its tokens, its logo, its header, how
  * it arranges the results with its own line beside their heading, and how it draws a suggested
  * product. It offers no tour, since the tour's stops tell ShelfLens's story.

@@ -113,7 +113,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
             "Jasonby's masthead, its heading with its line, its controls and its first card",
             { tag: ['@desktop', '@phone'] },
             async ({ page }) => {
-                await page.goto('/your-brand/?category=shoes');
+                await page.goto('/jasonby/?category=shoes');
                 await settle(page, page.getByRole('heading', { level: 1, name: /^Shoes, / }));
                 // Soft, so a run that finds the first changed still takes the others.
                 for (const [part, name] of [
@@ -134,7 +134,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
             "a product's colors, name and facts on Jasonby's page",
             { tag: ['@desktop', '@phone'] },
             async ({ page }) => {
-                await page.goto('/your-brand/?product=SL-00241');
+                await page.goto('/jasonby/?product=SL-00241');
                 await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
                 await settle(page, page.getByRole('table', { name: 'Sizes and colors' }));
                 await expect(page.locator('.jasonby-view')).toHaveScreenshot(
@@ -155,7 +155,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
             "the suggestions on Jasonby's page",
             { tag: ['@desktop', '@phone'] },
             async ({ page }) => {
-                await page.goto('/your-brand/');
+                await page.goto('/jasonby/');
                 await page.getByRole('combobox', { name: 'Search the store' }).fill('jack');
                 const popover = page.locator('.searchbox-popover');
                 await settle(page, popover.getByRole('option').first());
@@ -228,7 +228,7 @@ test.describe('in forced colors', () => {
     );
 
     test("Jasonby's masthead", { tag: ['@desktop', '@phone'] }, async ({ page }) => {
-        await page.goto('/your-brand/?category=shoes');
+        await page.goto('/jasonby/?category=shoes');
         await settle(page, page.getByRole('heading', { level: 1, name: /^Shoes, / }));
         await expect(page.getByRole('banner')).toHaveScreenshot('jasonby-masthead-forced.png');
     });

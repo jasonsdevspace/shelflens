@@ -13,7 +13,7 @@ import { shippedRootsDefine } from './src/dev/shipped-roots.js';
 /**
  * The page, the explainer beside it at about/, what the demo keeps and counts at privacy/, the
  * widget's host page, the page for a visitor's own catalog at try/, the widget's host page over that
- * catalog at try/widget/, and the store as another brand at your-brand/. The service worker is built
+ * catalog at try/widget/, and the store as another brand at jasonby/. The service worker is built
  * separately, by vite.sw.config.ts, because it has to be one file with no shared chunks.
  *
  * BASE_PATH is the path the site is served under, "/shelflens/" on GitHub
@@ -52,7 +52,7 @@ export default defineConfig({
                 widget: fileURLToPath(new URL('./widget/index.html', import.meta.url)),
                 try: fileURLToPath(new URL('./try/index.html', import.meta.url)),
                 tryWidget: fileURLToPath(new URL('./try/widget/index.html', import.meta.url)),
-                yourBrand: fileURLToPath(new URL('./your-brand/index.html', import.meta.url)),
+                jasonby: fileURLToPath(new URL('./jasonby/index.html', import.meta.url)),
             },
         },
     },

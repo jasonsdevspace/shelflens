@@ -371,7 +371,7 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
   the operation naming step.
 - `apps/server/` holds the API behind HTTP, with a rate limit and a request id.
 - `apps/storefront/` holds the demo page and the widget's hosts, with design-kit's theme script.
-    - `about/`, `privacy/`, `your-brand/`, `try/` and `widget/` hold the pages built beside the
+    - `about/`, `privacy/`, `jasonby/`, `try/` and `widget/` hold the pages built beside the
       store's, the last two with the search box on another store's page.
     - `public/` holds the rules file, and the catalog the build writes beside it.
     - `src/` holds `tokens.css`, the store's values over design-kit's, and `styles.css`, and
@@ -389,7 +389,7 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
         - `about/` and `privacy-page/` hold the scripts of the page on how it works and the privacy
           page.
         - `try/` holds a visitor's own catalog.
-        - `your-brand/` holds the second brand: its tokens, its logo, its header, how it
+        - `jasonby/` holds the second brand: its tokens, its logo, its header, how it
           arranges the results and a product, its cards and how it draws a suggested product.
         - `widget/` holds the search box for other pages.
         - `worker/` holds the API as a service worker, and the events, rules and catalog it keeps.

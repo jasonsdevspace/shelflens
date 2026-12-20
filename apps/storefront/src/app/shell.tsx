@@ -2,8 +2,8 @@ import { StatusProvider } from '@jasonsdevspace/design-kit/react';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import { jasonbyLayout, JasonbyLogo } from '../your-brand/Jasonby.jsx';
-import { jasonbyRoom } from '../your-brand/Rooms.jsx';
+import { jasonbyLayout, JasonbyLogo } from '../jasonby/Jasonby.jsx';
+import { jasonbyRoom } from '../jasonby/Rooms.jsx';
 import { PageTop } from './PageTop.jsx';
 import type { Arriving, Layout } from './parts.js';
 import { NoScript, Preparing } from './Preparing.jsx';
@@ -40,7 +40,7 @@ const PAGES: Readonly<Record<string, FirstScreen>> = {
         main: 'content dk-padded',
         room: STORE_ROOM,
     },
-    '/your-brand/index.html': {
+    '/jasonby/index.html': {
         home: './',
         main: 'content dk-padded',
         brand: <JasonbyLogo />,

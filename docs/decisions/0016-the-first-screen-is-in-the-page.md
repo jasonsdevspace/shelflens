@@ -83,7 +83,7 @@ follows the masthead's, so a page that gives none keeps neither. The masthead's 
 the shipped catalog, so the page at `try/` gives none. A page may also give the masthead another
 name, in its first screen and in its script alike, and `PageTop` draws both.
 
-**Amended with the store as another brand.** The page at `your-brand/` has a first screen of its own
+**Amended with the store as another brand.** The page at `jasonby/` has a first screen of its own
 in `firstScreen`, the store's with Jasonby's logo in the masthead
 ([record 22](0022-a-brand-is-tokens-first-then-parts.md)). A page over the shipped catalog gives the
 masthead's room, since its tabs are named for that catalog's roots, so this page gives one as the
@@ -124,7 +124,7 @@ The room of the viewer switch is still a copy, which a test holds to the switch.
 - `apps/storefront/src/app/shell.test.tsx`: while the store is still starting, the store's first
   render is exactly `firstScreen('/index.html')` as the browser reads it, and the page at `try/` is
   exactly `firstScreen('/try/index.html')`, and Jasonby's page is exactly
-  `firstScreen('/your-brand/index.html')`, and each hydrates its first screen with nothing for React
+  `firstScreen('/jasonby/index.html')`, and each hydrates its first screen with nothing for React
   to report, keeping its waiting lines. The page's markup carries the line for a browser without
   JavaScript, a page with no first screen is refused, and the wait is said in the kit's waiting
   lines, each a status of its own, the later ones waiting longer.
@@ -133,7 +133,7 @@ The room of the viewer switch is still a copy, which a test holds to the switch.
   gives, and a page that gives none keeps none. A name the page gives is in the masthead while the
   store is on its way, and the same link holds it once the store is ready.
 - `apps/storefront/e2e/start.spec.ts`, with JavaScript turned off: the strip and the brand show on
-  the store's page, on `try/` and on `your-brand/`, each says what to do, and the kit's sheet takes
+  the store's page, on `try/` and on `jasonby/`, each says what to do, and the kit's sheet takes
   out the widget page's waiting line with no style in its head. With JavaScript on, the store holds
   the waiting lines from its HTML, and none is taken out as the script takes over. The waiting
   masthead is the height of the ready one at every width at the default text size and on a phone, a
