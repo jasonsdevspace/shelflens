@@ -111,6 +111,12 @@ The bar's slate is the same over every design and in both themes, so it reads as
 as part of either store. Its colors are one rule on design-kit's own names in `tokens.css`, with the
 store's other values, which the widget loads too and never draws.
 
+The label and the links stand in one place on every design, so a visitor who flips between two finds
+the links where they were. The bar starts at the edge of the screen and not at a store's content,
+which each design may give its own width. Every link has a mark, a check on the design on screen and
+an empty ring on the others, so none changes width. Room left empty for the check would set the
+other names off center.
+
 **The list of designs is in each page's HTML.** The build writes the bar from
 `src/app/designs.ts`, which no page's script imports, and the script keeps the links on the search,
 the filters, the sort and an open product
@@ -194,14 +200,15 @@ address it was built at, `your-brand/`, has no forward, since nothing led to it.
 - `apps/storefront/e2e/jasonby.spec.ts` follows the links both ways with a search, a filter, a sort
   and an open product, and after the search has changed, and as a member. It holds a switch on a
   product to the top of the page with focus on the name, and a product opened from there to one in
-  view. It holds the bar to one set of colors on both pages in both themes, and the widget's, the
-  privacy and the visitor's own catalog's pages to no link to this one. It reads every design-kit
-  color both looks set, from their sheets, so loading the two in the wrong order fails. It holds the
-  logo whole, and the headings to their room, at 1280, 390 and 320 pixels and at twice the text, in
-  each of the faces above, a store that does not start to Jasonby's name, and the logo in forced
-  colors. It holds the J to its one cut, the logo to one size beside the text, and the tab's icon to
-  the page's policy, with none named on the store. It holds every word of a suggestion whole at that
-  width and size, and its color to its edge in both themes and to its own fill in forced colors.
+  view. It holds the bar to one set of colors on both pages in both themes, its label and links to
+  one place at each width and at twice the text, and the widget's, the privacy and the visitor's own
+  catalog's pages to no link to this one. It reads every design-kit color both looks set, from their
+  sheets, so loading the two in the wrong order fails. It holds the logo whole, and the headings to
+  their room, at 1280, 390 and 320 pixels and at twice the text, in each of the faces above, a store
+  that does not start to Jasonby's name, and the logo in forced colors. It holds the J to its one
+  cut, the logo to one size beside the text, and the tab's icon to the page's policy, with none
+  named on the store. It holds every word of a suggestion whole at that width and size, and its
+  color to its edge in both themes and to its own fill in forced colors.
 - The bundle test refuses Jasonby's name in the store's script and in that of the page for a
   visitor's own catalog, and `npm run budget` refuses its ground in the stylesheets of either.
 - The page is in the axe, reflow, control, footer, policy and masthead checks, the Lighthouse audit
