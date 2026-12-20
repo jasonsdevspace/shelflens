@@ -1,0 +1,40 @@
+/*
+ * The face of Jasonby's headings, DINish SemiBold, served with the page so they look the same on
+ * every device. The page's HTML asks for the file early, and the words are drawn in a face the
+ * device has until it arrives. Its source, its licenses and how it was cut are in
+ * public/jasonby/font/, which the page serves too.
+ */
+@font-face {
+    font-family: 'DINish';
+    src: url('./font/dinish-semibold.woff2') format('woff2');
+    font-weight: 600;
+    font-display: swap;
+}
+
+/*
+ * The device's own bold, at the size that makes real headings as wide as they are in DINish, so a
+ * line ends on the same word before and after the file arrives. Their height and depth are DINish's
+ * own over that size. Arial is on Apple's devices and Windows, Liberation Sans stands in for it on
+ * Linux, and Roboto is on Android, where a newer device may offer its plain weight alone.
+ */
+@font-face {
+    font-family: 'Jasonby Arial';
+    src:
+        local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+        local('LiberationSans-Bold');
+    font-weight: 600;
+    size-adjust: 87.3%;
+    ascent-override: 117.5%;
+    descent-override: 27.7%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: 'Jasonby Roboto';
+    src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'), local('Roboto-Regular');
+    font-weight: 600;
+    size-adjust: 92.8%;
+    ascent-override: 110.5%;
+    descent-override: 26.1%;
+    line-gap-override: 0%;
+}

@@ -2,6 +2,7 @@ import '../styles.css';
 // After the store's sheet, since both set tokens on the root with the same weight, and the later
 // one wins.
 import './tokens.css';
+import './font.css';
 import './page.css';
 
 import { StatusProvider } from '@jasonsdevspace/design-kit/react';
@@ -22,6 +23,10 @@ import { jasonbyRoom } from './Rooms.jsx';
  * product. It offers no tour, since the tour's stops tell ShelfLens's story.
  */
 startAnalytics();
+
+// Firefox starts on no other face while the headings' own is on its way, the ones that stand in for
+// it included, so they are asked for here. Each is on the device or is not, and nothing is fetched.
+document.fonts.load("600 1em 'Jasonby Arial', 'Jasonby Roboto'").catch(() => undefined);
 
 const base = import.meta.env.BASE_URL;
 const root = document.getElementById('root');

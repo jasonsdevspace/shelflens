@@ -7,6 +7,7 @@ import {
     CATALOG_BUDGET_BYTES,
     FIXTURE_PROBE,
     JASONBY_BUDGET_BYTES,
+    JASONBY_FONT_BUDGET_BYTES,
     TRY_BUDGET_BYTES,
     WIDGET_BUDGET_BYTES,
     WORKER_BUDGET_BYTES,
@@ -22,7 +23,8 @@ import {
  * later, on demand, is not part of it, and its stylesheets are measured by
  * Lighthouse with the page. The widget is the one file a host page loads, the
  * service worker the one file the browser installs, and the catalog the file
- * the store's first visit indexes. Each is compressed as a server sends it. A
+ * the store's first visit indexes. Each is compressed as a server sends it, but for
+ * the font of Jasonby's headings, which is compressed already and sent as it is. A
  * file past its budget, or with anything from GraphQL in it, fails the run, and
  * so does any file that carries the golden queries, the tests' own fixture. The
  * worker carries GraphQL by design. The stylesheets of the store and of the page for
@@ -66,6 +68,17 @@ const scriptsOf = (page: string): readonly string[] =>
 const sheetsOf = (page: string): readonly string[] =>
     loadedBy(page, [/<link rel="stylesheet"[^>]*\shref="([^"]+\.css)"/g]);
 
+/** The fonts a built page's stylesheets name. */
+const fontsOf = (page: string): readonly string[] => [
+    ...new Set(
+        sheetsOf(page).flatMap((file) =>
+            [
+                ...readFileSync(new URL(file, DIST), 'utf8').matchAll(/(assets\/[^)"']+\.woff2)/g),
+            ].map((match) => match[1] ?? '')
+        )
+    ),
+];
+
 /**
  * The ground Jasonby's page sets, as the build writes it in the sheet that page loads and the store
  * does not, so a change to the look needs none here. Nothing where that sheet sets none.
@@ -81,6 +94,8 @@ const SHIPPED: readonly {
     readonly budget: number;
     /** Whether GraphQL may be in it, which only the worker needs. */
     readonly graphql?: true;
+    /** Whether it is sent as it is, with nothing left to compress. */
+    readonly asIs?: true;
 }[] = [
     { what: 'the page', files: scriptsOf('index.html'), budget: BUDGET_BYTES },
     {
@@ -93,6 +108,12 @@ const SHIPPED: readonly {
         files: scriptsOf('jasonby/index.html'),
         budget: JASONBY_BUDGET_BYTES,
     },
+    {
+        what: 'the font of Jasonby’s headings, as it is',
+        files: fontsOf('jasonby/index.html'),
+        budget: JASONBY_FONT_BUDGET_BYTES,
+        asIs: true,
+    },
     { what: 'the widget', files: ['widget.js'], budget: WIDGET_BUDGET_BYTES },
     { what: 'the service worker', files: ['sw.js'], budget: WORKER_BUDGET_BYTES, graphql: true },
     { what: 'the catalog', files: ['catalog.json'], budget: CATALOG_BUDGET_BYTES },
@@ -101,13 +122,13 @@ const SHIPPED: readonly {
 const failures: string[] = [];
 // Each part as it was measured, for the run's summary.
 const parts: Parameters<typeof budgetSummary>[0][number][] = [];
-for (const { what, files, budget, graphql } of SHIPPED) {
+for (const { what, files, budget, graphql, asIs } of SHIPPED) {
     const before = failures.length;
-    if (files.length === 0) failures.push(`${what} loads no script the build wrote`);
+    if (files.length === 0) failures.push(`${what} loads no file the build wrote`);
     let compressed = 0;
     for (const file of files) {
         const code = readFileSync(new URL(file, DIST));
-        compressed += gzipSync(code).length;
+        compressed += asIs ? code.length : gzipSync(code).length;
         const text = code.toString('utf8');
         if (!graphql && (text.includes('GraphQLError') || text.includes('buildSchema'))) {
             failures.push(`${what} carries GraphQL in ${file}`);

@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -16,6 +17,7 @@ import {
     CATALOG_BUDGET_BYTES,
     FIXTURE_PROBE,
     JASONBY_BUDGET_BYTES,
+    JASONBY_FONT_BUDGET_BYTES,
     TRY_BUDGET_BYTES,
     WIDGET_BUDGET_BYTES,
     WORKER_BUDGET_BYTES,
@@ -140,6 +142,18 @@ describe('the page in a browser', () => {
         expect(code).not.toContain(FIXTURE_PROBE);
         expect(compressed).toBeLessThan(JASONBY_BUDGET_BYTES);
     }, 60_000);
+
+    it('keeps the font of Jasonby’s headings within its own budget, and the one its notice says how to cut', async () => {
+        const font = await readFile(
+            new URL('./jasonby/font/dinish-semibold.woff2', import.meta.url)
+        );
+        expect(font.length).toBeLessThan(JASONBY_FONT_BUDGET_BYTES);
+        const notice = await readFile(
+            new URL('../public/jasonby/font/NOTICE.txt', import.meta.url),
+            'utf8'
+        );
+        expect(notice).toContain(createHash('sha256').update(font).digest('hex'));
+    });
 });
 
 describe('the widget in a host page', () => {
