@@ -256,6 +256,42 @@ test('the bar of designs has its own colors, the same on both pages and in both 
     expect(rest).toEqual(rest.map(() => first));
 });
 
+test('the label and each button of the bar stand in one place on both designs', async ({
+    page,
+}) => {
+    for (const [width, scale] of [
+        [1920, 1],
+        [1280, 1],
+        [1280, 2],
+        [768, 1],
+        [390, 1],
+        [390, 2],
+        [320, 1],
+        [320, 2],
+    ] as const) {
+        const at = `at ${String(width)}, ${String(scale)} times the text`;
+        await page.setViewportSize({ width, height: 640 });
+        const places = [];
+        for (const path of ['/', '/jasonby/']) {
+            await page.goto(path);
+            await expect(heading(page)).toBeVisible();
+            await setTextSize(page, scale);
+            await settle(page);
+            places.push(
+                await designs(page).evaluate((bar) =>
+                    [...bar.querySelectorAll('strong, a')].map((part) => {
+                        const { left, width } = part.getBoundingClientRect();
+                        const round = (length: number) => Math.round(length * 10) / 10;
+                        return { part: part.textContent, left: round(left), width: round(width) };
+                    })
+                )
+            );
+        }
+        const [store, jasonby] = places;
+        expect(jasonby, at).toEqual(store);
+    }
+});
+
 test('the store and Jasonby lead to each other, and search engines are asked to leave Jasonby out', async ({
     page,
 }) => {
