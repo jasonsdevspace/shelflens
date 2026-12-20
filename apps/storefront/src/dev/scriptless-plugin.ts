@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 
 import type { Plugin } from 'vite';
 
-const MODULE =
-    /\s*<(?:script|link)\b[^>]*(?:type="module"|rel="modulepreload")[^>]*>(?:<\/script>)?/g;
+/** Whether a line of the page is a tag the build wrote to load a module, or to fetch one early. */
+const loadsModule = (line: string) =>
+    /^\s*<(?:script|link)\b/.test(line) && /type="module"|rel="modulepreload"/.test(line);
 
 /**
  * Leaves a page that names no script of its own without one. The store's sheet is built with the
@@ -13,11 +14,14 @@ export const scriptlessPages = (): Plugin => ({
     name: 'shelflens-scriptless-pages',
     apply: 'build',
     transformIndexHtml: {
-        // After the build has written its own links into the page.
+        // After the build has written its own tags into the page, each on a line of its own.
         order: 'post',
         handler: (html, { filename }) =>
             readFileSync(filename, 'utf8').includes('<script type="module"')
                 ? html
-                : html.replace(MODULE, ''),
+                : html
+                      .split('\n')
+                      .filter((line) => !loadsModule(line))
+                      .join('\n'),
     },
 });
