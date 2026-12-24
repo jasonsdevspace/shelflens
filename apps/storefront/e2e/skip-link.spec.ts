@@ -64,6 +64,8 @@ for (const design of DESIGNS) {
                     ? page.getByRole('button', { name: 'Try again' })
                     : page.locator('[aria-busy="false"]').first()
             ).toBeVisible();
+            // Tab reaches Try again once the callout's words are in.
+            if (fails) await expect(page.getByRole('alert')).toContainText('could not be loaded');
             const before = await place(page);
             const drawn = () =>
                 page.evaluate(() =>
