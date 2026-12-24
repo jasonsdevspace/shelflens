@@ -420,6 +420,13 @@ takes it, so Try again would not get it after a failure. The products on Jasonby
 "Skip to results" leads, are lent one the same way. Back drops it since a product's card takes focus
 on the way out only where focus is free.
 
+**Amended when Try again waited for its callout.** From 0.9.19 design-kit holds a live callout's
+buttons `inert` for a moment as it arrives, and a browser refuses to focus one held that way. The
+store gives Try again focus once nothing around it is `inert`, and only where focus is still on the
+page's body. A set wait was turned down, since it would have to match a time design-kit may change.
+design-kit asks a page never to move focus to a live callout. Here focus goes to the button beside
+the alert, never into it, and only once the callout lets the button take it.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the
@@ -494,5 +501,6 @@ on the way out only where focus is free.
 - `apps/storefront/e2e/skip-link.spec.ts` holds where "Skip to content" leads on both designs and on
   the page for a visitor's own products, the address and the history as it is used, the return to a
   product's card on Back, a press before the script runs, focus on Try again after it, and a press
-  on plain text followed by Tab. `apps/storefront/src/results/takeFreeFocus.test.tsx` holds that
-  focus until the button can take it, where a callout holds its buttons `inert` for a moment.
+  on plain text followed by Tab. `apps/storefront/src/results/takeFreeFocus.test.tsx` holds that Try
+  again takes that focus as soon as it can, where a callout holds its buttons `inert` for a moment,
+  and that a visitor who has moved on keeps theirs.

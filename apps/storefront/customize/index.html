@@ -519,6 +519,13 @@
                                 </td>
                             </tr>
                             <tr>
+                                <th scope="row"><code>logo.ts</code></th>
+                                <td>
+                                    The shapes of a large <a href="#name">logo</a>, which a small
+                                    one does without
+                                </td>
+                            </tr>
+                            <tr>
                                 <th scope="row"><code>page.css</code></th>
                                 <td>
                                     Where the pieces of your layout stand, and how your parts look
@@ -631,10 +638,15 @@
                 ><code>'/jasonby/index.html': {
     home: './',
     main: 'content dk-padded',
-    brand: &lt;JasonbyLogo shapes={LOGO_SHAPES} /&gt;,
+    brand: &lt;JasonbyLogo shapes={jasonbyShapes} /&gt;,
     room: jasonbyRoom,
     layout: jasonbyLayout,
 },</code></pre>
+                <p>
+                    <code>jasonbyShapes</code> is the drawing inside Jasonby's logo, kept in
+                    <code>src/jasonby/logo.ts</code>. A small logo needs nothing like it, as
+                    <a href="#name">the section on the logo</a> says.
+                </p>
                 <p>
                     Your copy of <code>main.tsx</code> already gives the store a <code>brand</code>,
                     <code>room</code>, <code>parts</code> and <code>banner</code>. When this page
@@ -860,15 +872,20 @@
                 <p>
                     Use it as the <code>brand</code>, in <code>main.tsx</code> and in
                     <a href="#files"><code>PAGES</code></a
-                    >.
+                    >. The store keeps the link itself, where it leads and the focus ring around it.
+                </p>
+                <p>
                     <a
                         href="https://github.com/jasonsdevspace/shelflens/blob/main/apps/storefront/src/jasonby/Jasonby.tsx"
                         >Jasonby's logo</a
                     >
-                    draws its name as shapes too, so it adds the word itself out of sight. Its
-                    script reads the shapes back from the page's HTML, which saves sending them
-                    twice. A logo as small as this one has no need to. The store keeps the link
-                    itself, where it leads and the focus ring around it.
+                    draws its name as shapes too, so it adds the word itself out of sight. Those
+                    shapes are long, so they are in a file of their own, <code>logo.ts</code>. The
+                    build writes them into the page's HTML, and <code>main.tsx</code> reads them
+                    back from there, so a visitor downloads them once. A small logo like the one
+                    shown here needs none of that. If you use one, delete your copy of
+                    <code>logo.ts</code> and the line in <code>main.tsx</code> that sets
+                    <code>logo</code>.
                 </p>
                 <p>The title and the tab icon are in the page's own HTML.</p>
                 <div class="dk-code-head">

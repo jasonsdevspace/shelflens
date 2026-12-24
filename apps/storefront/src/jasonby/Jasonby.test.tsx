@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { COLOR_VALUES } from '../search/Swatch.jsx';
 import type { Suggestion } from '../search/useSuggestions.js';
 import { Banner, JasonbyLogo, jasonbySuggestion } from './Jasonby.jsx';
-import { LOGO_SHAPES } from './logo.js';
+import { jasonbyShapes } from './logo.js';
 
 /** Goes to an address as the store does, by the history and the event the browser's back sends. */
 const goTo = (address: string) =>
@@ -21,7 +21,7 @@ describe("Jasonby's logo", () => {
     it('is read as the one word, with the drawing for the eye alone', () => {
         render(
             <a href="./">
-                <JasonbyLogo shapes={LOGO_SHAPES} />
+                <JasonbyLogo shapes={jasonbyShapes} />
             </a>
         );
         const link = screen.getByRole('link');
@@ -32,7 +32,7 @@ describe("Jasonby's logo", () => {
     });
 
     it('has the tile and the ink of the icon in the browser’s tab', () => {
-        const { container } = render(<JasonbyLogo shapes={LOGO_SHAPES} />);
+        const { container } = render(<JasonbyLogo shapes={jasonbyShapes} />);
         const icon = new DOMParser().parseFromString(
             readFileSync('apps/storefront/jasonby/icon.svg', 'utf8'),
             'image/svg+xml'

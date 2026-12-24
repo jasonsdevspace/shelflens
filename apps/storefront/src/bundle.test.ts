@@ -24,7 +24,7 @@ import {
 } from './budgets.js';
 import { shippedRootsDefine } from './dev/shipped-roots.js';
 import { DESIGN_KIT_SHEET, sheetCutter } from './dev/widget-sheets.js';
-import { LOGO_SHAPES } from './jasonby/logo.js';
+import { jasonbyShapes } from './jasonby/logo.js';
 import { STOPS } from './tour/stops.js';
 
 /*
@@ -138,7 +138,7 @@ describe('the page in a browser', () => {
         // Held here, so the pages above are searched for a name this one still carries.
         expect(code).toMatch(JASONBY_PROBE);
         // The page's HTML holds the logo's shapes, and the script reads them from there.
-        for (const [, drawn = ''] of LOGO_SHAPES.matchAll(/ d="([^"]+)"/g)) {
+        for (const [, drawn = ''] of jasonbyShapes.matchAll(/ d="([^"]+)"/g)) {
             expect(code).not.toContain(drawn);
         }
         expect(STOPS.filter((stop) => code.includes(stop.title))).toEqual([]);
