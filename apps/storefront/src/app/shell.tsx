@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { jasonbyLayout, JasonbyLogo } from '../jasonby/Jasonby.jsx';
+import { LOGO_SHAPES } from '../jasonby/logo.js';
 import { jasonbyRoom } from '../jasonby/Rooms.jsx';
 import { DESIGNS } from './designs.js';
 import { PageTop } from './PageTop.jsx';
@@ -46,7 +47,7 @@ const PAGES: Readonly<Record<string, FirstScreen>> = {
     '/jasonby/index.html': {
         home: './',
         main: 'content dk-padded',
-        brand: <JasonbyLogo />,
+        brand: <JasonbyLogo shapes={LOGO_SHAPES} />,
         room: jasonbyRoom,
         layout: jasonbyLayout,
     },

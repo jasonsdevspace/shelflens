@@ -494,4 +494,5 @@ on the way out only where focus is free.
 - `apps/storefront/e2e/skip-link.spec.ts` holds where "Skip to content" leads on both designs and on
   the page for a visitor's own products, the address and the history as it is used, the return to a
   product's card on Back, a press before the script runs, focus on Try again after it, and a press
-  on plain text followed by Tab.
+  on plain text followed by Tab. `apps/storefront/src/results/takeFreeFocus.test.tsx` holds that
+  focus until the button can take it, where a callout holds its buttons `inert` for a moment.

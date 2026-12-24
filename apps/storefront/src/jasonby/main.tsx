@@ -36,6 +36,9 @@ if (!root) throw new Error('the page has no root element');
 // The links to the demo's designs, which only the page's HTML holds.
 const designs = root.querySelector('.designs')?.innerHTML;
 
+// The logo's shapes, which only the page's HTML holds.
+const logo = root.querySelector('.jasonby-logo')?.innerHTML ?? '';
+
 // The build puts the page's first screen in its HTML, and the page hydrates it rather than drawing
 // it again, so the waiting lines in it keep their elements and their wait.
 const render = (ready: Promise<void>) => {
@@ -48,7 +51,7 @@ const render = (ready: Promise<void>) => {
                     eventsUrl={`${base}events`}
                     rulesUrl={`${base}rules`}
                     ready={ready}
-                    brand={<JasonbyLogo />}
+                    brand={<JasonbyLogo shapes={logo} />}
                     room={jasonbyRoom}
                     parts={{
                         suggestion: jasonbySuggestion,

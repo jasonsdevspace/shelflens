@@ -232,6 +232,8 @@ for (const [look, at] of [
             await page.goto('about:blank');
             await page.goto(`${at}?q=jacket#fail`);
             await expect(retry, way).toBeVisible();
+            // The button can be pressed once the callout's words are in.
+            await expect(page.getByRole('alert')).toContainText('could not be loaded');
             await answers(page, 'wait');
             await ask();
             await expect(loading.last(), way).toBeVisible();
@@ -312,6 +314,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await page.goto('about:blank');
         await page.goto('/jasonby/?q=jacket#fail');
         await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+        // The failure is the page's heading once the callout's words are in.
+        await expect(page.getByRole('alert')).toContainText('could not be loaded');
         await audit(page);
     });
 }

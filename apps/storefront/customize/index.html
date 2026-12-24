@@ -631,7 +631,7 @@
                 ><code>'/jasonby/index.html': {
     home: './',
     main: 'content dk-padded',
-    brand: &lt;JasonbyLogo /&gt;,
+    brand: &lt;JasonbyLogo shapes={LOGO_SHAPES} /&gt;,
     room: jasonbyRoom,
     layout: jasonbyLayout,
 },</code></pre>
@@ -865,8 +865,10 @@
                         href="https://github.com/jasonsdevspace/shelflens/blob/main/apps/storefront/src/jasonby/Jasonby.tsx"
                         >Jasonby's logo</a
                     >
-                    draws its name as shapes too, so it adds the word itself out of sight. The store
-                    keeps the link itself, where it leads and the focus ring around it.
+                    draws its name as shapes too, so it adds the word itself out of sight. Its
+                    script reads the shapes back from the page's HTML, which saves sending them
+                    twice. A logo as small as this one has no need to. The store keeps the link
+                    itself, where it leads and the focus ring around it.
                 </p>
                 <p>The title and the tab icon are in the page's own HTML.</p>
                 <div class="dk-code-head">
