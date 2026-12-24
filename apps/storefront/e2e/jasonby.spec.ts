@@ -810,6 +810,9 @@ test('a zoom with focus on a button of the strip leaves focus on the page where 
             await search.press('Enter');
         }
         await expect(drawn, stage).toBeVisible();
+        // Try again can take focus once the callout's words are in.
+        if (stage !== 'loading')
+            await expect(main.getByRole('alert')).toContainText('could not be loaded');
         const rules = strip.getByRole('button', { name: 'Rules', exact: true });
         await rules.focus();
         await page.setViewportSize({ width: 640, height: 400 });

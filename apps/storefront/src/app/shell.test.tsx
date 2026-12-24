@@ -46,6 +46,13 @@ const designsIn = (html: string): string | undefined => {
     return page.querySelector('.designs')?.innerHTML;
 };
 
+/** The logo's shapes in a page's first screen, as Jasonby's script reads them. */
+const logoIn = (html: string) => {
+    const page = document.createElement('div');
+    page.innerHTML = html;
+    return page.querySelector('.jasonby-logo')?.innerHTML ?? '';
+};
+
 const store = (
     <App
         apiUrl="http://store.test/graphql"
@@ -65,7 +72,7 @@ const jasonby = (
         eventsUrl="http://store.test/events"
         rulesUrl="http://store.test/rules"
         ready={waiting}
-        brand={<JasonbyLogo />}
+        brand={<JasonbyLogo shapes={logoIn(firstScreen('/jasonby/index.html'))} />}
         room={jasonbyRoom}
         parts={{ layout: jasonbyLayout }}
         designs={designsIn(firstScreen('/jasonby/index.html'))}

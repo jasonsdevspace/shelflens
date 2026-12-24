@@ -36,6 +36,7 @@ import { NoResults } from './NoResults.jsx';
 import { Pagination } from './Pagination.jsx';
 import { RulesPanel } from './RulesPanel.jsx';
 import { setAsideBySort, type SetAsideRule } from './setAside.js';
+import { takeFreeFocus } from './takeFreeFocus.js';
 import {
     ExplainSwitch,
     headingFor,
@@ -486,16 +487,6 @@ const useAnsweredState = (state: SearchState, answered: boolean): SearchState =>
     const [shown, setShown] = useState(state);
     if (answered && shown !== state) setShown(state);
     return answered ? state : shown;
-};
-
-/**
- * Puts focus on Try again where focus has fallen to the page's body, as it does when a failure
- * takes the results' place and the control the visitor was on goes with them. Focus anywhere else,
- * such as in the search box, stays there. The callout draws its buttons a moment after itself, so
- * this waits for the button rather than for the failure.
- */
-const takeFreeFocus = (button: HTMLButtonElement | null) => {
-    if (document.activeElement === document.body) button?.focus();
 };
 
 /** With the editor closed, a failure takes the results' place, and the control that had focus. */

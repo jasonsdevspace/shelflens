@@ -94,6 +94,13 @@ an icon of its own, `apps/storefront/jasonby/icon.svg`, the J drawn again for th
 cut, since the cut blurs at 16 pixels. ShelfLens's own pages share
 `apps/storefront/icon.svg`, a filled lens with goods on a shelf inside it, on a blue tile.
 
+**Amended when the logo was sent once.** The logo's shapes are in the page's HTML alone, where the
+build writes them from `apps/storefront/src/jasonby/logo.ts`. The page's script reads them back
+before it draws, as it does the links between the designs, so both draw the same logo. They were in
+the script too. The bundle test measured that script at 117,707 bytes with them and 117,141 without,
+each on design-kit 0.9.17 and with the wait for Try again that came in the same change. In a page
+whose HTML lacked them, the logo's room would be empty and its name still read.
+
 **The headings have a face of their own, served with the page.** A brand's lettering should not
 change with the phone in a visitor's hand, and it did. Apple's devices drew it in DIN Alternate,
 Windows in Bahnschrift, and Android and Linux in their own plain face. It is now DINish SemiBold,
@@ -241,7 +248,8 @@ address it was built at, `your-brand/`, has no forward, since nothing led to it.
   every part of the results and of a product to its place, at four widths. It holds the headings
   whole where the font is refused, the page to one request for it at the address its sheet names and
   to asking for every face that stands in, and every other page, sheet and script to naming none.
-  The bundle test holds the font to its limit and to the hash in its notice.
+  The bundle test holds the page's script to none of the outlines the logo is drawn with, and the
+  font to its limit and to the hash in its notice.
 - `apps/storefront/e2e/policy.spec.ts` holds each page's tab to its own brand's icon, loaded within
   the page's policy.
 - The bundle test refuses Jasonby's name in the store's script and in that of the page for a
