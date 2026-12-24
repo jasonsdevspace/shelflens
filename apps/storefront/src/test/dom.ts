@@ -48,9 +48,10 @@ export const alertSaying = (text: string | RegExp): Promise<HTMLElement> =>
     });
 
 /**
- * The one region with this role, in the container or the page, once it says this. The kit's live
- * callout, mounted with its words, holds them back a moment so a screen reader hears them, so
- * finding the region is not finding its words.
+ * The one region with this role, in the container or the page, once it says this. design-kit's live
+ * callout, mounted with its words, shows them beside its region and puts them in the region a
+ * moment later, so a screen reader hears them. Finding the region is not finding its words, and
+ * finding the words may be finding the copy beside it.
  */
 export const regionSaying = (
     role: 'alert' | 'status',

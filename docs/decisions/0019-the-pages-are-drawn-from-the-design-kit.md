@@ -427,6 +427,20 @@ page's body. A set wait was turned down, since it would have to match a time des
 design-kit asks a page never to move focus to a live callout. Here focus goes to the button beside
 the alert, never into it, and only once the callout lets the button take it.
 
+**Amended with design-kit 0.9.19.** The store moves from 0.9.17, so it takes 0.9.18 too. At the
+usual text size the store's pages draw as they did. On a phone at a large text size, the count
+beside a category in the filters drawer stands under the category's name. At twice the text, the
+titles of the page on how the store works, the guide to a design of your own, the privacy page and
+the not-found page are smaller, and at 320 pixels so are the section headings of the first three. A
+live callout that arrives with its words takes its room at once, where it was empty for its first
+100 ms, and a screen reader still hears it. The rest of the two releases' upgrade notes ask nothing
+of the store. It draws no hero, no stepper and no field with a button in a row of fields, holds no
+sheet to a hash, and its tests read design-kit's sheets by class, by property or by a selector of
+`tokens.css`, which keeps its form. The theme script's hash and the browser floor did not change.
+The bundle test measured the page at 119,466 bytes before and 119,770 after, 38 under its limit, the
+page for a visitor's own catalog at 125,355 and 125,610, and Jasonby's at 117,141 and 117,402. Every
+budget held.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the

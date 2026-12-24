@@ -189,6 +189,8 @@ test('focus on a link to the other design stays while the results load, are foun
     await answers(page, 'fail');
     await search('/jasonby/?q=jacket&sort=price-desc');
     await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+    // Try again could take focus once the callout's words are in.
+    await expect(page.getByRole('alert')).toContainText('could not be loaded');
     await settle(page);
     await expect(link).toBeFocused();
     await answers(page, 'come');
