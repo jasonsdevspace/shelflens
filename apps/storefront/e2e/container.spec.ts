@@ -295,24 +295,28 @@ for (const theme of ['light', 'dark'] as const) {
     }
 
     /*
-     * The masthead lines its content up with the column by the kit's band sides, which stand the
-     * kit's side step in from the column's edge, so a container that sets the step moves its sides
-     * by the step's change.
+     * The masthead lines its content up with the column by design-kit's band sides, which stand a
+     * side step in from the column's edge. The step follows --dk-space-4 up to 16 pixels and holds
+     * there, so a container that sets a smaller one moves the masthead's sides by the change, and
+     * one that sets a larger one, as the second design does, leaves them.
      */
-    test(`the masthead that holds the search box takes --dk-space-4 in its sides from a container, in the ${theme} theme`, async ({
+    test(`the masthead that holds the search box takes --dk-space-4 in its sides from a container, up to 16 pixels, in the ${theme} theme`, async ({
         page,
     }) => {
         await openResults(page, theme);
         const masthead = page.locator('.masthead');
-        const first = await masthead.evaluate((element) =>
-            parseFloat(getComputedStyle(element).paddingLeft)
-        );
+        const side = () =>
+            masthead.evaluate((element) => parseFloat(getComputedStyle(element).paddingLeft));
+        const first = await side();
         await setSecond(page);
-        // The kit's step is 1rem, 16px at the default text size, and the second design's is 20px.
-        const side = await masthead.evaluate((element) =>
-            parseFloat(getComputedStyle(element).paddingLeft)
-        );
-        expect(side).toBeCloseTo(first + parseFloat(SECOND['--dk-space-4'].drawn[theme]) - 16);
+        expect(await side()).toBeCloseTo(first);
+        await masthead.evaluate((element) => {
+            const container = element.closest<HTMLElement>('.dk-look');
+            if (!container) throw new Error('expected a container round the masthead');
+            container.style.setProperty('--dk-space-4', '0.75rem');
+        });
+        // The first design's step is 16 pixels at the usual text size, and this one is 12.
+        expect(await side()).toBeCloseTo(first - 4);
     });
 
     test(`the strip, the footer and the body keep the first design's values, in the ${theme} theme`, async ({

@@ -110,11 +110,13 @@ select:not(:disabled),
 }
 
 /*
- * The page's column. The store's marks it dk-padded, so the kit's rows and empty state in it start on
- * its line, and its padding is at least the room their focus ring takes on each side at every width.
+ * The page's column. The store's marks it dk-padded, so design-kit's rows and empty state in it
+ * start on its line, and its padding is at least the room their focus ring takes on each side at
+ * every width. Its sides take the step the header's sides end in, which stops growing with the text
+ * at 16 pixels, so the two stay on one line at a large text size.
  */
 .content {
-    padding: var(--dk-space-4);
+    padding: var(--dk-space-4) var(--dk-space-4-held);
     max-width: var(--dk-column);
     margin: 0 auto;
 }

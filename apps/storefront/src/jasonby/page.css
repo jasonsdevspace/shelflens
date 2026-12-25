@@ -215,9 +215,17 @@
     row-gap: var(--dk-space-1);
 }
 
-/* The table's heading and the related products', over parts of a page with a large title. */
+/*
+ * The table's heading and the related products', over parts of a page with a large title. They give
+ * way to a narrow phone a little sooner than the title does, so they stay under its size.
+ */
 .jasonby-view ~ h2,
 .jasonby-rail h2 {
+    --dk-text-title: min(
+        1.25rem,
+        max(var(--dk-text-body), (100vw - 2 * var(--dk-space-4-held)) / 9)
+    );
+
     font-size: var(--dk-text-title);
 }
 
