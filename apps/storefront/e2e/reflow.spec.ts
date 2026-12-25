@@ -237,20 +237,31 @@ for (const [name, path] of PAGES) {
     });
 }
 
-for (const [name, path] of [
-    ['a product', '/?product=SL-00001'],
-    ['a search that found nothing', '/?q=zzqx%20jacket'],
-    ["a product on Jasonby's page", '/jasonby/?product=SL-00001'],
-    ["a search that found nothing on Jasonby's page", '/jasonby/?q=zzqx%20jacket'],
+/*
+ * The same pages at the narrowest phone and the largest text, each with the heading that arrives
+ * last and how many times the size of the headings under it the title is, at the least. Jasonby's
+ * title is in a narrower face than the headings on a product's page, so there it stands further over.
+ */
+for (const [name, path, last, times] of [
+    ['a product', '/?product=SL-00001', '.rail h2', 1],
+    ['a search that found nothing', '/?q=zzqx%20jacket', '.no-results-heading', 1],
+    ["a product on Jasonby's page", '/jasonby/?product=SL-00001', '.rail h2', 1.15],
+    [
+        "a search that found nothing on Jasonby's page",
+        '/jasonby/?q=zzqx%20jacket',
+        '.no-results-heading',
+        1,
+    ],
 ] as const) {
-    test(`${name} starts on the header's line, its title no smaller than a heading under it, on a narrow phone with text at twice its size`, async ({
+    test(`${name} starts on the header's line, its title over the headings under it, on a narrow phone with text at twice its size`, async ({
         page,
     }) => {
         await page.setViewportSize({ width: 320, height: 640 });
         await page.goto(path);
-        await expect(page.locator('main h2').first()).toBeVisible();
+        await expect(page.locator(last).first()).toBeVisible();
         await setTextSize(page, 2);
         await settle(page);
+        await expect(page.locator('main h1')).toBeVisible();
         const drawn = await page.evaluate(() => {
             const brand = document.querySelector('#root > header a');
             const main = document.querySelector('main');
@@ -268,6 +279,6 @@ for (const [name, path] of [
             };
         });
         expect.soft(drawn.column).toBeCloseTo(drawn.header, 0);
-        expect.soft(drawn.title).toBeGreaterThanOrEqual(drawn.under);
+        expect.soft(drawn.title).toBeGreaterThanOrEqual(drawn.under * times);
     });
 }

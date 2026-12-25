@@ -449,11 +449,12 @@ design-kit's reaches a title that stands straight in its page, and the store siz
 heading and the product's name in rules of its own. With no limit, a long word of a search broke at
 320 and 390 pixels with the text at twice its size, and design-kit's share of the column leaves the
 title too large for that word in a device's own face. The limit is now a share of the column where
-it was a share of the screen, and never goes under the size of the text. The headings under it on a
-product's page, which drew larger than the title there, give way a little sooner. At the usual text
-size the pages draw as they did. No other upgrade note asks anything of the store. It has no layer
-before design-kit's, its side step is 16 pixels at the usual text size, and it sets none of the
-three heading sizes the notes name. The release changes no script.
+it was a share of the screen, and never goes under the size of the text. The table's and the related
+products' headings on a product's page, which drew larger than the title there, give way sooner than
+it does. At the usual text size the pages draw as they did. No other upgrade note asks anything of
+the store. It has no layer before design-kit's, its side step is 16 pixels at the usual text size,
+and of the three heading sizes the notes name it sets one, the section title's, on those two
+headings alone and never above design-kit's own size. The release changes no script.
 
 ## Consequences
 

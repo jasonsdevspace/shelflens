@@ -223,7 +223,7 @@
 .jasonby-rail h2 {
     --dk-text-title: min(
         1.25rem,
-        max(var(--dk-text-body), (100vw - 2 * var(--dk-space-4-held)) / 8)
+        max(var(--dk-text-body), (100vw - 2 * var(--dk-space-4-held)) / 9)
     );
 
     font-size: var(--dk-text-title);
