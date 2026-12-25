@@ -441,6 +441,20 @@ The bundle test measured the page at 119,466 bytes before and 119,770 after, 38 
 page for a visitor's own catalog at 125,355 and 125,610, and Jasonby's at 117,141 and 117,402. Every
 budget held.
 
+**Amended with design-kit 0.9.20.** design-kit now holds a page's sides at 16 pixels, where they
+grew with the text, and lets a page's headings give way to a narrow screen in the order of their
+levels. The store's column takes the same step, `--dk-space-4-held`, for its sides, so it starts on
+the header's line at every text size. Jasonby's title on a phone keeps a limit of its own.
+design-kit's reaches a title that stands straight in its page, and the store sizes the results
+heading and the product's name in rules of its own. With no limit, a long word of a search broke at
+320 and 390 pixels with the text at twice its size, and design-kit's share of the column leaves the
+title too large for that word in a device's own face. The limit is now a share of the column where
+it was a share of the screen, and never goes under the size of the text. The headings under it on a
+product's page, which drew larger than the title there, give way a little sooner. At the usual text
+size the pages draw as they did. No other upgrade note asks anything of the store. It has no layer
+before design-kit's, its side step is 16 pixels at the usual text size, and it sets none of the
+three heading sizes the notes name. The release changes no script.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the

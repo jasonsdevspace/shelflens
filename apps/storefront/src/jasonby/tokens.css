@@ -47,11 +47,16 @@
 
 /*
  * A page's title size holds at every width, so a phone's is set here. At a large text size on a
- * narrow phone it follows the screen instead, so a long word of a search stays whole on its line.
+ * narrow phone it follows the width of the column instead, so a long word of a search stays whole on
+ * its line, and never goes under the size of the text. design-kit's own limit is for a title that
+ * stands straight in its page, and leaves it too large for such a word in the device's own face.
  */
 @media (max-width: 48rem) {
     :root {
-        --dk-page-title-size: min(1.5rem, 10.5vw);
+        --dk-page-title-size: min(
+            1.5rem,
+            max(var(--dk-text-body), (100vw - 2 * var(--dk-space-4-held)) / 7.7)
+        );
     }
 }
 
