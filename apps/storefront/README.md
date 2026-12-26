@@ -148,10 +148,13 @@ the page.
   link from it into the store marks the tour seen, so the tour does not open over what the reader
   was sent to see.
 - **The not-found page.** `404.html` is served by GitHub Pages, at whatever depth a visitor asked
-  for, so each of its links starts from the folder the site is served under. It says nothing is
-  there and links to the store, the page on how it works and the guide. It runs no visit counter,
-  which would send the address the visitor typed, and no script of its own, which
-  `src/dev/scriptless-plugin.ts` holds the build to.
+  for, so each of its links to the demo starts from the folder the site is served under. It says the
+  page is not found and what ShelfLens is, beside a drawing of a shelf with one empty space. It
+  leads to the store, the page on how it works, the guide, the page for a visitor's own products and
+  my other projects. The drawing is written in the page and colored with design-kit's tokens, so it
+  follows the theme and asks for no file. The page runs no visit counter, which would send the
+  address the visitor typed, and no script of its own, which `src/dev/scriptless-plugin.ts` holds
+  the build to.
 - **The tour is the acceptance check.** `src/tour` is a panel that opens itself on a first visit, or
   on a phone a short bar that opens it on Start, and walks the gotchas the project exists to show,
   one stop each, with a link that puts the page in the state that shows it and the name of the test

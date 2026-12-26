@@ -10,15 +10,18 @@
         <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
         <!-- theme-script -->
         <meta name="robots" content="noindex" />
-        <meta name="description" content="There is no page at this address on ShelfLens." />
+        <meta
+            name="description"
+            content="There is no page at this address on ShelfLens, a product search demo. You can open the demo, or read how it works."
+        />
         <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-        <title>Nothing at this address, ShelfLens</title>
+        <title>Page not found, ShelfLens</title>
         <link rel="stylesheet" href="/src/styles.css" />
     </head>
     <!--
         GitHub Pages serves this file for any address the site has no page at, however deep, so each
-        link starts from the folder the site is served under and never from the page it is on. It
-        runs no visit counter, which would send the address the visitor typed.
+        link to the demo starts from the folder the site is served under and never from the page it
+        is on. It runs no visit counter, which would send the address the visitor typed.
     -->
     <body class="dk-footer-page">
         <a class="dk-skip" href="#main-content">Skip to content</a>
@@ -32,16 +35,85 @@
         <header class="dk-explainer-header">
             <a class="brand" href="%BASE_URL%">ShelfLens</a>
         </header>
-        <main class="dk-explainer" id="main-content">
-            <h1>Nothing at this address</h1>
-            <p class="dk-explainer-lead">
-                The page might have moved, or the link might have a typo in it.
-            </p>
-            <p><a class="dk-button dk-button-accent" href="%BASE_URL%">Back to the store</a></p>
-            <ul>
-                <li><a href="%BASE_URL%about/">How it works</a></li>
-                <li><a href="%BASE_URL%customize/">Make the store your own</a></li>
-            </ul>
+        <main class="dk-page" id="main-content">
+            <div class="dk-band-hero">
+                <div class="dk-stack">
+                    <p class="dk-eyebrow">Error 404</p>
+                    <h1>Page not found</h1>
+                    <p class="dk-lead">
+                        There is no page at this address. The link might be out of date, or the
+                        address might have a typo.
+                    </p>
+                    <p class="dk-actions">
+                        <a class="dk-button dk-button-accent" href="%BASE_URL%">Open the demo</a>
+                        <a class="dk-button" href="%BASE_URL%about/">How it works</a>
+                    </p>
+                </div>
+                <figure class="dk-stack dk-stack-heading">
+                    <svg
+                        class="not-found-drawing"
+                        viewBox="34 26 332 264"
+                        role="img"
+                        aria-label="Two shelves of boxes with one space empty, marked by a dashed outline, and a magnifying glass over it."
+                    >
+                        <g fill="var(--dk-highlight)" stroke="var(--dk-accent)" stroke-width="2">
+                            <path
+                                d="M62 74h66v66H62zM282 88h54v52h-54zM136 190h92v60h-92zM296 208h46v42h-46z"
+                            />
+                        </g>
+                        <path fill="var(--dk-accent)" d="M60 180h60v70H60z" />
+                        <g fill="none">
+                            <path
+                                stroke="var(--dk-accent)"
+                                stroke-width="3"
+                                d="M82 92h26M298 104h22M168 206h28M310 222h18"
+                            />
+                            <path stroke="var(--dk-on-accent)" stroke-width="3" d="M78 198h24" />
+                            <path
+                                stroke="var(--dk-control)"
+                                stroke-width="12"
+                                stroke-linecap="round"
+                                d="M40 40v244M360 40v244M40 146h320M40 256h320"
+                            />
+                        </g>
+                        <circle
+                            cx="204"
+                            cy="100"
+                            r="67"
+                            fill="var(--dk-bg)"
+                            stroke="var(--dk-fg)"
+                            stroke-width="12"
+                        />
+                        <path
+                            stroke="var(--dk-fg)"
+                            stroke-width="20"
+                            stroke-linecap="round"
+                            d="m257 153 41 41"
+                        />
+                        <path
+                            fill="none"
+                            stroke="var(--dk-accent)"
+                            stroke-width="3"
+                            stroke-dasharray="8 6"
+                            d="M174 74h60v60h-60z"
+                        />
+                    </svg>
+                    <figcaption class="dk-note">This spot on the shelf is empty.</figcaption>
+                </figure>
+            </div>
+            <section class="dk-stack">
+                <h2>What is ShelfLens?</h2>
+                <p>ShelfLens is a made-up store with a real search engine behind it.</p>
+                <ul>
+                    <li><a href="%BASE_URL%customize/">Make the store your own</a></li>
+                    <li><a href="%BASE_URL%try/">Search your own products</a></li>
+                    <li>
+                        <a href="https://jasonsdevspace.com/projects/"
+                            >More projects by Jason Poteet</a
+                        >
+                    </li>
+                </ul>
+            </section>
         </main>
         <footer class="dk-footer">
             <p class="dk-footer-links">
