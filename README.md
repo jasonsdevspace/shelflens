@@ -175,9 +175,9 @@ version, the tour's stops name them, and the table links each test file.
 | ------------------------------------ | ------------------- |
 | The catalog                          | 400 KB              |
 | The API, bundled for a browser       | 90 KB               |
-| The page                             | 117 KB              |
+| The page                             | 120 KB              |
 | The page for a visitor's own catalog | 125 KB              |
-| The store as another brand           | 115 KB              |
+| The store as another brand           | 117 KB              |
 | The font of that brand's headings    | 12 KB               |
 | The widget                           | 84 KB               |
 | The service worker                   | 85 KB               |
@@ -411,8 +411,8 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
         - `format/` holds money and counts in the store's locale.
         - `events/` holds the collector.
         - `tour/` holds the tour.
-        - `about/` and `privacy-page/` hold the scripts of the page on how it works and the privacy
-          page.
+        - `about/`, `privacy-page/` and `not-found/` hold the scripts of the page on how it works,
+          the privacy page and the not-found page.
         - `customize/` holds the script of the guide to a design of your own, the code it shows,
           its drawing of a card and the pictures of both designs.
         - `try/` holds a visitor's own catalog.
@@ -421,8 +421,8 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
           product.
         - `widget/` holds the search box for other pages.
         - `worker/` holds the API as a service worker, and the events, rules and catalog it keeps.
-        - `dev/` holds the API inside the dev server, the first screen, each built page's policy and
-          the cut to the widget's sheets.
+        - `dev/` holds the API inside the dev server, the first screen, the theme switch in the
+          footers written by hand, each built page's policy and the cut to the widget's sheets.
         - `bench/` holds the measurements and the audit.
         - `operations/` and `generated/` hold the storefront's operations and their generated types.
 - `docs/` holds the accessibility statement in `ACCESSIBILITY.md`, the recorded measurements in

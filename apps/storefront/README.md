@@ -63,7 +63,8 @@ the page.
   footer are design-kit's, and so is the skip link on the pages written by hand. The store's own
   skip link wears the same class and moves focus by script. The store's pages draw the strip, with
   the demo's switches in it, and the footer from design-kit's React components.
-  The pages written by hand write the same markup, which a test holds to what the components draw.
+  The pages written by hand write the same markup, which a test holds to what the components draw,
+  but for the footer's theme switch, which the build puts in from design-kit's component.
   Every button is design-kit's, its `Button`, or its `.dk-button` on a link or a label. The one
   action a view asks for is its accent, the one that ends a step is its large button, and a step
   that goes nowhere is off rather than disabled, so a keyboard keeps its place on it. An action that
@@ -134,10 +135,10 @@ the page.
   results, the same phrase without the filters, and the most rated products as a last resort.
   Each is one click away, and each changes the URL like anything else.
 - **Visits are counted by path.** `src/analytics.ts` starts Plausible's tracker, bundled from npm,
-  from each of the demo's own pages and never from the widget's own file. It sets no cookie, and
-  starts nothing when the browser sends Global Privacy Control, the check the events make in
-  `src/privacy.ts`. Every address it sends is cut back to its path, keeping only a shared link's
-  tags such as `utm_source` on the page's, and each page hands the next
+  from each of the demo's own pages but the not-found page, and never from the widget's own file. It
+  sets no cookie, and starts nothing when the browser sends Global Privacy Control, the check the
+  events make in `src/privacy.ts`. Every address it sends is cut back to its path, keeping only a
+  shared link's tags such as `utm_source` on the page's, and each page hands the next
   only the site's origin, so no search phrase leaves the browser.
   [Decision record 18](../../docs/decisions/0018-visits-are-counted-by-path.md) has the choices.
 - **A page on how it works.** `about/index.html` is a second page in the build, static, sharing the
@@ -152,9 +153,8 @@ the page.
   page is not found and what ShelfLens is, beside a drawing of a shelf with one empty space. It
   leads to the store, the page on how it works, the guide, the page for a visitor's own products and
   my other projects. The drawing is written in the page and colored with design-kit's tokens, so it
-  follows the theme and asks for no file. The page runs no visit counter, which would send the
-  address the visitor typed, and no script of its own, which `src/dev/scriptless-plugin.ts` holds
-  the build to.
+  follows the theme and asks for no file. Its script attaches the theme switch in the footer and
+  nothing else. It never starts the visit counter, which would send the address the visitor typed.
 - **The tour is the acceptance check.** `src/tour` is a panel that opens itself on a first visit, or
   on a phone a short bar that opens it on Start, and walks the gotchas the project exists to show,
   one stop each, with a link that puts the page in the state that shows it and the name of the test
@@ -223,8 +223,8 @@ the page.
 - **A real browser in CI.** `npm run e2e` builds the production page, serves it, and runs
   Playwright against it on a desktop and a phone profile with the service worker answering, with
   an axe audit of each page it reaches. Nothing is mocked.
-- **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 117 KB, the
-  page for a visitor's own catalog under 125 KB, the store as another brand under 115 KB, the font
+- **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 120 KB, the
+  page for a visitor's own catalog under 125 KB, the store as another brand under 117 KB, the font
   of its headings under 12 KB as it is, the widget under 84 KB, the service worker under 85 KB and
   the catalog under 400 KB. A test bundles each entry and generates the catalog, and `npm run
 budget` measures what the build ships. Both fail past a budget, on anything from GraphQL in a page

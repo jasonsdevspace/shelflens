@@ -8,8 +8,8 @@ import { WIDGET_MOUNT } from './shell-plugin.js';
  * sends no headers of its own. Everything a page loads comes from its own origin, so the policy
  * allows that, the design kit's pre-paint theme script by the hash the kit gives for it, and the
  * visit counts' connection to Plausible, and nothing else. The kit's own plugin puts the script
- * into the page, and the script reads the theme the portfolio saved, so the store and the
- * portfolio switch together. The dev server is left without a policy, since Vite injects its
+ * into the page, and the script reads the theme saved here or on the portfolio, so the store and
+ * the portfolio switch together. The dev server is left without a policy, since Vite injects its
  * styles and its client inline while it serves.
  *
  * Beside it goes a referrer policy that hands any page the visitor goes on to the site's origin and

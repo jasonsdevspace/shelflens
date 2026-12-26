@@ -8,7 +8,6 @@ import { SOURCE_CONDITION } from '../../source-condition.js';
 import { storeApi } from './src/dev/api-plugin.js';
 import { guideDrawing } from './src/dev/guide-drawing-plugin.js';
 import { pagePolicy } from './src/dev/page-policy-plugin.js';
-import { scriptlessPages } from './src/dev/scriptless-plugin.js';
 import { pageShell } from './src/dev/shell-plugin.js';
 import { shippedRootsDefine } from './src/dev/shipped-roots.js';
 
@@ -25,15 +24,7 @@ import { shippedRootsDefine } from './src/dev/shipped-roots.js';
  */
 export default defineConfig({
     base: process.env['BASE_PATH'] ?? '/',
-    plugins: [
-        react(),
-        storeApi(),
-        themeScriptPlugin(),
-        guideDrawing(),
-        pagePolicy(),
-        pageShell(),
-        scriptlessPages(),
-    ],
+    plugins: [react(), storeApi(), themeScriptPlugin(), guideDrawing(), pagePolicy(), pageShell()],
     define: shippedRootsDefine(),
     // Each workspace package's source, by the condition its exports name.
     resolve: { conditions: [SOURCE_CONDITION, ...defaultClientConditions] },
@@ -57,16 +48,17 @@ export default defineConfig({
         // preloads modules on its own, so the polyfill is left out.
         modulePreload: { polyfill: false },
         rolldownOptions: {
-            // What the guide's copy buttons and contents share with the store goes in the file every
-            // page loads already, the visit counter's, or it would be one more request on the
-            // store's first visit. The store's sheet is named with them so it stays linked before a
-            // design's own, whose values have to win.
+            // The theme switch in every footer, and what the guide's copy buttons and contents
+            // share with the store, go in one file with the visit counter, or they would be more
+            // requests on the store's first visit. The not-found page loads it and never starts the
+            // counter. The store's sheet is named with them so it stays linked before a design's
+            // own, whose values have to win.
             output: {
                 codeSplitting: {
                     groups: [
                         {
-                            name: 'analytics',
-                            test: /src\/(?:analytics\.ts|styles\.css)$|plausible|design-kit\/dist\/(?:find|line|teardown)\.js$/,
+                            name: 'shared',
+                            test: /src\/(?:analytics\.ts|styles\.css)$|plausible|design-kit\/dist\/(?:find|line|teardown|theme-switch)\.js$/,
                         },
                     ],
                 },

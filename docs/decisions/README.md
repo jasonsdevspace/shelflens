@@ -52,7 +52,7 @@ work they describe, from the code, its tests and the pull requests that made it.
     and a category's own sort keeps the pins written for it.
 18. [Visits are counted by path, with Plausible, and not under Global Privacy Control](0018-visits-are-counted-by-path.md):
     the tracker bundled from npm, one site for the whole domain, each address cut back to its path,
-    and never started under the signal or by the widget's own file.
+    and never started under the signal, on the not-found page or by the widget's own file.
 19. [The pages are drawn from the design kit, and the store keeps what is its own](0019-the-pages-are-drawn-from-the-design-kit.md):
     design-kit from npm at a pinned version, one layer at a time, its tokens, base, chrome and
     controls in place of the store's, and the palette, the widget's frame and the store's own

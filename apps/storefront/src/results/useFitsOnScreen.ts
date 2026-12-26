@@ -18,12 +18,17 @@ export const useFitsOnScreen = (element: HTMLElement | null): boolean => {
     const [fits, setFits] = useState(false);
     // Whether it fit when last drawn, so the moment it stops fitting is known.
     const fitted = useRef(false);
+    // How tall it was drawn while it fit, since it is measured again only once it has grown.
+    const fittedHeight = useRef(0);
     useEffect(() => {
         if (!element || typeof ResizeObserver === 'undefined') return;
         let frame = 0;
         const measure = () => {
             frame = 0;
-            setFits(element.offsetHeight + 2 * roomAbove(element) <= window.innerHeight);
+            const height = element.offsetHeight;
+            const nowFits = height + 2 * roomAbove(element) <= window.innerHeight;
+            if (nowFits) fittedHeight.current = height;
+            setFits(nowFits);
         };
         const soon = () => {
             if (frame === 0) frame = requestAnimationFrame(measure);
@@ -41,9 +46,12 @@ export const useFitsOnScreen = (element: HTMLElement | null): boolean => {
     useLayoutEffect(() => {
         if (element && fitted.current && !fits) {
             // Let go, it is back in its place on the page. While it stayed in view it was drawn at
-            // that place or at its room from the top, whichever is further down, so scroll it back.
+            // that place or at its room from the top, whichever is further down, but never past the
+            // end of what holds it, as at the end of the page, so scroll it back.
             const now = element.getBoundingClientRect().top;
-            window.scrollBy(0, now - Math.max(now, roomAbove(element)));
+            const end = element.parentElement?.getBoundingClientRect().bottom ?? Infinity;
+            const held = Math.min(roomAbove(element), end - fittedHeight.current);
+            window.scrollBy(0, now - Math.max(now, held));
         }
         fitted.current = fits;
     }, [element, fits]);

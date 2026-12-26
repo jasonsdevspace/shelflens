@@ -104,7 +104,11 @@ test('the strip and the brand are in the page itself, and a browser without Java
         expect(await noScript.textContent()).toContain('ShelfLens needs JavaScript.');
     }
     await page.goto('/widget/');
-    expect(await noScript.last().textContent()).toContain('The search box needs JavaScript.');
+    // The search box's line where the box goes, and the theme switch's in the footer.
+    const lines = await noScript.allTextContents();
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toContain('The search box needs JavaScript.');
+    expect(lines[1]).toContain('With scripts on, a Theme switch sits here.');
     // The kit's sheet takes the waiting line out when scripts are off, with no style of the page's.
     await expect(page.locator('.dk-waiting')).toHaveCSS('display', 'none');
     expect(await page.locator('head style').count()).toBe(0);

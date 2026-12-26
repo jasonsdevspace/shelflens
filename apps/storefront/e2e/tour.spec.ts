@@ -462,3 +462,60 @@ test('the tour never covers a card that focus reaches', async ({ page }) => {
         expect(where.overlaps, `focus after ${String(step + 1)} presses`).toBe(false);
     }
 });
+
+/*
+ * The tour is fixed over the end of the page, where the footer's theme switch is the last control.
+ * On a phone it is a bar across the bottom, and on a wide screen at twice the text it reaches the
+ * switch.
+ */
+for (const { name, width, scale } of [
+    { name: 'a phone', width: 390, scale: 1 },
+    { name: 'a phone at twice the text size', width: 390, scale: 2 },
+    { name: 'a wide screen at twice the text size', width: 1280, scale: 2 },
+]) {
+    test(`never covers the footer's theme switch as focus reaches it on ${name}`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto('/');
+        const tour = page.getByRole('complementary', { name: 'Tour' });
+        await expect(tour).toBeVisible();
+        if (scale !== 1) await setTextSize(page, scale);
+        await settle(page);
+        const footer = page.getByRole('contentinfo');
+        await footer.getByRole('link', { name: 'Privacy' }).focus();
+        await page.keyboard.press('Tab');
+        const chosen = footer.getByRole('radio', { name: 'System' });
+        await expect(chosen).toBeFocused();
+        await expect
+            .poll(() =>
+                chosen.evaluate((input) => {
+                    const box = (input.closest('label') ?? input).getBoundingClientRect();
+                    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+                    const top = document.elementFromPoint(x, y);
+                    return top !== null && input.closest('label')?.contains(top) === true;
+                })
+            )
+            .toBe(true);
+    });
+}
+
+test('starting the tour at the end of the page leaves the page where it was', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const start = page
+        .getByRole('complementary', { name: 'Tour' })
+        .getByRole('button', { name: 'Start' });
+    await expect(start).toBeVisible();
+    await settle(page);
+    const scrolled = () => page.evaluate(() => Math.round(window.scrollY));
+    await page.evaluate(() => {
+        window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    const before = await scrolled();
+    expect(before).toBeGreaterThan(0);
+    await start.click();
+    await expect(page.getByRole('complementary', { name: 'Tour' })).toContainText('Stop 1 of');
+    await settle(page);
+    expect(await scrolled()).toBe(before);
+});

@@ -5,7 +5,8 @@ import { expect, test } from './support.js';
 
 /*
  * The footer at the end of every page the build serves: a line of links, then what the site counts
- * of a visit and a link to the privacy page, which is marked as the current page there alone.
+ * of a visit and a link to the privacy page, which is marked as the current page there alone, then
+ * the theme switch.
  */
 
 /**
@@ -36,7 +37,7 @@ test('walks the store in both looks, the explainer, the guide, the privacy page,
 });
 
 for (const path of PAGES) {
-    test(`ends ${path} on the footer's links, then its notice and the link to the privacy page`, async ({
+    test(`ends ${path} on the footer's links, its notice and privacy link, and the theme switch`, async ({
         page,
         baseURL,
     }) => {
@@ -64,6 +65,10 @@ for (const path of PAGES) {
         } else {
             await expect(tryLink).not.toHaveAttribute('aria-current');
         }
+
+        const theme = footer.getByRole('radiogroup', { name: 'Theme' });
+        await expect(theme.getByRole('radio')).toHaveCount(3);
+        await expect(footer.locator('> :not(noscript)').last()).toHaveClass('dk-theme-switch');
 
         const privacy = notice.getByRole('link');
         await expect(privacy).toHaveText('Privacy');

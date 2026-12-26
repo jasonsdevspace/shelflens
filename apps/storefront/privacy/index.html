@@ -71,6 +71,13 @@
                         <dt><code>shelflens.tour.stop</code></dt>
                         <dd>The stop the tour was last on, so a reload takes you back to it.</dd>
                     </div>
+                    <div>
+                        <dt><code>theme</code></dt>
+                        <dd>
+                            The theme you chose: System, Light or Dark. Every page on
+                            jasonsdevspace.com shows it, the portfolio&rsquo;s included.
+                        </dd>
+                    </div>
                 </dl>
 
                 <h3>Session storage</h3>
@@ -165,9 +172,9 @@
                             Every browser can clear the data a site keeps, from its privacy settings
                             or from the menu beside the address bar. It removes all of the above at
                             once. It clears the data for the whole of jasonsdevspace.com, which
-                            ShelfLens shares with Jason Poteet&rsquo;s portfolio, so the theme you
-                            chose on the portfolio goes too, and the pages go back to your
-                            system&rsquo;s theme.
+                            ShelfLens shares with Jason Poteet&rsquo;s portfolio. The theme you
+                            chose goes too, whether you chose it in the footer here or on the
+                            portfolio, and the pages go back to your system&rsquo;s theme.
                         </dd>
                     </div>
                 </dl>
@@ -252,12 +259,13 @@
                     Global Privacy Control is a setting in some browsers that asks sites not to
                     track you. When your browser sends it, nothing is counted. The page never starts
                     Plausible&rsquo;s counter, and the store records none of your searches or clicks
-                    as events. Two things are still kept in your browser, since the store needs them
-                    to work. Your recent searches are kept, since the search box offers them, and
+                    as events. Everything else listed under What is kept in your browser is still
+                    kept there. Your recent searches are kept, since the search box offers them, and
                     &ldquo;Clear&rdquo; beside them removes them. The answers to your searches are
-                    kept in Cache storage, with the words of each search, and the browser&rsquo;s
-                    setting for the site&rsquo;s data removes them. A blocker that stops the request
-                    to Plausible turns its count off too, and every page still works.
+                    kept in Cache storage, with the words of each search. The theme you choose is
+                    kept, so every page shows it. The browser&rsquo;s setting for the site&rsquo;s
+                    data removes all of it. A blocker that stops the request to Plausible turns its
+                    count off too, and every page still works.
                 </p>
             </section>
 
@@ -293,6 +301,7 @@
                 The site counts visits with Plausible, without a cookie, and never counts a browser
                 that sends Global Privacy Control. <a href="./" aria-current="page">Privacy</a>
             </p>
+            <!-- theme-switch -->
         </footer>
         <script type="module" src="/src/privacy-page/main.ts"></script>
     </body>

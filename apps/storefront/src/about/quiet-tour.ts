@@ -5,8 +5,8 @@
  *
  * The key and the value are the tour's own, written here rather than
  * imported so the explainer shares none of the store's code but the visit
- * counter. The test reads them back through the tour's own function, so the
- * two cannot drift unnoticed.
+ * counter and the theme switch. The test reads them back through the tour's
+ * own function, so the two cannot drift unnoticed.
  */
 
 const markTourSeen = (): void => {

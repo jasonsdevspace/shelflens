@@ -6,7 +6,7 @@
  * in rules outside a layer, which win over the kit's. Each color holds its
  * light and its dark value in one light-dark(), which picks by the color
  * scheme of the element that draws it. The kit sets the page's scheme from
- * the theme the portfolio saved or else the system's. Every pairing the kit
+ * the saved theme or else the system's. Every pairing the kit
  * measures passes in both themes.
  * The widget loads this sheet into its shadow root after the kit's, where
  * the kit sets every role again on its frame, so the same rule sets the

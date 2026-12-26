@@ -12,7 +12,8 @@ import { trackingAllowed } from './privacy.js';
  * of a page is sent, of the page before it and of a link out, never the
  * fragment, and never a query but the tags a shared link carries, since the
  * store keeps what a shopper searched in the address. An address that cannot
- * be read is not sent. Each page's own entry starts it, and the embeddable
+ * be read is not sent. Each page's own entry starts it but the not-found
+ * page's, whose address could hold anything a visitor typed. The embeddable
  * widget never does, since a page that embeds the widget is someone else's
  * site to count. A counter that cannot start leaves the page as it was.
  *

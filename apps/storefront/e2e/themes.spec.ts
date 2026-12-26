@@ -62,6 +62,62 @@ for (const path of ['/', '/jasonby/']) {
 }
 
 /*
+ * The switch last in every footer. The theme is saved for the whole address, so a choice made on
+ * the portfolio is the one shown here, and one made here is read there. A page React draws and a
+ * page written by hand attach it from code of their own, so each is tried.
+ */
+for (const path of ['/', '/about/', '/404.html']) {
+    test(`the footer of ${path} shows the theme saved, and keeps the one chosen there`, async ({
+        page,
+    }) => {
+        await page.emulateMedia({ colorScheme: 'light' });
+        await page.goto('/privacy/');
+        await page.evaluate(() => localStorage.setItem('theme', 'dark'));
+        await page.goto(path);
+        const root = page.locator('html');
+        const choice = (name: string) =>
+            page
+                .getByRole('contentinfo')
+                .getByRole('radiogroup', { name: 'Theme' })
+                .getByRole('radio', { name });
+        await expect(choice('Dark')).toBeChecked();
+        await expect(root).toHaveAttribute('data-theme', 'dark');
+
+        await choice('Dark').press('ArrowLeft');
+        await expect(choice('Light')).toBeChecked();
+        await expect(root).toHaveAttribute('data-theme', 'light');
+        expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('light');
+
+        await page.goto('/customize/');
+        await expect(choice('Light')).toBeChecked();
+    });
+}
+
+/** The switch is in the page from the start, so its row is kept while the script is on its way. */
+test('a footer written by hand keeps its height as the theme switch is attached', async ({
+    page,
+}) => {
+    let send = () => {};
+    const held = new Promise<void>((resolve) => {
+        send = resolve;
+    });
+    await page.route(/\/assets\/.*\.js$/, async (route) => {
+        await held;
+        await route.continue();
+    });
+    await page.goto('/about/', { waitUntil: 'commit' });
+    const footer = page.getByRole('contentinfo');
+    await expect(footer).toBeVisible();
+    await expect(page.locator('.dk-strip')).toHaveCSS('border-bottom-style', 'solid');
+    const height = async () => (await footer.boundingBox())?.height;
+    const before = await height();
+    await expect(footer.getByRole('radiogroup', { name: 'Theme' })).toHaveCount(0);
+    send();
+    await expect(footer.getByRole('radiogroup', { name: 'Theme' })).toBeVisible();
+    expect(await height()).toBe(before);
+});
+
+/*
  * Paper is light and the browser drops backgrounds, so the kit prints the light theme whatever the
  * visitor chose. The host page's own rust, set by scheme rather than by theme, prints dark too.
  */

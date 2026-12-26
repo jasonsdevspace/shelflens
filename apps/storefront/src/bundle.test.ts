@@ -178,9 +178,9 @@ describe('the widget in a host page', () => {
 
 describe('the demo\u2019s own pages', () => {
     it('each count visits, a page added later included', async () => {
-        // Every page the build serves is an index.html the app keeps in git, and each names its
-        // entry. Asked of git, so a page not yet added counts, and a report or a build that writes
-        // one of its own is left out.
+        // Every page the build serves but the not-found page is an index.html the app keeps in git,
+        // and each names its entry. Asked of git, so a page not yet added counts, and a report or a
+        // build that writes one of its own is left out.
         const app = new URL('..', import.meta.url);
         const pages = execFileSync(
             'git',
@@ -201,6 +201,14 @@ describe('the demo\u2019s own pages', () => {
             expect(code, page).toContain('plausible.io');
         }
     }, 120_000);
+
+    it('leave the not-found page uncounted, since its address could hold anything', async () => {
+        const html = await readFile(new URL('../404.html', import.meta.url), 'utf8');
+        const entries = [...html.matchAll(/<script type="module" src="\/src\/([^"]+)"/g)];
+        expect(entries.map(([, entry]) => entry)).toEqual(['not-found/main.ts']);
+        const { code } = await bundled('./not-found/main.ts');
+        expect(code).not.toContain('plausible.io');
+    }, 60_000);
 });
 
 describe('the service worker', () => {

@@ -466,6 +466,21 @@ set by its new name, `--dk-badge-color`, in Jasonby's tokens and in the drawing'
 since design-kit reads the new name first and a value left on the older one could lose to it. No
 other upgrade note asks anything of the store.
 
+**Amended with design-kit 0.9.22.** Every page's footer ends on design-kit's theme switch. A theme
+chosen on the portfolio is saved for the whole address, so these pages drew it with nothing on them
+to change it. The switch is in the footer and not in the strip at the top, since a visitor sets a
+theme once or twice and the top of the page is for what the demo shows. The pages React draws give
+the switch to `DemoFooter`. A page written by hand holds a comment last in its footer, which the
+build fills with the same component, so no page keeps a copy of its markup, and the build fails on a
+footer without one. The not-found page has it too, and so runs a script where it ran none, which
+[record 18](0018-visits-are-counted-by-path.md) covers. The widget embedded in another site has
+none, since its theme is that site's. The room the tour keeps is now below the footer, where it was
+above it, so the end of the page scrolls clear of the tour and the switch is never left under it.
+The page's budget rose to 120 KB and Jasonby's to 117 KB. Loading the switch later, from a file of
+its own, made the store, Jasonby and the page for a visitor's own catalog each about 3 KB heavier
+and added a request, so it comes with the page. The theme script's hash and the browser floor did
+not change, and no upgrade note asks anything of the store.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the
@@ -538,6 +553,9 @@ other upgrade note asks anything of the store.
   components draw.
 - A browser test holds every control on every page that is not off to an edge of 3 to 1 and the one
   focus ring, and each select to its caret, in both themes and on a phone.
+- Browser tests hold the theme switch last in every page's footer, a saved theme shown and a choice
+  kept from page to page, a footer that keeps its height as the switch is attached, and the switch
+  clear of the tour as focus reaches it. A unit test fails a footer with no place for it.
 - The end to end tests, the axe audits, the Lighthouse audits, the size budgets and the screenshot
   comparison ran on every layer, and each changed screenshot was accepted with the reason for it.
 - `apps/storefront/e2e/skip-link.spec.ts` holds where "Skip to content" leads on both designs and on
