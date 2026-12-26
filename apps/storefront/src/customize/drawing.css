@@ -5,6 +5,11 @@
  */
 @import './tokens.css';
 
+/* The column's whole width, since each step sets a card beside its words, not lines to read. */
+.drawing-steps {
+    --dk-measure: none;
+}
+
 /* The card and the words about it, side by side where both fit. */
 .drawing-step {
     display: grid;
@@ -59,7 +64,7 @@
 
 /* What made the change, said in a word and drawn as an icon, with a tint as well. */
 .drawing-kind {
-    --dk-badge-text: var(--drawing-ink);
+    --dk-badge-color: var(--drawing-ink);
 }
 
 .drawing-store {

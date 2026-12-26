@@ -456,6 +456,16 @@ the store. It has no layer before design-kit's, its side step is 16 pixels at th
 and of the three heading sizes the notes name it sets one, the section title's, on those two
 headings alone and never above design-kit's own size. The release changes no script.
 
+**Amended with design-kit 0.9.21.** design-kit now holds a list of steps in a section of a page to
+`--dk-measure`, as it holds the words around it. The list in the guide to a design of your own sets
+a card beside each step's words, so it sets `--dk-measure` to `none` in the drawing's sheet and
+keeps its column's width at every size of screen. A field, a lead paragraph or the prose of a stack
+in a step would take that value too, and no step there holds one. The steps on the page on how the
+store works draw as they did, since an explainer already held them to that width. A badge's color is
+set by its new name, `--dk-badge-color`, in Jasonby's tokens and in the drawing's sheet at once,
+since design-kit reads the new name first and a value left on the older one could lose to it. No
+other upgrade note asks anything of the store.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the
