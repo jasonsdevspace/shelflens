@@ -50,6 +50,14 @@ signal, which is the check the store's events make.
 **Never in the widget.** A page that embeds the widget is someone else's site to count, so the
 widget's own file never starts the tracker. The demo's pages that host it are the demo's, and do.
 
+**Amended with design-kit 0.9.22.** The script the demo's pages share now holds the theme switch in
+their footers beside the visit counter. The not-found page loads that script for its switch and
+never starts the counter, since its address could hold anything a visitor typed. A file of the
+switch alone would keep the counter's code off that page, but the store's first visit would then ask
+for one file more. The bundle test finds the tracker in every other page and nowhere in the
+not-found page's own entry. A browser test answers the built site under a made-up address, where the
+tracker runs, and finds the page on privacy counted and the not-found page not.
+
 ## Consequences
 
 - The demo's pages share one small script, the visit counter, which the browser fetches once and

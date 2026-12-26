@@ -39,8 +39,9 @@ for (const address of ['/no-such-page/', '/no-such-page/a/b/c', '/jasonby/no-suc
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
         // The store's sheet has loaded, since the strip is drawn as a bar with a rule under it.
         await expect(page.locator('.dk-strip')).toHaveCSS('border-bottom-style', 'solid');
-        // No script runs, the visit counter's least of all, which would send the address typed.
-        expect(asked.filter((request) => /^(?:script|fetch|xhr|ping)/.test(request))).toEqual([]);
+        // Its script attaches the theme switch, and sends nothing, since the address was typed.
+        await expect(page.getByRole('radiogroup', { name: 'Theme' })).toBeVisible();
+        expect(asked.filter((request) => /^(?:fetch|xhr|ping)/.test(request))).toEqual([]);
 
         const ways = page.getByRole('main').getByRole('link');
         await expect(ways).toHaveText([
@@ -71,6 +72,40 @@ for (const address of ['/no-such-page/', '/no-such-page/a/b/c', '/jasonby/no-suc
         }
     });
 }
+
+/**
+ * Plausible's tracker counts nothing on localhost or under an automated browser, so the built site
+ * is answered here under a made-up address, by a browser that does not say it is automated.
+ */
+test('counts no visit where the page on privacy is counted', async ({ page, request, baseURL }) => {
+    const site = 'https://shelflens.example';
+    await page.addInitScript(() =>
+        Object.defineProperty(navigator, 'webdriver', { get: () => false })
+    );
+    const counted: string[] = [];
+    await page.route('https://plausible.io/**', (route) => {
+        counted.push(route.request().postData() ?? '');
+        return route.fulfill({ status: 202, body: 'ok' });
+    });
+    await page.route(`${site}/**`, async (route) => {
+        const { pathname } = new URL(route.request().url());
+        if (pathname.startsWith('/no-such-page/')) {
+            return route.fulfill({
+                status: 404,
+                contentType: 'text/html; charset=utf-8',
+                path: FILE,
+            });
+        }
+        return route.fulfill({ response: await request.get(new URL(pathname, baseURL).href) });
+    });
+
+    await page.goto(`${site}/no-such-page/typed`);
+    await expect(page.getByRole('radiogroup', { name: 'Theme' })).toBeVisible();
+    await page.goto(`${site}/privacy/`);
+    // The count of the page on privacy arrives, so the counter runs here, and it is the only one.
+    await expect.poll(() => counted.length).toBeGreaterThan(0);
+    expect(counted.filter((sent) => !sent.includes('/privacy/'))).toEqual([]);
+});
 
 test('the skip link carries the next Tab past the top to the first way on', async ({ page }) => {
     await answerUnknown(page);

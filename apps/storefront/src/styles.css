@@ -839,10 +839,11 @@ select:not(:disabled),
 }
 
 /*
- * The end of the page can scroll above the tour's box, at its drawn height
- * and the gap it floats in, so what a stop points at there is never under it.
+ * The end of the page, its footer included, can scroll above the tour, at its
+ * drawn height and the gap it floats in, so neither what a stop points at nor
+ * the theme switch is ever left under it.
  */
-.content.has-tour {
+:root.is-touring body {
     padding-bottom: calc(var(--tour-height, 0dvh) + var(--dk-space-6));
 }
 
@@ -879,11 +880,6 @@ select:not(:disabled),
     /* The bar that offers the tour is one row where it fits, not a sheet. */
     .tour.tour-offer {
         flex-direction: row;
-    }
-
-    /* The last cards and the pagination can still scroll above the sheet, at its drawn height. */
-    .content.has-tour {
-        padding-bottom: calc(var(--tour-height, 50dvh) + var(--dk-space-4));
     }
 }
 

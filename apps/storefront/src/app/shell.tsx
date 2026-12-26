@@ -1,4 +1,4 @@
-import { StatusProvider } from '@jasonsdevspace/design-kit/react';
+import { StatusProvider, ThemeSwitch } from '@jasonsdevspace/design-kit/react';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -69,6 +69,9 @@ export const WIDGET_WAITING = renderToStaticMarkup(
         <NoScript what="The search box" />
     </>
 );
+
+/** The theme switch in the footer of a page written by hand, its room kept until it is attached. */
+export const THEME_SWITCH = renderToStaticMarkup(<ThemeSwitch waits />);
 
 /** The file a design's page is written to, as the build names it. */
 export const pageOf = (path: string) => `/${path}index.html`;

@@ -38,9 +38,12 @@
  * bar that links the demo's designs, whose links follow the visitor's search
  * and take along who they shop as: the bundle test measured the page at
  * 118,734 bytes before and 118,936 after, and the build at 114.0 KB before
- * and 114.1 KB after.
+ * and 114.1 KB after. Raised to 120 KB when the footer took design-kit's
+ * theme switch, with design-kit 0.9.22: the bundle test measured the page at
+ * 119,767 bytes before and 122,033 after, and the build at 115.4 KB before
+ * and 117.1 KB after.
  */
-export const BUDGET_BYTES = 117 * 1024;
+export const BUDGET_BYTES = 120 * 1024;
 
 /**
  * The widget's budget. It carries the box, the client, a React of its own
@@ -88,8 +91,11 @@ export const TRY_BUDGET_BYTES = 125 * 1024;
  * measured the page at 113,862 bytes and the build at 109.0 KB. Raised to 115 KB when Jasonby took
  * a button for each kind of filter, each over a panel of its own: the bundle test measured the page
  * at 116,304 bytes before and 117,510 after, and the build at 111.3 KB before and 112.7 KB after.
+ * Raised to 117 KB when the footer took design-kit's theme switch, with design-kit 0.9.22: the
+ * bundle test measured the page at 117,405 bytes before and 119,695 after, and the build at
+ * 113.2 KB before and 114.8 KB after.
  */
-export const JASONBY_BUDGET_BYTES = 115 * 1024;
+export const JASONBY_BUDGET_BYTES = 117 * 1024;
 
 /**
  * The face of Jasonby's headings, which its page alone downloads. A font file is compressed as it

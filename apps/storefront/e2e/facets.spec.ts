@@ -126,28 +126,34 @@ test('stays in view beside the results when the column fits on the screen', asyn
     await expect(filters.getByRole('group', { name: 'Category' })).toBeInViewport();
 });
 
-test('keeps the column still when showing a list makes it too tall to stay in view', async ({
-    page,
-}) => {
-    // Narrow enough for two columns of cards, so the results run on well past the column.
-    await openStore(page, 900);
-    await page.setViewportSize({ width: 820, height: (await columnHeight(page)) + 200 });
-    await expect.poll(async () => (await column(page)).pinned).toBe(true);
-    // The press waits for the wheel's smooth scroll to end, since one still running when the
-    // column is let go carries the page on past where the column was put back. At least 400 down,
-    // so the column's own place is well up the page and a jump back to it would show.
-    await wheelScroll(page, 1500, 400);
-    const filters = page.getByRole('complementary', { name: 'Filters' });
-    const before = await filters.boundingBox();
-    if (!before) throw new Error('expected the column to be drawn before the press');
-    await page.getByRole('button', { name: /^Show all \d+ colors$/ }).click();
-    await expect.poll(async () => (await column(page)).pinned).toBe(false);
-    // The column stays where it was on the screen, rather than jumping back to its place up the
-    // page with the button the shopper pressed.
-    const after = await filters.boundingBox();
-    if (!after) throw new Error('expected the column to be drawn after the press');
-    expect(Math.abs(after.y - before.y)).toBeLessThan(2);
-});
+/** Partway down, the column holds its room from the top. At the end, the results push it up. */
+for (const { where, by } of [
+    { where: 'partway down the page', by: 500 },
+    { where: 'at the end of the page', by: 5000 },
+]) {
+    test(`keeps the column still ${where} when showing a list makes it too tall to stay in view`, async ({
+        page,
+    }) => {
+        // Narrow enough for two columns of cards, so the results run on well past the column.
+        await openStore(page, 900);
+        await page.setViewportSize({ width: 820, height: (await columnHeight(page)) + 200 });
+        await expect.poll(async () => (await column(page)).pinned).toBe(true);
+        // The press waits for the wheel's smooth scroll to end, since one still running when the
+        // column is let go carries the page on past where the column was put back. At least 400
+        // down, so the column's own place is well up the page and a jump back to it would show.
+        await wheelScroll(page, by, 400);
+        const filters = page.getByRole('complementary', { name: 'Filters' });
+        const before = await filters.boundingBox();
+        if (!before) throw new Error('expected the column to be drawn before the press');
+        await page.getByRole('button', { name: /^Show all \d+ colors$/ }).click();
+        await expect.poll(async () => (await column(page)).pinned).toBe(false);
+        // The column stays where it was on the screen, rather than jumping back to its place up the
+        // page with the button the shopper pressed.
+        const after = await filters.boundingBox();
+        if (!after) throw new Error('expected the column to be drawn after the press');
+        expect(Math.abs(after.y - before.y)).toBeLessThan(2);
+    });
+}
 
 test('shows the way past the column at the top of the column, wherever the page is', async ({
     page,

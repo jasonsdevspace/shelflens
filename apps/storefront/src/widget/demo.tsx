@@ -1,3 +1,4 @@
+import { attachThemeSwitch } from '@jasonsdevspace/design-kit/controls';
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -16,6 +17,7 @@ import type { mountShelfLens } from './index.jsx';
  */
 
 startAnalytics();
+attachThemeSwitch(document.body);
 
 const base = import.meta.env.BASE_URL;
 const store = storeOf(document.body.dataset['store']);

@@ -6,6 +6,7 @@ import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
+import { checkFooter } from '../dev/footer-check.js';
 import { PRIVACY_NOTICE, REPO_URL, TRY_LINK_WORDS } from './Portfolio.jsx';
 
 /*
@@ -110,7 +111,9 @@ describe('the chrome on the pages written by hand', () => {
             );
         });
 
-        it(`is the kit's footer on ${path}, its links and then its notice`, () => {
+        it(`is the kit's footer on ${path}, ending on the theme switch's place`, () => {
+            // The build fills it from the kit's own component, so no page copies its markup.
+            checkFooter(read(path), path);
             expect(drawn(page, 'dk-footer')).toBe(
                 kit(
                     <DemoFooter

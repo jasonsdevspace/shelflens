@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 
+import { THEME_KEY } from '@jasonsdevspace/design-kit/theme';
 import { describe, expect, it } from 'vitest';
 
 import { KEY as SESSION_KEY } from '../events/session.js';
@@ -31,6 +32,7 @@ const STORES = [
     recentKeyFor('/try/', '/'),
     TOUR_KEY,
     TOUR_STOP_KEY,
+    THEME_KEY,
     SESSION_KEY,
     ...(['demo', 'try'] as const).flatMap((kind) => {
         const { answers, events, rules, catalog } = storageFor(kind);

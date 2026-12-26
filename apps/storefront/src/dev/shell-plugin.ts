@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 
 import { type Plugin, runnerImport } from 'vite';
 
+import { checkFooter, THEME_SWITCH } from './footer-check.js';
 import { shippedRootsDefine } from './shipped-roots.js';
 
 /**
@@ -9,7 +10,8 @@ import { shippedRootsDefine } from './shipped-roots.js';
  * components and copy the script uses. The store's pages get the portfolio
  * strip, the brand and the waiting lines in their root element, and the
  * script hydrates that markup. The widget pages get a waiting line where
- * the search box goes.
+ * the search box goes. Every page written by hand gets the theme switch last
+ * in its footer.
  */
 const ROOT = '<div id="root"><!-- page-shell --></div>';
 /**
@@ -47,15 +49,14 @@ export const pageShell = (): Plugin => {
         transformIndexHtml: {
             order: 'pre',
             handler: async (html, { path }) => {
-                if (html.includes(ROOT)) {
-                    const markup = (await shell()).firstScreen(path);
-                    return html.replace(ROOT, () => `<div id="root">${markup}</div>`);
-                }
-                if (html.includes(WIDGET)) {
-                    const { WIDGET_WAITING } = await shell();
-                    return html.replace(WIDGET, () => `${WIDGET_MOUNT}${WIDGET_WAITING}</div>`);
-                }
-                return html;
+                checkFooter(html, path);
+                if (![ROOT, WIDGET, THEME_SWITCH].some((place) => html.includes(place)))
+                    return html;
+                const { firstScreen, THEME_SWITCH: themeSwitch, WIDGET_WAITING } = await shell();
+                return html
+                    .replace(ROOT, () => `<div id="root">${firstScreen(path)}</div>`)
+                    .replace(WIDGET, () => `${WIDGET_MOUNT}${WIDGET_WAITING}</div>`)
+                    .replace(THEME_SWITCH, () => themeSwitch);
             },
         },
     };

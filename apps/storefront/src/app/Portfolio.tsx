@@ -1,5 +1,6 @@
-import { DemoFooter, PortfolioStrip } from '@jasonsdevspace/design-kit/react';
-import type { ReactNode } from 'react';
+import { attachThemeSwitch } from '@jasonsdevspace/design-kit/controls';
+import { DemoFooter, PortfolioStrip, ThemeSwitch } from '@jasonsdevspace/design-kit/react';
+import { type ReactNode, useEffect, useRef } from 'react';
 
 /*
  * The two pieces of chrome that say whose work this is, the design kit's strip above the masthead
@@ -8,7 +9,7 @@ import type { ReactNode } from 'react';
  * The strip answers the questions a visitor has on landing, who made this, what it shows and where
  * the code is, and nothing more, so the name in the masthead stays the product's first read. The
  * footer is the exit after a long scroll: a line of links, then what the site counts of a visit
- * and the way to the privacy page, which says in full what the demo keeps.
+ * and the way to the privacy page, which says in full what the demo keeps, then the theme switch.
  */
 
 export const REPO_URL = 'https://github.com/jasonsdevspace/shelflens';
@@ -54,13 +55,22 @@ export const Strip = ({
     />
 );
 
-/** The footer, with its link to the page for a visitor's own products marked on that page. */
-export const Footer = ({ onTry = false }: { readonly onTry?: boolean | undefined }) => (
-    <DemoFooter
-        about={ABOUT_URL}
-        source={REPO_URL}
-        links={[{ href: TRY_URL, children: TRY_LINK_WORDS, current: onTry }]}
-        privacy={PRIVACY_URL}
-        notice={PRIVACY_NOTICE}
-    />
-);
+/**
+ * The footer, with its link to the page for a visitor's own products marked on that page. A page
+ * that draws it already tells a visitor without script that it needs JavaScript, so the switch adds
+ * no line of its own for them.
+ */
+export const Footer = ({ onTry = false }: { readonly onTry?: boolean | undefined }) => {
+    const theme = useRef<HTMLDivElement>(null);
+    useEffect(() => (theme.current ? attachThemeSwitch(theme.current) : undefined), []);
+    return (
+        <DemoFooter
+            about={ABOUT_URL}
+            source={REPO_URL}
+            links={[{ href: TRY_URL, children: TRY_LINK_WORDS, current: onTry }]}
+            privacy={PRIVACY_URL}
+            notice={PRIVACY_NOTICE}
+            tools={<ThemeSwitch ref={theme} waits noscript="" />}
+        />
+    );
+};

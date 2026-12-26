@@ -1,12 +1,18 @@
-import { attachContents, attachCopyButton } from '@jasonsdevspace/design-kit/controls';
+import {
+    attachContents,
+    attachCopyButton,
+    attachThemeSwitch,
+} from '@jasonsdevspace/design-kit/controls';
 
 import { startAnalytics } from '../analytics.js';
 
 /**
  * The guide to making the store a brand's own. The page reads whole without this script, which
- * counts the visit, marks the section in view in the contents and makes the copy buttons work.
+ * counts the visit, marks the section in view in the contents and makes the copy buttons and the
+ * footer's theme switch work.
  */
 startAnalytics();
+attachThemeSwitch(document.body);
 
 const contents = document.querySelector<HTMLElement>('.dk-contents');
 if (contents) attachContents(contents);

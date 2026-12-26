@@ -152,9 +152,8 @@ the page.
   page is not found and what ShelfLens is, beside a drawing of a shelf with one empty space. It
   leads to the store, the page on how it works, the guide, the page for a visitor's own products and
   my other projects. The drawing is written in the page and colored with design-kit's tokens, so it
-  follows the theme and asks for no file. The page runs no visit counter, which would send the
-  address the visitor typed, and no script of its own, which `src/dev/scriptless-plugin.ts` holds
-  the build to.
+  follows the theme and asks for no file. Its script attaches the theme switch in the footer and
+  nothing else. It never starts the visit counter, which would send the address the visitor typed.
 - **The tour is the acceptance check.** `src/tour` is a panel that opens itself on a first visit, or
   on a phone a short bar that opens it on Start, and walks the gotchas the project exists to show,
   one stop each, with a link that puts the page in the state that shows it and the name of the test
@@ -223,8 +222,8 @@ the page.
 - **A real browser in CI.** `npm run e2e` builds the production page, serves it, and runs
   Playwright against it on a desktop and a phone profile with the service worker answering, with
   an axe audit of each page it reaches. Nothing is mocked.
-- **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 117 KB, the
-  page for a visitor's own catalog under 125 KB, the store as another brand under 115 KB, the font
+- **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 120 KB, the
+  page for a visitor's own catalog under 125 KB, the store as another brand under 117 KB, the font
   of its headings under 12 KB as it is, the widget under 84 KB, the service worker under 85 KB and
   the catalog under 400 KB. A test bundles each entry and generates the catalog, and `npm run
 budget` measures what the build ships. Both fail past a budget, on anything from GraphQL in a page
