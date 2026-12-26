@@ -75,9 +75,9 @@ for (const address of ['/no-such-page/', '/no-such-page/a/b/c', '/jasonby/no-suc
 
 /**
  * Plausible's tracker counts nothing on localhost or under an automated browser, so the built site
- * is answered here under a made-up address, by a browser that does not say it is automated.
+ * is answered here under a made-up address, to a browser that does not say it is automated.
  */
-test('counts no visit where the page on privacy is counted', async ({ page, request, baseURL }) => {
+test('counts no visit where the privacy page is counted', async ({ page, request, baseURL }) => {
     const site = 'https://shelflens.example';
     await page.addInitScript(() =>
         Object.defineProperty(navigator, 'webdriver', { get: () => false })
@@ -102,7 +102,7 @@ test('counts no visit where the page on privacy is counted', async ({ page, requ
     await page.goto(`${site}/no-such-page/typed`);
     await expect(page.getByRole('radiogroup', { name: 'Theme' })).toBeVisible();
     await page.goto(`${site}/privacy/`);
-    // The count of the page on privacy arrives, so the counter runs here, and it is the only one.
+    // The privacy page's count arrives, so the counter runs here, and it is the only one.
     await expect.poll(() => counted.length).toBeGreaterThan(0);
     expect(counted.filter((sent) => !sent.includes('/privacy/'))).toEqual([]);
 });

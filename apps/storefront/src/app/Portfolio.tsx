@@ -3,8 +3,8 @@ import { DemoFooter, PortfolioStrip, ThemeSwitch } from '@jasonsdevspace/design-
 import { type ReactNode, useEffect, useRef } from 'react';
 
 /*
- * The two pieces of chrome that say whose work this is, the design kit's strip above the masthead
- * and its footer below the content, with ShelfLens's links in them.
+ * The two pieces of chrome that say whose work this is, design-kit's strip above the masthead and
+ * its footer below the content, with ShelfLens's links in them.
  *
  * The strip answers the questions a visitor has on landing, who made this, what it shows and where
  * the code is, and nothing more, so the name in the masthead stays the product's first read. The

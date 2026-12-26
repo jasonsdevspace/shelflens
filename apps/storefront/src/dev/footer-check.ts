@@ -5,7 +5,8 @@ const FOOTER = '<footer class="dk-footer">';
 
 /**
  * Fails on a page whose footer has no place for the theme switch, or whose place for it is anywhere
- * but last in the one footer, since the page would build and only lack the switch.
+ * but last in the one footer, since the page would otherwise build with the switch missing or out
+ * of place and nothing would say so.
  */
 export const checkFooter = (html: string, path: string): void => {
     const places = html.split(THEME_SWITCH).length - 1;

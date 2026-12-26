@@ -63,7 +63,8 @@ the page.
   footer are design-kit's, and so is the skip link on the pages written by hand. The store's own
   skip link wears the same class and moves focus by script. The store's pages draw the strip, with
   the demo's switches in it, and the footer from design-kit's React components.
-  The pages written by hand write the same markup, which a test holds to what the components draw.
+  The pages written by hand write the same markup, which a test holds to what the components draw,
+  but for the footer's theme switch, which the build puts in from design-kit's component.
   Every button is design-kit's, its `Button`, or its `.dk-button` on a link or a label. The one
   action a view asks for is its accent, the one that ends a step is its large button, and a step
   that goes nowhere is off rather than disabled, so a keyboard keeps its place on it. An action that
@@ -134,10 +135,10 @@ the page.
   results, the same phrase without the filters, and the most rated products as a last resort.
   Each is one click away, and each changes the URL like anything else.
 - **Visits are counted by path.** `src/analytics.ts` starts Plausible's tracker, bundled from npm,
-  from each of the demo's own pages and never from the widget's own file. It sets no cookie, and
-  starts nothing when the browser sends Global Privacy Control, the check the events make in
-  `src/privacy.ts`. Every address it sends is cut back to its path, keeping only a shared link's
-  tags such as `utm_source` on the page's, and each page hands the next
+  from each of the demo's own pages but the not-found page, and never from the widget's own file. It
+  sets no cookie, and starts nothing when the browser sends Global Privacy Control, the check the
+  events make in `src/privacy.ts`. Every address it sends is cut back to its path, keeping only a
+  shared link's tags such as `utm_source` on the page's, and each page hands the next
   only the site's origin, so no search phrase leaves the browser.
   [Decision record 18](../../docs/decisions/0018-visits-are-counted-by-path.md) has the choices.
 - **A page on how it works.** `about/index.html` is a second page in the build, static, sharing the

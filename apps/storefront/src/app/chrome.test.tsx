@@ -111,8 +111,8 @@ describe('the chrome on the pages written by hand', () => {
             );
         });
 
-        it(`is the kit's footer on ${path}, ending on the theme switch's place`, () => {
-            // The build fills it from the kit's own component, so no page copies its markup.
+        it(`is design-kit's footer on ${path}, ending on the theme switch's place`, () => {
+            // The build fills it from design-kit's component, so no page copies its markup.
             checkFooter(read(path), path);
             expect(drawn(page, 'dk-footer')).toBe(
                 kit(

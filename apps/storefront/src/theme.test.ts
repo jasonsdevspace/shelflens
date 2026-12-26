@@ -11,11 +11,11 @@ import config from '../vite.config.js';
 import { withPolicy } from './dev/page-policy-plugin.js';
 
 /*
- * The page follows the theme the portfolio saves. The design kit holds that contract, the storage
- * key, its two values and the script that reads them before the first paint, and its plugin puts
- * the script into each page. This holds every page the build makes to asking for it, and each built
- * page's policy to allowing the very script that lands in it, by its hash, so a new version of the
- * script cannot go out with a policy that refuses it.
+ * The page follows the theme saved here or on the portfolio. design-kit holds that contract, the
+ * storage key, its three values and the script that reads them before the first paint, and its
+ * plugin puts the script into each page. This holds every page the build makes to asking for it,
+ * and each built page's policy to allowing the very script that lands in it, by its hash, so a new
+ * version of the script cannot go out with a policy that refuses it.
  */
 const inputs = config.build?.rolldownOptions?.input;
 const PAGES = Object.values(typeof inputs === 'object' && !Array.isArray(inputs) ? inputs : {});
@@ -54,7 +54,7 @@ const groundsOf = (html: string) => {
 const policyOf = (html: string) =>
     /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)?.[1] ?? '';
 
-describe('the theme the portfolio saved', () => {
+describe('the saved theme', () => {
     it('finds every page the build makes', () => {
         expect(PAGES.length).toBeGreaterThan(1);
     });

@@ -56,12 +56,13 @@ never starts the counter, since its address could hold anything a visitor typed.
 switch alone would keep the counter's code off that page, but the store's first visit would then ask
 for one file more. The bundle test finds the tracker in every other page and nowhere in the
 not-found page's own entry. A browser test answers the built site under a made-up address, where the
-tracker runs, and finds the page on privacy counted and the not-found page not.
+tracker runs, and finds the privacy page counted and the not-found page not.
 
 ## Consequences
 
-- The demo's pages share one small script, the visit counter, which the browser fetches once and
-  keeps for every page. The explainer shared no script with the store before.
+- The demo's pages share one small script, with the visit counter and the footer's theme switch in
+  it, which the browser fetches once and keeps for every page. The explainer shared no script with
+  the store before.
 - The tracker adds about 2 KB to the store's page, which the bundle test measured at 99 KB of its
   100 KB budget without it, so the budget is 104 KB. A sender of our own would have been smaller,
   but would have left out how long a page is read and how far it is scrolled, and been one more
@@ -85,7 +86,8 @@ tracker runs, and finds the page on privacy counted and the not-found page not.
   keeps a shared link's tags on the page's, and sends nothing for an address that cannot be read.
 - The end to end policy test reads `connect-src` as the page's own origin and Plausible, and follows
   a link from a search to find the next page handed the origin alone.
-- The bundle test finds the tracker in every page the app serves, a page not yet in git included,
-  read from each page's own entry, and nowhere in the widget.
+- The bundle test finds the tracker in every page the app serves but the not-found page, a page not
+  yet in git included, read from each page's own entry, and nowhere in the not-found page's entry or
+  the widget.
 - The bundle budgets hold the store's page and the page for a visitor's catalog each under
   its own, with the tracker in it.

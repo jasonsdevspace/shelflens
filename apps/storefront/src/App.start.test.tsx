@@ -686,7 +686,7 @@ describe('what a page gives the store', () => {
 });
 
 describe('whose work this is', () => {
-    it('says so above the masthead, with the portfolio and the source, and ends on the footer\u2019s links and privacy notice', async () => {
+    it('says so above the masthead, with the portfolio and the source, and has the footer\u2019s links and privacy notice at the end', async () => {
         await open();
         const strip = screen.getByRole('navigation', { name: 'Portfolio' });
         // The strip's first link leads to the portfolio, whatever words the kit gives it.

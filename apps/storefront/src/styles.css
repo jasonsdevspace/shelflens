@@ -840,8 +840,9 @@ select:not(:disabled),
 
 /*
  * The end of the page, its footer included, can scroll above the tour, at its
- * drawn height and the gap it floats in, so neither what a stop points at nor
- * the theme switch is ever left under it.
+ * drawn height and a step more, which on a wide screen takes in the gap it
+ * floats in, so neither what a stop points at nor the theme switch is ever
+ * left under it.
  */
 :root.is-touring body {
     padding-bottom: calc(var(--tour-height, 0dvh) + var(--dk-space-6));

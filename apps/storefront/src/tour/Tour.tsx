@@ -41,27 +41,33 @@ const TOUR_HEIGHT = '--tour-height';
  * is a sheet across the bottom and on a wide screen where it is a box in
  * the corner. The height kept is the tallest the tour has been since it
  * opened, so a shorter stop never takes room from under the page, which
- * would shift a page scrolled to its end each time the stop changed.
+ * would shift a page scrolled to its end each time the stop changed. The
+ * room is held as the bar that offers the tour gives way to its first stop
+ * too, so it is kept here for both rather than by each.
  */
-const useRoomForTour = (sheet: RefObject<HTMLElement | null>) => {
+const useRoomForTour = (offering: boolean) => {
+    const tallest = useRef(0);
     useEffect(() => {
         const root = document.documentElement;
         root.classList.add(TOURING);
-        let tallest = 0;
+        return () => {
+            tallest.current = 0;
+            root.classList.remove(TOURING);
+            root.style.removeProperty(TOUR_HEIGHT);
+        };
+    }, []);
+    useEffect(() => {
+        const drawn = document.getElementById(TOUR_ID);
         const measure = () => {
-            tallest = Math.max(tallest, sheet.current?.getBoundingClientRect().height ?? 0);
-            root.style.setProperty(TOUR_HEIGHT, `${String(tallest)}px`);
+            tallest.current = Math.max(tallest.current, drawn?.getBoundingClientRect().height ?? 0);
+            document.documentElement.style.setProperty(TOUR_HEIGHT, `${String(tallest.current)}px`);
         };
         measure();
         const watch =
             typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : undefined;
-        if (sheet.current) watch?.observe(sheet.current);
-        return () => {
-            watch?.disconnect();
-            root.classList.remove(TOURING);
-            root.style.removeProperty(TOUR_HEIGHT);
-        };
-    }, [sheet]);
+        if (drawn) watch?.observe(drawn);
+        return () => watch?.disconnect();
+    }, [offering]);
 };
 
 /** A test's file, without the folders it is in. */
@@ -85,11 +91,8 @@ const TourOffer = ({
     readonly onStart: () => void;
     readonly onDecline: () => void;
 }) => {
-    const bar = useRef<HTMLElement>(null);
-    useRoomForTour(bar);
     return (
         <aside
-            ref={bar}
             id={TOUR_ID}
             className="tour tour-offer"
             aria-label="Tour"
@@ -119,7 +122,6 @@ export const Tour = ({ index, onIndex, navigate, onClose, takeFocus }: TourProps
         if (takeFocus) closer.current?.focus();
     }, [takeFocus]);
     const sheet = useRef<HTMLElement>(null);
-    useRoomForTour(sheet);
     // On each change of stop: the landing "Try it" started is given up, and the
     // new stop opens at its top, with its count and Close in view, before it is
     // drawn. A keyboard visitor's focus stays in view, where the buttons scroll
@@ -269,5 +271,7 @@ export const TourPlace = ({
     offering,
     onStart,
     ...tour
-}: TourProps & { readonly offering: boolean; readonly onStart: () => void }) =>
-    offering ? <TourOffer onStart={onStart} onDecline={tour.onClose} /> : <Tour {...tour} />;
+}: TourProps & { readonly offering: boolean; readonly onStart: () => void }) => {
+    useRoomForTour(offering);
+    return offering ? <TourOffer onStart={onStart} onDecline={tour.onClose} /> : <Tour {...tour} />;
+};

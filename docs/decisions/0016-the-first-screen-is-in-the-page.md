@@ -57,7 +57,7 @@ A `noscript` line inside `main` tells a browser with JavaScript turned off that 
 and how to turn it on. The widget's host pages get a loading line where the search box mounts, with
 a `noscript` line beside it, and their own sheet shows the loading line after the same pause and
 takes it out when scripts are off. Another plugin puts the theme script in each page's head, so the
-first screen paints in the theme the portfolio saved.
+first screen paints in the saved theme.
 
 **Amended with design kit 0.9.12.** The status line in `main` is the kit's waiting lines, each a
 `dk-waiting` status of its own holding one `dk-loading` line, which the kit shows once its wait has
@@ -123,7 +123,8 @@ page again from what it was given, and the bar would come back empty.
 - React's static renderer runs only in the build and the dev server. Nothing in the page imports
   `shell.tsx`, so the page's bundle carries none of it.
 - A page whose root asks for a first screen that has none written is refused by name at build
-  time. The explainer at `about/` is plain HTML and has no root to fill.
+  time. The explainer at `about/` is plain HTML and has no root to fill, only the theme switch's
+  place in its footer.
 - The script hydrates the frame, so a difference between the two is an error React reports and
   recovers from by drawing the page again, which the tests refuse, and shows as movement, which the
   layout shift gate catches.

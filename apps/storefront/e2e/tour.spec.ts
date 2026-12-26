@@ -473,7 +473,9 @@ for (const { name, width, scale } of [
     { name: 'a phone at twice the text size', width: 390, scale: 2 },
     { name: 'a wide screen at twice the text size', width: 1280, scale: 2 },
 ]) {
-    test(`never covers the footer's theme switch on ${name}`, async ({ page }) => {
+    test(`never covers the footer's theme switch as focus reaches it on ${name}`, async ({
+        page,
+    }) => {
         await page.setViewportSize({ width, height: 800 });
         await page.goto('/');
         const tour = page.getByRole('complementary', { name: 'Tour' });
@@ -497,3 +499,23 @@ for (const { name, width, scale } of [
             .toBe(true);
     });
 }
+
+test('starting the tour at the end of the page leaves the page where it was', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const start = page
+        .getByRole('complementary', { name: 'Tour' })
+        .getByRole('button', { name: 'Start' });
+    await expect(start).toBeVisible();
+    await settle(page);
+    const scrolled = () => page.evaluate(() => Math.round(window.scrollY));
+    await page.evaluate(() => {
+        window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    const before = await scrolled();
+    expect(before).toBeGreaterThan(0);
+    await start.click();
+    await expect(page.getByRole('complementary', { name: 'Tour' })).toContainText('Stop 1 of');
+    await settle(page);
+    expect(await scrolled()).toBe(before);
+});
