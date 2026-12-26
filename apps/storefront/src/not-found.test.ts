@@ -16,7 +16,7 @@ describe('the not-found page', () => {
     const hrefsIn = (part: ParentNode) =>
         [...part.querySelectorAll('a')].map((link) => link.getAttribute('href') ?? '');
 
-    it('starts every link from the folder the site is in', () => {
+    it('starts every link to the demo from the folder the site is in', () => {
         const links = hrefsIn(page);
         expect(links.length).toBeGreaterThan(0);
         expect(

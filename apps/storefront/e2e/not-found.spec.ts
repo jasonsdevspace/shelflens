@@ -97,9 +97,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
 }
 
 /**
- * The lowest contrast between a shape and each color under a tenth of it or more, from a picture
- * with the shape and one without. A color's contrast is the highest of its pixels, since those on
- * the shape's edges are blended. Runs in the page, so it is written to be sent there as it is.
+ * The lowest contrast between a shape and any color that lies under at least a tenth of it, from a
+ * picture with the shape and one without. A color's contrast is the highest of its pixels, since
+ * those on the shape's edges are blended. It runs in the page, so it uses nothing from outside
+ * itself.
  */
 const lowestContrast = async (pictures: readonly [string, string]): Promise<number> => {
     const pixelsOf = async (png: string) => {
@@ -146,7 +147,10 @@ const lowestContrast = async (pictures: readonly [string, string]): Promise<numb
     );
 };
 
-/** Where the page's words end and its drawing starts, as the screen draws them. */
+/**
+ * Whether the heading, the lead and each button come before the drawing in the source, and whether
+ * each stands above it or beside it on the screen.
+ */
 const heroLayout = (page: Page) =>
     page.getByRole('main').evaluate((main) => {
         const drawing = main.querySelector('svg[role="img"]');
@@ -214,9 +218,9 @@ test('the drawing says what it shows, over its caption', async ({ page }) => {
 /**
  * How far each shape of the drawing stands out from what is under it, read from the pixels with the
  * shape and without it. Where it lies over more than one color, such as the glass's handle over
- * the shelf and the ground, it is the lowest contrast of them, past any color under less than a
- * tenth of the shape. A shape with an edge is judged by the edge alone, since a fill in a tint or
- * in the page's own ground is not what shows it.
+ * the shelf and the ground, the lowest contrast counts, leaving out a color that lies under less
+ * than a tenth of the shape. A shape with an edge is judged by the edge alone, since a fill in a
+ * tint or in the page's own ground is not what shows it.
  */
 const shapeContrasts = async (page: Page): Promise<number[]> => {
     const drawing = page.getByRole('main').getByRole('img');
@@ -241,8 +245,8 @@ const shapeContrasts = async (page: Page): Promise<number[]> => {
 };
 
 /*
- * In forced colors the page's ground is the system's, black or white whichever theme is saved, so
- * each theme is drawn over both.
+ * In forced colors the page's ground is the system's, whichever theme is saved. The browser draws
+ * it white or black here, by the color scheme it is given, so each theme is drawn over both.
  */
 for (const saved of ['light', 'dark'] as const) {
     test(`every shape of the drawing stands out with the ${saved} theme saved, in forced colors too`, async ({
