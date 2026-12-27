@@ -5,7 +5,7 @@ export {
     parseCatalogFile,
     withContentVersion,
 } from './catalog-file.js';
-export { errorBody } from './errors.js';
+export { errorBody, notReady } from './errors.js';
 export {
     BATCH_LIMIT,
     BODY_LIMIT_BYTES,

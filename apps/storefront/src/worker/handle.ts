@@ -6,6 +6,7 @@ import {
     type HostAnswer,
     type HostedStore,
     INTERNAL_MESSAGE,
+    notReady,
     parseCatalogFile,
     parseRulesFile,
     PERSISTED_OPERATIONS,
@@ -81,11 +82,11 @@ export interface WorkerApi {
     refresh(): Promise<boolean>;
 }
 
-const json = (
-    status: number,
-    body: unknown,
-    headers: Record<string, string> = { 'content-type': 'application/json; charset=utf-8' }
-): Response => new Response(JSON.stringify(body), { status, headers });
+const json = (status: number, body: unknown, headers: Record<string, string> = {}): Response =>
+    new Response(JSON.stringify(body), {
+        status,
+        headers: { 'content-type': 'application/json; charset=utf-8', ...headers },
+    });
 
 /** Whether a kept answer is still within the age its headers allow. */
 const fresh = (response: Response, now: Date): boolean => {
@@ -111,7 +112,7 @@ const refuse = (status: number, message: string, extensions?: Record<string, unk
 
 /** A receiver's answer as the worker writes it. */
 const write = ({ status, body, headers = {} }: HostAnswer): Response =>
-    body === undefined ? new Response(null, { status, headers }) : json(status, body);
+    body === undefined ? new Response(null, { status, headers }) : json(status, body, headers);
 
 /** A request as the API's receivers read it, from what a fetch event gives. */
 const asHttp = async (request: Request) => ({
@@ -121,6 +122,10 @@ const asHttp = async (request: Request) => ({
 });
 
 const noCatalog = () => refuse(404, 'no catalog is loaded, so there is nothing to search yet');
+
+/** The answer when there is no store to ask: none loaded yet, or one that cannot start. */
+const noStore = (error: unknown): Response =>
+    error instanceof NoCatalogError ? noCatalog() : write(notReady(crypto.randomUUID(), error));
 
 /** A file's JSON as it came, for the caller to check or to trust with its reason. */
 const fetchJson = async (fetchImpl: typeof fetch, url: string, what: string): Promise<unknown> => {
@@ -254,7 +259,13 @@ export const createWorkerApi = ({
 
     /** The rules path: read, replace or reset the saved set, building again on a change. */
     const receiveRuleSet = async (request: Request): Promise<Response> => {
-        return write(answerOf(await host.receiveRules(await asHttp(request))));
+        const http = await asHttp(request);
+        try {
+            return write(answerOf(await host.receiveRules(http)));
+        } catch (error) {
+            // Answering the rules builds the store first, as the Node server's rules path does.
+            return noStore(error);
+        }
     };
 
     /**
@@ -389,8 +400,7 @@ export const createWorkerApi = ({
         try {
             api = (await host.current()).api;
         } catch (error) {
-            if (error instanceof NoCatalogError) return noCatalog();
-            return refuse(503, 'the store is not ready');
+            return noStore(error);
         }
         const at = now();
         const response = await api.run(resolved.request, resolved.viewer, at);

@@ -78,7 +78,8 @@ to a third of a second.
 - `apps/server/src/server.test.ts`: clicks posted over a real socket rank on the next visit and
   not mid-visit, and `/rules` answers 404 where the host keeps none.
 - `apps/storefront/src/dev/hosts-agree.test.ts`: the same batch of clicks sent to the worker
-  and to the Node server nudges the same products by the same amount on the next visit to each.
+  and to the Node server nudges the same products by the same amount on the next visit to each, and
+  a store that cannot start is answered alike by both, for a query and for the rules.
 - `apps/storefront/src/worker/handle-catalog.test.ts`: a visitor's catalog is loaded, replaced
   and removed, a file just loaded is built from the one in hand without being read back, a catalog
   that cannot be built leaves the last one serving with its rules, and a load and a removal that
