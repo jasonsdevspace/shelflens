@@ -1,3 +1,5 @@
+import type { HostAnswer } from './http.js';
+
 /**
  * The one shape an error takes on every transport, so a client reading the
  * API through the service worker, the Node server or the dev server reads
@@ -43,3 +45,18 @@ export const errorBody = (
 ): { readonly errors: readonly StoreError[] } => ({
     errors: [{ message, extensions: { code: STATUS_CODES[status] ?? 'REFUSED', ...extensions } }],
 });
+
+/**
+ * What a host answers when its store cannot start, or when the rules path
+ * fails, with the reason kept to its log under the id the answer gives.
+ * Nothing in the request was wrong, and asking again can succeed, so it is a
+ * 503 with a while to wait.
+ */
+export const notReady = (requestId: string, error: unknown): HostAnswer => {
+    console.error(`request ${requestId} found no store`, error);
+    return {
+        status: 503,
+        body: errorBody(503, 'the store is not ready', { requestId }),
+        headers: { 'cache-control': 'no-store', 'retry-after': '5', 'x-request-id': requestId },
+    };
+};

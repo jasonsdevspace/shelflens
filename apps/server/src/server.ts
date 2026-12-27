@@ -12,6 +12,7 @@ import {
     GROUP_HEADER,
     type HostAnswer,
     INTERNAL_MESSAGE,
+    notReady,
     PERSISTED_OPERATIONS,
     receiveEvents,
     resolveRequest,
@@ -151,21 +152,6 @@ const send = (
 const refuse = (response: ServerResponse, status: number, message: string, requestId: string) =>
     send(response, { status, body: errorBody(status, message), requestId });
 
-/**
- * A store that could not start. Nothing in the request was wrong, and asking
- * again can succeed, so it is a 503 with a while to wait, as the service
- * worker answers a store that did not build, with the id the log holds.
- */
-const notReady = (response: ServerResponse, requestId: string, error: unknown) => {
-    console.error(`request ${requestId} found no store`, error);
-    response.setHeader('retry-after', '5');
-    send(response, {
-        status: 503,
-        body: errorBody(503, 'the store is not ready', { requestId }),
-        requestId,
-    });
-};
-
 /** A failure that is ours, in the one error shape, with the id the log holds. */
 const failed = (response: ServerResponse, requestId: string, error: unknown) => {
     console.error(`request ${requestId} failed`, error);
@@ -176,7 +162,7 @@ const failed = (response: ServerResponse, requestId: string, error: unknown) => 
     });
 };
 
-/** A receiver's answer as the server writes it. */
+/** An answer made in the API package, as the server writes it. */
 const write = (response: ServerResponse, answer: HostAnswer, requestId: string) => {
     if (answer.body === undefined) {
         response.writeHead(answer.status, {
@@ -187,7 +173,12 @@ const write = (response: ServerResponse, answer: HostAnswer, requestId: string) 
         response.end();
         return;
     }
-    send(response, { status: answer.status, body: answer.body, requestId });
+    send(response, {
+        status: answer.status,
+        body: answer.body,
+        requestId,
+        headers: { ...JSON_HEADERS, ...answer.headers },
+    });
 };
 
 /** A request as it arrives, with what the handler knows about where it is going. */
@@ -428,9 +419,9 @@ export const createHandler = (options: ServerOptions): RequestHandler => {
         try {
             answer = answerOf(await host.receiveRules(asHttp(request, body)));
         } catch (error) {
-            // Answering the rules builds the store first, and a store that cannot start is
-            // answered as the query path answers it.
-            notReady(response, requestId, error);
+            // Answering the rules builds the store first, and reads or writes the saved set. Either
+            // can fail, and both are answered as the query path answers a store that cannot start.
+            write(response, notReady(requestId, error), requestId);
             return;
         }
         write(response, answer, requestId);
@@ -536,7 +527,7 @@ export const createHandler = (options: ServerOptions): RequestHandler => {
             if (resolved.expected === undefined) await host.refresh();
             ({ api } = await host.current());
         } catch (error) {
-            notReady(response, requestId, error);
+            write(response, notReady(requestId, error), requestId);
             return;
         }
         try {

@@ -143,8 +143,8 @@ export const responseHeaders = ({
 });
 
 /**
- * A receiver's answer in the one form both hosts write, so neither turns a
- * receipt into a response its own way.
+ * An answer in the one form both hosts write, a receiver's or the one for a
+ * store that cannot start, so neither host makes a response of it its own way.
  */
 export interface HostAnswer {
     readonly status: number;
