@@ -2,12 +2,15 @@ import {
     type ASTVisitor,
     type DocumentNode,
     execute,
-    type FieldNode,
     GraphQLError,
     type GraphQLSchema,
     isAbstractType,
     isObjectType,
+    Kind,
+    type OperationDefinitionNode,
     parse,
+    type SelectionNode,
+    type SelectionSetNode,
     specifiedRules,
     validate,
     type ValidationContext,
@@ -15,7 +18,7 @@ import {
 } from 'graphql';
 
 import type { Context, Store, Viewer } from './context.js';
-import { INTERNAL_CODE, type StoreError, USER_CODES } from './errors.js';
+import { INTERNAL_CODE, type StoreError, USER_CODES, type UserCode } from './errors.js';
 import type { EventStore } from './events.js';
 import type { Resolvers } from './generated/schema.js';
 import { isOneOf } from './guards.js';
@@ -48,13 +51,13 @@ export interface StoreResponse {
 }
 
 interface Limits {
-    /** How deeply fields may nest. The results page needs six. */
+    /** How deeply fields may nest, through fragments too. The results page needs all ten. */
     readonly maxDepth: number;
-    /** How many fields one query may select, aliases included. */
+    /** How many fields one query may select, aliases and each use of a fragment included. */
     readonly maxFields: number;
 }
 
-const DEFAULT_LIMITS: Limits = { maxDepth: 8, maxFields: 200 };
+const DEFAULT_LIMITS: Limits = { maxDepth: 10, maxFields: 200 };
 
 /**
  * Attaches the resolvers to the schema the SDL built, field by field.
@@ -87,43 +90,84 @@ const attach = (schema: GraphQLSchema, map: Resolvers): GraphQLSchema => {
     return schema;
 };
 
+/** How many fields a selection asks for, and how many levels they nest. */
+interface Extent {
+    readonly fields: number;
+    readonly depth: number;
+}
+
+const NOTHING: Extent = { fields: 0, depth: 0 };
+
+/** The fields that read the schema, whose nested lists GraphQL's own rules limit. */
+const INTROSPECTION: ReadonlySet<string> = new Set(['__schema', '__type']);
+
+/**
+ * Measures a selection as it is answered, with a fragment's fields counted
+ * where each use of it stands. A fragment is measured once, and each use
+ * adds that measure.
+ */
+const measurer = (context: ValidationContext): ((set: SelectionSetNode) => Extent) => {
+    const fragments = new Map<string, Extent>();
+
+    const ofFragment = (name: string): Extent => {
+        const known = fragments.get(name);
+        if (known) return known;
+        // One that uses itself is refused by GraphQL's own rules, and counts as nothing here.
+        fragments.set(name, NOTHING);
+        const fragment = context.getFragment(name);
+        const extent = fragment ? ofSet(fragment.selectionSet) : NOTHING;
+        fragments.set(name, extent);
+        return extent;
+    };
+
+    const ofSelection = (node: SelectionNode): Extent => {
+        if (node.kind === Kind.FRAGMENT_SPREAD) return ofFragment(node.name.value);
+        const inner = node.selectionSet ? ofSet(node.selectionSet) : NOTHING;
+        if (node.kind !== Kind.FIELD) return inner;
+        const below = INTROSPECTION.has(node.name.value) ? 0 : inner.depth;
+        return { fields: inner.fields + 1, depth: below + 1 };
+    };
+
+    const ofSet = (set: SelectionSetNode): Extent => {
+        let { fields, depth } = NOTHING;
+        for (const node of set.selections) {
+            const extent = ofSelection(node);
+            fields += extent.fields;
+            depth = Math.max(depth, extent.depth);
+        }
+        return { fields, depth };
+    };
+
+    return ofSet;
+};
+
 /** Refuses a query that nests deeper or selects wider than the limits allow. */
 const withinLimits =
     (limits: Limits) =>
     (context: ValidationContext): ASTVisitor => {
-        let depth = 0;
-        let fields = 0;
+        const measure = measurer(context);
+        let total = 0;
+        const refuse = (node: OperationDefinitionNode, message: string, code: UserCode) => {
+            context.reportError(new GraphQLError(message, { nodes: node, extensions: { code } }));
+        };
         return {
-            Field: {
-                enter(node: FieldNode) {
-                    depth += 1;
-                    fields += 1;
-                    if (depth > limits.maxDepth) {
-                        context.reportError(
-                            new GraphQLError(
-                                `the query nests deeper than ${limits.maxDepth} levels`,
-                                {
-                                    nodes: node,
-                                    extensions: { code: 'QUERY_TOO_DEEP' },
-                                }
-                            )
-                        );
-                    }
-                    if (fields === limits.maxFields + 1) {
-                        context.reportError(
-                            new GraphQLError(
-                                `the query selects more than ${limits.maxFields} fields`,
-                                {
-                                    nodes: node,
-                                    extensions: { code: 'QUERY_TOO_WIDE' },
-                                }
-                            )
-                        );
-                    }
-                },
-                leave() {
-                    depth -= 1;
-                },
+            OperationDefinition(node) {
+                const { fields, depth } = measure(node.selectionSet);
+                if (depth > limits.maxDepth)
+                    refuse(
+                        node,
+                        `the query nests deeper than ${limits.maxDepth} levels`,
+                        'QUERY_TOO_DEEP'
+                    );
+                // The operations of one document share the limit, and the one that passes it is refused.
+                const before = total;
+                total += fields;
+                if (before <= limits.maxFields && total > limits.maxFields)
+                    refuse(
+                        node,
+                        `the query selects more than ${limits.maxFields} fields`,
+                        'QUERY_TOO_WIDE'
+                    );
             },
         };
     };
