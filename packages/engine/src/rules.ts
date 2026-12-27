@@ -1,5 +1,5 @@
 import { holds, matchesFilter } from './filters.js';
-import { tokenize } from './normalize.js';
+import { readPhrase } from './phrase.js';
 import {
     type AttributeKind,
     type AttributeValue,
@@ -178,7 +178,8 @@ const filterHasValue = (filters: readonly Filter[], attribute: string, value: st
 const isTriggered = (rule: Rule, terms: readonly string[], filters: readonly Filter[]): boolean => {
     if (!rule.when) return true;
     const query = terms.join(' ');
-    const byQuery = rule.when.queries?.some((q) => tokenize(q).join(' ') === query) ?? false;
+    const byQuery =
+        rule.when.queries?.some((q) => readPhrase(q).terms.join(' ') === query) ?? false;
     const byFilter = rule.when.filter
         ? filterHasValue(filters, rule.when.filter.attribute, rule.when.filter.value)
         : false;

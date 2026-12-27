@@ -8,8 +8,16 @@
  * without it.
  */
 
-/** Strips accents, so "café" and "cafe" are the same word. */
-export const foldAccents = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '');
+/** Accents that stand as characters of their own, after the letter they are on. */
+const MARKS = /\p{M}/gu;
+
+/**
+ * Strips accents, so "café" and "cafe" are the same word. An accent may come
+ * as a character of its own or as part of its letter, so the ones already
+ * apart go first, and then the ones that normalizing takes off the letters.
+ */
+export const foldAccents = (text: string): string =>
+    text.replace(MARKS, '').normalize('NFD').replace(MARKS, '');
 
 /** Folds accents and case, so text compares the way a shopper reads it. */
 export const normalize = (text: string): string => foldAccents(text).toLowerCase();
@@ -39,6 +47,9 @@ export const stem = (term: string): string => {
  */
 const APOSTROPHES = /['\u2018\u2019\u02bc]/g;
 
+/** Text as words are read from it: accents and case folded, and no apostrophes. */
+export const readable = (text: string): string => normalize(text).replace(APOSTROPHES, '');
+
 /**
  * The ways a phrase can be written as terms.
  *
@@ -49,9 +60,7 @@ const APOSTROPHES = /['\u2018\u2019\u02bc]/g;
  */
 export const phraseVariants = (text: string): string[][] => {
     let variants: string[][] = [[]];
-    for (const chunk of normalize(text)
-        .replace(APOSTROPHES, '')
-        .split(/[^a-z0-9-]+/)) {
+    for (const chunk of readable(text).split(/[^a-z0-9-]+/)) {
         const parts = chunk.split('-').filter((part) => part.length > 0);
         if (parts.length === 0) continue;
         const forms =

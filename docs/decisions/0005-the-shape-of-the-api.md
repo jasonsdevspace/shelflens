@@ -50,6 +50,14 @@ cache be aggressive and still never serve a stale price after an update.
 **A page past the end is empty, and a page size past the limit is reduced.** Both are stated in
 the schema's descriptions, so a client knows without trying.
 
+**A phrase past 16 words is cut, not refused.** No shopper types that many, but one may paste a
+paragraph, and an error would leave them with a failure where the first words can still be answered.
+So a phrase follows the page size, and the schema says what becomes of a longer one of each. The
+page size in the result shows it was reduced, but nothing in the result says a phrase was cut. The
+engine holds the limit, since it is also used without the API, and the API adds no count of its own
+that would have to agree. A completion only finishes the last word typed, so it holds no limit. When
+a shorter phrase is offered, the words past the limit are named among the words left out.
+
 **Nothing is an answer with a shape.** `SearchResult.noResults` is null unless the search found
 nothing, and then carries what would find something: a spelling, a shorter phrase with its own
 result, what the same phrase finds without its filters, and popular products, the most clicked
@@ -78,3 +86,5 @@ asked, so a results page pays for them only while a reviewer is looking.
   output disagree.
 - Validation tests send each malformed request and assert the error is a validation error with
   a code rather than a failure.
+- A phrase past the limit is searched, previewed and suggested for by its first words, with no
+  error, and the shorter phrase offered names the words never read among those left out.

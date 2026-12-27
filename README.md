@@ -383,8 +383,8 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
 <summary>What each folder holds</summary>
 
 - `packages/engine/` holds the search engine, published as `@jasonsdevspace/shelflens`. Its `src/`
-  holds normalize, index-builder, match, edits, synonyms, filters, facets, rules, signals, recover,
-  order, sort and search.
+  holds normalize, phrase, index-builder, match, edits, synonyms, filters, facets, rules, signals,
+  recover, order, sort and search.
 - `packages/catalog/` holds the generator, its vocabulary and its types.
 - `packages/search/` holds the documents, the store config, customer groups, golden queries and the
   benchmark.

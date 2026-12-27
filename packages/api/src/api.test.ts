@@ -793,4 +793,46 @@ describe('the limits a field takes', () => {
         expect(nulled.recommendations.items.length).toBe(omitted.recommendations.items.length);
         expect(nulled.suggest.products.length).toBe(omitted.suggest.products.length);
     });
+
+    it('reads sixteen words of a phrase in a search, a preview and the suggestions, and refuses none', async () => {
+        const jackets = (count: number) => Array.from({ length: count }, () => 'jacket').join(' ');
+        const answer = async (phrase: string) => {
+            const { search, preview, suggest } = await ask(
+                `query ($phrase: String!) {
+                    search(input: { phrase: $phrase }) { total }
+                    preview(input: { phrase: $phrase }, rules: []) { total }
+                    suggest(phrase: $phrase) { products { product { sku } } }
+                }`,
+                { phrase }
+            );
+            return {
+                totals: [search.total, preview.total],
+                products: suggest.products.length,
+            };
+        };
+        const nothing = { totals: [0, 0], products: 0 };
+        expect(await answer(`${jackets(15)} xqzv`)).toEqual(nothing);
+        const { total } = (await ask('{ search(input: { phrase: "jacket" }) { total } }', {}))
+            .search;
+        expect(total).toBeGreaterThan(5);
+        expect(await answer(`${jackets(16)} xqzv`)).toEqual({
+            totals: [total, total],
+            products: 5,
+        });
+    });
+
+    it('offers a shorter phrase for a paragraph, with the words never read among those left out', async () => {
+        const rest = Array.from({ length: 60 }, (_, i) => `xq${String(i)}zv`);
+        const { search } = await ask(
+            `query ($phrase: String!) {
+                search(input: { phrase: $phrase }) {
+                    total noResults { relaxed { phrase dropped result { total } } }
+                }
+            }`,
+            { phrase: ['jacket', ...rest].join(' ') }
+        );
+        expect(search.total).toBe(0);
+        expect(search.noResults.relaxed).toMatchObject({ phrase: 'jacket', dropped: rest });
+        expect(search.noResults.relaxed.result.total).toBeGreaterThan(0);
+    });
 });

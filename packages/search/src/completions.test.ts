@@ -58,6 +58,11 @@ describe('completions', () => {
         expect(completions.complete('wool sne', 1)).toEqual(['wool sneakers']);
     });
 
+    it('completes the last word of a phrase of any length', () => {
+        const before = Array.from({ length: 20 }, () => "men's").join(' ');
+        expect(completions.complete(`${before} sne`, 1)[0]).toMatch(/ sneakers$/);
+    });
+
     /*
      * A completion is only worth offering when choosing it finds the product its words came from,
      * so each one is searched for, whole, in a catalog of that product alone.

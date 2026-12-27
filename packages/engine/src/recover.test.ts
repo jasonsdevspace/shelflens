@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { buildIndex } from './index-builder.js';
+import { createRecovery } from './recover.js';
 import { createEngine } from './search.js';
 import type { Document, EngineConfig } from './types.js';
 
@@ -27,6 +29,20 @@ const config: EngineConfig = {
     attributes: { brand: 'keyword', category: 'keyword' },
 };
 const engine = createEngine(documents, config);
+
+/** How many searches one recovery makes. */
+const searchesFor = (query: string): number => {
+    let made = 0;
+    const recover = createRecovery(
+        (request) => {
+            made += 1;
+            return engine.search(request);
+        },
+        buildIndex(documents, config)
+    );
+    recover({ query });
+    return made;
+};
 
 describe('recovering from no results', () => {
     it('corrects a word two typos off to the nearest word in use, when that finds something', () => {
@@ -135,6 +151,98 @@ describe('recovering from no results', () => {
             correction: 'wool',
             foundWithoutFilters: 0,
         });
+    });
+
+    it('offers no phrase with every word left out', () => {
+        const filters = [{ attribute: 'brand', eq: 'Ostara' }];
+        expect(engine.recover({ query: 'parka parka', filters })).toEqual({
+            foundWithoutFilters: 1,
+        });
+    });
+
+    it('names a word it left out that is also part of a word it kept', () => {
+        const shop = createEngine([product('t1', 'Long-Sleeve Tee', 'Ostara', 'clothing')], config);
+        expect(shop.recover({ query: 'sleeve long-sleeve' }).relaxed).toEqual({
+            query: 'long-sleeve',
+            dropped: ['sleeve'],
+            total: 1,
+        });
+    });
+});
+
+describe('recovering from a phrase past the longest', () => {
+    const nonsense = (count: number) => Array.from({ length: count }, (_, i) => `xq${String(i)}zv`);
+
+    it('names the words it never read among the words left out', () => {
+        const typed = ['runner', ...nonsense(20)];
+        expect(engine.recover({ query: typed.join(' ') })).toEqual({
+            relaxed: { query: 'runner', dropped: typed.slice(1), total: 3 },
+            foundWithoutFilters: 0,
+        });
+    });
+
+    it('offers nothing for a word past the longest', () => {
+        const typed = [...nonsense(16), 'runner'];
+        expect(engine.recover({ query: typed.join(' ') })).toEqual({ foundWithoutFilters: 0 });
+    });
+
+    it('names no word the offered phrase keeps, and each word left out once', () => {
+        const typed = `runner xqzv XQZV ${nonsense(16).join(' ')} Runners, xqzv xq0zv last last`;
+        expect(engine.recover({ query: typed })).toEqual({
+            relaxed: { query: 'runner', dropped: ['xqzv', ...nonsense(16), 'last'], total: 3 },
+            foundWithoutFilters: 0,
+        });
+    });
+
+    it('names no word the offered phrase keeps beside another', () => {
+        const typed = `trail,runner ${nonsense(14).join(' ')} runner road`;
+        expect(engine.recover({ query: typed }).relaxed).toEqual({
+            query: 'trail,runner',
+            dropped: [...nonsense(14), 'road'],
+            total: 2,
+        });
+    });
+
+    it('splits a word over the line between the phrase it offers and the words left out', () => {
+        const typed = `${nonsense(15).join(' ')} runner-parka road`;
+        expect(engine.recover({ query: typed }).relaxed).toEqual({
+            query: 'runner',
+            dropped: [...nonsense(15), 'parka', 'road'],
+            total: 3,
+        });
+    });
+
+    it('makes a correction of the words it read', () => {
+        const wool = (count: number) => Array.from({ length: count }, () => 'wool').join(' ');
+        expect(engine.recover({ query: `${wool(15)} swaetter xqzv` }).correction).toBe(
+            `${wool(15)} sweater`
+        );
+    });
+
+    it.each([
+        ['words in use', ['trail', 'runner', 'road', 'harbor', 'sweater', 'summit', 'parka']],
+        ['words nothing matches', nonsense(7)],
+    ])('recovers a longer phrase of %s from the same words', (_name, words) => {
+        const phrase = (count: number) =>
+            ['xqzv', ...Array.from({ length: count }, (_, i) => words[i % words.length])].join(' ');
+        expect(searchesFor(phrase(15))).toBeGreaterThan(1);
+        expect(searchesFor(phrase(200))).toBe(searchesFor(phrase(15)));
+    });
+
+    it('offers no correction when one word has none', () => {
+        expect(engine.recover({ query: 'xqzv swaetter' })).toEqual({ foundWithoutFilters: 0 });
+        // One search for each word, and none for the sweater the second is near.
+        expect(searchesFor('xqzv swaetter')).toBe(2);
+    });
+});
+
+describe('recovering from a phrase with pieces that hold no letter or digit', () => {
+    it('recovers from the words alone, and leaves the pieces out of what it offers', () => {
+        expect(engine.recover({ query: '- xqzv & runner !' })).toEqual(
+            engine.recover({ query: 'xqzv runner' })
+        );
+        expect(searchesFor('- xqzv & runner !')).toBe(searchesFor('xqzv runner'));
+        expect(engine.recover({ query: 'wool & swaetter' }).correction).toBe('wool sweater');
     });
 });
 
