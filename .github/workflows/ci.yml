@@ -304,7 +304,7 @@ jobs:
                   npm pack --workspace @jasonsdevspace/shelflens --pack-destination "$RUNNER_TEMP"
                   tarballs=("$RUNNER_TEMP"/jasonsdevspace-shelflens-*.tgz)
                   if [ "${#tarballs[@]}" -ne 1 ] || [ ! -f "${tarballs[0]}" ]; then
-                      echo "packing made ${#tarballs[@]} tarballs, not one"
+                      echo "::error::packing did not make exactly one tarball"
                       exit 1
                   fi
                   # The listing is read whole before it is searched. A search that stops at its
@@ -312,7 +312,7 @@ jobs:
                   # error, and a listing written to a file leaves tar nothing to cut short.
                   tar -tzf "${tarballs[0]}" > "$RUNNER_TEMP/packed-files.txt"
                   if ! grep -q '^package/dist/' "$RUNNER_TEMP/packed-files.txt"; then
-                      echo "the packed tarball holds no dist"
+                      echo "::error::the packed tarball holds no dist"
                       exit 1
                   fi
                   sum=$(sha256sum "${tarballs[0]}" | cut -d' ' -f1)
@@ -332,7 +332,10 @@ jobs:
               run: |
                   node -e "import('./packages/engine/smoke/floor.mjs').then(({ floorOf }) => {
                       const floor = floorOf(require('./packages/engine/package.json').engines.node);
-                      if (floor === undefined) throw new Error('engines.node is not a range the oldest Node check can read');
+                      if (floor === undefined) {
+                          console.error('::error::engines.node is not a range the oldest Node check can read');
+                          process.exit(1);
+                      }
                       console.log(floor);
                   })" > engine-floor
                   echo "FLOOR=$(cat engine-floor)" >> "$GITHUB_ENV"

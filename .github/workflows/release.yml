@@ -63,6 +63,8 @@ jobs:
             # The tag names the version, the package declares it, and the
             # changelog explains it. All three have to agree, and the commit
             # has to be on main, so nothing unreviewed is ever released.
+            # A reason marked as an error shows on the run's page. The version in the
+            # package's file could hold any character, so it prints as one line.
             - name: Check tag, version, changelog and branch
               id: version
               env:
@@ -72,21 +74,24 @@ jobs:
                   case "$TAG" in
                       engine-v*) package=engine dir=packages/engine ;;
                       storefront-v*) package=storefront dir=apps/storefront ;;
-                      *) echo "$TAG names no package this workflow releases, only engine and storefront"; exit 1 ;;
+                      *)
+                          echo "::error::$TAG names no package this workflow releases, only engine and storefront"
+                          exit 1
+                          ;;
                   esac
                   version="${TAG#"$package"-v}"
                   declared=$(node -p "require('./$dir/package.json').version")
                   if [ "$version" != "$declared" ]; then
-                      echo "the tag says $version but $dir/package.json says $declared"
+                      echo "::error::the tag says $version but $dir/package.json says ${declared//[[:cntrl:]]/ }"
                       exit 1
                   fi
                   if ! grep -qxF -- "## $version" "$dir/CHANGELOG.md"; then
-                      echo "$dir/CHANGELOG.md has no entry for $version"
+                      echo "::error::$dir/CHANGELOG.md has no entry for $version"
                       exit 1
                   fi
                   echo "package=$package" >> "$GITHUB_OUTPUT"
                   if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-                      echo "the tagged commit is not on main"
+                      echo "::error::the tagged commit is not on main"
                       exit 1
                   fi
                   echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -161,7 +166,7 @@ jobs:
                   curl -fsSL --retry 3 --retry-all-errors "https://registry.npmjs.org/npm/-/npm-$NPM_VERSION.tgz" -o "$tarball"
                   got="sha512-$(openssl dgst -sha512 -binary "$tarball" | base64 | tr -d '\n')"
                   if [ "$got" != "$NPM_INTEGRITY" ]; then
-                      echo "npm $NPM_VERSION does not match its pinned checksum"
+                      echo "::error::npm $NPM_VERSION does not match its pinned checksum"
                       exit 1
                   fi
                   npm install -g --offline --ignore-scripts "$tarball"
@@ -190,17 +195,21 @@ jobs:
                   fi
                   tarball="$RUNNER_TEMP/package/jasonsdevspace-shelflens-$VERSION.tgz"
                   if [ ! -f "$tarball" ]; then
-                      echo "the packed engine is not $VERSION"
-                      ls "$RUNNER_TEMP/package"
+                      # Any job can choose the names in an artifact, so they print as one line.
+                      held=$(ls "$RUNNER_TEMP/package") || held=nothing
+                      echo "::error::the packed engine is not $VERSION, the artifact holds: ${held//[[:cntrl:]]/ }"
                       exit 1
                   fi
                   # Any job in the run can replace an artifact, but none can change the
                   # checksum the oldest Node check reported, so a swapped tarball stops here.
                   if [ -z "$SHA256" ]; then
-                      echo "the checks reported no checksum for the packed engine"
+                      echo "::error::the checks reported no checksum for the packed engine"
                       exit 1
                   fi
-                  echo "$SHA256  $tarball" | sha256sum -c -
+                  if ! echo "$SHA256  $tarball" | sha256sum -c -; then
+                      echo "::error::the packed engine does not match the checksum the checks reported"
+                      exit 1
+                  fi
                   tag=latest
                   [ "$PRERELEASE" = "true" ] && tag=next
                   npm stage publish "$tarball" --provenance --access public --tag "$tag"

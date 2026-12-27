@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { lookupRecord, lookupText, readJson } from './json.js';
 import { repositoryFiles } from './repository.mjs';
+import { jobsOf, type Step, stepsOf } from './workflow-text.js';
 
 /** Every workflow, by its path from the top of the repository. */
 const workflows = repositoryFiles(import.meta.url, (path) =>
@@ -23,38 +24,6 @@ const workflows = repositoryFiles(import.meta.url, (path) =>
 const ROOT = join(import.meta.dirname, '..');
 const WORKFLOWS = join(ROOT, '.github/workflows');
 const read = (name: string) => readFileSync(join(WORKFLOWS, name), 'utf8');
-
-/** Each job in a workflow, by its id, with the lines that belong to it. */
-const jobsOf = (text: string): Map<string, string> => {
-    const start = /^jobs:[ \t]*(?:#.*)?\r?\n/m.exec(text);
-    if (!start) throw new Error('a workflow without a jobs: line, which this test cannot read');
-    const body = text.slice(start.index + start[0].length).replace(/\r\n/g, '\n');
-    const jobs = new Map<string, string>();
-    for (const match of body.matchAll(/^ {4}([a-z][\w-]*):\n((?:(?: {8}.*| *#.*|)\n)*)/gm)) {
-        jobs.set(match[1] ?? '', match[2] ?? '');
-    }
-    return jobs;
-};
-
-/** One step of a workflow: how far its dash is indented, and its lines. */
-interface Step {
-    readonly indent: string;
-    readonly text: string;
-}
-
-/**
- * A workflow's steps, each with its lines, read without comments or Windows line ends. A comment
- * after a value is dropped as well as a line of one, so a step that mentions a flag in a comment
- * is not taken for using it.
- */
-const stepsOf = (text: string): Step[] =>
-    [
-        ...`${text}\n`
-            .replace(/\r\n/g, '\n')
-            .replace(/^[ \t]*#.*\n/gm, '')
-            .replace(/[ \t]+#[ \t].*$/gm, '')
-            .matchAll(/^( *)- .*\n(?:\1 {2}.*\n|[ \t]*\n)*/gm),
-    ].map(([step = '', indent = '']) => ({ indent, text: step }));
 
 /** Whether a step installs a browser, by the Playwright package or command it runs. */
 const installsBrowser = ({ text }: Step) =>

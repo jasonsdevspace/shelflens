@@ -53,6 +53,7 @@ done
         const { NOTES_LEAD: _outside, ...env } = process.env;
         execFileSync('bash', [SCRIPT, 'engine-v0.6.0', '0.6.0', 'CHANGELOG.md', title], {
             cwd: at,
+            encoding: 'utf8',
             env: {
                 ...env,
                 PATH: `${at}:${env['PATH'] ?? ''}`,
@@ -102,6 +103,16 @@ describe('the release on GitHub', () => {
         expect(args).toEqual(['']);
         expect(summary).toBe(
             '### On GitHub\n\n[ShelfLens engine 0.6.0](https://github.com/o/r/releases/tag/engine-v0.6.0) was already released, so it was left as it is.\n'
+        );
+    });
+
+    it('stops where the version has an empty changelog entry, and says so', () => {
+        const empty = '# Changelog\n\n## 0.6.0\n\n## 0.5.0\n\n- **Older.** Not this one.\n';
+        expect(() => release(undefined, false, undefined, empty)).toThrow(
+            expect.objectContaining({
+                status: 1,
+                stdout: '::error::the changelog entry for 0.6.0 in CHANGELOG.md is empty\n',
+            })
         );
     });
 
