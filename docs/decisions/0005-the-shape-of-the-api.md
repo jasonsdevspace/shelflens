@@ -86,5 +86,5 @@ asked, so a results page pays for them only while a reviewer is looking.
   output disagree.
 - Validation tests send each malformed request and assert the error is a validation error with
   a code rather than a failure.
-- A phrase past the limit is searched, previewed and suggested for by its first words, with no error,
-  and the shorter phrase offered names the words never read among those left out.
+- A phrase past the limit is searched, previewed and suggested for by its first words, with no
+  error, and the shorter phrase offered names the words never read among those left out.

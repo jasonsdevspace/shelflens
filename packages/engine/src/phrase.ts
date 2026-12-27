@@ -23,6 +23,10 @@ const LETTER_OR_DIGIT = /[a-z0-9]/;
  * phrase is cut as it was typed.
  */
 const splitAtLimit = (text: string): { readonly read: string; readonly rest: string } => {
+    // A phrase within the limit is read as it was typed.
+    if ((readable(text).match(/[a-z0-9]+/g)?.length ?? 0) <= MAX_WORDS) {
+        return { read: text, rest: '' };
+    }
     let words = 0;
     let inWord = false;
     let at = 0;

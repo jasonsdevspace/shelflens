@@ -105,9 +105,10 @@ export const createRecovery = (
             const total = finds(query, all, now);
             if (total === 0) continue;
             const offered = new Set(tokenize(query));
-            const dropped = [...byReading([...left.values(), ...unread]).values()].filter(
+            const unoffered = unread.filter(
                 (word) => !tokenize(word).every((term) => offered.has(term))
             );
+            const dropped = [...byReading([...left.values(), ...unoffered]).values()];
             return { query, dropped, total };
         }
         return undefined;

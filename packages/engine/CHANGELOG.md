@@ -13,13 +13,15 @@ A phrase has a longest length, as a page of results has a largest size.
   paragraph pasted into a search box is answered by how it begins. Any punctuation but an apostrophe
   splits a word, so "t-shirt" is two and "men's" is one. A last word past the limit is not matched
   as a prefix, and the result does not say a query was cut.
-- **A rule's phrase is read to the same length.** A rule on a longer phrase applies to any query with
-  the same first 16 words.
+- **A rule's phrase is read to the same length.** A rule on a longer phrase applies to any query
+  with the same first 16 words.
 - **A recovery reads the same words.** The correction and the shorter phrase `recover` offers are
-  made from the first 16 words. The shorter phrase's `dropped` names the words past them too, holds
-  each word once, and never holds a word the phrase keeps.
+  made from the first 16 words. The shorter phrase's `dropped` names each word left out once, as
+  typed between spaces, and with them the words past the first 16 that the phrase does not have.
 - **A piece with no letter or digit is not a word.** `recover` passes over one, such as a lone dash
   or "&", so it no longer appears in a phrase offered or among the words left out.
+- **An empty phrase is never offered.** A word typed twice is left out or kept as one, where
+  `recover` could leave out both and offer a phrase with no words in it.
 - **Searches may find more.** Every word read must still match, so a query longer than 16 words can
   find what its later words used to rule out. A search of 16 words or fewer finds what it found
   before, unless a rule's phrase is longer than that and begins with the same 16.

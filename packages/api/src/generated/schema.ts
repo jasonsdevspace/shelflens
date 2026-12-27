@@ -464,7 +464,8 @@ export type SearchInput = {
     readonly pageSize?: InputMaybe<Scalars['Int']['input']>;
     /**
      * Treat the last word of the phrase as a prefix, for search as you type. In
-     * a phrase of more than 16 words the last one is not read, so nothing is.
+     * a phrase of more than 16 words the last one is not read, so nothing is
+     * matched as a prefix.
      */
     readonly partial?: InputMaybe<Scalars['Boolean']['input']>;
     /**

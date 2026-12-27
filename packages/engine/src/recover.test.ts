@@ -152,6 +152,22 @@ describe('recovering from no results', () => {
             foundWithoutFilters: 0,
         });
     });
+
+    it('offers no phrase with every word left out', () => {
+        const filters = [{ attribute: 'brand', eq: 'Ostara' }];
+        expect(engine.recover({ query: 'parka parka', filters })).toEqual({
+            foundWithoutFilters: 1,
+        });
+    });
+
+    it('names a word it left out that is also part of a word it kept', () => {
+        const shop = createEngine([product('t1', 'Long-Sleeve Tee', 'Ostara', 'clothing')], config);
+        expect(shop.recover({ query: 'sleeve long-sleeve' }).relaxed).toEqual({
+            query: 'long-sleeve',
+            dropped: ['sleeve'],
+            total: 1,
+        });
+    });
 });
 
 describe('recovering from a phrase past the longest', () => {
@@ -227,13 +243,6 @@ describe('recovering from a phrase with pieces that hold no letter or digit', ()
         );
         expect(searchesFor('- xqzv & runner !')).toBe(searchesFor('xqzv runner'));
         expect(engine.recover({ query: 'wool & swaetter' }).correction).toBe('wool sweater');
-    });
-
-    it('offers no phrase with every word left out', () => {
-        const filters = [{ attribute: 'brand', eq: 'Ostara' }];
-        expect(engine.recover({ query: 'parka parka', filters })).toEqual({
-            foundWithoutFilters: 1,
-        });
     });
 });
 
