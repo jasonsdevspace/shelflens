@@ -65,6 +65,9 @@ again keeps its answers.
 - No dependency reads the CSV. A spreadsheet's grammar is small, the page has a budget, and a
   hand reader covers quoted separators and line breaks, doubled quotes, a byte order mark,
   uneven rows and a semicolon or tab separator.
+- A product's ID has up to 128 characters, the most an event may name, and a row with a longer one
+  is left out and named. A catalog saved before there was a limit still opens and searches. What is
+  clicked or viewed of a product in it with a longer ID is not counted until its ID is shortened.
 - A price reads only when its cell is one, by the decimal mark its column uses, and a row that
   cannot be a product is left out and named by its place in the file. A guess can be wrong, and
   the page shows it before the visitor searches.

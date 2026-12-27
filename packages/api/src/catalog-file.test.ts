@@ -8,6 +8,7 @@ import {
     parseCatalogFile,
     withContentVersion,
 } from './catalog-file.js';
+import { parseEventBatch, SKU_LIMIT } from './events.js';
 
 const SAMPLE: Catalog = withContentVersion(generateCatalog({ seed: 7, products: 40 }));
 const [first] = SAMPLE.products;
@@ -40,6 +41,12 @@ const withCategory = (change: Record<string, unknown>): unknown => ({
 describe('reading a catalog file', () => {
     it('accepts a whole catalog', () => {
         expect(parseCatalogFile(SAMPLE)).toBe(SAMPLE);
+    });
+
+    it('accepts an id at the limit, which an event may name', () => {
+        const sku = 's'.repeat(SKU_LIMIT);
+        expect(() => parseCatalogFile(withProduct({ sku }))).not.toThrow();
+        expect(parseEventBatch([{ id: 'e1', kind: 'view', at: 1, sku }])).toHaveLength(1);
     });
 
     it('accepts the catalog the site ships, which its worker trusts without this check', () => {
@@ -111,6 +118,12 @@ describe('reading a catalog file', () => {
             'a product that is not an object',
             { ...SAMPLE, products: [null, ...SAMPLE.products.slice(1)] },
             'product 1 is not an object',
+        ],
+        ['an empty id', withProduct({ sku: '' }), 'product 1 has no sku'],
+        [
+            'an id one character past the limit',
+            withProduct({ sku: 's'.repeat(SKU_LIMIT + 1) }),
+            `product 1 has a sku of ${SKU_LIMIT + 1} characters, past the limit of ${SKU_LIMIT}`,
         ],
         ['a missing name', withProduct({ name: undefined }), 'product 1 has no name'],
         [

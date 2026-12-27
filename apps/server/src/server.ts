@@ -7,6 +7,7 @@ import {
 
 import {
     answerOf,
+    BODY_LIMIT_BYTES,
     errorBody,
     GROUP_HEADER,
     type HostAnswer,
@@ -38,8 +39,6 @@ import {
  * and a failure reaches the client as a request id to quote, never as a
  * stack.
  */
-
-const BODY_LIMIT_BYTES = 16 * 1024;
 
 /** How much of a body past the limit is read and dropped before the 413, and for how long. */
 const DRAIN_LIMIT_BYTES = 1024 * 1024;
