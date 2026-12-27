@@ -40,8 +40,7 @@ awk -v v="$version" '
     on && (printed || NF) { print; printed = 1 }
 ' "$changelog" > notes.md
 if ! grep -q . notes.md; then
-    # GitHub turns %0A in a marked line back into a line break, so a percent sign is escaped.
-    echo "::error::the changelog entry for ${version//%/%25} in $changelog is empty"
+    echo "::error::the changelog entry for $version in $changelog is empty"
     exit 1
 fi
 if [ -n "${NOTES_LEAD:-}" ]; then

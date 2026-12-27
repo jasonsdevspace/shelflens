@@ -30,8 +30,7 @@ const release = (
     lead?: string,
     exists = false,
     title = 'ShelfLens engine 0.6.0',
-    changelog = CHANGELOG,
-    version = '0.6.0'
+    changelog = CHANGELOG
 ) => {
     const at = mkdtempSync(join(tmpdir(), 'github-release-'));
     try {
@@ -52,7 +51,7 @@ done
         chmodSync(gh, 0o755);
         // The lead is only the one this call gives, never one the shell running the tests has set.
         const { NOTES_LEAD: _outside, ...env } = process.env;
-        execFileSync('bash', [SCRIPT, `engine-v${version}`, version, 'CHANGELOG.md', title], {
+        execFileSync('bash', [SCRIPT, 'engine-v0.6.0', '0.6.0', 'CHANGELOG.md', title], {
             cwd: at,
             encoding: 'utf8',
             env: {
@@ -107,16 +106,12 @@ describe('the release on GitHub', () => {
         );
     });
 
-    // The runner turns %0A in a marked line back into a line break, and %25 into the sign alone.
-    it.each([
-        ['0.6.0', '0.6.0'],
-        ['0.6.0%0Ab', '0.6.0%250Ab'],
-    ])('stops where %s has an empty changelog entry, and says so', (version, printed) => {
-        const empty = `# Changelog\n\n## ${version}\n\n## 0.5.0\n\n- **Older.** Not this one.\n`;
-        expect(() => release(undefined, false, undefined, empty, version)).toThrow(
+    it('stops where the version has an empty changelog entry, and says so', () => {
+        const empty = '# Changelog\n\n## 0.6.0\n\n## 0.5.0\n\n- **Older.** Not this one.\n';
+        expect(() => release(undefined, false, undefined, empty)).toThrow(
             expect.objectContaining({
                 status: 1,
-                stdout: `::error::the changelog entry for ${printed} in CHANGELOG.md is empty\n`,
+                stdout: '::error::the changelog entry for 0.6.0 in CHANGELOG.md is empty\n',
             })
         );
     });

@@ -167,6 +167,7 @@ describe("a failed check's reason, as the runner reads it", () => {
             commands: ['::error::engines.node is not a range the oldest Node check can read'],
         });
     });
+
     it('names what the installed engine failed, and still fails', () => {
         // Outside the job no Node is named for the run, which is the first thing it holds.
         const { status, stderr } = spawnSync(
