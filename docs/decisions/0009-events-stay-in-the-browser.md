@@ -60,6 +60,9 @@ showing what was viewed together or the category's most rated.
   plainly, and a reviewer who clears site data starts over.
 - The collector in the page never awaits a request. A batch the browser refuses waits for the
   next flush, bounded, so a browser without `sendBeacon` costs nothing but the events.
+- A beacon never tells the page that a host refused it, so the page sends a long queue in parts,
+  each no larger than the Node server reads. A product's id has one limit, which a visitor's
+  catalog and an event are both held to, so an event may name any product a catalog is loaded with.
 - Nothing is sent before the worker claims the page, since a `POST` to `events` on the network
   would find nothing there.
 - The receiver takes no viewer, so an event is not tied to a group. Pricing and visibility are

@@ -1,4 +1,4 @@
-import { contentVersion, fingerprint } from '@shelflens/api';
+import { contentVersion, fingerprint, SKU_LIMIT } from '@shelflens/api';
 import {
     type Brand,
     type Catalog,
@@ -29,10 +29,10 @@ import {
  * same schema, operations and pages serve it unchanged. A part of a product
  * no column feeds gets a stated default: "Unbranded", one category for
  * everything, the guest price for members, in stock, and both customer
- * groups. A row that cannot be a product, with no name or a price that does
- * not read, is left out and named, and a file whose ids repeat, or that has
- * more rows than the cap, is refused whole, since there is no right row to
- * keep.
+ * groups. A row that cannot be a product, with no name, a price that does
+ * not read or an id past the limit, is left out and named, and a file whose
+ * ids repeat, or that has more rows than the cap, is refused whole, since
+ * there is no right row to keep.
  */
 
 export const DEFAULT_BRAND = 'Unbranded';
@@ -146,6 +146,12 @@ const buildProduct = (row: readonly string[], index: number, context: BuildConte
     const price = parseMoney(priceCell, context.decimal);
     if (price === undefined)
         return { skipped: `its price, \u201c${priceCell}\u201d, is not a price` };
+    const id = cell(row, mapping.id);
+    if (id.length > SKU_LIMIT) {
+        return {
+            skipped: `its ID is ${id.length} characters long, and an ID can have up to ${SKU_LIMIT}`,
+        };
+    }
     const { memberPrice, note } = memberPriceOf(context, row, price);
 
     const sku = context.skuFor(row, index);
@@ -283,9 +289,12 @@ export const toCatalog = (table: Table, mapping: Mapping, now = new Date()): Loa
         if (built.note) notes.push({ label, reason: built.note });
     });
     if (products.length === 0) {
+        const needs = ids.some((id) => id.length > SKU_LIMIT)
+            ? `, and an ID can have up to ${SKU_LIMIT} characters. Check the columns chosen for \u201cName\u201d, \u201cPrice\u201d and \u201cProduct ID\u201d, or choose \u201cNot used\u201d for \u201cProduct ID\u201d`
+            : ', so check the columns chosen for \u201cName\u201d and \u201cPrice\u201d';
         return {
             ok: false,
-            error: 'No row in this file could be read as a product. Each one needs a name and a price, so check the columns chosen for \u201cName\u201d and \u201cPrice\u201d.',
+            error: `No row in this file could be read as a product. Each one needs a name and a price${needs}.`,
         };
     }
 
