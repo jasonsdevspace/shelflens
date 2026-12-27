@@ -123,7 +123,9 @@ What is left out finds a product that does not hold the word as a shopper would 
 of it on the demo, and more on the wide catalog, finds something only by reading the word as a typo.
 "Finch co alpine shirt" finds shorts. Much of the rest matches a description, as "cobble lane studio
 slim" finds a belt. Some is a loss: "northwind everyday t-shirt" finds a tee by a synonym, and is no
-longer offered.
+longer offered. So is a word the products have only in its other form, singular or plural: "low to"
+is not finished as "low tops", though that finds every Low-Top, since the products hold "top" and
+not "tops".
 
 Few phrases lose every offer. Of those that had one to lose, 2 of 2,033 did on the wide catalog. On
 the demo none of 2,399 did, and 1 of 2,363 did in a second draw that took in single words. The
