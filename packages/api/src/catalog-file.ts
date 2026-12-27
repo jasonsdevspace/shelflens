@@ -1,5 +1,6 @@
 import { type Catalog, CUSTOMER_GROUPS, type Product } from '@shelflens/catalog';
 
+import { SKU_LIMIT } from './events.js';
 import { hashText } from './fingerprint.js';
 import { isList, isRecord, isString, isStrings } from './guards.js';
 
@@ -14,9 +15,9 @@ import { isList, isRecord, isString, isStrings } from './guards.js';
  * seed, currency code and the en-US locale, each brand's id and name, each
  * category's id, name, path and parent, and each product's fields, its variants
  * included. Each category's path runs through the catalog's categories to it, a
- * product's brand and categories have to be in the catalog and its sku its own,
- * and there has to be at least one product and no more than the cap. The first
- * thing wrong is the reason given. The version is the worker's to set, from the
+ * product's brand and categories have to be in the catalog and its sku its own
+ * and no longer than an event may name, and there has to be at least one
+ * product and no more than the cap. The first thing wrong is the reason given. The version is the worker's to set, from the
  * content, so a catalog cannot claim another's version and be answered from
  * what that one left in a cache.
  */
@@ -125,6 +126,11 @@ const productProblem = (product: Record<string, unknown>): string | undefined =>
     if (missing) return `has no ${missing}`;
     const notList = LIST_FIELDS.find((field) => !isStrings(product[field]));
     if (notList) return `has a ${notList} that is not a list of words`;
+    const { sku } = product;
+    if (sku === '') return 'has no sku';
+    if (isString(sku) && sku.length > SKU_LIMIT) {
+        return `has a sku of ${sku.length} characters, past the limit of ${SKU_LIMIT}`;
+    }
     return numbersProblem(product) ?? offerProblem(product);
 };
 

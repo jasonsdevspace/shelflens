@@ -4,6 +4,7 @@ import {
     createStore,
     createStoreApi,
     parseCatalogFile,
+    SKU_LIMIT,
     viewerFromHeader,
 } from '@shelflens/api';
 import { describe, expect, it } from 'vitest';
@@ -155,6 +156,29 @@ describe('rows to a catalog', () => {
             { label: 'row 3', reason: 'it has no name' },
             { label: 'row 4', reason: 'its price, “free”, is not a price' },
         ]);
+    });
+
+    it('leaves out a row whose id is past the limit, and names it by its row', () => {
+        const long = 'x'.repeat(SKU_LIMIT + 1);
+        const result = one(`id,name,price\n${'y'.repeat(SKU_LIMIT)},Boot,1\n${long},Hat,1\n`, {
+            ...MINIMAL,
+            id: 'id',
+        });
+        expect(parseCatalogFile(result.catalog).products.map(({ name }) => name)).toEqual(['Boot']);
+        expect(result.skipped).toEqual([
+            {
+                label: 'row 3',
+                reason: 'its ID is 129 characters long, and an ID can have up to 128',
+            },
+        ]);
+    });
+
+    it('points at the ID column when every id in the file is past the limit', () => {
+        const table = parseCsv(`id,name,price\n${'x'.repeat(SKU_LIMIT + 1)},Boot,1\n`);
+        expect(toCatalog(table, { ...MINIMAL, id: 'id' }, NOW)).toEqual({
+            ok: false,
+            error: 'No row in this file could be read as a product. Each one needs a name, a price and an ID of up to 128 characters, so check the columns chosen for \u201cName\u201d, \u201cPrice\u201d and \u201cProduct ID\u201d.',
+        });
     });
 
     it('takes the currency most prices are written in', () => {

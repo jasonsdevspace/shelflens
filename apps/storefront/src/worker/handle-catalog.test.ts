@@ -8,6 +8,7 @@ import {
     type EventStore,
     PERSISTED_OPERATIONS,
     type RuleStore,
+    SKU_LIMIT,
     type StoreEvent,
     VERSION_HEADER,
 } from '@shelflens/api';
@@ -114,6 +115,18 @@ describe('the worker for a visitor’s own catalog', () => {
         const answer = await api.handle(get({ op: STORE }));
         expect(answer?.status).toBe(404);
         expect((await api.handle(catalogRequest('GET')))?.status).toBe(404);
+    });
+
+    it('opens a store saved before ids had a limit, though one of its ids is past it', async () => {
+        const [lamp, ...others] = LAMPS.products;
+        if (!lamp) throw new Error('expected a product');
+        const saved: Catalog = {
+            ...LAMPS,
+            products: [{ ...lamp, sku: 'x'.repeat(SKU_LIMIT + 1) }, ...others],
+        };
+        const api = createWorkerApi({ catalogs: createMemoryCatalogStore(saved), base: BASE });
+        expect((await api.handle(catalogRequest('GET')))?.status).toBe(200);
+        expect(await versionOf(await api.handle(get({ op: STORE })))).toBe(storeVersion(saved));
     });
 
     it('answers a rules request 404 until a catalog is loaded', async () => {
