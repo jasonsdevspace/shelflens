@@ -700,9 +700,9 @@ describe('what a request may not do', () => {
         // The categories field and the id under the parents make two of the levels.
         const nested = (parents: number) =>
             `{ categories { ${'parent { '.repeat(parents)}id${' }'.repeat(parents)} } }`;
-        expect((await run(nested(6))).errors).toBeUndefined();
-        expect(errors(await run(nested(7)))).toEqual([
-            ['QUERY_TOO_DEEP', 'the query nests deeper than 8 levels'],
+        expect((await run(nested(8))).errors).toBeUndefined();
+        expect(errors(await run(nested(9)))).toEqual([
+            ['QUERY_TOO_DEEP', 'the query nests deeper than 10 levels'],
         ]);
     });
 
@@ -713,6 +713,30 @@ describe('what a request may not do', () => {
         expect((await run(wide(''))).errors).toBeUndefined();
         expect(errors(await run(wide('__typename')))).toEqual([
             ['QUERY_TOO_WIDE', 'the query selects more than 200 fields'],
+        ]);
+    });
+
+    it('counts the fields of a fragment each time a query uses it, one inside another too', async () => {
+        // A name under each alias, so a use of names is ten fields and a use of both is twenty.
+        const fragments = `fragment names on Query { ${Array.from({ length: 5 }, (_, i) => `n${i}: store { name }`).join(' ')} }
+            fragment both on Query { ...names ... on Query { ...names } }`;
+        const used = (times: number, extra = '') =>
+            `{ ${'...both '.repeat(times)} ${extra} } ${fragments}`;
+        expect((await run(used(10))).errors).toBeUndefined();
+        expect(errors(await run(used(10, '__typename')))).toEqual([
+            ['QUERY_TOO_WIDE', 'the query selects more than 200 fields'],
+        ]);
+    });
+
+    it('counts the depth of a fragment from where a query uses it', async () => {
+        // The fragment is four levels deep, so it is within the limit until something holds it.
+        const nested = (parents: number) =>
+            `{ categories { ${'parent { '.repeat(parents)}...up${' }'.repeat(parents)} } }
+            fragment up on Category { parent { parent { ...name } } }
+            fragment name on Category { parent { id } }`;
+        expect((await run(nested(5))).errors).toBeUndefined();
+        expect(errors(await run(nested(6)))).toEqual([
+            ['QUERY_TOO_DEEP', 'the query nests deeper than 10 levels'],
         ]);
     });
 
