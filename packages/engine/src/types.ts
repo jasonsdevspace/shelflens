@@ -100,6 +100,11 @@ export type Facet =
 
 /** When a rule applies: to these queries, or inside this filter. Given both, either is enough. */
 export interface RuleTrigger {
+    /**
+     * The queries the rule applies to, each read as a query is, up to its
+     * first 16 words. A rule on a longer phrase applies to any query with the
+     * same first 16.
+     */
     readonly queries?: readonly string[];
     readonly filter?: { readonly attribute: string; readonly value: string };
 }
@@ -198,8 +203,9 @@ export interface SortClause {
 /** What a shopper asked for, and which page of it. */
 export interface SearchRequest {
     /**
-     * The words to find. At most 16 are read, with each part of a hyphenated
-     * word counted, and a longer query is searched by its first 16.
+     * The words to find. The first 16 are read, and a longer query is searched
+     * by those. Any punctuation but an apostrophe splits a word, so "t-shirt"
+     * is two. The result does not say that a query was cut.
      */
     readonly query?: string;
     readonly filters?: readonly Filter[];
@@ -213,8 +219,8 @@ export interface SearchRequest {
      *
      * Search-as-you-type sends "sho" on the way to "shoes", and a prefix
      * match on the last word is what makes results appear before the word
-     * is finished. In a query longer than the engine reads, that word is not
-     * among the ones read, so nothing is matched as a prefix.
+     * is finished. In a query of more than 16 words the last one is not read,
+     * so nothing is matched as a prefix.
      */
     readonly prefixLastTerm?: boolean;
     /** Which facets to count. All configured facets when omitted, none when empty. */
@@ -322,13 +328,17 @@ export interface SetAside {
 export interface Recovery {
     /**
      * The phrase with each word nothing matched replaced by the most used
-     * indexed word within two typos of it that finds something.
+     * indexed word within two typos of it that finds something. Made of the
+     * words read, so of the first 16 of a longer phrase.
      */
     readonly correction?: string;
     /** The phrase with some of the shopper's words left out, and what it finds. */
     readonly relaxed?: {
         readonly query: string;
-        /** The words left out, as the shopper typed them, with any past the longest query. */
+        /**
+         * The words left out, as the shopper typed them, each once, with the
+         * words past the first 16 that the shorter phrase does not have.
+         */
         readonly dropped: readonly string[];
         readonly total: number;
     };

@@ -696,14 +696,34 @@ describe('the longest phrase', () => {
         expect(shirts.search({ query: `${pairs(8)} xqzv` }).total).toBe(1);
     });
 
-    it('leaves out whole a word that would pass the length', () => {
-        expect(total(`${first(15)} xqzv-xqzv`)).toBe(1);
+    it('reads a word over the line as far as the line', () => {
+        // The sixteenth word is the first part, which the catalog has, and the second is not read.
+        expect(total(`${first(15)} wordp-xqzv`)).toBe(1);
+        expect(total(`${first(15)} xqzv-wordp`)).toBe(0);
+        expect(total([...WORDS.slice(0, 16), 'xqzv'].join(','))).toBe(1);
+        expect(total(['xqzv', ...WORDS].join(','))).toBe(0);
     });
 
-    it('reads a first word longer than a phrase may be only so far, and never as no phrase', () => {
-        const commas = [...WORDS.slice(0, 16), 'xqzv'].join(',');
-        expect(wordy.search({ query: commas })).toMatchObject({ total: 1, mode: 'exact' });
-        expect(wordy.search({ query: ['xqzv', ...WORDS].join(',') }).mode).toBe('none');
+    it('joins a hyphenated word only from the parts it read', () => {
+        const joined = createEngine([product('j1', WORDS.slice(0, 16).join('-'), '', {})], config);
+        // Joined with the part past the line, it would be a word the catalog does not have.
+        expect(joined.search({ query: WORDS.slice(0, 17).join('-') }).total).toBe(1);
+    });
+
+    it('counts nothing for a piece with no letter or digit in it', () => {
+        const dashed = WORDS.slice(0, 15).join(' - ');
+        expect(total(`${dashed} & xqzv`)).toBe(0);
+        expect(total(`${dashed} & wordp ! xqzv`)).toBe(1);
+        expect(wordy.search({ query: `${'- '.repeat(20)}xqzv` }).mode).toBe('none');
+    });
+
+    it('counts a word with an apostrophe or an accent in it as one', () => {
+        const said = createEngine([product('m1', "men's café", '', {})], config);
+        for (const word of ["men's", 'men\u2019s', 'café', 'cafe\u0301']) {
+            const words = (count: number) => Array.from({ length: count }, () => word).join(' ');
+            expect(said.search({ query: `${words(15)} xqzv` }).total, word).toBe(0);
+            expect(said.search({ query: `${words(16)} xqzv` }).total, word).toBe(1);
+        }
     });
 
     it('takes the last word read as a prefix only when it is the last word typed', () => {
@@ -711,6 +731,8 @@ describe('the longest phrase', () => {
         const typing = `${first(15)} wo`;
         expect(partial(typing)).toBe(1);
         expect(partial(`${typing} wordq`)).toBe(0);
+        // Punctuation after the last word leaves nothing unread.
+        expect(partial(`${typing} -`)).toBe(1);
     });
 
     it("reads a rule's phrase to the same length", () => {

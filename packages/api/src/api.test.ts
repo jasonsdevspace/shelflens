@@ -801,17 +801,16 @@ describe('the limits a field takes', () => {
                 `query ($phrase: String!) {
                     search(input: { phrase: $phrase }) { total }
                     preview(input: { phrase: $phrase }, rules: []) { total }
-                    suggest(phrase: $phrase) { queries products { product { sku } } }
+                    suggest(phrase: $phrase) { products { product { sku } } }
                 }`,
                 { phrase }
             );
             return {
                 totals: [search.total, preview.total],
                 products: suggest.products.length,
-                queries: suggest.queries,
             };
         };
-        const nothing = { totals: [0, 0], products: 0, queries: [] };
+        const nothing = { totals: [0, 0], products: 0 };
         expect(await answer(`${jackets(15)} xqzv`)).toEqual(nothing);
         const { total } = (await ask('{ search(input: { phrase: "jacket" }) { total } }', {}))
             .search;
@@ -819,24 +818,7 @@ describe('the limits a field takes', () => {
         expect(await answer(`${jackets(16)} xqzv`)).toEqual({
             totals: [total, total],
             products: 5,
-            queries: [],
         });
-    });
-
-    it('completes a phrase as long as the search reads, and no longer one', async () => {
-        const jackets = (count: number) => Array.from({ length: count }, () => 'jacket').join(' ');
-        const suggest = async (phrase: string) =>
-            (
-                await ask(
-                    'query ($phrase: String!) { suggest(phrase: $phrase) { queries products { product { sku } } } }',
-                    { phrase }
-                )
-            ).suggest;
-        const within = await suggest(`${jackets(15)} jac`);
-        expect(within.queries).toContain(jackets(16));
-        expect(within.products).toHaveLength(5);
-        // The word being typed is past the longest phrase, so there is nothing to complete.
-        expect((await suggest(`${jackets(16)} jac`)).queries).toEqual([]);
     });
 
     it('offers a shorter phrase for a paragraph, with the words never read among those left out', async () => {

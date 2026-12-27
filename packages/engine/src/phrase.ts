@@ -1,4 +1,4 @@
-import { countWords, tokenize } from './normalize.js';
+import { readable, tokenize } from './normalize.js';
 
 /**
  * The part of a phrase the engine reads.
@@ -12,44 +12,61 @@ import { countWords, tokenize } from './normalize.js';
 /** The most words of a phrase the engine reads, well past what a shopper types. */
 const MAX_WORDS = 16;
 
+const LETTER_OR_DIGIT = /[a-z0-9]/;
+
+/**
+ * Splits a phrase after its sixteenth word, into what is read and what is not.
+ *
+ * A word here is a run of letters and digits, as `tokenize` reads them, so
+ * any punctuation but an apostrophe ends one, and each part of a hyphenated
+ * word is one. A character reads the same alone as in its place, so the
+ * phrase is cut as it was typed.
+ */
+const splitAtLimit = (text: string): { readonly read: string; readonly rest: string } => {
+    let words = 0;
+    let inWord = false;
+    let at = 0;
+    let wordEnd = 0;
+    for (const character of text) {
+        const next = at + character.length;
+        const letter = readable(character);
+        if (LETTER_OR_DIGIT.test(letter)) {
+            if (!inWord && words === MAX_WORDS) {
+                return { read: text.slice(0, wordEnd), rest: text.slice(at) };
+            }
+            if (!inWord) words += 1;
+            inWord = true;
+        } else if (letter !== '') {
+            inWord = false;
+        }
+        // An accent or an apostrophe reads as nothing and leaves a word as it was.
+        if (inWord) wordEnd = next;
+        at = next;
+    }
+    return { read: text, rest: '' };
+};
+
+/** The pieces between spaces that have a word in them, as typed. */
+const piecesOf = (text: string): string[] =>
+    text.split(/\s+/).filter((piece) => tokenize(piece).length > 0);
+
 export interface Phrase {
-    /** The words read, as typed, split at spaces. */
-    readonly words: readonly string[];
-    /** The words past the longest length, as typed. */
-    readonly unread: readonly string[];
     /** The terms of the words read. */
     readonly terms: readonly string[];
     /** Whether the phrase was longer than the engine reads. */
     readonly cut: boolean;
 }
 
-/**
- * Reads a phrase up to its longest length.
- *
- * Each word is counted as the index would split it, so the parts of a
- * hyphenated word count one each. A piece with no letter or digit in it, such
- * as a lone dash, counts as one. A word that would pass the length is left
- * out whole, except a first word, which is read as far as the length allows
- * so that a phrase never reads as no phrase at all.
- */
+/** Reads a phrase as terms, up to its longest length. */
 export const readPhrase = (text: string): Phrase => {
-    const typed = text.split(/\s+/).filter((word) => word.length > 0);
-    const terms: string[] = [];
-    let count = 0;
-    let read = 0;
-    for (const word of typed) {
-        const size = Math.max(1, countWords(word));
-        if (read > 0 && count + size > MAX_WORDS) break;
-        const own = tokenize(word);
-        terms.push(...(size > MAX_WORDS ? own.slice(0, MAX_WORDS) : own));
-        count += size;
-        read += 1;
-    }
-    const unread = typed.slice(read);
-    return {
-        words: typed.slice(0, read),
-        unread,
-        terms,
-        cut: unread.length > 0 || count > MAX_WORDS,
-    };
+    const { read, rest } = splitAtLimit(text);
+    return { terms: tokenize(read), cut: rest !== '' };
+};
+
+/** The words of a phrase as typed, split at spaces: the ones read, and the ones past the limit. */
+export const typedWords = (
+    text: string
+): { readonly typed: readonly string[]; readonly unread: readonly string[] } => {
+    const { read, rest } = splitAtLimit(text);
+    return { typed: piecesOf(read), unread: piecesOf(rest) };
 };

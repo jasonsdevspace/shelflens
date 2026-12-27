@@ -104,7 +104,11 @@ export type RuleInput = {
 export type RuleTriggerInput = {
     /** A filter the search must carry for the rule to apply. */
     readonly filter?: RuleFilterInput | null | undefined;
-    /** The searches the rule applies to, each normalized and read to the same length as a phrase. */
+    /**
+     * The searches the rule applies to, each read as a phrase is, up to its first
+     * 16 words. A rule on a longer phrase applies to any search with the same
+     * first 16.
+     */
     readonly queries?: ReadonlyArray<string> | null | undefined;
 };
 
@@ -122,11 +126,15 @@ export type SearchInput = {
     readonly page?: number | null | undefined;
     /** At most 100. Larger values are reduced, not refused. */
     readonly pageSize?: number | null | undefined;
-    /** Treat the last word of the phrase as a prefix, for search as you type. */
+    /**
+     * Treat the last word of the phrase as a prefix, for search as you type. In
+     * a phrase of more than 16 words the last one is not read, so nothing is.
+     */
     readonly partial?: boolean | null | undefined;
     /**
-     * At most 16 words, with each part of a hyphenated word counted. A longer
-     * phrase is searched by its first 16, not refused.
+     * The first 16 words are read, and a longer phrase is searched by those, not
+     * refused. Any punctuation but an apostrophe splits a word, so "t-shirt" is
+     * two. The result does not say that a phrase was cut.
      */
     readonly phrase?: string | null | undefined;
     /**

@@ -47,6 +47,9 @@ export const stem = (term: string): string => {
  */
 const APOSTROPHES = /['\u2018\u2019\u02bc]/g;
 
+/** Text as words are read from it: accents and case folded, and no apostrophes. */
+export const readable = (text: string): string => normalize(text).replace(APOSTROPHES, '');
+
 /**
  * The ways a phrase can be written as terms.
  *
@@ -57,9 +60,7 @@ const APOSTROPHES = /['\u2018\u2019\u02bc]/g;
  */
 export const phraseVariants = (text: string): string[][] => {
     let variants: string[][] = [[]];
-    for (const chunk of normalize(text)
-        .replace(APOSTROPHES, '')
-        .split(/[^a-z0-9-]+/)) {
+    for (const chunk of readable(text).split(/[^a-z0-9-]+/)) {
         const parts = chunk.split('-').filter((part) => part.length > 0);
         if (parts.length === 0) continue;
         const forms =
@@ -101,12 +102,6 @@ const termsIn = (normalized: string): { readonly terms: string[]; readonly words
  * separates words.
  */
 export const tokenize = (text: string): string[] => termsIn(normalize(text)).terms;
-
-/** How many words a phrase holds, with each part of a hyphenated word counted as one. */
-export const countWords = (text: string): number =>
-    normalize(text)
-        .replace(APOSTROPHES, '')
-        .match(/[a-z0-9]+/g)?.length ?? 0;
 
 /** A field's terms and its word count, from one split of the text. */
 export const analyze = (text: string): { readonly terms: string[]; readonly words: number } =>

@@ -1,7 +1,7 @@
 import { withinEdits } from './edits.js';
 import type { Index } from './index-builder.js';
 import { tokenize } from './normalize.js';
-import { readPhrase } from './phrase.js';
+import { typedWords } from './phrase.js';
 import type { Filter, Recovery, SearchRequest, SearchResult } from './types.js';
 
 /**
@@ -26,6 +26,19 @@ interface Words {
     readonly all: readonly Filter[];
     readonly now: Date | undefined;
 }
+
+/** A word as the index reads it, the same for two spellings of one word. */
+const readingOf = (word: string): string => tokenize(word).join(' ');
+
+/** Each word once, by how the index reads it, as it was first typed. */
+const byReading = (words: readonly string[]): Map<string, string> => {
+    const found = new Map<string, string>();
+    for (const word of words) {
+        const reading = readingOf(word);
+        if (!found.has(reading)) found.set(reading, word);
+    }
+    return found;
+};
 
 /** The engine's `recover`, over its own search and index. */
 export const createRecovery = (
@@ -66,7 +79,7 @@ export const createRecovery = (
         const corrected: string[] = [];
         for (const word of typed) {
             const used = alone.get(word) === 0 ? replacement(word, words) : word;
-            // One word with nothing near it leaves no phrase to offer, so the rest are not tried.
+            // One word with nothing near it leaves no phrase to offer.
             if (used === undefined) return undefined;
             corrected.push(used);
         }
@@ -77,15 +90,25 @@ export const createRecovery = (
     /**
      * The phrase without the words nothing matched, then without the rarest
      * of the rest, one more each time, until what is left finds something.
+     * A word typed twice, or in two spellings the index reads alike, is
+     * dropped or kept as one.
      */
     const relaxedFor = ({ typed, unread, alone, all, now }: Words): Recovery['relaxed'] => {
-        const rarestFirst = [...typed].sort((a, b) => (alone.get(a) ?? 0) - (alone.get(b) ?? 0));
-        const unmatched = typed.filter((word) => alone.get(word) === 0).length;
-        for (let count = Math.max(1, unmatched); count < typed.length; count += 1) {
-            const dropped = rarestFirst.slice(0, count);
-            const query = typed.filter((word) => !dropped.includes(word)).join(' ');
+        const read = byReading(typed);
+        const rarestFirst = [...read].sort(
+            ([, a], [, b]) => (alone.get(a) ?? 0) - (alone.get(b) ?? 0)
+        );
+        const unmatched = rarestFirst.filter(([, word]) => alone.get(word) === 0).length;
+        for (let count = Math.max(1, unmatched); count < read.size; count += 1) {
+            const left = new Map(rarestFirst.slice(0, count));
+            const query = typed.filter((word) => !left.has(readingOf(word))).join(' ');
             const total = finds(query, all, now);
-            if (total > 0) return { query, dropped: [...dropped, ...unread], total };
+            if (total === 0) continue;
+            const offered = new Set(tokenize(query));
+            const dropped = [...byReading([...left.values(), ...unread]).values()].filter(
+                (word) => !tokenize(word).every((term) => offered.has(term))
+            );
+            return { query, dropped, total };
         }
         return undefined;
     };
@@ -95,7 +118,7 @@ export const createRecovery = (
         // may see what, never are.
         const own = request.filters ?? [];
         const { now } = request;
-        const { words: typed, unread } = readPhrase(request.query ?? '');
+        const { typed, unread } = typedWords(request.query ?? '');
         const words: Words = {
             typed,
             unread,

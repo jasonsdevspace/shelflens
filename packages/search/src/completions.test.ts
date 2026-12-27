@@ -56,11 +56,8 @@ describe('completions', () => {
         expect(completions.complete('wool sne', 1)).toEqual(['wool sneakers']);
     });
 
-    it('completes the last of sixteen words, and nothing past them', () => {
-        const before = (count: number) => Array.from({ length: count }, () => 'wool').join(' ');
-        expect(completions.complete(`${before(15)} sne`, 1)).toEqual([`${before(15)} sneakers`]);
-        expect(completions.complete(`${before(16)} sne`, 1)).toEqual([]);
-        // Each part of a hyphenated word counts.
-        expect(completions.complete(`${before(14)} t-shirt sne`, 1)).toEqual([]);
+    it('completes the last word of a phrase of any length', () => {
+        const before = Array.from({ length: 20 }, () => "men's").join(' ');
+        expect(completions.complete(`${before} sne`, 1)[0]).toMatch(/ sneakers$/);
     });
 });

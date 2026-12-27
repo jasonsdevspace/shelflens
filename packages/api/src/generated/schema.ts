@@ -152,7 +152,8 @@ export type NoResults = {
     readonly relaxed: Maybe<RelaxedSearch>;
     /**
      * The phrase with each word nothing matched replaced by the nearest word
-     * in use, when that finds something under the same filters.
+     * in use, when that finds something under the same filters. Made of the
+     * first 16 words of a longer phrase.
      */
     readonly suggestion: Maybe<Scalars['String']['output']>;
 };
@@ -257,8 +258,8 @@ export type Query = {
     readonly store: Store;
     /**
      * What a phrase still being typed could become: completed queries, and products.
-     * The phrase is read as a search reads it, up to 16 words, and a longer one
-     * gets no completed queries.
+     * The products are found by the first 16 words, as in a search, and the
+     * completed queries finish the last word typed, however long the phrase.
      */
     readonly suggest: Suggestions;
 };
@@ -380,7 +381,10 @@ export type Recommendations = {
 
 export type RelaxedSearch = {
     readonly __typename?: 'RelaxedSearch';
-    /** The words left out of the phrase as typed. */
+    /**
+     * The words left out of the phrase as typed, each once, with the words past
+     * the first 16 that the shorter phrase does not have.
+     */
     readonly dropped: ReadonlyArray<Scalars['String']['output']>;
     readonly phrase: Scalars['String']['output'];
     readonly result: SearchResult;
@@ -428,7 +432,11 @@ export type RuleInput = {
 export type RuleTriggerInput = {
     /** A filter the search must carry for the rule to apply. */
     readonly filter?: InputMaybe<RuleFilterInput>;
-    /** The searches the rule applies to, each normalized and read to the same length as a phrase. */
+    /**
+     * The searches the rule applies to, each read as a phrase is, up to its first
+     * 16 words. A rule on a longer phrase applies to any search with the same
+     * first 16.
+     */
     readonly queries?: InputMaybe<ReadonlyArray<Scalars['String']['input']>>;
 };
 
@@ -454,11 +462,15 @@ export type SearchInput = {
     readonly page?: InputMaybe<Scalars['Int']['input']>;
     /** At most 100. Larger values are reduced, not refused. */
     readonly pageSize?: InputMaybe<Scalars['Int']['input']>;
-    /** Treat the last word of the phrase as a prefix, for search as you type. */
+    /**
+     * Treat the last word of the phrase as a prefix, for search as you type. In
+     * a phrase of more than 16 words the last one is not read, so nothing is.
+     */
     readonly partial?: InputMaybe<Scalars['Boolean']['input']>;
     /**
-     * At most 16 words, with each part of a hyphenated word counted. A longer
-     * phrase is searched by its first 16, not refused.
+     * The first 16 words are read, and a longer phrase is searched by those, not
+     * refused. Any punctuation but an apostrophe splits a word, so "t-shirt" is
+     * two. The result does not say that a phrase was cut.
      */
     readonly phrase?: InputMaybe<Scalars['String']['input']>;
     /**
