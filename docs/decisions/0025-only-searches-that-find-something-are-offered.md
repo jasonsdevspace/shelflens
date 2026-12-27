@@ -21,8 +21,12 @@ chance, where a real store's names repeat the same few phrases.
 
 The times are for the completions alone, on an Apple M2 Max with Node 24. Each is the fastest of
 three runs, at the 95th percentile and at the slowest phrase. They include the most used words
-followed by each letter, where the most products match. The offers are counted on phrases of two
-words or more cut from the names, against trying every word, which misses none.
+followed by each letter, where the most products match.
+
+The offers are counted against trying every word, which misses none, for a guest and up to five a
+phrase. The phrases are the names cut at each letter, those of two words or more, drawn at random:
+3,000 on the demo, and three draws of 900 on the wide catalog. The wide figures are the three draws
+together.
 
 | Way                                               | Demo, p95 and slowest | Wide, p95 and slowest | Fewer offers, demo and wide |
 | ------------------------------------------------- | --------------------- | --------------------- | --------------------------- |
@@ -100,7 +104,7 @@ something before.
 ## The cost accepted
 
 The box offers fewer searches than it could: about 8% fewer on the demo and about 20% fewer on the
-wide catalog.
+wide catalog, where the three draws gave 17%, 20% and 23%.
 
 What is left out finds a product that does not hold the word as a shopper would expect. About half
 of it on the demo, and more on the wide catalog, finds something only by reading the word as a typo.
@@ -108,7 +112,8 @@ of it on the demo, and more on the wide catalog, finds something only by reading
 slim" finds a belt. Some is a loss: "northwind everyday t-shirt" finds a tee by a synonym, and is no
 longer offered.
 
-Few phrases lose every offer: 1 of 2,363 sampled on the demo, and 2 of 2,033 on the wide catalog.
+Few phrases lose every offer. Of those with one to lose, none of 2,399 did on the demo and 2 of
+2,033 did on the wide catalog. Another draw on the demo, single words included, had 1 of 2,363.
 The products still show, and the shopper can still search for what they typed.
 
 It is worth it for three reasons. Every search offered now finds something, where a third did not.
