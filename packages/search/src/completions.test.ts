@@ -1,3 +1,4 @@
+import { tokenize } from '@jasonsdevspace/shelflens';
 import { type Catalog, generateCatalog } from '@shelflens/catalog';
 import { describe, expect, it } from 'vitest';
 
@@ -95,5 +96,47 @@ describe('completions', () => {
             ])
         );
         expect(written.complete('men', 5)).toEqual(["men's", 'mend']);
+    });
+
+    it('offers the spelling most products use, not the first one met', () => {
+        const shells = createCompletions(
+            catalogOf([
+                ["She'll Top", 'Acme'],
+                ['Shell Top', 'Acme'],
+                ['Shell Coat', 'Acme'],
+            ])
+        );
+        expect(shells.complete('she', 5)).toEqual(['shell']);
+    });
+
+    it('offers the spelling met first when two are used as often', () => {
+        const tied = createCompletions(
+            catalogOf([
+                ["Men's Tee", 'Acme'],
+                ['Mens Hat', 'Acme'],
+            ])
+        );
+        expect(tied.complete('me', 5)).toEqual(["men's"]);
+    });
+
+    /*
+     * The engine says where a word ends, so each character is put inside a name and the words the
+     * completions make of it are held to the terms the engine does.
+     */
+    it.each([
+        ['letters', 'aa', 'bb'],
+        ['digits', '11', '22'],
+    ])('reads every character between two %s as the engine does', (_, left, right) => {
+        const differing: string[] = [];
+        for (let code = 0; code <= 0xffff; code += 1) {
+            const name = `${left}${String.fromCharCode(code)}${right}`;
+            const made = createCompletions(catalogOf([[name, '']]));
+            const offered = [left, right].flatMap((word) => made.complete(word.slice(0, 1), 5));
+            const terms = tokenize(name);
+            const words = terms[0] === left ? 2 : 1;
+            if (offered.length !== words || offered.flatMap(tokenize).join(' ') !== terms.join(' '))
+                differing.push(`U+${code.toString(16).padStart(4, '0')}`);
+        }
+        expect(differing).toEqual([]);
     });
 });

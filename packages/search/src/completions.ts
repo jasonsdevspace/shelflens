@@ -1,4 +1,4 @@
-import { normalize, tokenize } from '@jasonsdevspace/shelflens';
+import { normalize } from '@jasonsdevspace/shelflens';
 import { type Catalog, categoryNames } from '@shelflens/catalog';
 
 /**
@@ -13,60 +13,23 @@ export interface Completions {
     complete(phrase: string, limit: number): string[];
 }
 
-/** What the engine makes of a character inside a word: a break, nothing at all, or part of it. */
-type Reading = 'splits' | 'dropped' | 'kept';
+/** What the engine drops from a word: the straight, curly and letter apostrophes. */
+const APOSTROPHES = /['\u2018\u2019\u02bc]/g;
 
 /**
- * How the engine reads a character, found by asking it to split two letters with the character
- * between them. Asked rather than written again here, so a completion's words are the engine's.
+ * A word as the engine splits it. One starts at a letter or digit, holds the apostrophes and
+ * hyphens inside it, and never ends in an apostrophe. A test holds it to the engine's tokenizer.
  */
-const readingOf = (char: string): Reading => {
-    const [first, ...rest] = tokenize(`a${char}a`);
-    if (first === 'a') return 'splits';
-    return first === 'aa' && rest.length === 0 ? 'dropped' : 'kept';
-};
+const WORD = /[a-z0-9](?:['\u2018\u2019\u02bc]*[a-z0-9-])*/g;
 
-interface Word {
-    /** The word without what the engine drops, so "men's" and "mens" are one word. */
-    readonly key: string;
-    /** The word as it was written, for a shopper to read. */
-    readonly written: string;
-}
+const wordsOf = (text: string): string[] => normalize(text).match(WORD) ?? [];
 
-/**
- * The words of a text. One starts at a letter or digit, and never ends in an apostrophe.
- *
- * The characters already read are remembered in `readings`, which the catalog's texts share. A
- * typed phrase has its own, so what shoppers type never adds up in memory.
- */
-const wordsOf = (text: string, readings = new Map<string, Reading>()): Word[] => {
-    const words: Word[] = [];
-    let key = '';
-    let written = '';
-    let dropped = '';
-    const end = () => {
-        if (key) words.push({ key, written });
-        key = written = dropped = '';
-    };
-    for (const char of normalize(text)) {
-        const reading = readings.get(char) ?? readingOf(char);
-        readings.set(char, reading);
-        if (reading === 'splits') end();
-        else if (key === '' && (reading === 'dropped' || char === '-')) continue;
-        else if (reading === 'dropped') dropped += char;
-        else {
-            key += char;
-            written += dropped + char;
-            dropped = '';
-        }
-    }
-    end();
-    return words;
-};
+/** A word without its apostrophes, so "men's" and "mens" are one word. */
+const keyOf = (word: string): string => word.replace(APOSTROPHES, '');
 
 export const createCompletions = (catalog: Catalog): Completions => {
-    const found = new Map<string, { readonly written: string; count: number }>();
-    const readings = new Map<string, Reading>();
+    /** For each word, how many products use it, and how many use each spelling of it. */
+    const found = new Map<string, { count: number; readonly spellings: Map<string, number> }>();
     const names = categoryNames(catalog);
     for (const product of catalog.products) {
         const texts = [
@@ -75,25 +38,30 @@ export const createCompletions = (catalog: Catalog): Completions => {
             ...product.categoryPath.map((id) => names.get(id) ?? ''),
         ];
         const seen = new Set<string>();
-        for (const text of texts) {
-            for (const { key, written } of wordsOf(text, readings)) {
-                if (key.length < 2 || seen.has(key)) continue;
-                seen.add(key);
-                const word = found.get(key);
-                if (word) word.count += 1;
-                else found.set(key, { written, count: 1 });
-            }
+        for (const spelling of new Set(texts.flatMap(wordsOf))) {
+            const key = keyOf(spelling);
+            if (key.length < 2) continue;
+            const word = found.get(key) ?? { count: 0, spellings: new Map<string, number>() };
+            found.set(key, word);
+            word.spellings.set(spelling, (word.spellings.get(spelling) ?? 0) + 1);
+            if (!seen.has(key)) word.count += 1;
+            seen.add(key);
         }
     }
-    const words = [...found].map(([key, word]) => ({ key, ...word }));
+    const words = [...found].map(([key, { count, spellings }]) => ({
+        key,
+        count,
+        // The spelling most products use, and the one met first of those used as often.
+        written: [...spellings].reduce((most, next) => (next[1] > most[1] ? next : most))[0],
+    }));
 
     const complete = (phrase: string, limit: number): string[] => {
         const typed = wordsOf(phrase);
-        const last = typed.at(-1);
+        const last = keyOf(typed.at(-1) ?? '');
         if (!last || limit <= 0) return [];
-        const before = typed.slice(0, -1).map(({ written }) => written);
+        const before = typed.slice(0, -1);
         return words
-            .filter(({ key }) => key.startsWith(last.key) && key !== last.key)
+            .filter(({ key }) => key.startsWith(last) && key !== last)
             .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key))
             .slice(0, limit)
             .map(({ written }) => [...before, written].join(' '));
