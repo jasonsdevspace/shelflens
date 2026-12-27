@@ -18,8 +18,9 @@ A phrase has a longest length, as a page of results has a largest size.
 - **A recovery reads the same words.** The correction and the shorter phrase `recover` offers are
   made from the first 16 words. The shorter phrase's `dropped` names each word left out once, as
   typed between spaces, and with them the words past the first 16 that the phrase does not have.
-- **A piece with no letter or digit is not a word.** `recover` passes over one, such as a lone dash
-  or "&", so it no longer appears in a phrase offered or among the words left out.
+- **A piece with no letter from a to z and no digit is not a word.** No search has ever read one,
+  such as a lone dash, "&" or a word in another alphabet. `recover` now passes over it too, so it no
+  longer appears in a phrase offered or among the words left out.
 - **An empty phrase is never offered.** A word typed twice is left out or kept as one, where
   `recover` could leave out both and offer a phrase with no words in it.
 - **Searches may find more.** Every word read must still match, so a query longer than 16 words can

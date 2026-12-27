@@ -70,8 +70,10 @@ The engine knows nothing about products. Whoever owns the catalog decides what b
 - **A phrase is read up to 16 words**, well past what a shopper types. A longer one, such as a
   paragraph pasted into a search box, is searched by its first 16 words rather than refused, and the
   result does not say it was cut. Any punctuation but an apostrophe splits a word, so "t-shirt" is
-  two and "men's" is one, and a piece with no letter or digit, such as a lone dash, is not a word. A
-  last word past the limit is not matched as a prefix.
+  two and "men's" is one. A last word past the limit is not matched as a prefix.
+- **A word is made of the letters a to z and digits**, with accents taken off. A piece with none,
+  such as a lone dash or a word in another alphabet, is not searched for or counted, and `recover`
+  neither offers it nor names it as left out.
 - **A rule and a recovery read the same words.** A rule on a longer phrase applies to any query with
   the same first 16 words. A correction from `recover` is made of the words read, and the shorter
   phrase it offers names the words past the limit among the ones it left out, unless the phrase has

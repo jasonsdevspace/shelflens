@@ -17,7 +17,7 @@ const LETTER_OR_DIGIT = /[a-z0-9]/;
 /**
  * Splits a phrase after its sixteenth word, into what is read and what is not.
  *
- * A word here is a run of letters and digits, as `tokenize` reads them, so
+ * A word here is a run of the letters a to z and digits, as `tokenize` reads them, so
  * any punctuation but an apostrophe ends one, and each part of a hyphenated
  * word is one. A character reads the same alone as in its place, so the
  * phrase is cut as it was typed.
