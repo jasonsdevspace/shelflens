@@ -8,6 +8,7 @@ import {
     FIXTURE_PROBE,
     JASONBY_BUDGET_BYTES,
     JASONBY_FONT_BUDGET_BYTES,
+    SCHEMA_PROBE,
     TRY_BUDGET_BYTES,
     WIDGET_BUDGET_BYTES,
     WORKER_BUDGET_BYTES,
@@ -26,8 +27,8 @@ import {
  * the store's first visit indexes. Each is compressed as a server sends it, but for
  * the font of Jasonby's headings, which is compressed already and sent as it is. A
  * file past its budget, or with anything from GraphQL in it, fails the run, and
- * so does any file that carries the golden queries, the tests' own fixture. The
- * worker carries GraphQL by design. The stylesheets of the store and of the page for
+ * so does any file that carries the golden queries, the tests' own fixture, or the
+ * descriptions of the API's schema. The worker carries GraphQL by design. The stylesheets of the store and of the page for
  * a visitor's catalog are searched for a color of Jasonby's, so another look costs
  * their visitors nothing. The test beside the budgets measures each entry as esbuild
  * bundles it, and the catalog as the generator writes it, which catches a change in
@@ -135,6 +136,8 @@ for (const { what, files, budget, graphql, asIs } of SHIPPED) {
         }
         if (text.includes(FIXTURE_PROBE))
             failures.push(`${what} carries the golden queries in ${file}`);
+        if (text.includes(SCHEMA_PROBE))
+            failures.push(`${what} carries the schema’s descriptions in ${file}`);
     }
     console.log(`${what}: ${kb(compressed)} of ${kb(budget)}, in ${files.join(', ')}`);
     if (compressed >= budget) failures.push(`${what} is ${kb(compressed)}, past ${kb(budget)}`);

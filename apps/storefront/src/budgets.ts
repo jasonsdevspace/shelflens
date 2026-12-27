@@ -108,9 +108,13 @@ export const JASONBY_FONT_BUDGET_BYTES = 12 * 1024;
  * The service worker, which a visit downloads once and keeps. It carries
  * the engine, the API with its schema and its persisted operations, and
  * GraphQL itself, which is the most of it and the reason the pages carry
- * none. Measured at 74 KB compressed when the budget was set.
+ * none. Measured at 74 KB compressed when the budget was set. Lowered from
+ * 85 KB to 74 KB when its build began to minify it and to leave out the
+ * schema's descriptions: the bundle test, which minified it already, measured
+ * the worker at 76,954 bytes before and 72,947 after, and the build at
+ * 81.9 KB before and 68.4 KB after.
  */
-export const WORKER_BUDGET_BYTES = 85 * 1024;
+export const WORKER_BUDGET_BYTES = 74 * 1024;
 
 /**
  * The demo's catalog, which the store's first visit downloads and indexes in
@@ -125,3 +129,10 @@ export const CATALOG_BUDGET_BYTES = 400 * 1024;
  * cannot leave the check looking for nothing.
  */
 export const FIXTURE_PROBE = 'a two-word product name outranks products matching one word';
+
+/**
+ * A line of one of the schema's descriptions, which the worker's build leaves out and nothing else
+ * shipped should hold. The budget check and the bundle test refuse any file with it, and a test
+ * holds it to the schema's own text, as the golden queries' sentence is held to theirs.
+ */
+export const SCHEMA_PROBE = 'An empty phrase browses, which is how a category page works.';

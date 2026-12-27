@@ -37,6 +37,13 @@ Option B, with option A available at any time.
 - **It is small enough to download.** The GraphQL reference library's execution core is 43 KB
   compressed, and the engine, the store search and the catalog together are 11 KB. The test
   keeps the whole API under 90 KB compressed.
+- **The worker ships minified, without the schema's descriptions.** It is an ordinary build with one
+  entry and one file, as the widget's is, since a library build leaves the blank space in an ES
+  file. The descriptions tell a developer what each field is for, through a query the demo refuses,
+  so the worker's build leaves them out and a visitor does not download them. The API package keeps
+  them, and the Node server, which can be started to take full queries, answers with them. What
+  this gives up is a small build step to keep, `apps/storefront/src/dev/worker-schema.ts`, and a
+  worker that is hard to read without its source map.
 - **The Node server is a thin wrapper.** `@shelflens/server` puts the same API behind `/graphql`,
   with a customer-group header, a body limit, a rate limit and a request id. It exists for local
   runs, for tests that want a real socket, and for a widget on another origin. Nothing in the API
@@ -84,5 +91,7 @@ Option B, with option A available at any time.
 - The browser bundle test, with its size budget.
 - The server tests, over a real socket: the group header, the body limit, the rate limit and the
   request id.
+- The worker's schema is compared with the API's own, which differ only in the descriptions. The
+  size checks refuse a worker that holds a line of them, and the Node server is asked for one.
 - The worker itself is tested where it lives, in the storefront, and the browser suite runs the
   production build with the worker answering.
