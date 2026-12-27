@@ -58,8 +58,18 @@ export const EVENT_LIMIT = 10_000;
 /** How many events one batch may carry. */
 export const BATCH_LIMIT = 100;
 
+/**
+ * The largest request body a host reads, in bytes. The Node server refuses one past it, and the
+ * page sends its events in parts that fit, since a beacon never hears of a refusal.
+ */
+export const BODY_LIMIT_BYTES = 16 * 1024;
+
 const ID_LIMIT = 64;
-const SKU_LIMIT = 32;
+/**
+ * The longest id a product may have, in characters. A visitor's catalog and an event that names one
+ * of its products are both held to it, so any id a store takes, its events may name.
+ */
+export const SKU_LIMIT = 128;
 const PHRASE_LIMIT = 80;
 const KINDS: readonly EventKind[] = ['search', 'click', 'view'];
 const SESSION_LIMIT = 64;

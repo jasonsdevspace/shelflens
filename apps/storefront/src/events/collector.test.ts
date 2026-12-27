@@ -1,8 +1,9 @@
-import { parseEventBatch } from '@shelflens/api';
+import { BATCH_LIMIT, BODY_LIMIT_BYTES, parseEventBatch, SKU_LIMIT } from '@shelflens/api';
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { nth } from '../test/dom.js';
 import { createCollector, PAUSE_MS } from './collector.js';
+import { randomId } from './session.js';
 
 /*
  * The telemetry rules, in the page: a batch holds only what the store
@@ -160,6 +161,37 @@ describe('the collector', () => {
         expect(send).toHaveBeenCalledTimes(2);
         expect(nth(batches(send), 0, 'a first batch')).toHaveLength(100);
         expect(nth(batches(send), 1, 'a second batch')).toHaveLength(100);
+    });
+
+    // An id in letters of three bytes each is the longest a body can hold for its characters.
+    it.each([
+        ['plain', 's'],
+        ['three byte', '\u7bb1'],
+    ])(
+        'sends the most events with the longest ids, in %s letters, in parts a host accepts',
+        async (_, letter) => {
+            const tab = randomId();
+            const { record, send } = collector({ id: randomId, session: () => tab });
+            const sku = letter.repeat(SKU_LIMIT);
+            for (let position = 1; position <= BATCH_LIMIT; position += 1)
+                record({ kind: 'click', phrase: 'p'.repeat(80), sku, position });
+            await vi.advanceTimersByTimeAsync(PAUSE_MS);
+            for (const [, body] of send.mock.calls)
+                expect(new TextEncoder().encode(body).length).toBeLessThanOrEqual(BODY_LIMIT_BYTES);
+            expect(
+                batches(send)
+                    .flat()
+                    .map((event) => event.position)
+            ).toEqual(Array.from({ length: BATCH_LIMIT }, (_event, index) => index + 1));
+        }
+    );
+
+    it('leaves out an event whose id is past the limit, so what is beside it still counts', async () => {
+        const { record, send } = collector();
+        record({ kind: 'search', phrase: 'jacket' });
+        record({ kind: 'click', sku: 's'.repeat(SKU_LIMIT + 1), position: 1 });
+        await vi.advanceTimersByTimeAsync(PAUSE_MS);
+        expect(batches(send).map((batch) => batch.map(({ kind }) => kind))).toEqual([['search']]);
     });
 
     it('queues nothing, and so sends nothing, when the visitor is not to be tracked', async () => {

@@ -8,6 +8,7 @@ export {
 export { errorBody } from './errors.js';
 export {
     BATCH_LIMIT,
+    BODY_LIMIT_BYTES,
     createMemoryEventStore,
     EVENT_LIMIT,
     type EventKind,
@@ -15,6 +16,7 @@ export {
     GPC_HEADER,
     parseEventBatch,
     receiveEvents,
+    SKU_LIMIT,
     type StoreEvent,
 } from './events.js';
 export { createStoreApi, INTERNAL_MESSAGE, type StoreApi } from './execute.js';

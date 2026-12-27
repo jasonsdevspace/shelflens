@@ -7,6 +7,7 @@ import {
     GPC_HEADER,
     parseEventBatch,
     receiveEvents,
+    SKU_LIMIT,
     type StoreEvent,
 } from './events.js';
 
@@ -90,21 +91,26 @@ describe('an event batch', () => {
         );
     });
 
+    it('takes an event that names a UUID', () => {
+        const uuid = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
+        expect(parseEventBatch([sent({ kind: 'click', sku: uuid })])?.[0]?.sku).toBe(uuid);
+    });
+
     it('accepts an id, a sku and a session at their length limits', () => {
         const [read] =
             parseEventBatch([
-                sent({ id: 'i'.repeat(64), sku: 's'.repeat(32), session: 't'.repeat(64) }),
+                sent({ id: 'i'.repeat(64), sku: 's'.repeat(SKU_LIMIT), session: 't'.repeat(64) }),
             ]) ?? [];
         expect(read).toMatchObject({
             id: 'i'.repeat(64),
-            sku: 's'.repeat(32),
+            sku: 's'.repeat(SKU_LIMIT),
             session: 't'.repeat(64),
         });
     });
 
     it.each([
         ['id', { id: 'i'.repeat(65) }],
-        ['sku', { sku: 's'.repeat(33) }],
+        ['sku', { sku: 's'.repeat(SKU_LIMIT + 1) }],
         ['session', { session: 't'.repeat(65) }],
     ])('refuses an event whose %s is one character past its limit', (_, over) => {
         expect(parseEventBatch([sent(over)])).toBe(undefined);

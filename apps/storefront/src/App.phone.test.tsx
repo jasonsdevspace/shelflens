@@ -3,7 +3,7 @@ import axe from 'axe-core';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { nth, regionSaying } from './test/dom.js';
-import { cards, open, settled } from './test/store.jsx';
+import { cards, open, previewNotice, settled } from './test/store.jsx';
 
 /* The store on a phone: the facets and the rules in drawers. */
 
@@ -179,7 +179,7 @@ describe('on a phone', () => {
         await user.click(within(drawer).getByRole('button', { name: 'Show the results' }));
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         await settled();
-        expect(await screen.findByText(/Previewing a draft/)).toBeVisible();
+        expect(await previewNotice()).toBeVisible();
         await user.click(screen.getByRole('button', { name: 'Edit rules' }));
         expect(
             within(screen.getByRole('dialog', { name: 'Rules' })).getByRole('textbox', {
@@ -238,10 +238,10 @@ describe('on a phone', () => {
         await user.clear(product);
         await user.type(product, last);
         await settled();
-        expect(await screen.findByText(/Previewing a draft/)).toBeVisible();
+        expect(await previewNotice()).toBeVisible();
         turn(false);
         await settled();
-        expect(await screen.findByText(/Previewing a draft/)).toBeVisible();
+        expect(await previewNotice()).toBeVisible();
 
         // The message after a save is still there on a phone.
         await user.click(within(panel()).getByRole('button', { name: 'Save rule' }));
