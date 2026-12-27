@@ -40,6 +40,11 @@ describe('on a phone', () => {
         vi.stubGlobal('matchMedia', undefined);
     });
 
+    // The callout first draws a silent copy of its words, then replaces it with the status a screen
+    // reader hears. The copy can leave the page between being found and being looked at.
+    const previewNotice = () =>
+        screen.findByText(/Previewing a draft/, { selector: '[role="status"]' });
+
     it('leaves focus alone when the results mount', async () => {
         narrow();
         await open();
@@ -179,7 +184,7 @@ describe('on a phone', () => {
         await user.click(within(drawer).getByRole('button', { name: 'Show the results' }));
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         await settled();
-        expect(await screen.findByText(/Previewing a draft/)).toBeVisible();
+        expect(await previewNotice()).toBeVisible();
         await user.click(screen.getByRole('button', { name: 'Edit rules' }));
         expect(
             within(screen.getByRole('dialog', { name: 'Rules' })).getByRole('textbox', {
@@ -238,10 +243,10 @@ describe('on a phone', () => {
         await user.clear(product);
         await user.type(product, last);
         await settled();
-        expect(await screen.findByText(/Previewing a draft/)).toBeVisible();
+        expect(await previewNotice()).toBeVisible();
         turn(false);
         await settled();
-        expect(await screen.findByText(/Previewing a draft/)).toBeVisible();
+        expect(await previewNotice()).toBeVisible();
 
         // The message after a save is still there on a phone.
         await user.click(within(panel()).getByRole('button', { name: 'Save rule' }));
