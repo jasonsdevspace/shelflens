@@ -82,6 +82,21 @@ describe('the API over HTTP', () => {
         });
     });
 
+    it('tells a developer what a field is for, from the schema’s descriptions', async () => {
+        const response = await fetch(`${bareBase}/graphql`, {
+            method: 'POST',
+            body: JSON.stringify({
+                query: '{ __type(name: "Query") { fields { name description } } }',
+            }),
+        });
+        const search = {
+            name: 'search',
+            description:
+                'Search the catalog. An empty phrase browses, which is how a category page works.',
+        };
+        expect(await response.text()).toContain(JSON.stringify(search));
+    });
+
     it('reads the customer group from its header', async () => {
         const response = await post(
             { query: '{ store { viewer { group } } }' },

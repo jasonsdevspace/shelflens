@@ -225,14 +225,15 @@ the page.
   an axe audit of each page it reaches. Nothing is mocked.
 - **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 120 KB, the
   page for a visitor's own catalog under 125 KB, the store as another brand under 117 KB, the font
-  of its headings under 12 KB as it is, the widget under 84 KB, the service worker under 85 KB and
-  the catalog under 400 KB. A test bundles each entry and generates the catalog, and `npm run
-budget` measures what the build ships. Both fail past a budget, on anything from GraphQL in a page
-  or the widget, and on a test fixture in a script, and `npm run budget` also refuses a fixture in
-  the catalog and a color of the second brand's in the stylesheets of the store and of the page for
-  a visitor's own catalog. The API package holds its browser bundle under 90 KB. Another test times
-  every suggestion on the demo catalog and fails past the popover's share of its 150 ms budget, and
-  `npm run bench:popover` records the measurement in
+  of its headings under 12 KB as it is, the widget under 84 KB, the service worker under 74 KB and
+  the catalog under 400 KB. A test bundles each entry and generates the catalog, and
+  `npm run budget` measures what the build ships. Both fail past a budget, on anything from GraphQL
+  in a page or the widget, on a test fixture in a script, and on the schema's descriptions in the
+  worker. `npm run budget` also refuses those descriptions in every other file it measures, a
+  fixture in the catalog, and a color of the second brand's in the stylesheets of the store and of
+  the page for a visitor's own catalog. The API package holds its browser bundle under 90 KB.
+  Another test times every suggestion on the demo catalog and fails past the popover's share of its
+  150 ms budget, and `npm run bench:popover` records the measurement in
   [docs/benchmarks](../../docs/benchmarks/popover.md).
 
 ```bash

@@ -163,11 +163,10 @@ version, the tour's stops name them, and the table links each test file.
 - **The popover.** Results must be visible within 150 ms of the last keystroke. The search box waits
   100 ms for the typing to pause, and the slowest suggestion on the demo catalog takes well under
   the 50 ms left, as [the popover benchmark](docs/benchmarks/popover.md) records.
-- **The cold first visit.** With nothing cached, the page is ready to search in about 140 ms
-  served locally, with the worker spending 37 ms downloading the catalog and the rules and 42 ms
-  building the store. Compressed as a server sends them, the catalog is 332 KB, the page's scripts
-  115 KB and the worker 80 KB, as [the cold visit benchmark](docs/benchmarks/cold-visit.md)
-  records.
+- **The cold first visit.** With nothing cached, the page is ready to search in about 160 ms served
+  locally, with the worker spending 39 ms downloading the catalog and the rules and 60 ms building
+  the store. Compressed as a server sends them, the catalog is 332 KB, the page's scripts 117 KB and
+  the worker 68 KB, as [the cold visit benchmark](docs/benchmarks/cold-visit.md) records.
 
 **Budgets and audits, in CI.** Compressed, each of these is held to a budget, or CI fails.
 
@@ -180,19 +179,19 @@ version, the tour's stops name them, and the table links each test file.
 | The store as another brand           | 117 KB              |
 | The font of that brand's headings    | 12 KB               |
 | The widget                           | 84 KB               |
-| The service worker                   | 85 KB               |
+| The service worker                   | 74 KB               |
 
-The API's budget is held by a test that bundles it for a browser, the rest by `npm run budget` over
-the build. Nothing from GraphQL goes in a page or the widget, and no test fixture goes in anything
-shipped. The storefront runs in a real browser on a desktop and a phone profile with an
-accessibility audit of every page it reaches, and every control's edge, focus ring and caret are
-held to the design in both themes. Lighthouse must score a hundred for accessibility, and at least
-ninety for performance with the largest paint inside two and a half seconds and a layout shift of no
-more than a tenth on a first visit, on the home page, a results page in explain mode, a category, a
-product, the store as another brand with and without a search, the explainer, the guide to a design
-of your own, the privacy page, the not-found page, the widget's host page, and the page for a
-visitor's own catalog, both empty and with a file loaded, and the widget on a store's page over that
-file.
+The API's budget is held by a test that bundles it for a browser with its schema whole, the rest by
+`npm run budget` over the build. Nothing from GraphQL goes in a page or the widget, and neither a
+test fixture nor the schema's descriptions go in anything the demo sends a visitor. The storefront
+runs in a real browser on a desktop and a phone profile with an accessibility audit of every page it
+reaches, and every control's edge, focus ring and caret are held to the design in both themes.
+Lighthouse must score a hundred for accessibility, and at least ninety for performance with the
+largest paint inside two and a half seconds and a layout shift of no more than a tenth on a first
+visit, on the home page, a results page in explain mode, a category, a product, the store as another
+brand with and without a search, the explainer, the guide to a design of your own, the privacy page,
+the not-found page, the widget's host page, and the page for a visitor's own catalog, both empty and
+with a file loaded, and the widget on a store's page over that file.
 
 ## How the parts fit
 
