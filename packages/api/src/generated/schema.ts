@@ -602,9 +602,10 @@ export type Suggestions = {
     readonly __typename?: 'Suggestions';
     readonly products: ReadonlyArray<SearchHit>;
     /**
-     * Completions of the phrase, the most used word first, drawn from the names,
-     * brands and categories of the products the words before the last one find.
-     * Empty when none finds anything.
+     * Completions of the phrase, the most used word first. Each word comes from
+     * the names, brands and categories of products the viewer may see: those the
+     * words before the last one find, or all of them for a single word. Empty
+     * when no completion finds anything.
      */
     readonly queries: ReadonlyArray<Scalars['String']['output']>;
 };

@@ -8,7 +8,7 @@ import {
     SYNONYM_SUGGESTIONS,
 } from '@shelflens/catalog';
 
-import { keyOf, productWords } from './words.js';
+import { finishingWords } from './words.js';
 
 /**
  * How the store's catalog becomes something the engine can search.
@@ -64,7 +64,7 @@ const toDocument = (product: Product, categories: ReadonlyMap<string, string>): 
         visibleTo: product.visibleTo,
         inStock: product.variants.some((variant) => variant.inStock),
         createdAt: Date.parse(product.createdAt),
-        [COMPLETION_WORDS]: [...productWords(product, categories)].map(keyOf),
+        [COMPLETION_WORDS]: finishingWords(product, categories),
     },
 });
 

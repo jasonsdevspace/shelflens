@@ -15,8 +15,8 @@ that the engine deliberately knows nothing about.
   rules hold. The rail beside a product falls back on it, and a search that finds nothing offers
   it, so the two never disagree.
 - **Completions.** `createCompletions` finishes the last word of a phrase from the products the words
-  before it find, among those the group may see. Each search is tried before it is offered, so none
-  finds nothing. [Decision record
+  before it find, among those the group may see. Each search is tried first, and only one that finds
+  something is offered. [Decision record
   25](../../docs/decisions/0025-only-searches-that-find-something-are-offered.md).
 - **Synonyms.** The catalog's own vocabulary file supplies the words shoppers use for its
   products, with a few equivalents added here.

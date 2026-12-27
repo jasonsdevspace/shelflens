@@ -1,13 +1,13 @@
-# 25. Only searches that find something are offered, finished from what the words before them find
+# 25. Only searches that find something are offered
 
 **Status:** accepted
 
 ## Context
 
-The search box finishes the last word of a phrase. It took that word from every word in the catalog,
-whatever came before it, so `ridgeback trail ba` offered "ridgeback trail backpack", which finds
-nothing. Over phrases cut at each letter from the demo's product names, about a third of the
-searches offered found nothing. On a catalog with more words it was nearly two thirds.
+The search box finishes the last word of a phrase. It did so whatever words came before it, so
+`ridgeback trail ba` offered "ridgeback trail backpack", which finds nothing. Over phrases cut at
+each letter from the demo's product names, about a third of the searches offered found nothing. On a
+catalog with more words it was nearly two thirds.
 
 Every search offered should find a product the shopper may see. The API has 50 ms to answer a
 suggestion, on a phone as well as a laptop, and every keystroke asks for one.
@@ -28,13 +28,16 @@ phrase. The phrases are the names cut at each letter, those of two words or more
 3,000 on the demo, and three draws of 900 on the wide catalog. The wide figures are the three draws
 together.
 
-| Way                                               | Demo, p95 and slowest | Wide, p95 and slowest | Fewer offers, demo and wide |
-| ------------------------------------------------- | --------------------- | --------------------- | --------------------------- |
-| Try every word                                    | 0.34 and 0.69 ms      | 55 and 140 ms         | none                        |
-| Try up to 50 words                                | 0.31 and 0.73 ms      | 9.1 and 17 ms         | none and 13%                |
-| Words from the products the typed phrase finds    | 0.37 and 0.93 ms      | 3.2 and 5.0 ms        | 9% and 21%                  |
-| **Words from the products the words before find** | 0.21 and 0.43 ms      | 1.2 and 2.4 ms        | 8% and 20%                  |
-| An index of our own, with each offer searched     | 0.18 and 0.49 ms      | 0.61 and 1.5 ms       | 10% and 21%                 |
+The letters are the options below. Every way is measured with each search tried before it is
+offered.
+
+| Way                                                  | Demo, p95 and slowest | Wide, p95 and slowest | Fewer offers, demo and wide |
+| ---------------------------------------------------- | --------------------- | --------------------- | --------------------------- |
+| A. Try every word                                    | 0.34 and 0.69 ms      | 55 and 140 ms         | none                        |
+| B. Try up to 50 words                                | 0.31 and 0.73 ms      | 9.1 and 17 ms         | none and 13%                |
+| C. Words from the products the typed phrase finds    | 0.37 and 0.93 ms      | 3.2 and 5.0 ms        | 9% and 21%                  |
+| **D. Words from the products the words before find** | 0.21 and 0.45 ms      | 1.4 and 2.8 ms        | 8% and 20%                  |
+| E. An index of our own                               | 0.18 and 0.49 ms      | 0.61 and 1.5 ms       | 10% and 21%                 |
 
 ## Options
 
@@ -42,8 +45,8 @@ together.
 before it, until enough find something.
 
 - For: it is the least code, it misses no offer, and nothing is added to the index.
-- Against: one keystroke cost up to 642 searches on the wide catalog, far past the budget on a
-  laptop.
+- Against: one keystroke cost up to 642 searches on the wide catalog. That is 55 ms at the 95th
+  percentile and 140 ms at the slowest on a laptop, over the 50 ms before a phone is counted.
 
 **B. Try words up to a limit.** The same, stopping after 50.
 
@@ -71,8 +74,8 @@ those words alone, and counts the words of every product it finds.
 
 - For: it is the quickest.
 - Against: it knows nothing of synonyms or typos, so a phrase with either before the last word is
-  offered nothing. Without a search of each offer it also offers what a rule hides. Teaching it
-  both would be a second engine to keep in step with the first.
+  offered nothing. Without a search of each offer it also offers what a rule hides. Teaching it both
+  would be a second engine to keep in step with the first.
 
 ## Decision
 
@@ -80,31 +83,41 @@ Option D, with each search tried before it is offered.
 
 **The words before the last one decide.** The store's search counts a facet over the words of each
 product's name, brand and categories, for the shopper's group. Only those words can finish the
-phrase, the most used in the catalog first. The published engine does not change.
+phrase, the ones most used among the products the group may see first. The published engine does not
+change.
+
+**A hyphenated word counts by its parts too,** as the engine indexes it, so "t sh" is finished as "t
+shirt" and finds every T-Shirt. A part is offered only where some product has it as a word.
 
 **A single word has nothing before it,** so it is finished from every word of the products the group
-may see. It completes as it did, with two exceptions. A word used only by products the shopper may
-not see is not offered, and neither is one whose products a rule hides.
+may see. Their use of a word sets its place in the list and its spelling. A word whose products a
+rule hides is not offered. On the demo a single word gives the list it gave.
 
 **Each is searched before it is offered,** for the same group and at the same time. A rule can hide
 what the whole phrase finds, and only a search says so.
 
-**At most twice as many searches are tried as may be offered.** The work then has a bound no rule
-can lift. A shopper loses an offer to it only where a rule hides nearly everything.
+**At most twice as many searches are tried as may be offered.** The number of searches then has a
+bound no rule can lift. A shopper loses an offer to it only where rules hide every product behind
+more than half of the words tried, and then a word further down the list is not reached.
+
+**A rule for the words before holds for what finishes them.** A rule that hides a product for
+exactly "gift" also keeps its words from finishing "gift". Where no other product has the word,
+"gift box" is not offered, though a search for it would find the product. That is accepted, since
+the store asked for the product to be hidden there.
 
 **Pins add no words.** A product pinned to "gift" need not hold the word, so a search for "gift" and
-one of its other words may find nothing. The words before are searched under a sort, where the
-engine sets pins aside and still hides what a rule hides
-([record 17](0017-a-sort-sets-aside-what-rules-do-to-the-order.md)).
+one of its other words may find nothing. The words before are searched under a sort other than
+relevance, where the engine sets pins aside and still hides what a rule hides ([record
+17](0017-a-sort-sets-aside-what-rules-do-to-the-order.md)).
 
-**Recent searches stay as they are.** They are the shopper's own, kept by the page
-([record 11](0011-recent-searches-are-page-state.md)), and one may find nothing today that found
-something before.
+**Recent searches stay as they are.** They are the shopper's own, kept by the page ([record
+11](0011-recent-searches-are-page-state.md)), and one may find nothing today that found something
+before.
 
 ## The cost accepted
 
-The box offers fewer searches than it could: about 8% fewer on the demo and about 20% fewer on the
-wide catalog, where the three draws gave 17%, 20% and 23%.
+The box offers fewer searches than it could: 8% to 9% fewer on the demo, by sample, and about 20%
+fewer on the wide catalog, where the three draws gave 16%, 20% and 22%.
 
 What is left out finds a product that does not hold the word as a shopper would expect. About half
 of it on the demo, and more on the wide catalog, finds something only by reading the word as a typo.
@@ -112,9 +125,9 @@ of it on the demo, and more on the wide catalog, finds something only by reading
 slim" finds a belt. Some is a loss: "northwind everyday t-shirt" finds a tee by a synonym, and is no
 longer offered.
 
-Few phrases lose every offer. Of those with one to lose, none of 2,399 did on the demo and 2 of
-2,033 did on the wide catalog. Another draw on the demo, single words included, had 1 of 2,363.
-The products still show, and the shopper can still search for what they typed.
+Few phrases lose every offer. Of those that had one to lose, 2 of 2,033 did on the wide catalog. On
+the demo none of 2,399 did, and 1 of 2,363 did in a second draw that took in single words. The
+products still show, and the shopper can still search for what they typed.
 
 It is worth it for three reasons. Every search offered now finds something, where a third did not.
 The time stays far inside the budget on a catalog of the largest size a visitor can load. And the
@@ -122,11 +135,14 @@ words offered are ones the products carry themselves, so the results are what th
 
 ## Consequences
 
-- A whole suggestion through the API takes 0.43 ms at the 95th percentile on the demo, from 0.25,
-  and 3.9 ms on the wide catalog, from 2.6. The slowest took 5.3 ms.
+- Over the sampled phrases, a whole suggestion through the API takes 0.47 ms at the 95th percentile
+  on the demo, from 0.28, and 4.3 ms on the wide catalog, from 3.0. Slowed four times for a phone,
+  the larger is about 17 ms of the 50. The [popover benchmark](../benchmarks/popover.md) and the
+  [catalog size benchmark](../benchmarks/catalog-size.md) time other phrases, so their figures
+  differ.
 - Starting a store of 10,000 products takes 50 to 75 ms longer on a laptop, and holds 3 to 4 MB
   more.
-- The service worker grew by 0.3 KB, and no page grew. No size limit was raised.
+- The service worker grew by 0.4 KB, and no page grew. No size limit was raised.
 - A phrase past 16 words is finished from what its first 16 find, as it is searched.
 - An answer a cache kept from before a release can show until its age limit, as any kept answer can.
 
@@ -142,8 +158,9 @@ first thing to try then is B after D: when D offers nothing, try a few of the wo
   hyphenated word and a plural still being typed, phrases on both sides of 16 words, and a phrase
   with no offers that still shows its products.
 - `packages/search/src/completions.test.ts` counts the searches made under a rule that hides nearly
-  the whole catalog and one that pins many products, and holds the words read from a name to the
-  engine's own for every character.
+  the whole catalog, one that hides a few of the words tried and one that pins many products. It
+  finishes a hyphenated word typed as its parts, offers no part that is no product's word, and holds
+  the words read from a name to the engine's own for every character.
 - `packages/search/src/store.test.ts` refuses the facet of words to a search that asks for it.
-- The [popover benchmark](../benchmarks/popover.md) and the
-  [catalog size benchmark](../benchmarks/catalog-size.md) time a whole suggestion.
+- The [popover benchmark](../benchmarks/popover.md) and the [catalog size
+  benchmark](../benchmarks/catalog-size.md) time a whole suggestion.

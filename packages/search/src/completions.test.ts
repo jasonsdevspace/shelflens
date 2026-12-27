@@ -104,6 +104,24 @@ describe('completions', () => {
         expect(mode).toBe('exact');
     });
 
+    it('finishes a hyphenated word typed as its parts', () => {
+        const shirts = guestCompletions(
+            catalogOf([
+                ['Studio T-Shirt', 'Acme'],
+                ['Oxford Shirt', 'Acme'],
+                ['Court Shoe', 'Acme'],
+            ])
+        );
+        expect(shirts.complete('t sh', 5)).toEqual(['t shirt']);
+        expect(shirts.complete('studio t sh', 5)).toEqual(['studio t shirt']);
+    });
+
+    it('offers no part of a hyphenated word that no product has as a word', () => {
+        const zip = guestCompletions(catalogOf([['Harbor Quarter-Zip', 'Acme']]));
+        expect(zip.complete('harbor zi', 5)).toEqual([]);
+        expect(zip.complete('zi', 5)).toEqual([]);
+    });
+
     it('counts a word written with and without its apostrophe as one', () => {
         const written = guestCompletions(
             catalogOf([
@@ -194,6 +212,21 @@ describe('how many searches a completion costs', () => {
         createCompletions(catalog).complete(engine, { group: 'guest', phrase: 'ba', limit: LIMIT });
         expect(asked.searches).toBeGreaterThan(0);
         expect(asked.searches).toBeLessThanOrEqual(2 * LIMIT);
+    });
+
+    it('offers the words tried that still find something where a rule hides a few', () => {
+        const catalog = catalogOf(names.map((name) => [name, 'Acme']));
+        const hide: Rule = { id: 'some', hide: catalog.products.slice(0, 3).map(({ sku }) => sku) };
+        const { asked, engine } = counting(
+            createStoreEngine(catalog).reconfigure({ rules: [hide] })
+        );
+        const offered = createCompletions(catalog).complete(engine, {
+            group: 'guest',
+            phrase: 'ba',
+            limit: LIMIT,
+        });
+        expect(offered).toEqual(names.slice(3, 3 + LIMIT));
+        expect(asked.searches).toBe(3 + LIMIT);
     });
 
     it('takes no word from a product a rule pins to the words before', () => {

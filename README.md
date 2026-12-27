@@ -274,7 +274,7 @@ is read again against the code before each release, and amended where the code h
 22. [A brand is tokens first, and a part only where it moves or draws something](docs/decisions/0022-a-brand-is-tokens-first-then-parts.md)
 23. [A brand arranges the top of the store with a function for each region](docs/decisions/0023-a-brand-arranges-the-top-of-the-store.md)
 24. [A brand's card is one part, and the store picks the color it leads with](docs/decisions/0024-a-brands-card-is-one-part.md)
-25. [Only searches that find something are offered, finished from what the words before them find](docs/decisions/0025-only-searches-that-find-something-are-offered.md)
+25. [Only searches that find something are offered](docs/decisions/0025-only-searches-that-find-something-are-offered.md)
 
 ## Dev setup
 

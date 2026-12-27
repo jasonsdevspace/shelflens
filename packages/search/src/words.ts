@@ -26,3 +26,16 @@ export const productWords = (
             .flatMap(wordsOf)
             .filter((word) => keyOf(word).length >= 2)
     );
+
+/**
+ * The words that can finish a phrase beside this product: its own, and the parts of a hyphenated
+ * one, since the engine finds a T-Shirt by "t shirt" too. A part is offered only where a product
+ * has it as a word.
+ */
+export const finishingWords = (
+    product: Product,
+    categories: ReadonlyMap<string, string>
+): string[] => {
+    const words = [...productWords(product, categories)].map(keyOf);
+    return [...new Set(words.flatMap((word) => [word, ...word.split('-')]))];
+};

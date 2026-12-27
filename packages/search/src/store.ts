@@ -160,8 +160,9 @@ interface PhraseRequest {
  * own answer, so a synonym or a typo in the phrase finds what a search for it would.
  *
  * The products are sorted by something other than relevance, though their order is not read, since
- * the engine sets pins aside under such a sort and keeps what a rule hides. A product pinned to
- * these words is not one they match, so a search for them and one of its words may find nothing.
+ * the engine sets pins aside under such a sort and still leaves out what a rule hides. A product
+ * pinned to these words is not one they match, so a search for them and one of its words may find
+ * nothing.
  */
 export const wordsFound = (
     engine: Engine,
