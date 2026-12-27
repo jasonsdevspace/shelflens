@@ -1,24 +1,24 @@
 {
     "recorded": {
-        "date": "2026-10-29",
-        "commit": "5862173",
+        "date": "2026-12-27",
+        "commit": "c4a390c",
         "machine": "Apple M2 Max, 12 cores",
-        "node": "v24.3.0"
+        "node": "v24.22.2"
     },
     "products": 2000,
-    "catalogBytes": 3732927,
-    "parseMs": 8.99,
-    "buildMs": 65.05,
+    "catalogBytes": 3724620,
+    "parseMs": 9.55,
+    "buildMs": 83.35,
     "suggest": {
         "samples": 2600,
-        "p50Ms": 0.21,
-        "p95Ms": 0.85,
-        "maxMs": 3.2
+        "p50Ms": 0.07,
+        "p95Ms": 0.28,
+        "maxMs": 1.15
     },
     "search": {
         "samples": 340,
-        "p50Ms": 0.33,
-        "p95Ms": 0.48,
-        "maxMs": 2.44
+        "p50Ms": 0.12,
+        "p95Ms": 0.21,
+        "maxMs": 0.49
     }
 }

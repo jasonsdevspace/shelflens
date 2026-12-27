@@ -163,7 +163,7 @@ test('opens the list above a box set low, where more of it fits, and keeps it th
 
     // Narrowed to one suggestion, which would fit below, the list stays where it opened rather
     // than jumping to the other side of the box.
-    await search.fill('waterproof hiking boot');
+    await search.fill('alder field summit hiking boot 2');
     await expect.poll(async () => (await place()).options).toBe(1);
     const narrowed = await place();
     expect(narrowed.needs, JSON.stringify(narrowed)).toBeLessThan(narrowed.below);

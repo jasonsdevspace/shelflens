@@ -33,11 +33,11 @@ offered.
 
 | Way                                                  | Demo, p95 and slowest | Wide, p95 and slowest | Fewer offers, demo and wide |
 | ---------------------------------------------------- | --------------------- | --------------------- | --------------------------- |
-| A. Try every word                                    | 0.34 and 0.69 ms      | 55 and 140 ms         | none                        |
-| B. Try up to 50 words                                | 0.31 and 0.73 ms      | 9.1 and 17 ms         | none and 13%                |
-| C. Words from the products the typed phrase finds    | 0.37 and 0.93 ms      | 3.2 and 5.0 ms        | 9% and 21%                  |
-| **D. Words from the products the words before find** | 0.21 and 0.45 ms      | 1.4 and 2.8 ms        | 8% and 20%                  |
-| E. An index of our own                               | 0.18 and 0.49 ms      | 0.61 and 1.5 ms       | 10% and 21%                 |
+| A. Try every word                                    | 0.30 and 0.68 ms      | 55 and 136 ms         | none                        |
+| B. Try up to 50 words                                | 0.29 and 0.65 ms      | 9.1 and 17 ms         | none and 13%                |
+| C. Words from the products the typed phrase finds    | 0.32 and 0.75 ms      | 3.0 and 4.6 ms        | 9% and 21%                  |
+| **D. Words from the products the words before find** | 0.19 and 0.41 ms      | 1.3 and 2.4 ms        | 8% and 20%                  |
+| E. An index of our own                               | 0.17 and 0.38 ms      | 0.59 and 1.4 ms       | 10% and 21%                 |
 
 ## Options
 
@@ -46,7 +46,7 @@ before it, until enough find something.
 
 - For: it is the least code, it misses no offer, and nothing is added to the index.
 - Against: one keystroke cost up to 642 searches on the wide catalog. That is 55 ms at the 95th
-  percentile and 140 ms at the slowest on a laptop, over the 50 ms before a phone is counted.
+  percentile and 136 ms at the slowest on a laptop, over the 50 ms before a phone is counted.
 
 **B. Try words up to a limit.** The same, stopping after 50.
 
@@ -137,12 +137,12 @@ words offered are ones the products carry themselves, so the results are what th
 
 ## Consequences
 
-- Over the sampled phrases, a whole suggestion through the API takes 0.47 ms at the 95th percentile
-  on the demo, from 0.28, and 4.3 ms on the wide catalog, from 3.0. Slowed four times for a phone,
-  the larger is about 17 ms of the 50. The [popover benchmark](../benchmarks/popover.md) and the
+- Over the sampled phrases, a whole suggestion through the API takes 0.42 ms at the 95th percentile
+  on the demo, from 0.24, and 3.9 ms on the wide catalog, from 2.5. Slowed four times for a phone,
+  the larger is about 15 ms of the 50. The [popover benchmark](../benchmarks/popover.md) and the
   [catalog size benchmark](../benchmarks/catalog-size.md) time other phrases, so their figures
   differ.
-- Starting a store of 10,000 products takes 50 to 75 ms longer on a laptop, and holds 3 to 4 MB
+- Starting a store of 10,000 products takes 55 to 80 ms longer on a laptop, and holds 3 to 4 MB
   more.
 - The service worker grew by 0.4 KB, and no page grew. No size limit was raised.
 - A phrase past 16 words is finished from what its first 16 find, as it is searched.
