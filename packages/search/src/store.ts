@@ -1,6 +1,7 @@
 import {
     createEngine,
     type Engine,
+    EngineError,
     type Facet,
     type Filter,
     type Recovery,
@@ -40,8 +41,18 @@ export interface StoreSearchRequest extends Omit<SearchRequest, 'filters' | 'sor
 /** The facet names a shopper sees, in the order a page shows them. */
 export const SHOPPER_FACETS = ['category', 'brand', 'color', 'size', 'price', 'rating'] as const;
 
-const forGroup = (name: string, group: CustomerGroup): string =>
-    name === 'price' ? priceFacet(group) : name === 'priceStats' ? priceStatsFacet(group) : name;
+/** Every facet a shopper can ask for. The price stats come only when named, for a slider's ends. */
+const OFFERED_FACETS: ReadonlySet<string> = new Set([...SHOPPER_FACETS, 'priceStats']);
+
+/** The engine's name for a facet the shopper named, refused when the store does not offer it. */
+const forGroup = (name: string, group: CustomerGroup): string => {
+    if (!OFFERED_FACETS.has(name)) throw new EngineError('unknown_facet', `no facet named ${name}`);
+    return name === 'price'
+        ? priceFacet(group)
+        : name === 'priceStats'
+          ? priceStatsFacet(group)
+          : name;
+};
 
 const asShopperFacet = (facet: Facet, group: CustomerGroup): Facet =>
     facet.name === priceFacet(group)
