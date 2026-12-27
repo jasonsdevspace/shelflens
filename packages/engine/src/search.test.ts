@@ -381,7 +381,7 @@ describe('filters', () => {
         ]);
     });
 
-    it('answers a list of values that repeats one, or holds none, as the values it holds', () => {
+    it('answers a list of values the same when one repeats, and finds nothing for an empty list', () => {
         const color = (values: string[]) => ids({ filters: [{ attribute: 'color', in: values }] });
         expect(color(['Rust', 'Navy', 'Rust', 'Nowhere'])).toEqual(color(['Rust', 'Navy']));
         expect(ids({ filters: [{ attribute: 'brand', in: ['Ostara', 'Ostara'] }] })).toEqual([

@@ -27,9 +27,9 @@ counted once.
 - **Searches may find more.** Every word read must still match, so a query longer than 16 words can
   find what its later words used to rule out. A search of 16 words or fewer finds what it found
   before, unless a rule's phrase is longer than that and begins with the same 16.
-- **A facet named more than once is returned once.** It comes in the place it was first named, since
-  a second answer is always the same as the first. It used to come back once for each time it was
-  named, so a caller that reads the facets by position reads them in the order first named.
+- **A facet named more than once is returned once.** A second answer is always the same as the
+  first, so it comes only in the place it was first named, where it used to come back each time it
+  was named. A caller that names a facet twice and reads the facets by position has to allow for it.
 
 ## 0.7.0
 

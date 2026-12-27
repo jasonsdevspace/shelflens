@@ -134,7 +134,7 @@ describe('facet counts', () => {
         expect(engine.search({ facets: [] }).facets).toEqual([]);
     });
 
-    it('counts a facet named twice once, in the place it was first named', () => {
+    it('returns a facet named more than once only in the place it was first named', () => {
         const once = engine.search({ facets: ['price', 'brand'] }).facets;
         const twice = engine.search({ facets: ['price', 'brand', 'price', 'brand', 'brand'] });
         expect(twice.facets).toEqual(once);

@@ -94,7 +94,7 @@ describe('searching', () => {
         expect(second.product.price.min.currency).toBe('USD');
     });
 
-    it('counts a facet named twice once, in the place it was first named', async () => {
+    it('returns a facet named more than once only in the place it was first named', async () => {
         const facets = async (names: string[]) =>
             data(await run(RESULTS, { input: { phrase: 'jacket', facets: names } })).search.facets;
         const once = await facets(['price', 'color']);
