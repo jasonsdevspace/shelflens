@@ -143,7 +143,8 @@ words offered are ones the products carry themselves, so the results are what th
   [catalog size benchmark](../benchmarks/catalog-size.md) time other phrases, so their figures
   differ.
 - Starting a store of 10,000 products takes 55 to 80 ms longer on a laptop, and holds 3 to 4 MB
-  more.
+  more. The demo's store takes about 18 ms longer, 60 ms from 42, once on a first visit, as the
+  [cold visit benchmark](../benchmarks/cold-visit.md) records.
 - The service worker grew by 0.4 KB, and no page grew. No size limit was raised.
 - A phrase past 16 words is finished from what its first 16 find, as it is searched.
 - An answer a cache kept from before a release can show until its age limit, as any kept answer can.

@@ -163,11 +163,10 @@ version, the tour's stops name them, and the table links each test file.
 - **The popover.** Results must be visible within 150 ms of the last keystroke. The search box waits
   100 ms for the typing to pause, and the slowest suggestion on the demo catalog takes well under
   the 50 ms left, as [the popover benchmark](docs/benchmarks/popover.md) records.
-- **The cold first visit.** With nothing cached, the page is ready to search in about 140 ms
-  served locally, with the worker spending 37 ms downloading the catalog and the rules and 42 ms
-  building the store. Compressed as a server sends them, the catalog is 332 KB, the page's scripts
-  115 KB and the worker 80 KB, as [the cold visit benchmark](docs/benchmarks/cold-visit.md)
-  records.
+- **The cold first visit.** With nothing cached, the page is ready to search in about 160 ms served
+  locally, with the worker spending 39 ms downloading the catalog and the rules and 60 ms building
+  the store. Compressed as a server sends them, the catalog is 332 KB, the page's scripts 117 KB and
+  the worker 68 KB, as [the cold visit benchmark](docs/benchmarks/cold-visit.md) records.
 
 **Budgets and audits, in CI.** Compressed, each of these is held to a budget, or CI fails.
 
