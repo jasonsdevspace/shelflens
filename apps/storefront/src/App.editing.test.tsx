@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { alertSaying, nth, regionSaying } from './test/dom.js';
 import { network } from './test/network.js';
-import { cards, catalog, featured, heading, open, settled } from './test/store.jsx';
+import { cards, catalog, featured, heading, open, previewNotice, settled } from './test/store.jsx';
 
 /*
  * The filters while the Rules editor is open and a rule that comes back with it, at both widths,
@@ -140,7 +140,7 @@ describe.each([
         await settled();
         const sku = nth(cards(), -1, 'a jacket').getAttribute('data-sku') ?? '';
         await addRule(user, 'Product', sku);
-        expect(await screen.findByText(/Previewing a draft/)).toBeInTheDocument();
+        expect(await previewNotice()).toBeInTheDocument();
         await settled();
 
         const brand = firstBrand(await openFilters(user));
@@ -245,7 +245,7 @@ describe.each([
         const field = await typed(user, 'Product');
         await user.type(field, found);
         await settled();
-        expect(await screen.findByText(/Previewing a draft/)).toBeInTheDocument();
+        expect(await previewNotice()).toBeInTheDocument();
         await user.click(button('Save rule'));
         expect(screen.queryByText(/The results have not shown a product/)).toBeNull();
     });
@@ -282,7 +282,7 @@ describe.each([
         button('Rules').focus();
         await user.keyboard('{Enter}');
         await addRule(user, 'Product', sku);
-        expect(await screen.findByText(/Previewing a draft/)).toBeInTheDocument();
+        expect(await previewNotice()).toBeInTheDocument();
         await settled();
         const previewed = skus();
         expect(previewed).not.toEqual(own);
@@ -303,7 +303,7 @@ describe.each([
 
         button('Rules').focus();
         await user.keyboard('{Enter}');
-        expect(await screen.findByText(/Previewing a draft/)).toBeInTheDocument();
+        expect(await previewNotice()).toBeInTheDocument();
         await settled();
         expect(button('Rules')).toHaveFocus();
         expect(skus()).toEqual(previewed);
@@ -402,7 +402,7 @@ describe('a rule kept while the Rules editor is off', () => {
             within(panel).getByRole('combobox', { name: 'Product' }),
             nth(cards(), -1, 'a boot').getAttribute('data-sku') ?? ''
         );
-        expect(await screen.findByText(/Previewing a draft/)).toBeInTheDocument();
+        expect(await previewNotice()).toBeInTheDocument();
         act(() => window.history.back());
         await waitFor(() => expect(button('Rules')).toHaveAttribute('aria-pressed', 'false'));
         act(() => window.history.back());

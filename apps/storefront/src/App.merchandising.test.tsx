@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { setAsideBySort } from './results/setAside.js';
 import { enclosing, nth, regionSaying } from './test/dom.js';
-import { cards, featured, open, settled } from './test/store.jsx';
+import { cards, featured, open, previewNotice, settled } from './test/store.jsx';
 
 /* Why each result ranked where it did, and the rules a merchandiser previews and saves. */
 
@@ -110,7 +110,7 @@ describe('as a merchandiser', () => {
         await user.type(within(panel).getByRole('textbox', { name: 'Name' }), 'Last first');
         await user.type(within(panel).getByRole('combobox', { name: 'Product' }), last);
         await settled();
-        expect(await screen.findByText(/Previewing a draft/)).toBeVisible();
+        expect(await previewNotice()).toBeVisible();
         // Pinned in rule order: the store's pin first, then the draft's.
         const previewed = cards();
         expect(previewed.slice(0, 2).map(sku)).toEqual([featured.sku, last]);
@@ -221,7 +221,7 @@ describe('as a merchandiser', () => {
         await user.click(within(panel).getByRole('radio', { name: /^Hide/ }));
         await user.type(within(panel).getByRole('combobox', { name: 'Product' }), last);
         await settled();
-        expect(await screen.findByText(/Previewing a draft/)).toBeVisible();
+        expect(await previewNotice()).toBeVisible();
         const box = screen.getByRole('combobox', { name: 'Search the store' });
         await user.clear(box);
         await user.type(box, 'boot{Enter}');
