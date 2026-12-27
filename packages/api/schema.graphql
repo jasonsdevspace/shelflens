@@ -85,8 +85,10 @@ input SearchInput {
     pageSize: Int = 20
 
     """
-    Which facets to count, by name. Every facet when omitted, none when empty.
-    One named more than once is returned once, in the place it was first named.
+    Which facets to count, by name: category, brand, color, size, price, rating
+    and priceStats, the lowest and highest of the products' starting prices. Any
+    other name is refused. All but priceStats when omitted, none when empty. One
+    named more than once is returned once, in the place it was first named.
     """
     facets: [String!]
 }

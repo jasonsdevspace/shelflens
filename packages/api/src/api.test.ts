@@ -102,6 +102,15 @@ describe('searching', () => {
         expect(await facets(['price', 'color', 'price', 'color', 'color'])).toEqual(once);
     });
 
+    it('says which facet name is wrong when the store does not have it', async () => {
+        const { errors } = await run(RESULTS, {
+            input: { phrase: 'jacket', facets: ['color', 'toString'] },
+        });
+        expect(errors).toMatchObject([
+            { message: 'no facet named toString', extensions: { code: 'BAD_USER_INPUT' } },
+        ]);
+    });
+
     it('answers a stats facet as one, with the lowest and highest price of what matched', async () => {
         const { search } = data(
             await run(
