@@ -11,6 +11,7 @@ import { GOLDEN_CASES } from '@shelflens/search';
 import { build, type Plugin, transform } from 'esbuild';
 import { describe, expect, it } from 'vitest';
 
+import { SCHEMA_SOURCE } from '../../../packages/api/src/generated/schema-source.js';
 import { SOURCE_CONDITION } from '../../../source-condition.js';
 import {
     BUDGET_BYTES,
@@ -18,12 +19,14 @@ import {
     FIXTURE_PROBE,
     JASONBY_BUDGET_BYTES,
     JASONBY_FONT_BUDGET_BYTES,
+    SCHEMA_PROBE,
     TRY_BUDGET_BYTES,
     WIDGET_BUDGET_BYTES,
     WORKER_BUDGET_BYTES,
 } from './budgets.js';
 import { shippedRootsDefine } from './dev/shipped-roots.js';
 import { DESIGN_KIT_SHEET, sheetCutter } from './dev/widget-sheets.js';
+import { SCHEMA_MODULE, schemaCutter } from './dev/worker-schema.js';
 import { jasonbyShapes } from './jasonby/logo.js';
 import { STOPS } from './tour/stops.js';
 
@@ -73,7 +76,20 @@ const inlineCss: Plugin = {
     },
 };
 
-const bundled = async (entry: string) => {
+/** The API's schema without its descriptions, cut by the step the worker's build uses. */
+const cutSchema: Plugin = {
+    name: 'cut-schema',
+    setup(build) {
+        const cutter = schemaCutter();
+        build.onLoad({ filter: SCHEMA_MODULE }, () => ({
+            contents: cutter.module(),
+            loader: 'ts',
+        }));
+        build.onEnd(cutter.finish);
+    },
+};
+
+const bundled = async (entry: string, plugins: readonly Plugin[] = []) => {
     const result = await build({
         entryPoints: [new URL(entry, import.meta.url).pathname],
         bundle: true,
@@ -84,7 +100,7 @@ const bundled = async (entry: string) => {
         logLevel: 'silent',
         jsx: 'automatic',
         loader: { '.css': 'empty' },
-        plugins: [inlineCss],
+        plugins: [inlineCss, ...plugins],
         define: {
             'import.meta.env.BASE_URL': '"/"',
             'import.meta.env.DEV': 'false',
@@ -102,6 +118,12 @@ const bundled = async (entry: string) => {
         compressed: gzipSync(output?.contents ?? new Uint8Array()).length,
     };
 };
+
+describe('the schema probe', () => {
+    it('is text of the schema’s descriptions', () => {
+        expect(SCHEMA_SOURCE).toContain(SCHEMA_PROBE);
+    });
+});
 
 describe('the fixture probe', () => {
     it('is the text of one of the golden queries', () => {
@@ -212,9 +234,10 @@ describe('the demo\u2019s own pages', () => {
 });
 
 describe('the service worker', () => {
-    it('stays within its own budget, with no test fixture in it', async () => {
-        const { code, compressed } = await bundled('./worker/sw.ts');
+    it('stays within its own budget, with no test fixture or schema description in it', async () => {
+        const { code, compressed } = await bundled('./worker/sw.ts', [cutSchema]);
         expect(code).not.toContain(FIXTURE_PROBE);
+        expect(code).not.toContain(SCHEMA_PROBE);
         expect(compressed).toBeLessThan(WORKER_BUDGET_BYTES);
     }, 60_000);
 });

@@ -9,22 +9,22 @@ numbers leave out the network and show what the browser itself has to do.
 
 | Recorded   | Commit    | Machine                | Node     |
 | ---------- | --------- | ---------------------- | -------- |
-| 2026-12-20 | `b2b1a78` | Apple M2 Max, 12 cores | v24.22.2 |
+| 2026-12-27 | `205197e` | Apple M2 Max, 12 cores | v24.22.2 |
 
 What a first visit downloads, each as a server sends it:
 
 | Catalog (gzip) | Page (gzip) | Worker (gzip) |
 | -------------- | ----------- | ------------- |
-| 332 KB         | 115 KB      | 80 KB         |
+| 332 KB         | 117 KB      | 68 KB         |
 
 | Run    | Ready to search | Catalog and rules downloaded | Store built | First suggestion |
 | ------ | --------------- | ---------------------------- | ----------- | ---------------- |
-| 1      | 146 ms          | 37 ms                        | 42 ms       | 109 ms           |
-| 2      | 142 ms          | 37 ms                        | 42 ms       | 108 ms           |
-| 3      | 142 ms          | 38 ms                        | 42 ms       | 108 ms           |
-| 4      | 141 ms          | 37 ms                        | 42 ms       | 108 ms           |
-| 5      | 145 ms          | 38 ms                        | 42 ms       | 109 ms           |
-| Median | 142 ms          | 37 ms                        | 42 ms       | 108 ms           |
+| 1      | 167 ms          | 40 ms                        | 60 ms       | 107 ms           |
+| 2      | 159 ms          | 39 ms                        | 59 ms       | 107 ms           |
+| 3      | 160 ms          | 39 ms                        | 60 ms       | 107 ms           |
+| 4      | 159 ms          | 37 ms                        | 60 ms       | 107 ms           |
+| 5      | 162 ms          | 39 ms                        | 60 ms       | 107 ms           |
+| Median | 160 ms          | 39 ms                        | 60 ms       | 107 ms           |
 
 "Ready to search" is measured from the start of navigation to the search box appearing, which
 happens once the worker has claimed the page. The worker reports its own two timings. The first
@@ -46,14 +46,14 @@ seconds, and that column is the wait.
 
 | Run            | Reading the file | Pressing search to searching | The worker's share | Wait on a phone | Box to results drawn | Key to suggestion |
 | -------------- | ---------------- | ---------------------------- | ------------------ | --------------- | -------------------- | ----------------- |
-| Laptop 1       | 138 ms           | 365 ms                       | 245 ms             | as measured     | 43 ms                | 109 ms            |
-| Laptop 2       | 142 ms           | 379 ms                       | 254 ms             | as measured     | 44 ms                | 108 ms            |
-| Laptop 3       | 140 ms           | 372 ms                       | 250 ms             | as measured     | 44 ms                | 110 ms            |
-| Laptop, median | 140 ms           | 372 ms                       | 250 ms             | as measured     | 44 ms                | 109 ms            |
-| Phone 1        | 530 ms           | 993 ms                       | 211 ms             | 1627 ms         | 165 ms               | 109 ms            |
-| Phone 2        | 540 ms           | 1009 ms                      | 214 ms             | 1650 ms         | 154 ms               | 109 ms            |
-| Phone 3        | 542 ms           | 1000 ms                      | 217 ms             | 1651 ms         | 155 ms               | 109 ms            |
-| Phone, median  | 540 ms           | 1000 ms                      | 214 ms             | 1650 ms         | 155 ms               | 109 ms            |
+| Laptop 1       | 142 ms           | 397 ms                       | 275 ms             | as measured     | 33 ms                | 110 ms            |
+| Laptop 2       | 139 ms           | 392 ms                       | 270 ms             | as measured     | 32 ms                | 110 ms            |
+| Laptop 3       | 141 ms           | 395 ms                       | 273 ms             | as measured     | 31 ms                | 110 ms            |
+| Laptop, median | 141 ms           | 395 ms                       | 273 ms             | as measured     | 32 ms                | 110 ms            |
+| Phone 1        | 545 ms           | 993 ms                       | 271 ms             | 1807 ms         | 118 ms               | 112 ms            |
+| Phone 2        | 545 ms           | 992 ms                       | 279 ms             | 1828 ms         | 118 ms               | 110 ms            |
+| Phone 3        | 548 ms           | 997 ms                       | 271 ms             | 1811 ms         | 119 ms               | 110 ms            |
+| Phone, median  | 545 ms           | 993 ms                       | 271 ms             | 1811 ms         | 118 ms               | 110 ms            |
 
 "Reading the file" is from picking it to the review being ready, and includes guessing the
 mapping and making the whole catalog. "Pressing search to searching" includes sending the
