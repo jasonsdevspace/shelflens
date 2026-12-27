@@ -28,11 +28,12 @@ import {
  * the font of Jasonby's headings, which is compressed already and sent as it is. A
  * file past its budget, or with anything from GraphQL in it, fails the run, and
  * so does any file that carries the golden queries, the tests' own fixture, or the
- * descriptions of the API's schema. The worker carries GraphQL by design. The stylesheets of the store and of the page for
- * a visitor's catalog are searched for a color of Jasonby's, so another look costs
- * their visitors nothing. The test beside the budgets measures each entry as esbuild
- * bundles it, and the catalog as the generator writes it, which catches a change in
- * the source before anything is built.
+ * descriptions of the API's schema. The worker carries GraphQL by design. The
+ * stylesheets of the store and of the page for a visitor's catalog are searched for
+ * a color of Jasonby's, so another look costs their visitors nothing. The test
+ * beside the budgets measures each entry as esbuild bundles it, and the catalog as
+ * the generator writes it, which catches a change in the source before anything is
+ * built.
  */
 
 const DIST = new URL('../../dist/', import.meta.url);

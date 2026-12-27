@@ -8,8 +8,9 @@ import { SOURCE_CONDITION } from '../../../source-condition.js';
 /*
  * The API has to run in a service worker, which has no Node and no file
  * system. Bundling it for a browser is the proof: an import of anything
- * Node-only fails the build, and the result has a size budget, since a
- * worker downloads it. Measured at 59 KB compressed when the budget was set.
+ * Node-only fails the build. The result has a size budget, since most of it is
+ * downloaded in the demo's worker, whose own build leaves out the schema's
+ * descriptions. Measured at 59 KB compressed when the budget was set.
  */
 const BUDGET_BYTES = 90 * 1024;
 

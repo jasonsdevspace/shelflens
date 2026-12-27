@@ -132,7 +132,8 @@ export const FIXTURE_PROBE = 'a two-word product name outranks products matching
 
 /**
  * A line of one of the schema's descriptions, which the worker's build leaves out and nothing else
- * shipped should hold. The budget check and the bundle test refuse any file with it, and a test
- * holds it to the schema's own text, as the golden queries' sentence is held to theirs.
+ * shipped should hold. The budget check refuses any file with it, the bundle test refuses a worker
+ * with it, and a test holds it to the schema's own text, as the golden queries' sentence is held to
+ * theirs.
  */
 export const SCHEMA_PROBE = 'An empty phrase browses, which is how a category page works.';

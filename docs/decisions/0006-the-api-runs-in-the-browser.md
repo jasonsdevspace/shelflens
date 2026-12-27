@@ -35,8 +35,9 @@ Option B, with option A available at any time.
   anywhere in the package. A test bundles the API for a browser and fails if anything Node-only
   has crept in.
 - **It is small enough to download.** The GraphQL reference library's execution core is 43 KB
-  compressed, and the engine, the store search and the catalog together are 11 KB. The test
-  keeps the whole API under 90 KB compressed.
+  compressed, and the engine, the store search and the catalog together are 11 KB. The test keeps
+  the whole API under 90 KB compressed. That is more than the worker's own limit, since the test
+  bundles the schema with its descriptions.
 - **The worker ships minified, without the schema's descriptions.** It is an ordinary build with one
   entry and one file, as the widget's is, since a library build leaves the blank space in an ES
   file. The descriptions tell a developer what each field is for, through a query the demo refuses,
@@ -91,7 +92,8 @@ Option B, with option A available at any time.
 - The browser bundle test, with its size budget.
 - The server tests, over a real socket: the group header, the body limit, the rate limit and the
   request id.
-- The worker's schema is compared with the API's own, which differ only in the descriptions. The
-  size checks refuse a worker that holds a line of them, and the Node server is asked for one.
+- The worker's schema is compared with the API's own and differs only in the descriptions. The size
+  checks refuse a worker that holds a line of them, and the Node server is asked for a description
+  and answers with it.
 - The worker itself is tested where it lives, in the storefront, and the browser suite runs the
   production build with the worker answering.

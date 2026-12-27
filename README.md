@@ -182,17 +182,17 @@ version, the tour's stops name them, and the table links each test file.
 | The widget                           | 84 KB               |
 | The service worker                   | 74 KB               |
 
-The API's budget is held by a test that bundles it for a browser, the rest by `npm run budget` over
-the build. Nothing from GraphQL goes in a page or the widget, and neither a test fixture nor the
-schema's descriptions go in anything shipped. The storefront runs in a real browser on a desktop and
-a phone profile with an accessibility audit of every page it reaches, and every control's edge,
-focus ring and caret are held to the design in both themes. Lighthouse must score a hundred for
-accessibility, and at least ninety for performance with the largest paint inside two and a half
-seconds and a layout shift of no more than a tenth on a first visit, on the home page, a results
-page in explain mode, a category, a product, the store as another brand with and without a search,
-the explainer, the guide to a design of your own, the privacy page, the not-found page, the widget's
-host page, and the page for a visitor's own catalog, both empty and with a file loaded, and the
-widget on a store's page over that file.
+The API's budget is held by a test that bundles it for a browser with its schema whole, the rest by
+`npm run budget` over the build. Nothing from GraphQL goes in a page or the widget, and neither a
+test fixture nor the schema's descriptions go in anything the demo sends a visitor. The storefront
+runs in a real browser on a desktop and a phone profile with an accessibility audit of every page it
+reaches, and every control's edge, focus ring and caret are held to the design in both themes.
+Lighthouse must score a hundred for accessibility, and at least ninety for performance with the
+largest paint inside two and a half seconds and a layout shift of no more than a tenth on a first
+visit, on the home page, a results page in explain mode, a category, a product, the store as another
+brand with and without a search, the explainer, the guide to a design of your own, the privacy page,
+the not-found page, the widget's host page, and the page for a visitor's own catalog, both empty and
+with a file loaded, and the widget on a store's page over that file.
 
 ## How the parts fit
 
