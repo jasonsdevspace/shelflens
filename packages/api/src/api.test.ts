@@ -1,5 +1,6 @@
 import { signalWeight } from '@jasonsdevspace/shelflens';
 import { generateCatalog } from '@shelflens/catalog';
+import { getIntrospectionQuery } from 'graphql';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { createMemoryEventStore } from './events.js';
@@ -735,6 +736,11 @@ describe('what a request may not do', () => {
         expect(errors(await run(used(10, '__typename')))).toEqual([
             ['QUERY_TOO_WIDE', 'the query selects more than 200 fields'],
         ]);
+    });
+
+    it('answers a tool that reads the schema, whose types nest deeper than a search', async () => {
+        for (const typeDepth of [5, 7] as const)
+            expect((await run(getIntrospectionQuery({ typeDepth }))).errors).toBeUndefined();
     });
 
     it('counts the depth of a fragment from where a query uses it', async () => {

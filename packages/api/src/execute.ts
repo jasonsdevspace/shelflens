@@ -98,6 +98,9 @@ interface Extent {
 
 const NOTHING: Extent = { fields: 0, depth: 0 };
 
+/** The fields that read the schema, whose nested lists GraphQL's own rules limit. */
+const INTROSPECTION: ReadonlySet<string> = new Set(['__schema', '__type']);
+
 /**
  * Measures a selection as it is answered, with a fragment's fields counted
  * where each use of it stands. A fragment is measured once, and each use
@@ -120,9 +123,9 @@ const measurer = (context: ValidationContext): ((set: SelectionSetNode) => Exten
     const ofSelection = (node: SelectionNode): Extent => {
         if (node.kind === Kind.FRAGMENT_SPREAD) return ofFragment(node.name.value);
         const inner = node.selectionSet ? ofSet(node.selectionSet) : NOTHING;
-        return node.kind === Kind.FIELD
-            ? { fields: inner.fields + 1, depth: inner.depth + 1 }
-            : inner;
+        if (node.kind !== Kind.FIELD) return inner;
+        const below = INTROSPECTION.has(node.name.value) ? 0 : inner.depth;
+        return { fields: inner.fields + 1, depth: below + 1 };
     };
 
     const ofSet = (set: SelectionSetNode): Extent => {
