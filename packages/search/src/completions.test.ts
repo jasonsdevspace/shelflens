@@ -1,9 +1,10 @@
-import { tokenize } from '@jasonsdevspace/shelflens';
+import { type Engine, type Rule, tokenize } from '@jasonsdevspace/shelflens';
 import { type Catalog, generateCatalog } from '@shelflens/catalog';
 import { describe, expect, it } from 'vitest';
 
 import { createCompletions } from './completions.js';
 import { createStoreEngine, searchStore } from './store.js';
+import { keyOf, wordsOf } from './words.js';
 
 const generated = generateCatalog({ seed: 42, products: 1 });
 
@@ -23,8 +24,18 @@ const catalogOf = (products: readonly (readonly [name: string, brand: string])[]
     };
 };
 
+/** What a guest is offered from a catalog, answered by an engine over it. */
+const guestCompletions = (catalog: Catalog) => {
+    const engine = createStoreEngine(catalog);
+    const completions = createCompletions(catalog);
+    return {
+        complete: (phrase: string, limit: number) =>
+            completions.complete(engine, { group: 'guest', phrase, limit }),
+    };
+};
+
 // Harbor Hat starts with its brand, as a generated name does, so it holds harbor twice.
-const completions = createCompletions(
+const completions = guestCompletions(
     catalogOf([
         ['Harbor Hat', 'Harbor'],
         ['Harvest Hat', 'Acme'],
@@ -55,12 +66,14 @@ describe('completions', () => {
     });
 
     it('keeps the words typed before the last one', () => {
-        expect(completions.complete('wool sne', 1)).toEqual(['wool sneakers']);
+        const wool = guestCompletions(catalogOf([['Wool Sneakers', 'Acme']]));
+        expect(wool.complete('wool sne', 1)).toEqual(['wool sneakers']);
     });
 
     it('completes the last word of a phrase of any length', () => {
+        const mens = guestCompletions(catalogOf([["Men's Sneakers", 'Acme']]));
         const before = Array.from({ length: 20 }, () => "men's").join(' ');
-        expect(completions.complete(`${before} sne`, 1)[0]).toMatch(/ sneakers$/);
+        expect(mens.complete(`${before} sne`, 1)[0]).toMatch(/ sneakers$/);
     });
 
     /*
@@ -80,7 +93,7 @@ describe('completions', () => {
         ["The Dogs' Bed", "dogs' b", 'dogs bed'],
     ])('finds %s by the completion of %s', (name, phrase, completion) => {
         const catalog = catalogOf([[name, 'Acme']]);
-        const offered = createCompletions(catalog).complete(phrase, 5);
+        const offered = guestCompletions(catalog).complete(phrase, 5);
         expect(offered).toEqual([completion]);
 
         const { hits, mode } = searchStore(createStoreEngine(catalog), {
@@ -91,8 +104,26 @@ describe('completions', () => {
         expect(mode).toBe('exact');
     });
 
+    it('finishes a hyphenated word typed as its parts', () => {
+        const shirts = guestCompletions(
+            catalogOf([
+                ['Studio T-Shirt', 'Acme'],
+                ['Oxford Shirt', 'Acme'],
+                ['Court Shoe', 'Acme'],
+            ])
+        );
+        expect(shirts.complete('t sh', 5)).toEqual(['t shirt']);
+        expect(shirts.complete('studio t sh', 5)).toEqual(['studio t shirt']);
+    });
+
+    it('offers no part of a hyphenated word that no product has as a word', () => {
+        const zip = guestCompletions(catalogOf([['Harbor Quarter-Zip', 'Acme']]));
+        expect(zip.complete('harbor zi', 5)).toEqual([]);
+        expect(zip.complete('zi', 5)).toEqual([]);
+    });
+
     it('counts a word written with and without its apostrophe as one', () => {
-        const written = createCompletions(
+        const written = guestCompletions(
             catalogOf([
                 ["Men's Tee", 'Acme'],
                 ['Mens Hat', 'Acme'],
@@ -104,7 +135,7 @@ describe('completions', () => {
     });
 
     it('offers the spelling most products use, not the first one met', () => {
-        const shells = createCompletions(
+        const shells = guestCompletions(
             catalogOf([
                 ["She'll Top", 'Acme'],
                 ['Shell Top', 'Acme'],
@@ -115,7 +146,7 @@ describe('completions', () => {
     });
 
     it('offers the spelling met first when two are used as often', () => {
-        const tied = createCompletions(
+        const tied = guestCompletions(
             catalogOf([
                 ["Men's Tee", 'Acme'],
                 ['Mens Hat', 'Acme'],
@@ -125,13 +156,13 @@ describe('completions', () => {
     });
 
     it('reads a name that holds one unbroken word of millions of letters', () => {
-        const long = createCompletions(catalogOf([[`${'x'.repeat(5_000_000)} Jacket`, '']]));
+        const long = guestCompletions(catalogOf([[`${'x'.repeat(5_000_000)} Jacket`, '']]));
         expect(long.complete('ja', 5)).toEqual(['jacket']);
     });
 
     /*
-     * The engine says where a word ends, so each character is put inside a name and the words the
-     * completions make of it are held to the terms the engine does.
+     * The engine says where a word ends, so each character is put inside a name and the words read
+     * from it are held to the terms the engine makes of it.
      */
     it.each([
         ['letters', 'aa', 'bb'],
@@ -140,13 +171,84 @@ describe('completions', () => {
         const differing: string[] = [];
         for (let code = 0; code <= 0xffff; code += 1) {
             const name = `${left}${String.fromCharCode(code)}${right}`;
-            const made = createCompletions(catalogOf([[name, '']]));
-            const offered = [left, right].flatMap((word) => made.complete(word.slice(0, 1), 5));
+            const read = wordsOf(name);
             const terms = tokenize(name);
             const words = terms[0] === left ? 2 : 1;
-            if (offered.length !== words || offered.flatMap(tokenize).join(' ') !== terms.join(' '))
+            if (
+                new Set(read.map(keyOf)).size !== words ||
+                read.flatMap(tokenize).join(' ') !== terms.join(' ')
+            )
                 differing.push(`U+${code.toString(16).padStart(4, '0')}`);
         }
         expect(differing).toEqual([]);
+    });
+});
+
+describe('how many searches a completion costs', () => {
+    /** An engine that counts the searches asked of it. */
+    const counting = (engine: Engine) => {
+        const asked = { searches: 0 };
+        return {
+            asked,
+            engine: {
+                ...engine,
+                search: (request: Parameters<Engine['search']>[0]) => {
+                    asked.searches += 1;
+                    return engine.search(request);
+                },
+            },
+        };
+    };
+    const LIMIT = 5;
+    /** The words ba00, ba01 and so on, each the name of a product of its own. */
+    const names = Array.from({ length: 60 }, (_, i) => `ba${String(i).padStart(2, '0')}`);
+
+    it('tries at most twice as many as it may offer when a rule hides nearly everything', () => {
+        const catalog = catalogOf(names.map((name) => [name, 'Acme']));
+        const hide: Rule = { id: 'few', hide: catalog.products.slice(0, -3).map(({ sku }) => sku) };
+        const { asked, engine } = counting(
+            createStoreEngine(catalog).reconfigure({ rules: [hide] })
+        );
+        createCompletions(catalog).complete(engine, { group: 'guest', phrase: 'ba', limit: LIMIT });
+        expect(asked.searches).toBeGreaterThan(0);
+        expect(asked.searches).toBeLessThanOrEqual(2 * LIMIT);
+    });
+
+    it('offers the words tried that still find something where a rule hides a few', () => {
+        const catalog = catalogOf(names.map((name) => [name, 'Acme']));
+        const hide: Rule = { id: 'some', hide: catalog.products.slice(0, 3).map(({ sku }) => sku) };
+        const { asked, engine } = counting(
+            createStoreEngine(catalog).reconfigure({ rules: [hide] })
+        );
+        const offered = createCompletions(catalog).complete(engine, {
+            group: 'guest',
+            phrase: 'ba',
+            limit: LIMIT,
+        });
+        expect(offered).toEqual(names.slice(3, 3 + LIMIT));
+        expect(asked.searches).toBe(3 + LIMIT);
+    });
+
+    it('takes no word from a product a rule pins to the words before', () => {
+        const catalog = catalogOf([
+            ['Gift Box', 'Acme'],
+            ...names.map((name) => [name, 'Box Bay'] as const),
+        ]);
+        const pin: Rule = {
+            id: 'gifts',
+            when: { queries: ['gift'] },
+            pin: catalog.products.slice(1).map(({ sku }) => sku),
+        };
+        const { asked, engine } = counting(
+            createStoreEngine(catalog).reconfigure({ rules: [pin] })
+        );
+        const offered = createCompletions(catalog).complete(engine, {
+            group: 'guest',
+            phrase: 'gift b',
+            limit: LIMIT,
+        });
+        expect(offered).toEqual(['gift box']);
+        // One search for the words beside "gift", and the tries.
+        expect(asked.searches).toBeLessThanOrEqual(2 * LIMIT + 1);
     });
 });

@@ -1,12 +1,14 @@
 import type { Document, EngineConfig, FacetConfig } from '@jasonsdevspace/shelflens';
 import {
     type Catalog,
-    type Category,
+    categoryNames,
     CUSTOMER_GROUPS,
     type CustomerGroup,
     type Product,
     SYNONYM_SUGGESTIONS,
 } from '@shelflens/catalog';
+
+import { finishingWords } from './words.js';
 
 /**
  * How the store's catalog becomes something the engine can search.
@@ -26,15 +28,21 @@ export const priceFacet = (group: CustomerGroup): string => priceAttribute(group
 /** The name of the price stats facet for one customer group, which gives a slider its ends. */
 export const priceStatsFacet = (group: CustomerGroup): string => `priceStats.${group}`;
 
-const categoryNames = (product: Product, categories: ReadonlyMap<string, Category>): string =>
-    product.categoryPath.map((id) => categories.get(id)?.name ?? id).join(' ');
+const categoryText = (product: Product, categories: ReadonlyMap<string, string>): string =>
+    product.categoryPath.map((id) => categories.get(id) ?? id).join(' ');
 
-const toDocument = (product: Product, categories: ReadonlyMap<string, Category>): Document => ({
+/**
+ * The attribute, and the facet over it, that hold the words a completion may finish a phrase with.
+ * The search package alone counts it, so it is not among the facets a shopper can ask for.
+ */
+export const COMPLETION_WORDS = 'completionWords';
+
+const toDocument = (product: Product, categories: ReadonlyMap<string, string>): Document => ({
     id: product.sku,
     text: {
         name: product.name,
         brand: product.brand,
-        category: categoryNames(product, categories),
+        category: categoryText(product, categories),
         color: product.colors.join(' '),
         material: product.material,
         tags: product.tags.join(' '),
@@ -56,11 +64,12 @@ const toDocument = (product: Product, categories: ReadonlyMap<string, Category>)
         visibleTo: product.visibleTo,
         inStock: product.variants.some((variant) => variant.inStock),
         createdAt: Date.parse(product.createdAt),
+        [COMPLETION_WORDS]: finishingWords(product, categories),
     },
 });
 
 export const toDocuments = (catalog: Catalog): Document[] => {
-    const categories = new Map(catalog.categories.map((category) => [category.id, category]));
+    const categories = categoryNames(catalog);
     return catalog.products.map((product) => toDocument(product, categories));
 };
 
@@ -121,6 +130,7 @@ export const storeConfig = (): EngineConfig => ({
         visibleTo: 'keyword',
         inStock: 'boolean',
         createdAt: 'number',
+        [COMPLETION_WORDS]: 'keyword',
     },
     facets: {
         category: { kind: 'keyword', attribute: 'category' },
@@ -129,6 +139,7 @@ export const storeConfig = (): EngineConfig => ({
         size: { kind: 'keyword', attribute: 'size', maxBuckets: 20 },
         rating: { kind: 'range', attribute: 'rating', ranges: RATING_RANGES },
         ...priceFacets(),
+        [COMPLETION_WORDS]: { kind: 'keyword', attribute: COMPLETION_WORDS, maxBuckets: Infinity },
     },
     synonyms: [
         ...SYNONYM_SUGGESTIONS.map(([from, to]) => ({ kind: 'one-way' as const, from, to })),

@@ -7,9 +7,9 @@ typing to pause before it asks, so the API has 50 ms to answer a suggestion. The
 the API answering in the same process, which is what the service worker does: the request is
 real, but there is no server and no network between the page and the answer.
 
-| Recorded   | Commit    | Machine                | Node    |
-| ---------- | --------- | ---------------------- | ------- |
-| 2026-10-29 | `5862173` | Apple M2 Max, 12 cores | v24.3.0 |
+| Recorded   | Commit    | Machine                | Node     |
+| ---------- | --------- | ---------------------- | -------- |
+| 2026-12-27 | `c4a390c` | Apple M2 Max, 12 cores | v24.22.2 |
 
 ## Starting the store
 
@@ -18,7 +18,7 @@ and the completions from it.
 
 | Products | Catalog (uncompressed) | Parse   | Build    |
 | -------- | ---------------------- | ------- | -------- |
-| 2000     | 3.6 MB                 | 8.99 ms | 65.05 ms |
+| 2000     | 3.6 MB                 | 9.55 ms | 83.35 ms |
 
 ## Answering
 
@@ -28,5 +28,5 @@ facets, which is what Enter asks for.
 
 | Request                        | Samples | p50     | p95     | Max     |
 | ------------------------------ | ------- | ------- | ------- | ------- |
-| Suggest, while typing          | 2600    | 0.21 ms | 0.85 ms | 3.2 ms  |
-| Search, first page with facets | 340     | 0.33 ms | 0.48 ms | 2.44 ms |
+| Suggest, while typing          | 2600    | 0.07 ms | 0.28 ms | 1.15 ms |
+| Search, first page with facets | 340     | 0.12 ms | 0.21 ms | 0.49 ms |

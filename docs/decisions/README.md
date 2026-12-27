@@ -1,7 +1,7 @@
 # Decision records
 
 The decisions in this project that had a real alternative, with the option rejected, what the choice
-costs, and the test or measurement behind it. Records 1 to 15, 18 and 20 to 22 were written when the
+costs, and the test or measurement behind it. Records 1 to 15, 18 and 20 to 25 were written when the
 decision was made, so the evidence was still fresh. Records 16, 17 and 19 were written after the
 work they describe, from the code, its tests and the pull requests that made it.
 
@@ -79,3 +79,7 @@ work they describe, from the code, its tests and the pull requests that made it.
     a brand draws all that is inside a card, in every list of cards, and the store keeps the link
     and what it does. The color is the one the results on the page were filtered by, so a card never
     changes before its results do.
+25. [Only searches that find something are offered](0025-only-searches-that-find-something-are-offered.md):
+    five ways measured on the demo's catalog and a wider one, a completion taken from the products
+    the words before it find and searched before it is offered, and the looser matches given up for
+    it.

@@ -259,7 +259,8 @@ export type Query = {
     /**
      * What a phrase still being typed could become: completed queries, and products.
      * The products are found by the first 16 words, as in a search, and the
-     * completed queries finish the last word typed, however long the phrase.
+     * completed queries finish the last word typed, however long the phrase, and
+     * each finds at least one product the viewer may see.
      */
     readonly suggest: Suggestions;
 };
@@ -600,7 +601,12 @@ export type Store = {
 export type Suggestions = {
     readonly __typename?: 'Suggestions';
     readonly products: ReadonlyArray<SearchHit>;
-    /** Completions of the phrase, drawn from the catalog's own words. */
+    /**
+     * Completions of the phrase, the most used word first. Each word comes from
+     * the names, brands and categories of products the viewer may see: those the
+     * words before the last one find, or all of them for a single word. Empty
+     * when no completion finds anything.
+     */
     readonly queries: ReadonlyArray<Scalars['String']['output']>;
 };
 

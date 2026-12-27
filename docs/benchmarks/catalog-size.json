@@ -1,81 +1,81 @@
 {
     "recorded": {
-        "date": "2026-11-02",
-        "commit": "3e91942",
+        "date": "2026-12-27",
+        "commit": "c4a390c",
         "machine": "Apple M2 Max, 12 cores",
-        "node": "v24.3.0"
+        "node": "v24.22.2"
     },
     "results": [
         {
             "products": 2000,
             "catalogBytes": 3724620,
-            "parseMs": 8.94,
-            "buildMs": 63.65,
+            "parseMs": 10.66,
+            "buildMs": 78.44,
             "suggest": {
                 "samples": 2600,
-                "p50Ms": 0.19,
-                "p95Ms": 0.79,
-                "maxMs": 2.03
+                "p50Ms": 0.07,
+                "p95Ms": 0.28,
+                "maxMs": 1.3
             },
             "search": {
                 "samples": 340,
-                "p50Ms": 0.31,
-                "p95Ms": 0.42,
-                "maxMs": 1.59
+                "p50Ms": 0.13,
+                "p95Ms": 0.21,
+                "maxMs": 0.84
             }
         },
         {
             "products": 5000,
             "catalogBytes": 9304219,
-            "parseMs": 21.65,
-            "buildMs": 108.72,
+            "parseMs": 24.75,
+            "buildMs": 143.71,
             "suggest": {
                 "samples": 2600,
-                "p50Ms": 0.24,
-                "p95Ms": 1.77,
-                "maxMs": 4.05
+                "p50Ms": 0.11,
+                "p95Ms": 0.58,
+                "maxMs": 2.43
             },
             "search": {
                 "samples": 340,
-                "p50Ms": 0.34,
-                "p95Ms": 0.63,
-                "maxMs": 1.27
+                "p50Ms": 0.14,
+                "p95Ms": 0.22,
+                "maxMs": 0.67
             }
         },
         {
             "products": 10000,
             "catalogBytes": 18653336,
-            "parseMs": 43.96,
-            "buildMs": 214.45,
+            "parseMs": 51.24,
+            "buildMs": 247.64,
             "suggest": {
                 "samples": 2600,
-                "p50Ms": 0.32,
-                "p95Ms": 3.42,
-                "maxMs": 8.01
+                "p50Ms": 0.18,
+                "p95Ms": 1.01,
+                "maxMs": 3.75
             },
             "search": {
                 "samples": 340,
-                "p50Ms": 0.42,
-                "p95Ms": 1,
-                "maxMs": 1.86
+                "p50Ms": 0.18,
+                "p95Ms": 0.34,
+                "maxMs": 0.89
             }
         },
         {
             "products": 25000,
             "catalogBytes": 46851641,
-            "parseMs": 151.39,
-            "buildMs": 503.21,
+            "parseMs": 140.55,
+            "buildMs": 598.59,
             "suggest": {
                 "samples": 2600,
-                "p50Ms": 0.58,
-                "p95Ms": 9.32,
-                "maxMs": 23.16
+                "p50Ms": 0.4,
+                "p95Ms": 2.67,
+                "maxMs": 10.51
             },
             "search": {
                 "samples": 340,
-                "p50Ms": 0.65,
-                "p95Ms": 2.34,
-                "maxMs": 3.56
+                "p50Ms": 0.27,
+                "p95Ms": 0.68,
+                "maxMs": 1.2
             }
         }
     ]

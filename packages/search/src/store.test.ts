@@ -217,7 +217,7 @@ describe('customer groups', () => {
     it.each(['guest', 'member'] as const)(
         'refuses a facet the store does not offer, by the name a %s gave',
         (group) => {
-            for (const name of ['material', 'toString'])
+            for (const name of ['material', 'completionWords', 'toString'])
                 expect(() => searchStore(engine, { group, facets: ['brand', name] })).toThrow(
                     `no facet named ${name}`
                 );
