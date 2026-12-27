@@ -63,30 +63,33 @@ jobs:
             # The tag names the version, the package declares it, and the
             # changelog explains it. All three have to agree, and the commit
             # has to be on main, so nothing unreviewed is ever released.
-            # A reason marked as an error shows on the run's page. The version in the
-            # package's file could hold any character, so it prints as one line.
+            # A reason marked as an error shows on the run's page. The tag and the
+            # version in the package's file print as one line: a control character
+            # becomes a space, and a percent sign is escaped, since GitHub turns %0A
+            # in a marked line back into a line break.
             - name: Check tag, version, changelog and branch
               id: version
               env:
                   TAG: ${{ github.ref_name }}
               run: |
+                  plain() { local text="${1//[[:cntrl:]]/ }"; printf '%s' "${text//%/%25}"; }
                   # The engine is a library in packages/, and the storefront runs, in apps/.
                   case "$TAG" in
                       engine-v*) package=engine dir=packages/engine ;;
                       storefront-v*) package=storefront dir=apps/storefront ;;
                       *)
-                          echo "::error::$TAG names no package this workflow releases, only engine and storefront"
+                          echo "::error::$(plain "$TAG") names no package this workflow releases, only engine and storefront"
                           exit 1
                           ;;
                   esac
                   version="${TAG#"$package"-v}"
                   declared=$(node -p "require('./$dir/package.json').version")
                   if [ "$version" != "$declared" ]; then
-                      echo "::error::the tag says $version but $dir/package.json says ${declared//[[:cntrl:]]/ }"
+                      echo "::error::the tag says $(plain "$version") but $dir/package.json says $(plain "$declared")"
                       exit 1
                   fi
                   if ! grep -qxF -- "## $version" "$dir/CHANGELOG.md"; then
-                      echo "::error::$dir/CHANGELOG.md has no entry for $version"
+                      echo "::error::$dir/CHANGELOG.md has no entry for $(plain "$version")"
                       exit 1
                   fi
                   echo "package=$package" >> "$GITHUB_OUTPUT"
@@ -195,9 +198,11 @@ jobs:
                   fi
                   tarball="$RUNNER_TEMP/package/jasonsdevspace-shelflens-$VERSION.tgz"
                   if [ ! -f "$tarball" ]; then
-                      # Any job can choose the names in an artifact, so they print as one line.
+                      # Any job can choose the names in an artifact, so they print as one line,
+                      # as the tag and the version do where they are checked.
+                      plain() { local text="${1//[[:cntrl:]]/ }"; printf '%s' "${text//%/%25}"; }
                       held=$(ls "$RUNNER_TEMP/package") || held=nothing
-                      echo "::error::the packed engine is not $VERSION, the artifact holds: ${held//[[:cntrl:]]/ }"
+                      echo "::error::the packed engine is not $(plain "$VERSION"), the artifact holds: $(plain "$held")"
                       exit 1
                   fi
                   # Any job in the run can replace an artifact, but none can change the

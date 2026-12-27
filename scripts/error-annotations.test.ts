@@ -1,18 +1,21 @@
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { repositoryFiles } from './repository.mjs';
 import { runStep } from './run-step.js';
 
 /*
  * GitHub shows a failed step on the run's page as an exit code alone, unless a line it prints is
  * marked as an error. The checks the release and the package job make of their own each run here on
  * a failing input, and mark their reason in a line of its own. The release script's own test holds
- * its line.
+ * its line. The last test reads every stop, so one added later is marked too.
  */
 
+const root = join(import.meta.dirname, '..');
 const FLOOR = 'packages/engine/smoke/floor.mjs';
 
 describe("a failed check's reason, as the runner reads it", () => {
@@ -29,14 +32,33 @@ describe("a failed check's reason, as the runner reads it", () => {
         expect(runStep('release', 'agree', agree, given)).toEqual({ status: 0, commands: [] });
     });
 
-    it('names a tag that belongs to no package', () => {
-        const given = { files: agreeing, env: { TAG: 'other-v1.2.3' }, before: onMain };
+    // The runner turns %0A in a marked line back into a line break, and %25 into the sign alone.
+    it.each([
+        ['belongs to no package', 'other-v1.2.3', 'other-v1.2.3'],
+        ['holds an escaped line break', 'other%0Av1', 'other%250Av1'],
+    ])('names a tag that %s', (_name, tag, printed) => {
+        const given = { files: agreeing, env: { TAG: tag }, before: onMain };
         expect(runStep('release', 'agree', agree, given)).toEqual({
             status: 1,
             commands: [
-                '::error::other-v1.2.3 names no package this workflow releases, only engine and storefront',
+                `::error::${printed} names no package this workflow releases, only engine and storefront`,
             ],
         });
+    });
+
+    it('keeps an escaped line break in a version from breaking the line', () => {
+        const named = (files: Record<string, string>) =>
+            runStep('release', 'agree', agree, {
+                files: { ...agreeing, ...files },
+                env: { TAG: 'engine-v1%0A2' },
+                before: onMain,
+            }).commands;
+        expect(named({ 'packages/engine/package.json': '{"version":"3%0D4"}' })).toEqual([
+            '::error::the tag says 1%250A2 but packages/engine/package.json says 3%250D4',
+        ]);
+        expect(named({ 'packages/engine/package.json': '{"version":"1%0A2"}' })).toEqual([
+            '::error::packages/engine/CHANGELOG.md has no entry for 1%250A2',
+        ]);
     });
 
     it.each<[string, Record<string, string>, string, string]>([
@@ -73,9 +95,9 @@ describe("a failed check's reason, as the runner reads it", () => {
     it.each<[string, Record<string, string>, string, string]>([
         [
             'an artifact that holds other files',
-            { 'package/::warning::a\nb.tgz': '' },
+            { 'package/::warning::a\nb%0Ac.tgz': '' },
             'a'.repeat(64),
-            'the packed engine is not 1.2.3, the artifact holds: ::warning::a b.tgz',
+            'the packed engine is not 1.2.3, the artifact holds: ::warning::a b%250Ac.tgz',
         ],
         [
             'a checksum the checks never gave',
@@ -137,12 +159,46 @@ describe("a failed check's reason, as the runner reads it", () => {
             runStep('ci', 'floor', 'Find the oldest supported Node', {
                 files: {
                     'packages/engine/package.json': '{"engines":{"node":"22 || 24"}}',
-                    [FLOOR]: readFileSync(join(import.meta.dirname, '..', FLOOR), 'utf8'),
+                    [FLOOR]: readFileSync(join(root, FLOOR), 'utf8'),
                 },
             })
         ).toEqual({
             status: 1,
             commands: ['::error::engines.node is not a range the oldest Node check can read'],
         });
+    });
+    it('names what the installed engine failed, and still fails', () => {
+        // Outside the job no Node is named for the run, which is the first thing it holds.
+        const { status, stderr } = spawnSync(
+            process.execPath,
+            [join(root, 'packages/engine/smoke/consumer.mjs')],
+            { encoding: 'utf8', env: { PATH: process.env['PATH'] ?? '' } }
+        );
+        expect(status).toBe(1);
+        expect(stderr).toContain('AssertionError');
+        expect(stderr.split('\n').filter((line) => line.startsWith('::'))).toEqual([
+            `::error::the check of the packed engine failed on Node ${process.version}: FLOOR names the Node this run is meant to be on`,
+        ]);
+    });
+
+    it('is marked at every stop a workflow or the release script makes, on its line or the one above', () => {
+        const files = repositoryFiles(import.meta.url, (path) =>
+            /^(?:\.github\/workflows\/[^/]+\.ya?ml|scripts\/github-release\.sh)$/.test(path)
+        );
+        const stops = [...files].flatMap(([path, text]) => {
+            const lines = text.split('\n');
+            return lines.flatMap((line, at) =>
+                /\bexit\s+[1-9]|\bprocess\.exit\(\s*[1-9]/.test(line)
+                    ? [
+                          {
+                              at: `${path}:${String(at + 1)}`,
+                              marked: `${lines[at - 1] ?? ''}${line}`.includes('::error::'),
+                          },
+                      ]
+                    : []
+            );
+        });
+        expect(stops.length).toBeGreaterThan(0);
+        expect(stops.filter(({ marked }) => !marked).map((stop) => stop.at)).toEqual([]);
     });
 });
