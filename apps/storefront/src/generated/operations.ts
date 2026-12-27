@@ -120,8 +120,10 @@ export type RuleWindowInput = {
 
 export type SearchInput = {
     /**
-     * Which facets to count, by name. Every facet when omitted, none when empty.
-     * One named more than once is returned once, in the place it was first named.
+     * Which facets to count, by name: category, brand, color, size, price, rating
+     * and priceStats, the lowest and highest price. Any other name is refused.
+     * All but priceStats when omitted, none when empty. One named more than once
+     * is returned once, in the place it was first named.
      */
     readonly facets?: ReadonlyArray<string> | null | undefined;
     readonly filters?: ReadonlyArray<FilterInput> | null | undefined;

@@ -214,6 +214,16 @@ describe('customer groups', () => {
         ]);
     });
 
+    it.each(['guest', 'member'] as const)(
+        'refuses a facet the store does not offer, by the name a %s gave',
+        (group) => {
+            for (const name of ['material', 'toString'])
+                expect(() => searchStore(engine, { group, facets: ['brand', name] })).toThrow(
+                    `no facet named ${name}`
+                );
+        }
+    );
+
     it('counts facets within what the group may see', () => {
         if (!membersOnly) throw new Error('the catalog should have one members-only product');
         const count = (group: 'guest' | 'member') =>
