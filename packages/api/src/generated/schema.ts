@@ -455,7 +455,10 @@ export type SearchHit = {
 };
 
 export type SearchInput = {
-    /** Which facets to count, by name. Every facet when omitted, none when empty. */
+    /**
+     * Which facets to count, by name. Every facet when omitted, none when empty.
+     * One named more than once is returned once, in the place it was first named.
+     */
     readonly facets?: InputMaybe<ReadonlyArray<Scalars['String']['input']>>;
     readonly filters?: InputMaybe<ReadonlyArray<FilterInput>>;
     /** One-based. A page past the end is empty, not an error. */

@@ -103,9 +103,10 @@ const byAttribute = (
  * still come back in one fixed order, so paging through equal scores never
  * shows a document twice or skips one.
  */
-export const comparator =
-    ({ sort, index, candidates, pinRank }: Ordering) =>
-    (a: number, b: number): number => {
+export const comparator = ({ sort, index, candidates, pinRank }: Ordering) => {
+    // A second clause by the same name only ever meets ties, so the first one says it all.
+    const clauses = sort.filter((clause, i) => sort.findIndex((c) => c.by === clause.by) === i);
+    return (a: number, b: number): number => {
         const docA = candidates.docs[a] ?? 0;
         const docB = candidates.docs[b] ?? 0;
         if (pinRank.size > 0) {
@@ -113,12 +114,13 @@ export const comparator =
             const pinB = pinRank.get(docB) ?? Infinity;
             if (pinA !== pinB) return pinA - pinB;
         }
-        for (const clause of sort) {
+        for (const clause of clauses) {
             const ordered = compareByClause(clause, { index, candidates }, a, b);
             if (ordered !== undefined) return ordered;
         }
         return (index.idRank[docA] ?? 0) - (index.idRank[docB] ?? 0);
     };
+};
 
 /**
  * The sort when the request names none.

@@ -86,6 +86,7 @@ input SearchInput {
 
     """
     Which facets to count, by name. Every facet when omitted, none when empty.
+    One named more than once is returned once, in the place it was first named.
     """
     facets: [String!]
 }

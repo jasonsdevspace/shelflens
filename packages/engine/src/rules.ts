@@ -1,10 +1,9 @@
-import { holds, matchesFilter } from './filters.js';
+import { holds, type ReadyFilter } from './filters.js';
 import { readPhrase } from './phrase.js';
 import {
     type AttributeKind,
     type AttributeValue,
     EngineError,
-    type Filter,
     type Rule,
     type RuleAdjustment,
     type RuleEffect,
@@ -172,10 +171,17 @@ const isActive = (rule: Rule, now: Date | undefined): boolean => {
     return (from === undefined || from <= at) && (to === undefined || at < to);
 };
 
-const filterHasValue = (filters: readonly Filter[], attribute: string, value: string): boolean =>
-    filters.some((filter) => filter.attribute === attribute && matchesFilter(value, filter));
+const filterHasValue = (
+    filters: readonly ReadyFilter[],
+    attribute: string,
+    value: string
+): boolean => filters.some((filter) => filter.attribute === attribute && filter.matches(value));
 
-const isTriggered = (rule: Rule, terms: readonly string[], filters: readonly Filter[]): boolean => {
+const isTriggered = (
+    rule: Rule,
+    terms: readonly string[],
+    filters: readonly ReadyFilter[]
+): boolean => {
     if (!rule.when) return true;
     const query = terms.join(' ');
     const byQuery =
@@ -188,7 +194,7 @@ const isTriggered = (rule: Rule, terms: readonly string[], filters: readonly Fil
 
 export interface RuleContext {
     readonly terms: readonly string[];
-    readonly filters: readonly Filter[];
+    readonly filters: readonly ReadyFilter[];
     readonly sort: readonly SortClause[];
     readonly now: Date | undefined;
     /** Which filter attribute a scoped sort belongs to, if the sort is one. */

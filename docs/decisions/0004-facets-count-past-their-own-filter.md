@@ -27,8 +27,8 @@ query time, at the cost of building and holding a bitmap per value per attribute
 Option B, computed on the fly.
 
 - **One pass set is shared.** The filters are evaluated once per candidate. A facet with no
-  filter on its own attribute uses that set as it is. Only a facet the shopper has filtered on
-  gets a pass set of its own, with its filters left out. In practice that is one or two facets.
+  filter on its own attribute uses that set as it is. Only an attribute the shopper has filtered
+  on gets a pass set of its own, with its filters left out, and every facet on it shares that one.
 - **The counts are over the query's candidates**, including pinned products and excluding hidden
   ones, so the facets describe exactly the list the shopper is looking at.
 - **Keyword values are counted once per document**, however many times a document carries the

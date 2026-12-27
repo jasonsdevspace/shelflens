@@ -94,6 +94,14 @@ describe('searching', () => {
         expect(second.product.price.min.currency).toBe('USD');
     });
 
+    it('returns a facet named more than once only in the place it was first named', async () => {
+        const facets = async (names: string[]) =>
+            data(await run(RESULTS, { input: { phrase: 'jacket', facets: names } })).search.facets;
+        const once = await facets(['price', 'color']);
+        expect(once.map((f: { name: string }) => f.name)).toEqual(['price', 'color']);
+        expect(await facets(['price', 'color', 'price', 'color', 'color'])).toEqual(once);
+    });
+
     it('answers a stats facet as one, with the lowest and highest price of what matched', async () => {
         const { search } = data(
             await run(

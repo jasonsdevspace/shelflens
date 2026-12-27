@@ -1,5 +1,5 @@
 import { computeFacet, facetsNamed } from './facets.js';
-import { checkFilter, matchesFilter } from './filters.js';
+import { checkFilter, type ReadyFilter, readyFilter } from './filters.js';
 import { attributeOf, buildIndex, type Index } from './index-builder.js';
 import { createMatcher, type Expanded, type Readings, type TermMatcher } from './match.js';
 import { firstInOrder } from './order.js';
@@ -12,6 +12,7 @@ import { buildSynonyms, type SynonymTable } from './synonyms.js';
 import {
     type Document,
     type EngineConfig,
+    type FacetConfig,
     type Filter,
     type Hit,
     type MatchMode,
@@ -242,7 +243,7 @@ const pageOf = (count: number, request: SearchRequest, limits: Limits) => {
 const passing = (
     index: Index,
     candidates: Candidates,
-    filters: readonly Filter[],
+    filters: readonly ReadyFilter[],
     except?: string
 ): Uint8Array => {
     const applicable = filters
@@ -257,7 +258,7 @@ const passing = (
         const doc = docs[i] ?? 0;
         let passes = 1;
         for (const { filter, column } of applicable) {
-            if (!matchesFilter(column?.[doc], filter)) {
+            if (!filter.matches(column?.[doc])) {
                 passes = 0;
                 break;
             }
@@ -265,6 +266,36 @@ const passing = (
         result[i] = passes;
     }
     return result;
+};
+
+/**
+ * Which candidates each facet counts. A facet counts past its own selection,
+ * so its pass set leaves out the filters on its attribute, and facets on one
+ * attribute share it. Most facets have no such filter and share the one pass
+ * set every result used.
+ */
+const passesByFacet = (
+    {
+        index,
+        candidates,
+        filters,
+        passesAll,
+    }: {
+        readonly index: Index;
+        readonly candidates: Candidates;
+        readonly filters: readonly ReadyFilter[];
+        readonly passesAll: Uint8Array;
+    },
+    facets: readonly (readonly [string, FacetConfig])[]
+): ((facet: FacetConfig) => Uint8Array) => {
+    const filtered = new Set(filters.map((filter) => filter.attribute));
+    const counted = new Set(facets.map(([, facet]) => facet.attribute));
+    const past = new Map(
+        [...counted]
+            .filter((attribute) => filtered.has(attribute))
+            .map((attribute) => [attribute, passing(index, candidates, filters, attribute)])
+    );
+    return (facet) => past.get(facet.attribute) ?? passesAll;
 };
 
 /** What a document's count of choices does to its score, if it was chosen at all. */
@@ -362,8 +393,9 @@ const createFromIndex = (built: Built, config: EngineConfig): Engine => {
     };
 
     const search = (request: SearchRequest): SearchResult => {
-        const filters = request.filters ?? [];
-        for (const filter of filters) checkFilter(config, filter);
+        const asked = request.filters ?? [];
+        for (const filter of asked) checkFilter(config, filter);
+        const filters = asked.map(readyFilter);
         const facetsAsked = facetsNamed(config, request.facets ?? Object.keys(config.facets ?? {}));
 
         const { terms, cut } = readPhrase(request.query ?? '');
@@ -410,16 +442,10 @@ const createFromIndex = (built: Built, config: EngineConfig): Engine => {
             };
         });
 
-        // A facet counts past its own selection, so its pass set leaves out
-        // the filters on its attribute. Most facets have no such filter and
-        // share the one pass set every result used.
-        const facets = facetsAsked.map(([name, facet]) => {
-            const filtered = filters.some((filter) => filter.attribute === facet.attribute);
-            const passes = filtered
-                ? passing(index, candidates, filters, facet.attribute)
-                : passesAll;
-            return computeFacet(name, facet, { docs: candidates.docs, passes }, index);
-        });
+        const passesFor = passesByFacet({ index, candidates, filters, passesAll }, facetsAsked);
+        const facets = facetsAsked.map(([name, facet]) =>
+            computeFacet(name, facet, { docs: candidates.docs, passes: passesFor(facet) }, index)
+        );
 
         return {
             hits,

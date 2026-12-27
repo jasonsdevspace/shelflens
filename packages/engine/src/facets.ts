@@ -22,12 +22,15 @@ import {
 /** The most values one facet reports. Past this a facet is a list, not a filter. */
 const DEFAULT_MAX_BUCKETS = 100;
 
-/** The configs of the facets a request names, refusing a name the config does not have. */
+/**
+ * The configs of the facets a request names, each once, in the place it was
+ * first named, refusing a name the config does not have.
+ */
 export const facetsNamed = (
     config: EngineConfig,
     names: readonly string[]
 ): [string, FacetConfig][] =>
-    names.map((name) => {
+    [...new Set(names)].map((name) => {
         const facet = config.facets?.[name];
         if (!facet) throw new EngineError('unknown_facet', `no facet named ${name}`);
         return [name, facet];

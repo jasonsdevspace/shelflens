@@ -134,8 +134,15 @@ describe('facet counts', () => {
         expect(engine.search({ facets: [] }).facets).toEqual([]);
     });
 
+    it('returns a facet named more than once only in the place it was first named', () => {
+        const once = engine.search({ facets: ['price', 'brand'] }).facets;
+        const twice = engine.search({ facets: ['price', 'brand', 'price', 'brand', 'brand'] });
+        expect(twice.facets).toEqual(once);
+    });
+
     it('refuses a facet nobody configured', () => {
         expect(() => engine.search({ facets: ['size'] })).toThrow(EngineError);
+        expect(() => engine.search({ facets: ['brand', 'brand', 'size'] })).toThrow(EngineError);
     });
 });
 
@@ -156,6 +163,26 @@ describe('counts after a selection', () => {
                 { value: 'Black', count: 2 },
                 { value: 'Blue', count: 2 },
             ],
+        });
+    });
+
+    it('ignores the filter for each of two facets on one attribute', () => {
+        const both = createEngine(documents, {
+            ...config,
+            facets: { ...config.facets, prices: { kind: 'stats', attribute: 'price' } },
+        });
+        const filters = [
+            { attribute: 'price', range: { to: 8000 } },
+            { attribute: 'brand', in: ['Northwind', 'Ostara'] },
+        ];
+        const { facets, total } = both.search({ filters, facets: ['price', 'prices', 'brand'] });
+        expect(total).toBe(2);
+        expect(facet(facets, 'price')).toMatchObject({
+            buckets: [{ count: 1 }, { count: 2 }, { count: 1 }],
+        });
+        expect(facet(facets, 'prices')).toMatchObject({ count: 4, min: 5000, max: 12000 });
+        expect(facet(facets, 'brand')).toMatchObject({
+            buckets: [{ value: 'Northwind', count: 2 }],
         });
     });
 
