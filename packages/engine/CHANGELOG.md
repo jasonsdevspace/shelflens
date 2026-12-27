@@ -5,6 +5,21 @@ change the public types. Each version is published from a tag by the release wor
 provenance, and has a release on GitHub with the entry below as its notes, under a line that
 names the package on npm and how to install that version once it is promoted.
 
+## 0.8.0
+
+A phrase has a longest length, as a page of results has a largest size.
+
+- **At most 16 words.** A search reads the first 16 words of its query and leaves out the rest, so a
+  paragraph pasted into a search box is answered by how it begins. Each part of a hyphenated word
+  counts, so "t-shirt" is two, and a word that would pass the limit is left out whole. A last word
+  past the limit is not matched as a prefix. A rule's phrase is read to the same length, so a rule on
+  a long phrase still applies to that phrase.
+- **A recovery reads the same words.** The shorter phrase `recover` offers is made from the first 16
+  words, and its `dropped` names the words past them too.
+- **Searches may find more.** Every word read must still match, so a query longer than 16 words can
+  find what its later words used to rule out. A query of 16 words or fewer finds what it found
+  before.
+
 ## 0.7.0
 
 Synonym rules chain through a phrase they share.

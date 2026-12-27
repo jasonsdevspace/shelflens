@@ -2,8 +2,8 @@ import { computeFacet, facetsNamed } from './facets.js';
 import { checkFilter, matchesFilter } from './filters.js';
 import { attributeOf, buildIndex, type Index } from './index-builder.js';
 import { createMatcher, type Expanded, type Readings, type TermMatcher } from './match.js';
-import { tokenize } from './normalize.js';
 import { firstInOrder } from './order.js';
+import { readPhrase } from './phrase.js';
 import { createRecovery } from './recover.js';
 import { adjustmentsFor, checkRules, planRules, type RulePlan } from './rules.js';
 import { signalsByDoc, signalWeight } from './signals.js';
@@ -366,7 +366,7 @@ const createFromIndex = (built: Built, config: EngineConfig): Engine => {
         for (const filter of filters) checkFilter(config, filter);
         const facetsAsked = facetsNamed(config, request.facets ?? Object.keys(config.facets ?? {}));
 
-        const terms = tokenize(request.query ?? '');
+        const { terms, cut } = readPhrase(request.query ?? '');
         const sort = resolveSort(config, request, terms.length > 0);
         const sortScope = sort[0] ? config.sortScopes?.[sort[0].by] : undefined;
         const plan = planRules(rules, { terms, filters, sort, now: request.now, sortScope });
@@ -374,7 +374,8 @@ const createFromIndex = (built: Built, config: EngineConfig): Engine => {
         const matched =
             terms.length === 0
                 ? everything(index)
-                : matchAll(terms, request.prefixLastTerm ?? false, matcher);
+                : // Past the longest phrase, the word still being typed is not one that was read.
+                  matchAll(terms, !cut && (request.prefixLastTerm ?? false), matcher);
         const candidates = applyPlan(matched, plan, byId);
         const adjusting = { index, plan, signals };
         adjustScores(candidates, adjusting);

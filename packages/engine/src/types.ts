@@ -197,6 +197,10 @@ export interface SortClause {
 
 /** What a shopper asked for, and which page of it. */
 export interface SearchRequest {
+    /**
+     * The words to find. At most 16 are read, with each part of a hyphenated
+     * word counted, and a longer query is searched by its first 16.
+     */
     readonly query?: string;
     readonly filters?: readonly Filter[];
     /** The first clause orders, and each later one breaks the ties before it. */
@@ -209,7 +213,8 @@ export interface SearchRequest {
      *
      * Search-as-you-type sends "sho" on the way to "shoes", and a prefix
      * match on the last word is what makes results appear before the word
-     * is finished.
+     * is finished. In a query longer than the engine reads, that word is not
+     * among the ones read, so nothing is matched as a prefix.
      */
     readonly prefixLastTerm?: boolean;
     /** Which facets to count. All configured facets when omitted, none when empty. */
@@ -323,7 +328,7 @@ export interface Recovery {
     /** The phrase with some of the shopper's words left out, and what it finds. */
     readonly relaxed?: {
         readonly query: string;
-        /** The words left out, as the shopper typed them. */
+        /** The words left out, as the shopper typed them, with any past the longest query. */
         readonly dropped: readonly string[];
         readonly total: number;
     };

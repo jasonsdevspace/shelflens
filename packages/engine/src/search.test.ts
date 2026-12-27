@@ -666,6 +666,64 @@ describe('pagination under the default limits', () => {
     });
 });
 
+describe('the longest phrase', () => {
+    // A word of its own for each place in a phrase, all in the one document.
+    const WORDS = Array.from({ length: 20 }, (_, i) => `word${String.fromCharCode(97 + i)}`);
+    const wordy = createEngine([product('w1', WORDS.join(' '), '', {})], config);
+    const total = (query: string) => wordy.search({ query }).total;
+    const first = (count: number) => WORDS.slice(0, count).join(' ');
+
+    it('reads sixteen words and leaves out the rest', () => {
+        expect(total(`${first(15)} xqzv`)).toBe(0);
+        expect(total(`${first(16)} xqzv`)).toBe(1);
+        const { hits, mode } = wordy.search({ query: `${first(16)} xqzv` });
+        expect(mode).toBe('exact');
+        expect(new Set(hits[0]?.matches.map((match) => match.queryTerm))).toEqual(
+            new Set(WORDS.slice(0, 16))
+        );
+    });
+
+    it.each([
+        ['a hyphen', '-'],
+        ['a comma', ','],
+        ['a slash', '/'],
+    ])('counts each word with only %s between it and the next', (_name, mark) => {
+        const shirts = createEngine([product('s1', 't-shirt, crew/neck', '', {})], config);
+        const pair = mark === '-' ? 't-shirt' : `crew${mark}neck`;
+        const pairs = (count: number) => Array.from({ length: count }, () => pair).join(' ');
+        // Joined, a hyphenated pair is the one word the catalog holds, so both find the shirt.
+        expect(shirts.search({ query: `${pairs(7)} xqzv` }).total).toBe(0);
+        expect(shirts.search({ query: `${pairs(8)} xqzv` }).total).toBe(1);
+    });
+
+    it('leaves out whole a word that would pass the length', () => {
+        expect(total(`${first(15)} xqzv-xqzv`)).toBe(1);
+    });
+
+    it('reads a first word longer than a phrase may be only so far, and never as no phrase', () => {
+        const commas = [...WORDS.slice(0, 16), 'xqzv'].join(',');
+        expect(wordy.search({ query: commas })).toMatchObject({ total: 1, mode: 'exact' });
+        expect(wordy.search({ query: ['xqzv', ...WORDS].join(',') }).mode).toBe('none');
+    });
+
+    it('takes the last word read as a prefix only when it is the last word typed', () => {
+        const partial = (query: string) => wordy.search({ query, prefixLastTerm: true }).total;
+        const typing = `${first(15)} wo`;
+        expect(partial(typing)).toBe(1);
+        expect(partial(`${typing} wordq`)).toBe(0);
+    });
+
+    it("reads a rule's phrase to the same length", () => {
+        const phrase = WORDS.join(' ');
+        const ruled = wordy.reconfigure({
+            rules: [{ id: 'r', when: { queries: [phrase] }, pin: ['w1'] }],
+        });
+        expect(ruled.search({ query: phrase }).rules.applied).toEqual(['r']);
+        expect(ruled.search({ query: first(16) }).rules.applied).toEqual(['r']);
+        expect(ruled.search({ query: first(15) }).rules.applied).toEqual([]);
+    });
+});
+
 describe('configuration', () => {
     it('refuses a document whose attribute is the wrong kind', () => {
         expect(() => createEngine([product('x', 'X', '', { price: 'cheap' })], config)).toThrow(

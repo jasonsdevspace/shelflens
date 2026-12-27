@@ -94,6 +94,12 @@ const termsIn = (normalized: string): { readonly terms: string[]; readonly words
  */
 export const tokenize = (text: string): string[] => termsIn(normalize(text)).terms;
 
+/** How many words a phrase holds, with each part of a hyphenated word counted as one. */
+export const countWords = (text: string): number =>
+    normalize(text)
+        .replace(APOSTROPHES, '')
+        .match(/[a-z0-9]+/g)?.length ?? 0;
+
 /** A field's terms and its word count, from one split of the text. */
 export const analyze = (text: string): { readonly terms: string[]; readonly words: number } =>
     termsIn(normalize(text));

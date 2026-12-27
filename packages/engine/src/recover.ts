@@ -1,6 +1,7 @@
 import { withinEdits } from './edits.js';
 import type { Index } from './index-builder.js';
 import { tokenize } from './normalize.js';
+import { readPhrase } from './phrase.js';
 import type { Filter, Recovery, SearchRequest, SearchResult } from './types.js';
 
 /**
@@ -18,6 +19,8 @@ const SUGGESTION_EDITS = 2;
  */
 interface Words {
     readonly typed: readonly string[];
+    /** The words past the longest phrase, which no search reads. */
+    readonly unread: readonly string[];
     readonly alone: ReadonlyMap<string, number>;
     readonly fixed: readonly Filter[];
     readonly all: readonly Filter[];
@@ -60,10 +63,13 @@ export const createRecovery = (
     const correctionFor = (words: Words): string | undefined => {
         const { typed, alone, all, now } = words;
         if (![...alone.values()].includes(0)) return undefined;
-        const corrected = typed.map((word) =>
-            alone.get(word) === 0 ? replacement(word, words) : word
-        );
-        if (corrected.some((word) => word === undefined)) return undefined;
+        const corrected: string[] = [];
+        for (const word of typed) {
+            const used = alone.get(word) === 0 ? replacement(word, words) : word;
+            // One word with nothing near it leaves no phrase to offer, so the rest are not tried.
+            if (used === undefined) return undefined;
+            corrected.push(used);
+        }
         const phrase = corrected.join(' ');
         return finds(phrase, all, now) > 0 ? phrase : undefined;
     };
@@ -72,14 +78,14 @@ export const createRecovery = (
      * The phrase without the words nothing matched, then without the rarest
      * of the rest, one more each time, until what is left finds something.
      */
-    const relaxedFor = ({ typed, alone, all, now }: Words): Recovery['relaxed'] => {
+    const relaxedFor = ({ typed, unread, alone, all, now }: Words): Recovery['relaxed'] => {
         const rarestFirst = [...typed].sort((a, b) => (alone.get(a) ?? 0) - (alone.get(b) ?? 0));
         const unmatched = typed.filter((word) => alone.get(word) === 0).length;
         for (let count = Math.max(1, unmatched); count < typed.length; count += 1) {
             const dropped = rarestFirst.slice(0, count);
             const query = typed.filter((word) => !dropped.includes(word)).join(' ');
             const total = finds(query, all, now);
-            if (total > 0) return { query, dropped, total };
+            if (total > 0) return { query, dropped: [...dropped, ...unread], total };
         }
         return undefined;
     };
@@ -89,12 +95,10 @@ export const createRecovery = (
         // may see what, never are.
         const own = request.filters ?? [];
         const { now } = request;
-        const typed = (request.query ?? '')
-            .trim()
-            .split(/\s+/)
-            .filter((word) => word.length > 0);
+        const { words: typed, unread } = readPhrase(request.query ?? '');
         const words: Words = {
             typed,
+            unread,
             alone: new Map(typed.map((word) => [word, finds(word, fixedFilters, now)])),
             fixed: fixedFilters,
             all: [...fixedFilters, ...own],

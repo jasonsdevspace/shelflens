@@ -104,7 +104,7 @@ export type RuleInput = {
 export type RuleTriggerInput = {
     /** A filter the search must carry for the rule to apply. */
     readonly filter?: RuleFilterInput | null | undefined;
-    /** The searches the rule applies to, each normalized the way a query is. */
+    /** The searches the rule applies to, each normalized and read to the same length as a phrase. */
     readonly queries?: ReadonlyArray<string> | null | undefined;
 };
 
@@ -124,6 +124,10 @@ export type SearchInput = {
     readonly pageSize?: number | null | undefined;
     /** Treat the last word of the phrase as a prefix, for search as you type. */
     readonly partial?: boolean | null | undefined;
+    /**
+     * At most 16 words, with each part of a hyphenated word counted. A longer
+     * phrase is searched by its first 16, not refused.
+     */
     readonly phrase?: string | null | undefined;
     /**
      * The first clause orders, and each later one breaks the ties before it.

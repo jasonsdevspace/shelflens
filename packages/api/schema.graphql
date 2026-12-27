@@ -13,6 +13,8 @@ type Query {
 
     """
     What a phrase still being typed could become: completed queries, and products.
+    The phrase is read as a search reads it, up to 16 words, and a longer one
+    gets no completed queries.
     """
     suggest(phrase: String!, limit: Int = 5): Suggestions!
 
@@ -49,6 +51,10 @@ type Query {
 }
 
 input SearchInput {
+    """
+    At most 16 words, with each part of a hyphenated word counted. A longer
+    phrase is searched by its first 16, not refused.
+    """
     phrase: String
 
     """
@@ -111,7 +117,7 @@ input RuleInput {
 
 input RuleTriggerInput {
     """
-    The searches the rule applies to, each normalized the way a query is.
+    The searches the rule applies to, each normalized and read to the same length as a phrase.
     """
     queries: [String!]
 

@@ -15,6 +15,13 @@ export interface Completions {
 
 const WORD = /[a-z0-9][a-z0-9-]*/g;
 
+/**
+ * The most words a phrase may hold and still be completed, each part of a
+ * hyphenated word counted. A search reads no more than these, so a longer
+ * phrase completed would find what it found before.
+ */
+const MAX_WORDS = 16;
+
 export const createCompletions = (catalog: Catalog): Completions => {
     const counts = new Map<string, number>();
     const names = categoryNames(catalog);
@@ -37,6 +44,7 @@ export const createCompletions = (catalog: Catalog): Completions => {
 
     const complete = (phrase: string, limit: number): string[] => {
         const typed = normalize(phrase).match(WORD) ?? [];
+        if (typed.flatMap((word) => word.split(/-+/)).length > MAX_WORDS) return [];
         const last = typed.at(-1);
         if (!last || limit <= 0) return [];
         const before = typed.slice(0, -1).join(' ');

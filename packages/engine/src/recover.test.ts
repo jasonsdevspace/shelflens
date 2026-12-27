@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { buildIndex } from './index-builder.js';
+import { createRecovery } from './recover.js';
 import { createEngine } from './search.js';
 import type { Document, EngineConfig } from './types.js';
 
@@ -135,6 +137,52 @@ describe('recovering from no results', () => {
             correction: 'wool',
             foundWithoutFilters: 0,
         });
+    });
+});
+
+describe('recovering from a phrase past the longest', () => {
+    /** How many searches one recovery makes. */
+    const searchesFor = (query: string): number => {
+        let made = 0;
+        const recover = createRecovery(
+            (request) => {
+                made += 1;
+                return engine.search(request);
+            },
+            buildIndex(documents, config)
+        );
+        recover({ query });
+        return made;
+    };
+    const nonsense = (count: number) => Array.from({ length: count }, (_, i) => `xq${String(i)}zv`);
+
+    it('names the words it never read among the words left out', () => {
+        const typed = ['runner', ...nonsense(20)];
+        expect(engine.recover({ query: typed.join(' ') })).toEqual({
+            relaxed: { query: 'runner', dropped: typed.slice(1), total: 3 },
+            foundWithoutFilters: 0,
+        });
+    });
+
+    it('offers nothing for a word past the longest', () => {
+        const typed = [...nonsense(16), 'runner'];
+        expect(engine.recover({ query: typed.join(' ') })).toEqual({ foundWithoutFilters: 0 });
+    });
+
+    it.each([
+        ['words in use', ['trail', 'runner', 'road', 'harbor', 'sweater', 'summit', 'parka']],
+        ['words with no letter in them', ['-', '&', '!', '/', '+', '*', '#']],
+        ['words nothing matches', nonsense(7)],
+    ])('searches no more for a longer phrase of %s', (_name, words) => {
+        const phrase = (count: number) =>
+            ['xqzv', ...Array.from({ length: count }, (_, i) => words[i % words.length])].join(' ');
+        expect(searchesFor(phrase(15))).toBeGreaterThan(1);
+        expect(searchesFor(phrase(200))).toBe(searchesFor(phrase(15)));
+    });
+
+    it('looks for no more replacements once one word has none', () => {
+        // One search for each word, and none for the sweater the second is near.
+        expect(searchesFor('xqzv swaetter')).toBe(2);
     });
 });
 

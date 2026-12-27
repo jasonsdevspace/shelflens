@@ -255,7 +255,11 @@ export type Query = {
     readonly search: SearchResult;
     /** The store itself, and the viewer's place in it. */
     readonly store: Store;
-    /** What a phrase still being typed could become: completed queries, and products. */
+    /**
+     * What a phrase still being typed could become: completed queries, and products.
+     * The phrase is read as a search reads it, up to 16 words, and a longer one
+     * gets no completed queries.
+     */
     readonly suggest: Suggestions;
 };
 
@@ -424,7 +428,7 @@ export type RuleInput = {
 export type RuleTriggerInput = {
     /** A filter the search must carry for the rule to apply. */
     readonly filter?: InputMaybe<RuleFilterInput>;
-    /** The searches the rule applies to, each normalized the way a query is. */
+    /** The searches the rule applies to, each normalized and read to the same length as a phrase. */
     readonly queries?: InputMaybe<ReadonlyArray<Scalars['String']['input']>>;
 };
 
@@ -452,6 +456,10 @@ export type SearchInput = {
     readonly pageSize?: InputMaybe<Scalars['Int']['input']>;
     /** Treat the last word of the phrase as a prefix, for search as you type. */
     readonly partial?: InputMaybe<Scalars['Boolean']['input']>;
+    /**
+     * At most 16 words, with each part of a hyphenated word counted. A longer
+     * phrase is searched by its first 16, not refused.
+     */
     readonly phrase?: InputMaybe<Scalars['String']['input']>;
     /**
      * The first clause orders, and each later one breaks the ties before it.

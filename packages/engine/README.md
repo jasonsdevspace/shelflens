@@ -67,6 +67,11 @@ The engine knows nothing about products. Whoever owns the catalog decides what b
   multi-word synonym counts only where every word is present, and rules chain through a phrase
   they share.
 - **The last word can be a prefix**, for search as you type, when the request says so.
+- **A phrase is read up to 16 words**, well past what a shopper types. A longer one, such as a
+  paragraph pasted into a search box, is searched by its first 16 words rather than refused, and its
+  last word is no longer a prefix. Each part of a hyphenated word counts, so "t-shirt" is two, and a
+  word that would pass the limit is left out whole. A rule's phrase is read to the same length. The
+  shorter phrase `recover` offers names the words past the limit among the ones it left out.
 
 Every hit carries its matches: which query word matched which indexed term, in which field, by
 which route, and for how much. That is what an explain mode shows.
