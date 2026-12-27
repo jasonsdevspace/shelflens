@@ -7,7 +7,8 @@ names the package on npm and how to install that version once it is promoted.
 
 ## 0.8.0
 
-A phrase has a longest length, as a page of results has a largest size.
+A phrase has a longest length, as a page of results has a largest size, and a facet named twice is
+counted once.
 
 - **At most 16 words.** A search reads the first 16 words of its query and leaves out the rest, so a
   paragraph pasted into a search box is answered by how it begins. Any punctuation but an apostrophe
@@ -26,6 +27,9 @@ A phrase has a longest length, as a page of results has a largest size.
 - **Searches may find more.** Every word read must still match, so a query longer than 16 words can
   find what its later words used to rule out. A search of 16 words or fewer finds what it found
   before, unless a rule's phrase is longer than that and begins with the same 16.
+- **A facet named more than once is returned once.** It comes in the place it was first named, since
+  a second answer is always the same as the first. It used to come back once for each time it was
+  named, so a caller that reads the facets by position reads them in the order first named.
 
 ## 0.7.0
 

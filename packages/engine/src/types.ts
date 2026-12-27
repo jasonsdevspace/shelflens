@@ -223,7 +223,11 @@ export interface SearchRequest {
      * so nothing is matched as a prefix.
      */
     readonly prefixLastTerm?: boolean;
-    /** Which facets to count. All configured facets when omitted, none when empty. */
+    /**
+     * Which facets to count, by name. All configured facets when omitted, none
+     * when empty. One named more than once is counted once, in the place it was
+     * first named.
+     */
     readonly facets?: readonly string[];
     /** The time, for rules with a window. The engine never reads a clock itself. */
     readonly now?: Date;

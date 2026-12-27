@@ -108,6 +108,10 @@ Each facet is counted over the documents that match the query and every filter e
 its own attribute. Selecting "Red" never drops "Blue" to zero in the same facet, so a shopper can
 always widen a selection, while a filter on a different attribute narrows every facet as expected.
 
+A search counts every facet the config declares, or only the ones the request names. A facet named
+more than once is returned once, in the place it was first named, since a second answer is always
+the same as the first. A name the config does not have is an `EngineError`.
+
 ## Merchandising rules
 
 A rule names when it applies, to certain queries or inside a filter and optionally between two

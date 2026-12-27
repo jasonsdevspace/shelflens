@@ -381,6 +381,16 @@ describe('filters', () => {
         ]);
     });
 
+    it('answers a list of values that repeats one, or holds none, as the values it holds', () => {
+        const color = (values: string[]) => ids({ filters: [{ attribute: 'color', in: values }] });
+        expect(color(['Rust', 'Navy', 'Rust', 'Nowhere'])).toEqual(color(['Rust', 'Navy']));
+        expect(ids({ filters: [{ attribute: 'brand', in: ['Ostara', 'Ostara'] }] })).toEqual([
+            'p2',
+            'p3',
+        ]);
+        expect(color([])).toEqual([]);
+    });
+
     it('matches a multi-valued attribute when any value matches', () => {
         expect(ids({ filters: [{ attribute: 'category', eq: 'shoes' }] }).sort()).toEqual([
             'p1',
@@ -503,6 +513,16 @@ describe('sorting', () => {
             'p2',
             'p4',
         ]);
+    });
+
+    it('orders by the first of two clauses by one name, and reports both', () => {
+        const sort = [
+            { by: 'brand', direction: 'desc' },
+            { by: 'brand', direction: 'asc' },
+            { by: 'price', direction: 'asc' },
+        ] as const;
+        expect(ids({ sort })).toEqual(ids({ sort: [sort[0], sort[2]] }));
+        expect(engine.search({ sort }).sort).toEqual(sort);
     });
 
     it('puts documents missing the attribute last, whichever direction', () => {

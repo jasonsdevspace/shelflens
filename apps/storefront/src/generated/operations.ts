@@ -119,7 +119,10 @@ export type RuleWindowInput = {
 };
 
 export type SearchInput = {
-    /** Which facets to count, by name. Every facet when omitted, none when empty. */
+    /**
+     * Which facets to count, by name. Every facet when omitted, none when empty.
+     * One named more than once is returned once, in the place it was first named.
+     */
     readonly facets?: ReadonlyArray<string> | null | undefined;
     readonly filters?: ReadonlyArray<FilterInput> | null | undefined;
     /** One-based. A page past the end is empty, not an error. */

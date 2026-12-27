@@ -45,8 +45,30 @@ export const inRange = (
     { from, to }: { readonly from?: number; readonly to?: number }
 ): boolean => (from === undefined || value >= from) && (to === undefined || value < to);
 
-export const matchesFilter = (value: AttributeValue | undefined, filter: Filter): boolean => {
-    if ('range' in filter) return typeof value === 'number' && inRange(value, filter.range);
-    if ('eq' in filter) return holds(value, filter.eq);
-    return filter.in.some((wanted) => holds(value, wanted));
+/** A filter ready to be asked about one value after another. */
+export interface ReadyFilter {
+    readonly attribute: string;
+    matches(value: AttributeValue | undefined): boolean;
+}
+
+/** Readies a filter for one search, with a list of values as a set. */
+export const readyFilter = (filter: Filter): ReadyFilter => {
+    const { attribute } = filter;
+    if ('range' in filter) {
+        const { range } = filter;
+        return {
+            attribute,
+            matches: (value) => typeof value === 'number' && inRange(value, range),
+        };
+    }
+    if ('eq' in filter) {
+        const { eq } = filter;
+        return { attribute, matches: (value) => holds(value, eq) };
+    }
+    const wanted = new Set<AttributeValue | undefined>(filter.in);
+    return {
+        attribute,
+        matches: (value) =>
+            isList(value) ? value.some((held) => wanted.has(held)) : wanted.has(value),
+    };
 };
