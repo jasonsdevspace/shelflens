@@ -8,8 +8,16 @@
  * without it.
  */
 
-/** Strips accents, so "café" and "cafe" are the same word. */
-export const foldAccents = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '');
+/** Accents that stand as characters of their own, after the letter they are on. */
+const MARKS = /\p{M}/gu;
+
+/**
+ * Strips accents, so "café" and "cafe" are the same word. An accent may come
+ * as a character of its own or as part of its letter, so the ones already
+ * apart go first, and then the ones that normalizing takes off the letters.
+ */
+export const foldAccents = (text: string): string =>
+    text.replace(MARKS, '').normalize('NFD').replace(MARKS, '');
 
 /** Folds accents and case, so text compares the way a shopper reads it. */
 export const normalize = (text: string): string => foldAccents(text).toLowerCase();

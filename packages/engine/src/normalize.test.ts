@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { analyze, foldAccents, normalize, stem, tokenize } from './normalize.js';
 
@@ -6,6 +6,17 @@ describe('foldAccents', () => {
     it('strips accents and leaves the letters', () => {
         expect(foldAccents('Café')).toBe('Cafe');
         expect(foldAccents('naïve résumé')).toBe('naive resume');
+    });
+
+    it('folds a letter with any number of accents to the letter', () => {
+        const normalized = vi.spyOn(String.prototype, 'normalize');
+        try {
+            expect(foldAccents('e\u0301')).toBe('e');
+            expect(foldAccents(`e${'\u0301\u0327'.repeat(20)}`)).toBe('e');
+            expect(normalized.mock.contexts.map(String)).toEqual(['e', 'e']);
+        } finally {
+            normalized.mockRestore();
+        }
     });
 });
 
