@@ -177,7 +177,7 @@ describe('rows to a catalog', () => {
         const table = parseCsv(`id,name,price\n${'x'.repeat(SKU_LIMIT + 1)},Boot,1\n`);
         expect(toCatalog(table, { ...MINIMAL, id: 'id' }, NOW)).toEqual({
             ok: false,
-            error: 'No row in this file could be read as a product. Each one needs a name, a price and an ID of up to 128 characters, so check the columns chosen for \u201cName\u201d, \u201cPrice\u201d and \u201cProduct ID\u201d.',
+            error: 'No row in this file could be read as a product. Each one needs a name and a price, and an ID can have up to 128 characters. Check the columns chosen for \u201cName\u201d, \u201cPrice\u201d and \u201cProduct ID\u201d, or choose \u201cNot used\u201d for \u201cProduct ID\u201d.',
         });
     });
 

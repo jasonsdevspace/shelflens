@@ -109,7 +109,8 @@ const nextBatch = (queue: readonly StoreEvent[]): readonly string[] => {
     for (const event of queue.slice(0, BATCH_LIMIT)) {
         const json = JSON.stringify(event);
         bytes += encoder.encode(json).length + 1;
-        // An event too large on its own still goes, alone, so it cannot hold up the ones behind it.
+        // An event too large for the server on its own still goes, alone, so the ones behind it are
+        // not refused with it.
         if (batch.length > 0 && bytes > BODY_LIMIT_BYTES) break;
         batch.push(json);
     }

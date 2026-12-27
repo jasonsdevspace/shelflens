@@ -290,11 +290,11 @@ export const toCatalog = (table: Table, mapping: Mapping, now = new Date()): Loa
     });
     if (products.length === 0) {
         const needs = ids.some((id) => id.length > SKU_LIMIT)
-            ? `a name, a price and an ID of up to ${SKU_LIMIT} characters, so check the columns chosen for \u201cName\u201d, \u201cPrice\u201d and \u201cProduct ID\u201d`
-            : 'a name and a price, so check the columns chosen for \u201cName\u201d and \u201cPrice\u201d';
+            ? `, and an ID can have up to ${SKU_LIMIT} characters. Check the columns chosen for \u201cName\u201d, \u201cPrice\u201d and \u201cProduct ID\u201d, or choose \u201cNot used\u201d for \u201cProduct ID\u201d`
+            : ', so check the columns chosen for \u201cName\u201d and \u201cPrice\u201d';
         return {
             ok: false,
-            error: `No row in this file could be read as a product. Each one needs ${needs}.`,
+            error: `No row in this file could be read as a product. Each one needs a name and a price${needs}.`,
         };
     }
 

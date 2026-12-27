@@ -17,9 +17,9 @@ import { isList, isRecord, isString, isStrings } from './guards.js';
  * included. Each category's path runs through the catalog's categories to it, a
  * product's brand and categories have to be in the catalog and its sku its own
  * and no longer than an event may name, and there has to be at least one
- * product and no more than the cap. The first thing wrong is the reason given. The version is the worker's to set, from the
- * content, so a catalog cannot claim another's version and be answered from
- * what that one left in a cache.
+ * product and no more than the cap. The first thing wrong is the reason given.
+ * The version is the worker's to set, from the content, so a catalog cannot
+ * claim another's version and be answered from what that one left in a cache.
  */
 
 /**
