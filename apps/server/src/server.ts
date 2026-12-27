@@ -162,7 +162,7 @@ const failed = (response: ServerResponse, requestId: string, error: unknown) => 
     });
 };
 
-/** A receiver's answer as the server writes it. */
+/** An answer made in the API package, as the server writes it. */
 const write = (response: ServerResponse, answer: HostAnswer, requestId: string) => {
     if (answer.body === undefined) {
         response.writeHead(answer.status, {
@@ -419,8 +419,8 @@ export const createHandler = (options: ServerOptions): RequestHandler => {
         try {
             answer = answerOf(await host.receiveRules(asHttp(request, body)));
         } catch (error) {
-            // Answering the rules builds the store first, and a store that cannot start is
-            // answered as the query path answers it.
+            // Answering the rules builds the store first, and reads or writes the saved set. Either
+            // can fail, and both are answered as the query path answers a store that cannot start.
             write(response, notReady(requestId, error), requestId);
             return;
         }

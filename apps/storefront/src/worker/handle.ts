@@ -110,7 +110,7 @@ class NoCatalogError extends Error {
 const refuse = (status: number, message: string, extensions?: Record<string, unknown>) =>
     json(status, errorBody(status, message, extensions));
 
-/** A receiver's answer as the worker writes it. */
+/** An answer made in the API package, as the worker writes it. */
 const write = ({ status, body, headers = {} }: HostAnswer): Response =>
     body === undefined ? new Response(null, { status, headers }) : json(status, body, headers);
 
@@ -263,7 +263,10 @@ export const createWorkerApi = ({
         try {
             return write(answerOf(await host.receiveRules(http)));
         } catch (error) {
-            // Answering the rules builds the store first, as the Node server's rules path does.
+            // Answering the rules builds the store first, and reads or writes the saved set. Either
+            // can fail, and both are answered as a store that is not ready, as the Node server
+            // does, so a save the browser's storage refused is logged as "found no store" too, with
+            // its own error after it.
             return noStore(error);
         }
     };
@@ -466,8 +469,8 @@ export const createWorkerApi = ({
             try {
                 return await answerRoute(request);
             } catch (error) {
-                // Whatever route needed a visitor's catalog before one was loaded has nothing to
-                // answer from.
+                // The events path needs a visitor's catalog too, and has nothing to keep a batch
+                // for before one is loaded. A query and the rules have answered this already.
                 if (error instanceof NoCatalogError) return noCatalog();
                 // As the Node server does: a failure that is ours, in the API's shape, with an id
                 // to quote, and the reason kept to the console. The path is logged, never the

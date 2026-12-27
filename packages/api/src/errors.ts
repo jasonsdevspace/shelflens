@@ -47,9 +47,10 @@ export const errorBody = (
 });
 
 /**
- * What a host answers when its store cannot start, with the reason kept to its
- * log under the id the answer gives. Nothing in the request was wrong, and
- * asking again can succeed, so it is a 503 with a while to wait.
+ * What a host answers when its store cannot start, or when the rules path
+ * fails, with the reason kept to its log under the id the answer gives.
+ * Nothing in the request was wrong, and asking again can succeed, so it is a
+ * 503 with a while to wait.
  */
 export const notReady = (requestId: string, error: unknown): HostAnswer => {
     console.error(`request ${requestId} found no store`, error);
