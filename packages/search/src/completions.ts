@@ -19,8 +19,9 @@ const APOSTROPHES = /['\u2018\u2019\u02bc]/g;
 /**
  * A word as the engine splits it. One starts at a letter or digit, holds the apostrophes and
  * hyphens inside it, and never ends in an apostrophe. A test holds it to the engine's tokenizer.
+ * Letters are taken in runs, since a group repeated for each one fails on a word of millions.
  */
-const WORD = /[a-z0-9](?:['\u2018\u2019\u02bc]*[a-z0-9-])*/g;
+const WORD = /[a-z0-9][a-z0-9-]*(?:['\u2018\u2019\u02bc]+[a-z0-9-]+)*/g;
 
 const wordsOf = (text: string): string[] => normalize(text).match(WORD) ?? [];
 

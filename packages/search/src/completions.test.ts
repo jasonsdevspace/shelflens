@@ -119,6 +119,11 @@ describe('completions', () => {
         expect(tied.complete('me', 5)).toEqual(["men's"]);
     });
 
+    it('reads a name that holds one unbroken word of millions of letters', () => {
+        const long = createCompletions(catalogOf([[`${'x'.repeat(5_000_000)} Jacket`, '']]));
+        expect(long.complete('ja', 5)).toEqual(['jacket']);
+    });
+
     /*
      * The engine says where a word ends, so each character is put inside a name and the words the
      * completions make of it are held to the terms the engine does.
