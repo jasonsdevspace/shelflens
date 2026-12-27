@@ -12,6 +12,7 @@ import {
 import type { Catalog, CustomerGroup } from '@shelflens/catalog';
 
 import {
+    COMPLETION_WORDS,
     priceAttribute,
     priceFacet,
     priceStatsFacet,
@@ -146,3 +147,37 @@ export const mostRated = (
         facets: [],
         ...(now && { now }),
     });
+
+/** Whose search, for what, and when, for rules with a window. */
+interface PhraseRequest {
+    readonly group: CustomerGroup;
+    readonly query: string;
+    readonly now?: Date | undefined;
+}
+
+/**
+ * Every word a completion may use from the products a phrase finds for a group. It is the engine's
+ * own answer, so a synonym or a typo in the phrase finds what a search for it would.
+ *
+ * The products are sorted by something other than relevance, though their order is not read, since
+ * the engine sets pins aside under such a sort and keeps what a rule hides. A product pinned to
+ * these words is not one they match, so a search for them and one of its words may find nothing.
+ */
+export const wordsFound = (
+    engine: Engine,
+    { group, query, now }: PhraseRequest
+): ReadonlySet<string> => {
+    const { facets } = engine.search({
+        query,
+        filters: [{ attribute: 'visibleTo', eq: group }],
+        sort: [{ by: 'ratingCount', direction: 'desc' }],
+        pageSize: 1,
+        facets: [COMPLETION_WORDS],
+        ...(now && { now }),
+    });
+    return new Set(
+        facets.flatMap((facet) =>
+            facet.kind === 'keyword' ? facet.buckets.map((bucket) => bucket.value) : []
+        )
+    );
+};

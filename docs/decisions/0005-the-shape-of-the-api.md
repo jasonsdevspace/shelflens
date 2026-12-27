@@ -55,8 +55,9 @@ paragraph, and an error would leave them with a failure where the first words ca
 So a phrase follows the page size, and the schema says what becomes of a longer one of each. The
 page size in the result shows it was reduced, but nothing in the result says a phrase was cut. The
 engine holds the limit, since it is also used without the API, and the API adds no count of its own
-that would have to agree. A completion only finishes the last word typed, so it holds no limit. When
-a shorter phrase is offered, the words past the limit are named among the words left out.
+that would have to agree. A completion finishes the last word however long the phrase, from what the
+words before it find ([record 25](0025-only-searches-that-find-something-are-offered.md)). When a
+shorter phrase is offered, the words past the limit are named among the words left out.
 
 **Nothing is an answer with a shape.** `SearchResult.noResults` is null unless the search found
 nothing, and then carries what would find something: a spelling, a shorter phrase with its own

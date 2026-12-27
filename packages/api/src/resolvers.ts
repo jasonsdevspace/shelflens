@@ -186,7 +186,12 @@ export const resolvers: Resolvers = {
                 context
             );
             return {
-                queries: context.store.completions.complete(phrase, count),
+                queries: context.store.completions.complete(context.store.engine, {
+                    group: context.viewer.group,
+                    phrase,
+                    limit: count,
+                    now: context.now,
+                }),
                 products: products.items,
             };
         },

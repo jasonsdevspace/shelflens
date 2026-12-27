@@ -207,7 +207,9 @@ Follow one keystroke.
    names, and an answer kept in the Cache API under that URL is served while it is fresh.
 4. Otherwise the store host's API runs the query, read once and kept, through the resolvers.
 5. The resolvers turn it into the engine's request through the search package, which knows the
-   catalog's fields, facets, synonyms and customer groups.
+   catalog's fields, facets, synonyms and customer groups. It also finishes the phrase, with words
+   from the products the words before the last one find, and offers only a search that finds
+   something.
 6. The engine matches the words, ranks them, applies the merchandising rules and the bounded nudge
    from what shoppers chose, counts the facets and returns the page.
 7. The answer comes back with the store version in a header, the client keeps it, and the box shows
@@ -272,6 +274,7 @@ is read again against the code before each release, and amended where the code h
 22. [A brand is tokens first, and a part only where it moves or draws something](docs/decisions/0022-a-brand-is-tokens-first-then-parts.md)
 23. [A brand arranges the top of the store with a function for each region](docs/decisions/0023-a-brand-arranges-the-top-of-the-store.md)
 24. [A brand's card is one part, and the store picks the color it leads with](docs/decisions/0024-a-brands-card-is-one-part.md)
+25. [Only searches that find something are offered, finished from what the words before them find](docs/decisions/0025-only-searches-that-find-something-are-offered.md)
 
 ## Dev setup
 
@@ -386,8 +389,8 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
   holds normalize, phrase, index-builder, match, edits, synonyms, filters, facets, rules, signals,
   recover, order, sort and search.
 - `packages/catalog/` holds the generator, its vocabulary and its types.
-- `packages/search/` holds the documents, the store config, customer groups, golden queries and the
-  benchmark.
+- `packages/search/` holds the documents, the store config, customer groups, completions, golden
+  queries and the benchmark.
 - `packages/api/` holds the schema, its generated types, the resolvers, the store host, the routes,
   the cache key, the shape over HTTP, and the events and rules receivers. Its `scripts/` holds the
   steps codegen runs after it, which inline the schema and name each operation, and the test of
