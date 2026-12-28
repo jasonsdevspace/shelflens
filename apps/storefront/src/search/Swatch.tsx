@@ -44,7 +44,6 @@ export const Swatch = ({ color, brand, size = 40, className }: SwatchProps) => {
             height={size}
             viewBox="0 0 40 40"
             aria-hidden="true"
-            focusable="false"
         >
             <rect width="40" height="40" rx="6" fill={fill} stroke="rgba(0,0,0,0.12)" />
             <text

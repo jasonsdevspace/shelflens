@@ -178,7 +178,8 @@ const announcement = (
  * opened on. An answer on its way empties them, which is a change, so a choice that leaves the
  * results in the same words is still said. It takes the words from the page only from that change
  * on, so a drawer closed with nothing chosen repeats nothing. It is mounted only while a drawer is
- * open, so a drawer closed or taken away after a choice hands the words back to the page.
+ * in sight, so a drawer that has slid out or been taken away after a choice hands the words back to
+ * the page.
  */
 const DrawerSpeaker = ({
     results,
