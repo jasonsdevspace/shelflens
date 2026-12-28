@@ -125,7 +125,7 @@ describe('what the mapping tells the visitor', () => {
     it('says what a part left Not used becomes, and what ticking a column to search does', () => {
         render(<Harness />);
         expect(screen.getByText(/A part left “Not used” gets a default/)).toHaveTextContent(
-            'Only “Name” and “Price” need a column. A part left “Not used” gets a default: the brand “Unbranded”, the category “All products”, in stock, and members pay the guest price.'
+            'Only “Name” and “Price” need a column. A part left “Not used” gets a default: the brand “Unbranded”, the category “All products”, in stock, and members pay the guest price. Prices show in dollars unless the file marks them as euros or pounds. A rating with no number of reviews counts as 1 rating.'
         );
         expect(
             screen.getByText('Words in a ticked column find a product but are not shown on it.')

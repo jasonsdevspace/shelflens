@@ -143,6 +143,7 @@ const buildProduct = (row: readonly string[], index: number, context: BuildConte
     const name = cell(row, mapping.name);
     if (name === '') return { skipped: 'it has no name' };
     const priceCell = cell(row, mapping.price);
+    if (priceCell === '') return { skipped: 'it has no price' };
     const price = parseMoney(priceCell, context.decimal);
     if (price === undefined)
         return { skipped: `its price, \u201c${priceCell}\u201d, is not a price` };
@@ -215,7 +216,7 @@ const repeatedId = (table: Table, ids: readonly string[]): string | undefined =>
         if (id === '') continue;
         const earlier = first.get(id);
         if (earlier !== undefined) {
-            return `The ID \u201c${id}\u201d is on ${table.labels[earlier] ?? ''} and ${table.labels[index] ?? ''}, and each product needs its own.`;
+            return `The ID \u201c${id}\u201d is on ${table.labels[earlier] ?? ''} and ${table.labels[index] ?? ''}, and each product needs its own. Choose \u201cNot used\u201d for \u201cProduct ID\u201d to load the file as it is, or give each row its own ID.`;
         }
         first.set(id, index);
     }

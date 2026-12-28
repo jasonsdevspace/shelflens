@@ -15,6 +15,10 @@ import { CATALOG_FILE_BYTES_CAP, CATALOG_ROW_CAP, tooManyRows } from './limits.j
 export const NOT_UTF8 =
     'This file is not saved as UTF-8, so some of its letters cannot be read. Save it as UTF-8, which Excel calls \u201cCSV UTF-8\u201d, then choose it again.';
 
+/** What a file the browser could not open is told, as when it was moved after it was chosen. */
+export const NOT_OPENED =
+    'This file could not be opened. Check that it has not been moved or deleted, then choose it again.';
+
 export interface FileLike {
     readonly name: string;
     readonly size: number;
@@ -33,21 +37,28 @@ const megabytes = (bytes: number) => {
 };
 
 /**
- * The file's text, refused when it is not UTF-8. Its bytes are decoded so a
+ * The file's text, refused when it cannot be opened, and when it is not UTF-8. Its bytes are decoded so a
  * byte UTF-8 has no letter for refuses the file, while a file saved as UTF-8
  * is read whatever letters it holds. A UTF-16 file, as Excel saves "Unicode
  * Text", decodes with a nothing beside each letter, which a product list never
  * holds.
  */
 const textOf = async (file: FileLike): Promise<string> => {
+    let read: ArrayBuffer | string;
+    try {
+        read = await (file.arrayBuffer ? file.arrayBuffer() : file.text());
+    } catch {
+        throw new Error(NOT_OPENED);
+    }
     let text: string;
-    if (file.arrayBuffer) {
-        try {
-            text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
-        } catch {
-            throw new Error(NOT_UTF8);
-        }
-    } else text = await file.text();
+    try {
+        text =
+            typeof read === 'string'
+                ? read
+                : new TextDecoder('utf-8', { fatal: true }).decode(read);
+    } catch {
+        throw new Error(NOT_UTF8);
+    }
     if (text.includes('\u0000')) throw new Error(NOT_UTF8);
     return text;
 };

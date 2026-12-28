@@ -1106,7 +1106,9 @@ describe('the page for a visitor’s own catalog', () => {
         };
         await userEvent.selectOptions(screen.getByLabelText('Product ID'), 'ref');
         await userEvent.click(screen.getByRole('button', { name: 'Search these products' }));
-        await alertSaying('The ID “R5” is on row 7 and row 1400, and each product needs its own.');
+        await alertSaying(
+            'The ID “R5” is on row 7 and row 1400, and each product needs its own. Choose “Not used” for “Product ID”'
+        );
         expect(sent).toBe(0);
     });
 });
@@ -1169,5 +1171,28 @@ describe('a store that does not start', () => {
         const alert = await screen.findByRole('alert');
         expect(alert).toHaveTextContent('Open this page in a regular, non-private window.');
         expect(within(alert).queryByRole('button')).not.toBeInTheDocument();
+    });
+
+    it('says once that a refused file was put right, with its first product, and nothing of a file never refused', async () => {
+        page();
+        await chooser();
+        const choose = (rows: string) =>
+            userEvent.upload(
+                screen.getByLabelText('Choose a file'),
+                new File([`SKU,Name,Price\n${rows}\n`], 'boots.csv')
+            );
+        await choose('A1,Trail Boot,$100\nA2,Wool Hat,$20');
+        await screen.findByRole('button', { name: 'Search 2 products' });
+        expect(heard().filter((line) => line.startsWith('Preview updated'))).toEqual([]);
+        await userEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
+        await choose('A1,Trail Boot,$100\nA1,Trail Boot,$110');
+        await alertSaying('The ID “A1” is on row 2 and row 3');
+        await userEvent.selectOptions(screen.getByLabelText('Product ID'), 'Not used');
+        await screen.findByRole('button', { name: 'Search 2 products' });
+        const line = 'Preview updated. The first product is Trail Boot, $100.';
+        await toHear(line);
+        // A change the products do not show says nothing more.
+        await userEvent.click(screen.getByRole('checkbox', { name: 'SKU' }));
+        expect(heard().filter((said) => said === line)).toHaveLength(1);
     });
 });

@@ -150,11 +150,12 @@ describe('rows to a catalog', () => {
     });
 
     it('leaves out a row with no name or no readable price, and names it as a spreadsheet would', () => {
-        const result = one('name,price\nBoot,1\n,2\nHat,free\n');
+        const result = one('name,price\nBoot,1\n,2\nHat,free\nCap,\n');
         expect(result.catalog.products.map((product) => product.name)).toEqual(['Boot']);
         expect(result.skipped).toEqual([
             { label: 'row 3', reason: 'it has no name' },
             { label: 'row 4', reason: 'its price, “free”, is not a price' },
+            { label: 'row 5', reason: 'it has no price' },
         ]);
     });
 
@@ -185,7 +186,7 @@ describe('rows to a catalog', () => {
         expect(one('name,price\nBoot,€10\nHat,€5\nCap,$1\n').catalog.currency).toBe('EUR');
     });
 
-    it('refuses a file whose ids repeat, naming both rows', () => {
+    it('refuses a file whose ids repeat, naming both rows and the choice that loads it', () => {
         const result = toCatalog(
             parseCsv('id,name,price\nA,Boot,1\nB,Hat,1\nA,Cap,1\n'),
             { ...MINIMAL, id: 'id' },
@@ -193,7 +194,7 @@ describe('rows to a catalog', () => {
         );
         expect(result).toEqual({
             ok: false,
-            error: 'The ID “A” is on row 2 and row 4, and each product needs its own.',
+            error: 'The ID “A” is on row 2 and row 4, and each product needs its own. Choose “Not used” for “Product ID” to load the file as it is, or give each row its own ID.',
         });
     });
 

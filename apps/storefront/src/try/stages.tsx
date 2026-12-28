@@ -248,6 +248,9 @@ const Review = ({
         ? `Checking all ${count(table.rows.length, 'row', 'rows', DEFAULT_LOCALE)}.`
         : '';
     useSaid(result.ok ? checking : '');
+    // Kept once the file is put right, so the products that then show are said.
+    const [wasRefused, setWasRefused] = useState(!result.ok);
+    if (!result.ok && !wasRefused) setWasRefused(true);
     return (
         <section className="try-stage" aria-labelledby="try-review">
             <h1 id="try-review" ref={heading} tabIndex={-1}>
@@ -274,6 +277,7 @@ const Review = ({
                         catalog={result.catalog}
                         stock={mapping.inStock !== undefined}
                         note={note}
+                        afterRefusal={wasRefused}
                     />
                     {checking && <p className="dk-muted">{checking}</p>}
                     {partial ? null : (
