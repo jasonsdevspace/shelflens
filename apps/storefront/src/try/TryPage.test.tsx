@@ -1110,6 +1110,34 @@ describe('the page for a visitor’s own catalog', () => {
         expect(heard().filter((said) => said === line)).toHaveLength(1);
     });
 
+    it('says a long file was put right only once every row is checked', async () => {
+        page();
+        await chooser();
+        const rows = Array.from(
+            { length: 1500 },
+            (_, index) => `${index === 1398 ? 'R5' : `R${index}`},Item ${index},$1.00,${index}`
+        ).join('\n');
+        await userEvent.upload(
+            screen.getByLabelText('Choose a file'),
+            new File([`SKU,Name,Price,Other\n${rows}\n`], 'repeats.csv')
+        );
+        await alertSaying('The ID “R5” is on row 7 and row 1400');
+        const updates = () => heard().filter((line) => line.startsWith('Preview updated'));
+        // The first rows show again after any change, but the repeated ID is still further down.
+        await userEvent.selectOptions(screen.getByLabelText('Brand'), 'Other');
+        await screen.findByText('Checking all 1,500 rows.');
+        await alertSaying('The ID “R5” is on row 7 and row 1400');
+        expect(updates()).toEqual([]);
+        await userEvent.selectOptions(screen.getByLabelText('Product ID'), 'Not used');
+        await screen.findByRole('button', { name: 'Search 1,500 products' });
+        await waitFor(() => expect(updates()).toHaveLength(1));
+        // A change the products do not show says nothing more, checked in part and then whole.
+        await userEvent.click(screen.getByRole('checkbox', { name: 'SKU' }));
+        await screen.findByText('Checking all 1,500 rows.');
+        await screen.findByRole('button', { name: 'Search 1,500 products' });
+        expect(updates()).toHaveLength(1);
+    });
+
     it('refuses an ID repeated past the first rows, chosen after the guess, before anything is sent', async () => {
         page();
         await chooser();

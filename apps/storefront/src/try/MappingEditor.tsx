@@ -277,6 +277,7 @@ export const Preview = ({
     stock,
     note,
     afterRefusal = false,
+    hold = false,
 }: {
     readonly catalog: Catalog;
     /** Whether a column feeds the stock, since the cards name it only then. */
@@ -285,6 +286,8 @@ export const Preview = ({
     readonly note?: string | undefined;
     /** Whether the file was refused before this, so the first products shown put it right. */
     readonly afterRefusal?: boolean;
+    /** Whether to say nothing yet, while the rest of a refused file is checked. */
+    readonly hold?: boolean;
 }) => {
     const categories = categoryNames(catalog);
     const products = catalog.products.slice(0, 3);
@@ -295,7 +298,7 @@ export const Preview = ({
     const shows = JSON.stringify(cards);
     const [firstShown] = useState(afterRefusal ? undefined : shows);
     const said =
-        shows === firstShown || !first
+        hold || shows === firstShown || !first
             ? ''
             : `${note ? `${note} ` : ''}Preview updated. The first product is ${first.name}, ${priceOf(first.price.guest, catalog)}.`;
     const say = useStatus();
