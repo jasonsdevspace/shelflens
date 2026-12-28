@@ -129,6 +129,48 @@ test('removes a loaded catalog, and is back where a file is chosen', async ({ pa
     ).toBeVisible();
 });
 
+test('removing the products removes the searches made over them, and none made in the store', async ({
+    page,
+}) => {
+    const searchFor = async (tab: Page, phrase: string) => {
+        const box = tab.getByRole('combobox', { name: 'Search the store' });
+        await box.fill(phrase);
+        await box.press('Enter');
+        await expect(tab.getByRole('heading', { level: 1 })).toContainText(
+            `results for "${phrase}"`
+        );
+    };
+    const kept = (tab: Page, key: string) =>
+        tab.evaluate((name) => localStorage.getItem(name), key);
+
+    await page.goto('./');
+    await searchFor(page, 'boots');
+    await expect.poll(() => kept(page, 'shelflens.recent')).toContain('boots');
+    await loadSample(page);
+    await searchFor(page, 'bag');
+    await expect.poll(() => kept(page, 'shelflens.try.recent')).toContain('bag');
+
+    // Another tab over the same products, which removes them while this one still shows the search.
+    const other = await page.context().newPage();
+    await other.goto('try/');
+    await other.getByRole('button', { name: 'Remove your products' }).click();
+    await expect(
+        other.getByRole('heading', { level: 1, name: 'Search your own products' })
+    ).toBeVisible();
+    for (const tab of [page, other]) {
+        expect(await kept(tab, 'shelflens.try.recent')).toBeNull();
+        expect(await kept(tab, 'shelflens.recent')).toContain('boots');
+    }
+    // The box in the first tab no longer offers it, and loading products again does not either.
+    await page.bringToFront();
+    const box = page.getByRole('combobox', { name: 'Search the store' });
+    await box.fill('');
+    await expect(page.getByRole('option', { name: 'bag' })).toHaveCount(0);
+    await loadSample(other);
+    await other.getByRole('combobox', { name: 'Search the store' }).focus();
+    await expect(other.getByRole('option', { name: 'bag' })).toHaveCount(0);
+});
+
 test('takes the sample with one press', async ({ page }) => {
     await page.goto('try/');
     await page.getByRole('button', { name: 'Try it with a sample of 200 products' }).click();

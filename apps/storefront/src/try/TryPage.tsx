@@ -8,6 +8,7 @@ import { changeCatalog, type Loaded, readLoaded } from '../client/catalog.js';
 import { readRules } from '../client/rules.js';
 import { count } from '../format/count.js';
 import { DEFAULT_LOCALE } from '../format/locale.js';
+import { clearRecentSearches } from '../search/recent.js';
 import { startFailure } from '../worker/register.js';
 import { CatalogBar } from './CatalogBar.jsx';
 import type { Table } from './csv.js';
@@ -170,6 +171,8 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
     const searching = stage.kind === 'searching' ? stage.loaded.version : undefined;
     const otherTab = (loaded: Loaded | undefined) => {
         clearSearch(base);
+        // A search made here after the products were removed there was kept again.
+        if (!loaded) clearRecentSearches();
         setStage(
             loaded
                 ? {
@@ -351,6 +354,8 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
             } else {
                 if (!response.ok) throw new Error(`error ${response.status}`);
                 clearSearch(base);
+                // The searches made over the products go with them. The store's are kept apart.
+                clearRecentSearches();
                 next = {
                     kind: 'choose',
                     notice: discardRules
