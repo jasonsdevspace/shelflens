@@ -41,6 +41,6 @@ export const STRIP_NARROW = '(max-width: 56rem)';
 
 /**
  * Where the tour is a sheet across the bottom rather than a box in the corner: on a phone, and on a
- * screen too short for the box, such as a phone held sideways.
+ * screen too short to show much of the page beside the box, such as a phone held sideways.
  */
-export const TOUR_SHEET = `${NARROW}, (max-height: 30rem)`;
+export const TOUR_SHEET = `${NARROW}, (max-height: 34rem)`;

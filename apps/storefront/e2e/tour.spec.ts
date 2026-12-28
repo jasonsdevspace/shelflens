@@ -419,43 +419,81 @@ const TAB_STEPS = 12;
 
 // Wide enough for the box in the corner and too short for it.
 test.describe('on a phone held sideways', () => {
-    test.use({ viewport: { width: 844, height: 390 }, hasTouch: true });
+    const UPRIGHT = { width: 390, height: 844 };
+    const SIDEWAYS = { width: 844, height: 390 };
+    test.use({ viewport: SIDEWAYS, hasTouch: true });
 
-    test('offers the bar, and every part of every stop can be reached', async ({ page }) => {
-        await page.goto('/');
+    const start = async (page: Page) => {
         const tour = page.getByRole('complementary', { name: 'Tour' });
         await expect(tour).toContainText('A tour of what to try');
         await expect(tour.getByRole('button', { name: 'Next' })).toHaveCount(0);
         await tour.getByRole('button', { name: 'Start' }).click();
+        return tour;
+    };
+
+    test('offers the bar, and opens every stop with its buttons in view and the rest in reach', async ({
+        page,
+    }) => {
+        await page.goto('/');
+        const tour = await start(page);
+        await expect(tour).toHaveCSS('overflow-y', 'auto');
         for (let stop = 1; stop <= STOPS.length; stop += 1) {
+            const at = `at stop ${String(stop)}`;
             await expect(tour).toContainText(`Stop ${String(stop)} of`);
-            for (const part of ['.tour-head .dk-button', '.tour-title', '.tour-steps']) {
-                await tour.locator(part).evaluate((it) => it.scrollIntoView({ block: 'nearest' }));
-                expect(await inSheet(page, part), `${part} at stop ${String(stop)}`).toBe(true);
+            const box = await tour.boundingBox();
+            expect(box?.y, `the tour's top ${at}`).toBeGreaterThanOrEqual(0);
+            for (const part of ['.tour-head .dk-button', '.tour-title', '.tour-nav']) {
+                expect(await inSheet(page, part), `${part} ${at}`).toBe(true);
             }
-            const top = await tour.evaluate((sheet) => sheet.getBoundingClientRect().top);
-            expect(top, `the tour's top at stop ${String(stop)}`).toBeGreaterThanOrEqual(0);
+            const bar = await tour.locator('.tour-progress').boundingBox();
+            expect(bar?.height, `the progress bar ${at}`).toBeGreaterThan(0);
+            await tour
+                .locator('.tour-test')
+                .evaluate((last) => last.scrollIntoView({ block: 'end' }));
+            expect(await inSheet(page, '.tour-test'), `the last words ${at}`).toBe(true);
+            expect(await inSheet(page, '.tour-nav'), `the buttons beside them ${at}`).toBe(true);
             if (stop < STOPS.length) await tour.getByRole('button', { name: 'Next' }).click();
         }
     });
 
-    test('a card that takes focus shows above the tour', async ({ page }) => {
-        await page.goto('?category=clothing');
-        const tour = page.getByRole('complementary', { name: 'Tour' });
-        await tour.getByRole('button', { name: 'Start' }).click();
-        await page.locator(CARD_LINKS).first().focus();
-        for (let step = 0; step < TAB_STEPS; step += 1) {
-            await page.keyboard.press('Tab');
-            const seen = await page.evaluate(() => {
-                const card = document.activeElement?.getBoundingClientRect();
-                const top = document.querySelector('.tour')?.getBoundingClientRect().top ?? 0;
-                if (!card) return 0;
-                const room = Math.min(card.height, top);
-                return (Math.min(card.bottom, top) - Math.max(card.top, 0)) / room;
-            });
-            // All of it, or as much as the room above the tour holds.
-            expect(seen, `focus after ${String(step + 1)} presses`).toBeGreaterThan(0.75);
-        }
+    for (const [name, first] of [
+        ['', SIDEWAYS],
+        [', once an open tour is turned with the phone', UPRIGHT],
+    ] as const) {
+        test(`most of a card that takes focus shows above the tour${name}`, async ({ page }) => {
+            await page.setViewportSize(first);
+            await page.goto('?category=clothing');
+            await start(page);
+            await page.setViewportSize(SIDEWAYS);
+            await page.locator(CARD_LINKS).first().focus();
+            for (let step = 0; step < TAB_STEPS; step += 1) {
+                await page.keyboard.press('Tab');
+                const { onCard, seen } = await page.evaluate((cards) => {
+                    const card = document.activeElement?.getBoundingClientRect() ?? new DOMRect();
+                    const top = document.querySelector('.tour')?.getBoundingClientRect().top ?? 0;
+                    return {
+                        onCard: document.activeElement?.matches(cards) ?? false,
+                        seen: (Math.min(card.bottom, top) - Math.max(card.top, 0)) / card.height,
+                    };
+                }, CARD_LINKS);
+                expect(onCard, `focus after ${String(step + 1)} presses`).toBe(true);
+                expect(seen, `focus after ${String(step + 1)} presses`).toBeGreaterThan(0.75);
+            }
+        });
+    }
+
+    test('the rules beside the results can be reached above the tour', async ({ page }) => {
+        await page.goto('?q=jacket&rules=1');
+        const tour = await start(page);
+        const add = page.getByRole('button', { name: 'Add a rule' });
+        await add.scrollIntoViewIfNeeded();
+        await add.focus();
+        await expect
+            .poll(async () => {
+                const [button, sheet] = [await add.boundingBox(), await tour.boundingBox()];
+                return button && sheet ? sheet.y - (button.y + button.height) : -1;
+            })
+            .toBeGreaterThanOrEqual(0);
     });
 });
 

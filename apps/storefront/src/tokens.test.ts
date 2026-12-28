@@ -521,6 +521,7 @@ const BREAKPOINTS = [
     NARROW,
     `${NARROW} and (min-height: 34rem)`,
     TOUR_SHEET,
+    '(min-width: 36rem) and (max-height: 34rem)',
     STRIP_NARROW,
     '(max-width: 12rem)',
 ];
@@ -579,6 +580,7 @@ describe('the units', () => {
                 .map((part) =>
                     part
                         .replace(/\(max-width: (.*)\)/, 'up to $1')
+                        .replace(/\(min-width: (.*)\)/, 'at least $1')
                         .replace(/\(min-height: (.*)\)/, 'at least $1 tall')
                         .replace(/\(max-height: (.*)\)/, 'up to $1 tall')
                 )
