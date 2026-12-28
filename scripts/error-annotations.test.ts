@@ -155,6 +155,19 @@ describe("a failed check's reason, as the runner reads it", () => {
         });
     });
 
+    it('names how the browser test jobs ended, unless every one of them passed', () => {
+        const ended = (RESULT: string) =>
+            runStep('ci', 'browser-tests', 'Every browser test job passed', { env: { RESULT } });
+        expect(ended('success')).toEqual({ status: 0, commands: [] });
+        for (const result of ['failure', 'cancelled', 'skipped', ''])
+            expect(ended(result), result).toEqual({
+                status: 1,
+                commands: [
+                    `::error::the browser test jobs ended as ${result || 'nothing'}, and every one has to pass`,
+                ],
+            });
+    });
+
     it('names an engines field the oldest Node cannot be read from', () => {
         expect(
             runStep('ci', 'floor', 'Find the oldest supported Node', {

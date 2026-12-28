@@ -159,6 +159,25 @@ jobs:
                       apps/storefront/test-results
                   retention-days: 7
 
+    # The one browser check a rule on main has to name, however many jobs the tests are split into.
+    # It runs whatever those jobs did, and passes only when every one of them passed, so one that
+    # failed, was canceled or was skipped fails it. A skipped check would count as a pass.
+    browser-tests:
+        name: Browser tests
+        needs: browser
+        if: always()
+        runs-on: ubuntu-26.04
+        timeout-minutes: 2
+        steps:
+            - name: Every browser test job passed
+              env:
+                  RESULT: ${{ needs.browser.result }}
+              run: |
+                  if [ "$RESULT" != success ]; then
+                      echo "::error::the browser test jobs ended as ${RESULT:-nothing}, and every one has to pass"
+                      exit 1
+                  fi
+
     # Lighthouse over every page the demo serves: a hundred for accessibility once the page is
     # ready, and, on a first visit as a phone on a slow network makes it, ninety for performance and
     # a largest paint and a layout shift a visit counts as good. Its own job, so it runs beside the
