@@ -148,6 +148,13 @@ li[role='group'] + li[role='group'] {
     flex: none;
 }
 
+/* On the narrowest phone at a large text size the name takes the picture's room. */
+@media (max-width: 12rem) {
+    .searchbox-option .swatch {
+        display: none;
+    }
+}
+
 /* The page's swatch edge, which a CSS rule sets over the drawing's own. */
 .swatch rect {
     stroke: var(--swatch-edge);
