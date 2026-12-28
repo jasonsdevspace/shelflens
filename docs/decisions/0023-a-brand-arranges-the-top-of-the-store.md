@@ -156,9 +156,10 @@ bring the colors on screen with it on a phone, held either way, wherever the pag
 are named in words and are no buttons, since nothing on the page is picked. design-kit's
 `dk-subject` lays the two out. It stands them side by side where the page's column is wider than
 48rem, holds the colors over the name to half the screen's height, and gives a product with no color
-the whole width. The page adds only the edge of the picture, the room around the two and the name's
-scroll margins, which apply at the width where the piece stands one over the other. Until design-kit
-had the piece the page laid the two out with a grid of its own.
+the whole width. Around the piece the page sets the edge of the picture, the room above and below,
+two spacings among the facts and the name's scroll margins, which apply at the width where the piece
+stands one over the other. Until design-kit had the piece the page laid the two out with a grid of
+its own.
 
 **The band is design-kit's dark part.** It wears `dk-look dk-look-dark`, so every color design-kit
 draws in it takes its dark value, the quiet text and the focus ring included. What opens from the
