@@ -38,10 +38,12 @@ jobs:
 
     # The site is built in a job with no more than read access, so nothing
     # the build installs or runs can deploy, and the deploy job runs only
-    # GitHub's own Pages actions.
+    # GitHub's own Pages actions. It installs afresh, with no cache, so the
+    # site is built from the lockfile and the registry alone.
     site:
         name: Build the demo site
         needs: checks
+        cache-mode: none
         runs-on: ubuntu-26.04
         timeout-minutes: 15
         steps:
@@ -54,7 +56,6 @@ jobs:
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version-file: .nvmrc
-                  cache: 'npm'
 
             - name: Install dependencies
               run: npm ci --ignore-scripts

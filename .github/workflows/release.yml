@@ -26,9 +26,10 @@ on:
 permissions:
     contents: read
 
-# A release's own jobs use no cache, so nothing a run on main kept reaches what it
-# publishes. Its checks read the cache, as CI does, and npm checks every package it
-# restores against the lockfile's hash.
+# No job in a release uses a cache, the checks it calls included, so the engine is
+# built and packed from the lockfile and the registry alone. A called workflow gets no
+# more of the cache than its caller, so those checks install afresh here and ask for a
+# cache only on their own runs.
 cache-mode: none
 
 # One release run for a tag at a time, so a tag pushed again while its run is
@@ -108,7 +109,6 @@ jobs:
     checks:
         name: CI
         needs: agree
-        cache-mode: read
         uses: ./.github/workflows/ci.yml
         permissions:
             contents: read
