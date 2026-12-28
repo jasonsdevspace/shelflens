@@ -1,4 +1,4 @@
-import { audit, expect, type Page, setTextSize, settle, test } from './support.js';
+import { audit, brokenWords, expect, type Page, setTextSize, settle, test } from './support.js';
 
 /*
  * No page reaches past the screen at a phone's width or wider, at text
@@ -219,6 +219,41 @@ test('the table of sizes and colors is a region the keyboard reaches where it fi
     await expect(frame).toHaveAttribute('tabindex', '0');
     await expect(frame.getByRole('table', { name: 'Sizes and colors' })).toBeVisible();
 });
+
+for (const [name, path] of [
+    ['the store', '/'],
+    ["another site's page", '/widget/'],
+] as const) {
+    test(`every suggested product's name is whole on ${name} at a phone's width, with text at its usual size and at twice it`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 320, height: 640 });
+        await page.goto(path);
+        const box = page.getByRole('combobox', { name: 'Search the store' });
+        const list = page.getByRole('listbox', { name: 'Suggestions' });
+        const names = list.locator('.searchbox-product-name');
+        for (const scale of [1, 2]) {
+            await setTextSize(page, scale);
+            // Names of four and five words, then the brand with the longest one.
+            for (const phrase of ['jack', 'quillfeather']) {
+                await box.fill('');
+                await expect(names).toHaveCount(0);
+                await box.fill(phrase);
+                await expect(names.first()).toBeVisible();
+                await settle(page);
+                const at = `${phrase} at ${String(scale * 100)}%`;
+                const cut = await names.evaluateAll((all) =>
+                    all
+                        .filter((shown) => shown.scrollWidth > shown.clientWidth)
+                        .map((shown) => shown.textContent)
+                );
+                expect(cut, at).toEqual([]);
+                expect(await brokenWords(list), at).toEqual([]);
+                expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+            }
+        }
+    });
+}
 
 // A test for each page, so a page added here brings time of its own.
 for (const [name, path] of PAGES) {

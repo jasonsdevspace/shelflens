@@ -4,6 +4,7 @@ import { sep } from 'node:path';
 import { DESIGNS } from '../src/app/designs.js';
 import {
     audit,
+    brokenWords,
     cards,
     expect,
     type Locator,
@@ -58,25 +59,6 @@ const drawn = (page: Page, tokens: readonly string[]) =>
         probe.remove();
         return colors;
     }, tokens);
-
-/**
- * The words of an element that are on more than one line, each broken to fit. A line may end after
- * a hyphen, so a word with one is read in its halves.
- */
-const brokenWords = (element: Locator) =>
-    element.evaluate((title) => {
-        const texts = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
-        const found: string[] = [];
-        for (let text = texts.nextNode(); text; text = texts.nextNode()) {
-            for (const word of (text.textContent ?? '').matchAll(/[^\s-]+-?/g)) {
-                const range = document.createRange();
-                range.setStart(text, word.index);
-                range.setEnd(text, word.index + word[0].length);
-                if (range.getClientRects().length > 1) found.push(word[0]);
-            }
-        }
-        return found;
-    });
 
 /**
  * What a heading runs into: its own box, where a letter is drawn past its side, and whatever stands

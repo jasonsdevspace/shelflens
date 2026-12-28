@@ -138,12 +138,6 @@ li[role='group'] + li[role='group'] {
     min-width: 0;
 }
 
-.searchbox-product-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
 .searchbox-product-meta {
     font-size: 0.85em;
     color: var(--dk-muted);

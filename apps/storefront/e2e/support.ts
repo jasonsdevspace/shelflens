@@ -300,3 +300,22 @@ export const answers = (page: Page, how: 'wait' | 'fail' | 'come') =>
     page.evaluate((next) => {
         document.documentElement.dataset['answers'] = next;
     }, how);
+
+/**
+ * The words of an element that are on more than one line, each broken to fit. A line may end after
+ * a hyphen, so a word with one is read in its halves.
+ */
+export const brokenWords = (element: Locator) =>
+    element.evaluate((title) => {
+        const texts = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+        const found: string[] = [];
+        for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+            for (const word of (text.textContent ?? '').matchAll(/[^\s-]+-?/g)) {
+                const range = document.createRange();
+                range.setStart(text, word.index);
+                range.setEnd(text, word.index + word[0].length);
+                if (range.getClientRects().length > 1) found.push(word[0]);
+            }
+        }
+        return found;
+    });
