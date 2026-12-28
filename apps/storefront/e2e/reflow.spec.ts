@@ -149,6 +149,74 @@ for (const [name, path] of PAGES) {
     });
 }
 
+/** The file the try page offers as a sample, as the build writes it. */
+const SAMPLE = new URL('../dist/try/sample-products.csv', import.meta.url).pathname;
+
+/** Opens a drawer by its button, and waits for it to finish sliding in, since it starts off screen. */
+const openDrawer = async (page: Page, button: string | RegExp, title: string) => {
+    await page.getByRole('button', { name: button }).click();
+    const drawer = page.getByRole('dialog', { name: title });
+    await expect(drawer.getByRole('heading', { name: title }).first()).toBeVisible();
+    await drawer.evaluate((dialog) =>
+        Promise.all(dialog.getAnimations().map(({ finished }) => finished))
+    );
+    return drawer;
+};
+
+const openFilters = async (page: Page) => {
+    const drawer = await openDrawer(page, /filters/i, 'Filters');
+    await expect(drawer.getByRole('group', { name: 'Brand' })).toBeVisible();
+};
+
+const openRules = async (page: Page) => {
+    const drawer = await openDrawer(page, 'Edit rules', 'Rules');
+    await expect(drawer.getByRole('list', { name: 'Rules that apply' })).toBeVisible();
+    return drawer;
+};
+
+/** What a visitor opens on a page, each with how it is opened, since no address opens it. */
+const OPENED = [
+    ['the open filters panel', '/?q=jacket', openFilters],
+    ["the open filters panel on Jasonby's page", '/jasonby/?q=jacket', openFilters],
+    ['the open rules panel', '/?q=jacket&explain=1&rules=1', openRules],
+    [
+        'a rule that cannot be saved yet, with its problems',
+        '/?q=jacket&explain=1&rules=1',
+        async (page: Page) => {
+            const drawer = await openRules(page);
+            await drawer.getByRole('button', { name: 'Add a rule' }).click();
+            await drawer.getByRole('textbox', { name: 'Search words' }).fill('');
+            await drawer.getByRole('button', { name: 'Save rule' }).click();
+            await expect(drawer.getByText('Say which searches this rule applies to')).toBeVisible();
+            await expect(drawer.getByText('Name at least one product.')).toBeVisible();
+        },
+    ],
+    [
+        "the step that matches a file's columns",
+        '/try/',
+        async (page: Page) => {
+            await page.getByLabel('Choose a file').setInputFiles(SAMPLE);
+            await expect(page.getByRole('button', { name: 'Search 200 products' })).toBeVisible();
+        },
+    ],
+] as const;
+
+for (const [name, path, open] of OPENED) {
+    test(`${name} never reaches past a narrow phone with text at twice its size`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 320, height: 640 });
+        await page.goto(path);
+        await expect(page.locator('h1').first()).toBeVisible();
+        await page.waitForLoadState('networkidle');
+        await setTextSize(page, 2);
+        await expect(page.locator('html')).toHaveCSS('font-size', '32px');
+        await open(page);
+        await settle(page);
+        expect(await pastTheEdge(page, CLIPPED_ON_PURPOSE)).toEqual([]);
+    });
+}
+
 test.describe('before the store is ready', () => {
     test.use({ javaScriptEnabled: false });
 
