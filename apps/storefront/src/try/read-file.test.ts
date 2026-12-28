@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CATALOG_ROW_CAP } from './limits.js';
-import { NOT_OPENED, NOT_UTF8, readFile } from './read-file.js';
+import { NOT_UTF8, readFile } from './read-file.js';
 
 /** A file of this many products, each with a name and a price. */
 const fileOf = (rows: number) => {
@@ -40,8 +40,10 @@ describe('reading a visitor’s file', () => {
     it('says a file that cannot be opened may have moved, and never that it is saved wrong', async () => {
         const gone = () => Promise.reject(new DOMException('gone', 'NotFoundError'));
         const file = { name: 'products.csv', size: 20, text: gone };
-        await expect(readFile({ ...file, arrayBuffer: gone })).rejects.toThrow(NOT_OPENED);
-        await expect(readFile(file)).rejects.toThrow(NOT_OPENED);
+        const words =
+            'This file could not be opened. Check that it has not been moved or deleted, then choose it again.';
+        await expect(readFile({ ...file, arrayBuffer: gone })).rejects.toThrow(words);
+        await expect(readFile(file)).rejects.toThrow(words);
     });
 
     it('reads a file saved as UTF-8 whatever letters it holds, a replacement character among them', async () => {
