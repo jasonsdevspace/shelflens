@@ -55,7 +55,8 @@ Each of these runs in CI on every pull request, and a finding fails the pull req
   card, suggestions and a product's colors with its name and facts, the store's suggestions, the
   search box on another site's page and the filters drawer are compared with screenshots in both
   themes, so a change to a focus ring, an edge or a color fails the comparison.
-- **Lighthouse.** Every page scores a hundred for accessibility.
+- **Lighthouse.** Every page scores a hundred for accessibility, read once it is ready, the results
+  and the embedded search over a visitor's own catalog included.
 
 ## Where it works
 

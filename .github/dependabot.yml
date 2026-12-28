@@ -6,8 +6,8 @@
 # own, so without this they would quietly fall behind. Minor and patch updates
 # are grouped into one pull request per ecosystem to keep the noise down, with
 # TypeScript and its lint plugin in a group of their own, the GraphQL codegen
-# packages in another, majors and all, the shared config beside TypeScript, and the prose check
-# and the repo check each in one of its own.
+# packages in another and Lighthouse with Puppeteer in a third, majors and all, the shared config
+# beside TypeScript, and the prose check and the repo check each in one of its own.
 # Security fixes arrive separately, as soon as an advisory is published, except for a package
 # that an ignore rule below names without a version or an update type.
 # Each update carries the dependencies label alone, so pull requests sort by
@@ -54,6 +54,11 @@ updates:
           # They move together, majors included.
           graphql-codegen:
               patterns: ['@graphql-codegen/*']
+          # The Lighthouse audit hands Lighthouse a Puppeteer page, and a minor of Lighthouse can
+          # need a new Puppeteer major. Two versions installed at once fail the type check, so
+          # they move together, majors included.
+          lighthouse:
+              patterns: ['lighthouse', 'puppeteer-core']
           npm:
               update-types: [minor, patch]
       # A new TypeScript major waits for typescript-eslint to support it,
