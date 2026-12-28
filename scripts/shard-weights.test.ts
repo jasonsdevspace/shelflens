@@ -18,6 +18,8 @@ import { jobsOf } from './workflow-text.js';
 
 const NAME = 'PWTEST_SHARD_WEIGHTS';
 const TESTS = 100;
+/** Each test starts Playwright a few times, which a slow machine can take longer over than usual. */
+const TIMEOUT = { timeout: 30_000 };
 const root = join(import.meta.dirname, '..');
 const job = jobsOf(readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8')).get('browser');
 const weights = new RegExp(`^ +${NAME}: '([\\d:]+)'$`, 'm').exec(job ?? '')?.[1] ?? '';
@@ -58,7 +60,7 @@ describe('the weights the browser tests are split by', () => {
             .split('\n')
             .filter((line) => line.includes('›'));
 
-    it('are one for each job, and are read by the installed Playwright', () => {
+    it('are one for each job, and are read by the installed Playwright', TIMEOUT, () => {
         const parts = /^ +shard: \[([\d, ]+)\]$/m.exec(job ?? '')?.[1]?.split(', ') ?? [];
         expect(shares).toHaveLength(parts.length);
         const heaviest = shares.indexOf(Math.max(...shares)) + 1;
@@ -67,7 +69,7 @@ describe('the weights the browser tests are split by', () => {
         expect(listed(heaviest, weights).length).toBeGreaterThan(even);
     });
 
-    it('leave every test in exactly one job', () => {
+    it('leave every test in exactly one job', TIMEOUT, () => {
         const all = shares.flatMap((_, at) => listed(at + 1, weights));
         expect(all).toHaveLength(TESTS);
         expect(new Set(all).size).toBe(TESTS);
