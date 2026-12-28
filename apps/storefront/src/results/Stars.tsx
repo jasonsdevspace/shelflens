@@ -26,7 +26,6 @@ const Row = ({ solid }: { readonly solid: boolean }) => (
     <svg
         viewBox={`${String(LEFT)} ${String(LEFT - 0.6)} ${String(ROW)} ${String(WIDTH)}`}
         className="stars-row"
-        focusable="false"
     >
         {[0, 1, 2, 3, 4].map((index) => (
             <path

@@ -481,6 +481,15 @@ its own, made the store, Jasonby and the page for a visitor's own catalog each a
 and added a request, so it comes with the page. The theme script's hash and the browser floor did
 not change, and no upgrade note asks anything of the store.
 
+**Amended with design-kit 0.9.24.** The store moves from 0.9.22, so it takes 0.9.23 too. design-kit
+now gives a drawing in a hero the system's light or dark colors in a contrast theme, so the
+not-found page's own rule for that is gone, and with it the last workaround the store kept. In
+Chrome and Edge a side panel now slides away as it closes, and is in sight for a moment after its
+`close` event. The drawer took out what it holds at that event, so it would have left blank. It now
+waits for the panel's motion, and keeps what it holds where it has been opened again meanwhile. The
+store has no sheet from the bottom, tab bar, app bar or page read right to left, so no other
+upgrade note asks anything of it, and no budget moves.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the
@@ -504,11 +513,9 @@ not change, and no upgrade note asks anything of the store.
   kit 0.9.12, and the widget's copies of the kit's tokens and rules went when the widget loaded the
   kit's sheets into its shadow root. The test setup's `checkVisibility` went with design kit
   0.9.13, and the drawer's own request for focus as it is taken away with design kit 0.9.14.
-  [design-kit#1111](https://github.com/jasonsdevspace/design-kit/issues/1111) tracked each. The one
-  workaround the store keeps now is a rule on the not-found page's drawing, which holds it to the
-  theme's own colors and ground in a contrast theme. It goes once design-kit does the same for a
-  drawing in a hero, which
-  [design-kit#1661](https://github.com/jasonsdevspace/design-kit/issues/1661) tracks.
+  [design-kit#1111](https://github.com/jasonsdevspace/design-kit/issues/1111) tracked each. The rule on
+  the not-found page's drawing, which held it to the theme's own colors and ground in a contrast
+  theme, went with design-kit 0.9.24, and the store keeps no workaround now.
 - The filter drawer is the kit's side dialog, so the store keeps no drawer frame, focus trap or
   Escape handling of its own, and nothing of it is listed with the gaps above. The facet rows
   inside it and the count on its button stay the store's.

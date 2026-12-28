@@ -70,7 +70,7 @@ const JasonbyProduct = ({ product }: { readonly product: SuggestedProduct }) => 
     const { price, rating } = product;
     return (
         <span className="jasonby-product">
-            <svg className="jasonby-color" aria-hidden="true" focusable="false">
+            <svg className="jasonby-color" aria-hidden="true">
                 <rect
                     width="100%"
                     height="100%"
@@ -143,12 +143,7 @@ const Field = ({
 }) => {
     const wide = 2 - BAND * Math.max(colors.length - 1, 0);
     return (
-        <svg
-            className={className}
-            viewBox={`0 0 2 ${String(tall)}`}
-            aria-hidden="true"
-            focusable="false"
-        >
+        <svg className={className} viewBox={`0 0 2 ${String(tall)}`} aria-hidden="true">
             <g className="jasonby-field">
                 {(colors.length > 0 ? colors : ['']).map((color, index) => (
                     <rect

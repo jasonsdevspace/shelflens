@@ -154,6 +154,44 @@ for (const [way, close] of [
     }
 }
 
+test('the drawer keeps what it holds until it is out of sight, and when it is opened again first', async ({
+    page,
+}) => {
+    await page.goto('/?category=shoes');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Shoes, \d+ products$/);
+    const drawer = await openFilters(page);
+    // The motion is held where it starts, so what is in sight does not rest on how fast a test runs.
+    const closed = () =>
+        drawer.evaluate(async (dialog: HTMLDialogElement) => {
+            const closing = new Promise((resolve) => {
+                dialog.addEventListener('close', resolve, { once: true });
+            });
+            dialog.close();
+            const moving = dialog.getAnimations();
+            for (const motion of moving) motion.pause();
+            await closing;
+            await new Promise((resolve) => setTimeout(resolve, 100));
+            return moving.length;
+        });
+    const letGo = () =>
+        drawer.evaluate((dialog) => {
+            for (const motion of dialog.getAnimations()) motion.finish();
+        });
+    const brands = drawer.locator('.drawer-body fieldset');
+
+    expect(await closed(), 'the drawer moves as it closes').toBeGreaterThan(0);
+    await expect(brands).not.toHaveCount(0);
+    await letGo();
+    await expect(brands).toHaveCount(0);
+
+    await openFilters(page);
+    await closed();
+    await page.getByRole('button', { name: /filters/i }).click();
+    await letGo();
+    await expect(drawer.getByRole('heading', { name: 'Filters' })).toBeFocused();
+    await expect(brands).not.toHaveCount(0);
+});
+
 test('the popover opens under the box, fits the screen and works from the keyboard', async ({
     page,
 }) => {
