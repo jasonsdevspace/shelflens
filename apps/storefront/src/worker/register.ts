@@ -8,9 +8,10 @@
  * worker, as a hard reload does, asks that worker to claim it.
  *
  * A worker that takes over a page already controlled is a new build. The
- * page reloads once, so the page and the worker answering it come from
- * the same build, rather than a returning visitor keeping the old worker
- * until the next reload.
+ * page is asked to reload once, so the page and the worker answering it come
+ * from the same build, rather than a returning visitor keeping the old worker
+ * until the next reload. A page may put that off while the visitor holds
+ * something a reload would lose.
  *
  * A page the worker already controls tells it a visit has begun, so the
  * clicks collected since the store was built can be folded in for this
@@ -57,6 +58,10 @@ export interface WorkerContainer {
 
 export interface WorkerHost {
     readonly serviceWorker: WorkerContainer | undefined;
+    /**
+     * Loads the page again, for a new build or a store that is ready after all. Asked for once, and
+     * a page may put it off while the visitor holds something a reload would lose.
+     */
     reload(): void;
 }
 
@@ -169,7 +174,8 @@ export const announceVisit = (
 
 /**
  * The browser as the start uses it. A page hands over its own way to load itself again where there
- * is something to take along, as who the visitor shops as.
+ * is something to take along, as who the visitor shops as, or something to wait for, as words typed
+ * and not yet searched for.
  */
 export const browserHost = (reload: () => void = () => window.location.reload()): WorkerHost => ({
     serviceWorker: 'serviceWorker' in navigator ? navigator.serviceWorker : undefined,

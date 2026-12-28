@@ -46,6 +46,8 @@ export type Stage =
           /** What the last change said of a column it moved, said with the preview that follows. */
           readonly note?: string;
           readonly problem?: string;
+          /** Whether the store did not take this file when it was last sent. */
+          readonly refused?: boolean;
           /** Asked first, since this file would replace a catalog the visitor saved rules for. */
           readonly replacing?: boolean;
       }
@@ -88,6 +90,7 @@ const Chooser = ({
     reading,
     notice,
     back,
+    onPicking,
     onFile,
     onSample,
     onBack,
@@ -98,6 +101,8 @@ const Chooser = ({
     readonly notice?: string | undefined;
     /** Whether products are loaded, when the visitor came here from searching them. */
     readonly back?: boolean | undefined;
+    /** The visitor opened the browser's list of files. */
+    readonly onPicking: () => void;
     readonly onFile: (file: FileLike) => void;
     readonly onSample: () => void;
     readonly onBack: () => void;
@@ -163,6 +168,7 @@ const Chooser = ({
                         <input
                             type="file"
                             accept=".csv,.json,.tsv,.txt,text/csv,application/json"
+                            onClick={onPicking}
                             onChange={picked}
                         />
                     </label>
@@ -330,6 +336,7 @@ const OtherWays = ({
 /** Everything before a store is built: starting, choosing, reviewing and loading. */
 export const BeforeStore = ({
     stage,
+    onPicking,
     onFile,
     onSample,
     onSearch,
@@ -342,6 +349,8 @@ export const BeforeStore = ({
     readonly stage: Exclude<Stage, { readonly kind: 'searching' }>;
     /** Whether products are loaded, when the visitor came here from searching them. */
     readonly back: boolean;
+    /** The visitor opened the browser's list of files. */
+    readonly onPicking: () => void;
     readonly onFile: (file: FileLike) => void;
     readonly onSample: () => void;
     readonly onSearch: () => void;
@@ -369,6 +378,7 @@ export const BeforeStore = ({
                     problem={stage.kind === 'choose' ? stage.problem : undefined}
                     notice={stage.kind === 'choose' ? stage.notice : undefined}
                     back={back}
+                    onPicking={onPicking}
                     onFile={onFile}
                     onSample={onSample}
                     onBack={onKeepProducts}

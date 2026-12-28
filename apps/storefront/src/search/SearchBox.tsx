@@ -50,6 +50,8 @@ export interface SearchBoxProps {
     readonly initialPhrase?: string;
     /** Draws the content of each option, given the suggestion and what the box would draw there. */
     readonly suggestion?: Parts['suggestion'];
+    /** Told whether the box differs from the page's phrase, and told no once the box is gone. */
+    readonly onUnsent?: ((unsent: boolean) => void) | undefined;
 }
 
 /** How many recent phrases sit above the suggestions once there are suggestions to show. */
@@ -518,6 +520,7 @@ export const SearchBox = ({
     placeholder,
     initialPhrase = '',
     suggestion,
+    onUnsent,
 }: SearchBoxProps) => {
     const { locale } = useStoreInfo();
     const id = useId();
@@ -531,6 +534,11 @@ export const SearchBox = ({
         setFollowed(initialPhrase);
         setPhrase(initialPhrase);
     }
+    const unsent = phrase !== initialPhrase;
+    useEffect(() => {
+        onUnsent?.(unsent);
+        return () => onUnsent?.(false);
+    }, [onUnsent, unsent]);
     const [open, setOpen] = useState(false);
     // Said once after the recent searches are cleared, ahead of the usual count.
     const [notice, setNotice] = useState('');

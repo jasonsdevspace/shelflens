@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { flushSync } from 'react-dom';
 
 import { App } from '../App.jsx';
+import { holdFile, reloadIfPutOff } from '../app/reload.js';
 import { changeCatalog, type Loaded, readLoaded } from '../client/catalog.js';
 import { readRules } from '../client/rules.js';
 import { count } from '../format/count.js';
@@ -103,6 +104,12 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
     const lastSearch = useRef('');
     // Set while products are loaded and the visitor looks at another file, so they can go back.
     const [back, setBack] = useState(false);
+    // Set from the press that opens the browser's list of files, which a reload would close. From
+    // then until products are searched, a new build's reload waits, through a refused file, the words
+    // that say why, and the choice of another.
+    const [choosing, setChoosing] = useState(false);
+    const holding = choosing && stage.kind !== 'searching';
+    useEffect(() => holdFile(holding), [holding]);
     const catalogUrl = `${base}catalog`;
     // Ends a change with the worker. The next stage, with anything drawn beside it, is drawn before
     // the guard is let go. Otherwise a quick second press lands on the old button, whose handler
@@ -146,6 +153,7 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
     const onFile = useCallback(async (file: FileLike) => {
         choice.current += 1;
         const mine = choice.current;
+        setChoosing(true);
         setStage({ kind: 'reading', name: file.name });
         try {
             const table = await readFile(file);
@@ -221,6 +229,9 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
     // page asks then and loads again once the visitor agrees.
     const load = async (discardRules: boolean) => {
         if (stage.kind !== 'review' || pending.current) return;
+        // A file the store did not take after a new build took over can be refused for as long as
+        // this page is open, so a second try starts again on the new one.
+        if (stage.refused && reloadIfPutOff()) return;
         const { replacing: _replacing, ...current } = stage;
         const whole = current.partial ? toCatalog(current.table, current.mapping) : current.result;
         const review = { ...current, result: whole, partial: false };
@@ -233,7 +244,7 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
         pending.current = true;
         choice.current += 1;
         const mine = choice.current;
-        const { problem: _last, ...asking } = review;
+        const { problem: _last, refused: _before, ...asking } = review;
         let next: Stage | undefined;
         try {
             // Asked before the store is built, so the page never says it is building and then
@@ -259,7 +270,7 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
                 return;
             }
             if (!response.ok) {
-                next = { ...review, problem: await errorOf(response, retry) };
+                next = { ...review, refused: true, problem: await errorOf(response, retry) };
                 return;
             }
             // The products the visitor could have gone back to are replaced now.
@@ -270,11 +281,13 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
                 ? { kind: 'searching', loaded }
                 : {
                       ...review,
+                      refused: true,
                       problem: `The store did not keep your products. Press \u201c${retry}\u201d to try again.`,
                   };
         } catch (error) {
             next = {
                 ...review,
+                refused: true,
                 problem: `The store could not be reached (${messageOf(error)}). Press \u201c${retry}\u201d to try again.`,
             };
         } finally {
@@ -363,7 +376,7 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
     // again whole once the visitor pauses, so each change stays quick on a phone.
     const onMapping = (mapping: Mapping, note?: string) => {
         if (stage.kind !== 'review') return;
-        const { problem: _last, note: _said, ...review } = stage;
+        const { problem: _last, note: _said, refused: _before, ...review } = stage;
         const quick = stage.table.rows.length <= QUICK_ROWS;
         const result = toCatalog(quick ? stage.table : firstRows(stage.table), mapping);
         setStage({ ...review, mapping, result, partial: !quick, ...(note && { note }) });
@@ -446,6 +459,7 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
             ) : (
                 <BeforeStore
                     stage={stage}
+                    onPicking={() => setChoosing(true)}
                     onFile={(file) => void onFile(file)}
                     onSample={() => void onSample()}
                     onSearch={() => void load(false)}
