@@ -55,8 +55,8 @@ package that fails on its floor is never published, and the demo is never deploy
   Node still maintained, so the job runs on 22.0.0 while CI otherwise runs the newest 24. Nothing
   in the engine needed a newer Node, and the change was one line in `engines.node` that this job
   then proved.
-- The smoke script tests a build made from the same commit as the published one, not the
-  published bytes themselves.
+- The smoke script tests the file that is published. The job reports the checksum of the tarball it
+  packed, and the release refuses to publish any other.
 - Behavior that depends on the Node release, such as Unicode data behind accent folding, is
   covered only as far as the smoke script's searches reach.
 
