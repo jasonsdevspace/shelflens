@@ -20,6 +20,47 @@ import { DEBOUNCE_MS } from './useSuggestions.js';
  * which is how the stale-response test proves the right answer wins.
  */
 
+const stepClock = (ms: number) => {
+    vi.advanceTimersByTime(ms);
+};
+
+/*
+ * Every test steps a clock rather than waiting out the box's pauses. Testing Library knows a
+ * stepped clock only by a global of this name, and without it its waits, and a simulated user's
+ * keys, would never end. Only timeouts are stepped, since the test document draws its frames on an
+ * interval, and one begun on the stepped clock would never tick again.
+ */
+beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.stubGlobal('jest', { advanceTimersByTime: stepClock });
+});
+
+afterEach(() => {
+    // Every timer left on the clock runs before it goes, and any those start in turn. A test document
+    // that draws its frames by a timeout would otherwise never draw the one left there, nor any after
+    // it in this file.
+    while (vi.getTimerCount() > 0) {
+        act(() => {
+            vi.runOnlyPendingTimers();
+        });
+    }
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+});
+
+/** A simulated user whose keys and clicks step the clock. */
+const setUpUser = () => userEvent.setup({ advanceTimers: stepClock });
+
+/** What an accessibility audit of the page finds. It waits on timers that are due at once. */
+const violations = async () => {
+    const audit = axe.run(document.body, {
+        // Landmarks are the page's job, and jsdom cannot compute contrast.
+        rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
+    });
+    await vi.advanceTimersByTimeAsync(1);
+    return (await audit).violations;
+};
+
 type Suggestions = SuggestQuery['suggest'];
 
 interface Pending {
@@ -104,12 +145,28 @@ const renderBox = (client: GraphQLClient, suggestion?: Parts['suggestion']) => {
     return { onSearch, onPick, input: screen.getByRole('combobox') };
 };
 
+/** Steps the clock past the pause in typing. */
+const settle = () => act(() => vi.advanceTimersByTimeAsync(DEBOUNCE_MS));
+
 /**
- * Answers the request for the whole phrase once it is sent, and waits for an option that only
- * this answer draws, matched by the start of its name, since a product's name runs on to its
- * brand and price. A slow run can let the pause pass partway through the phrase, or on the phrase
- * twice, and send more than one request, and the page aborts all but its newest. So the request
- * answered is the newest one still awaited, found by its phrase rather than its place. The box is
+ * The one request typing a phrase makes: none before the pause, however many keys it took, and one
+ * for the whole phrase after it.
+ */
+const requestFor = async (
+    network: ReturnType<typeof createNetwork>,
+    phrase: string
+): Promise<Pending> => {
+    expect(network.pending).toHaveLength(0);
+    await settle();
+    expect(network.pending.map((pending) => pending.phrase)).toEqual([phrase]);
+    const [request] = network.pending;
+    if (!request) throw new Error(`expected a request for ${phrase}`);
+    return request;
+};
+
+/**
+ * Answers the request for the phrase, and waits for an option that only this answer draws, matched
+ * by the start of its name, since a product's name runs on to its brand and price. The box is
  * expanded and the list shown while the store is asked, so neither says the answer is drawn.
  */
 const answerWith = async (
@@ -119,40 +176,20 @@ const answerWith = async (
     drawn: string,
     root: HTMLElement = document.body
 ) => {
-    const request = await waitFor(() => {
-        const asked = network.pending.findLast(
-            (pending) => pending.phrase === phrase && pending.signal?.aborted !== true
-        );
-        if (!asked) throw new Error(`expected a request for ${phrase}`);
-        return asked;
-    });
+    const request = await requestFor(network, phrase);
     request.answer(suggestions);
     await within(root).findByRole('option', { name: (name) => name.startsWith(drawn) });
-    // However many were sent on the way, one request for the phrase is left open, so a page that
-    // asked again for every keystroke would show here.
-    expect(
-        network.pending.filter(
-            (pending) => pending.phrase === phrase && pending.signal?.aborted !== true
-        )
-    ).toHaveLength(1);
+    // Drawing the answer asks nothing more.
+    expect(network.pending).toEqual([request]);
 };
 
 describe('the popover under real typing', () => {
-    beforeEach(() => {
-        vi.useFakeTimers();
-    });
-    afterEach(() => {
-        vi.useRealTimers();
-    });
-
     /* Keystrokes as change events, so the fake clock is the only clock. */
     const typeQuickly = (input: HTMLElement, phrase: string) => {
         for (let length = 1; length <= phrase.length; length += 1) {
             fireEvent.change(input, { target: { value: phrase.slice(0, length) } });
         }
     };
-
-    const settle = () => act(() => vi.advanceTimersByTimeAsync(DEBOUNCE_MS));
 
     it('sends one request for a burst of keystrokes, after the pause', async () => {
         const network = createNetwork();
@@ -205,7 +242,7 @@ describe('the popover as a combobox', () => {
     const openWith = async (phrase: string) => {
         const network = createNetwork();
         const box = renderBox(network.client);
-        const user = userEvent.setup();
+        const user = setUpUser();
         await user.type(box.input, phrase);
         await answerWith(network, phrase, suggestionsFor(phrase), `${phrase} one`);
         expect(box.input).toHaveAttribute('aria-expanded', 'true');
@@ -226,11 +263,7 @@ describe('the popover as a combobox', () => {
         expect(screen.getAllByRole('option')).toHaveLength(4);
         await toHear('4 suggestions');
 
-        const audit = await axe.run(document.body, {
-            // Landmarks are the page's job, and jsdom cannot compute contrast.
-            rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
-        });
-        expect(audit.violations).toEqual([]);
+        expect(await violations()).toEqual([]);
     });
 
     it('moves the highlight with the arrow keys and announces it through aria-activedescendant', async () => {
@@ -313,7 +346,7 @@ describe("the popover with a page's own content in its options", () => {
     const openWith = async (phrase: string, drawn = part) => {
         const network = createNetwork();
         const box = renderBox(network.client, drawn);
-        const user = userEvent.setup();
+        const user = setUpUser();
         await user.type(box.input, phrase);
         await answerWith(network, phrase, suggestionsFor(phrase), `${phrase} one`);
         return { ...box, user };
@@ -357,10 +390,7 @@ describe("the popover with a page's own content in its options", () => {
         expect(last).toHaveAttribute('aria-selected', 'true');
         expect(screen.getAllByRole('option', { selected: true })).toEqual([last]);
 
-        const audit = await axe.run(document.body, {
-            rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
-        });
-        expect(audit.violations).toEqual([]);
+        expect(await violations()).toEqual([]);
 
         await user.keyboard('{Enter}');
         expect(onPick).toHaveBeenCalledWith('trail-2');
@@ -376,7 +406,7 @@ describe('what this browser searched before', () => {
     const openEmpty = async () => {
         const network = createNetwork();
         const box = renderBox(network.client);
-        const user = userEvent.setup();
+        const user = setUpUser();
         await user.click(box.input);
         return { ...box, user, network };
     };
@@ -394,10 +424,7 @@ describe('what this browser searched before', () => {
         ]);
         await toHear('2 recent searches');
         expect(input).toHaveAttribute('aria-controls', listbox.id);
-        const audit = await axe.run(document.body, {
-            rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
-        });
-        expect(audit.violations).toEqual([]);
+        expect(await violations()).toEqual([]);
     });
 
     it('opens nothing when nothing was searched before', async () => {
@@ -427,7 +454,7 @@ describe('what this browser searched before', () => {
         rememberSearch('trail runner');
         const network = createNetwork();
         const box = renderBox(network.client);
-        const user = userEvent.setup();
+        const user = setUpUser();
         await user.type(box.input, 'trail');
         // Both queries are recent phrases too, so only a product says the answer is drawn.
         await answerWith(network, 'trail', suggestionsFor('trail'), 'trail one');
@@ -454,10 +481,10 @@ describe('what this browser searched before', () => {
         rememberSearch('gift card');
         const network = createNetwork();
         const box = renderBox(network.client);
-        const user = userEvent.setup();
+        const user = setUpUser();
         await user.type(box.input, 'gi');
-        await waitFor(() => expect(network.pending).toHaveLength(1));
-        network.pending[0]?.answer({ queries: [], products: [] });
+        const request = await requestFor(network, 'gi');
+        request.answer({ queries: [], products: [] });
         await toHear('1 recent search');
         expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
             'gift card',
@@ -472,15 +499,15 @@ describe('what this browser searched before', () => {
         rememberSearch('trail shoes');
         const network = createNetwork();
         const box = renderBox(network.client);
-        const user = userEvent.setup();
+        const user = setUpUser();
         await user.type(box.input, 'tr');
         await user.keyboard('{ArrowDown}{ArrowDown}');
         expect(screen.getByRole('option', { name: 'trail map' })).toHaveAttribute(
             'aria-selected',
             'true'
         );
-        await waitFor(() => expect(network.pending).toHaveLength(1));
-        network.pending[0]?.answer({ queries: ['trek poles'], products: [] });
+        const request = await requestFor(network, 'tr');
+        request.answer({ queries: ['trek poles'], products: [] });
         await toHear('2 recent searches and 1 suggestion');
         const kept = screen.getByRole('option', { name: 'trail map' });
         expect(kept).toHaveAttribute('aria-selected', 'true');
@@ -492,7 +519,7 @@ describe('what this browser searched before', () => {
     it('moves the highlight with its suggestion, and drops it when the suggestion leaves the list', async () => {
         for (const phrase of ['trail map', 'trail shoes', 'trail mix']) rememberSearch(phrase);
         const box = renderBox(createNetwork().client);
-        const user = userEvent.setup();
+        const user = setUpUser();
         await user.type(box.input, 'tr');
         await user.keyboard('{ArrowDown}{ArrowDown}');
         const marked = () =>
@@ -516,7 +543,7 @@ describe('what this browser searched before', () => {
         const props = { client: createNetwork().client, onSearch: vi.fn(), onPick: vi.fn() };
         const { rerender } = render(<SearchBox {...props} />, { wrapper: StatusProvider });
         const input = screen.getByRole('combobox');
-        const user = userEvent.setup();
+        const user = setUpUser();
         await user.type(input, 'tr');
         await user.keyboard('{ArrowDown}');
         expect(input).toHaveAttribute('aria-activedescendant');
@@ -542,10 +569,10 @@ describe('what this browser searched before', () => {
         rememberSearch('boots');
         const network = createNetwork();
         const box = renderBox(network.client);
-        const user = userEvent.setup();
+        const user = setUpUser();
         await user.type(box.input, 'bo');
-        await waitFor(() => expect(network.pending).toHaveLength(1));
-        network.pending[0]?.fail('the network is down');
+        const request = await requestFor(network, 'bo');
+        request.fail('the network is down');
         await toHear(SUGGESTIONS_FAILED);
         expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
             'boots',
@@ -558,10 +585,10 @@ describe('what this browser searched before', () => {
     it('asks a failed phrase again when typing comes back to it, and drops the failure once answered', async () => {
         const network = createNetwork();
         const box = renderBox(network.client);
-        const user = userEvent.setup();
+        const user = setUpUser();
         await user.type(box.input, 'bo');
-        await waitFor(() => expect(network.pending).toHaveLength(1));
-        network.pending[0]?.fail('the network is down');
+        const request = await requestFor(network, 'bo');
+        request.fail('the network is down');
         await toHear(SUGGESTIONS_FAILED);
         // Typed away and back, the same phrase is asked again rather than left failed.
         await user.type(box.input, 'o');
@@ -582,7 +609,7 @@ describe('what this browser searched before', () => {
         rememberSearch('boots');
         const network = createNetwork();
         const box = renderBox(network.client);
-        const user = userEvent.setup();
+        const user = setUpUser();
         await user.type(box.input, 'zz');
         expect(box.input).toHaveAttribute('aria-expanded', 'true');
         expect(screen.getByRole('listbox', { name: 'Suggestions' })).toBeInTheDocument();
@@ -605,7 +632,7 @@ describe('what this browser searched before', () => {
         rememberSearch('trail runner');
         const network = createNetwork();
         const box = renderBox(network.client);
-        const user = userEvent.setup();
+        const user = setUpUser();
         await user.type(box.input, 'trail');
         await answerWith(
             network,
