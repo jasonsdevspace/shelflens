@@ -103,14 +103,17 @@ const usePopover = (
     return { options, recentCount, storeHas: suggestions !== undefined };
 };
 
-/** The highlight is an index into the list, so it starts over when the list is another. */
+/**
+ * The highlight is an index into the list, so when the list changes it follows the option it was on.
+ * A shopper who presses an arrow before the store answers keeps what they reached.
+ */
 const useHighlight = (options: readonly Suggestion[]) => {
     const [active, setActive] = useState(-1);
-    const keys = options.map(keyOf).join('\n');
-    const [listed, setListed] = useState(keys);
-    if (listed !== keys) {
-        setListed(keys);
-        setActive(-1);
+    const [listed, setListed] = useState(options);
+    if (listed !== options) {
+        const was = listed[active];
+        setListed(options);
+        setActive(was ? options.findIndex((option) => keyOf(option) === keyOf(was)) : -1);
     }
     return [active, setActive] as const;
 };

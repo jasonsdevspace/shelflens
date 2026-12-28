@@ -467,30 +467,45 @@ describe('what this browser searched before', () => {
         expect(screen.getByRole('button', { name: 'Clear recent searches' })).toBeInTheDocument();
     });
 
-    it('starts the highlight over when the store\u2019s answer re-cuts the list', async () => {
-        for (const phrase of [
-            'trail map',
-            'trail shoes',
-            'trail mix',
-            'trail jacket',
-            'trail runner',
-        ]) {
-            rememberSearch(phrase);
-        }
+    it('keeps the highlight on the same recent search when the store answers', async () => {
+        rememberSearch('trail map');
+        rememberSearch('trail shoes');
         const network = createNetwork();
         const box = renderBox(network.client);
         const user = userEvent.setup();
         await user.type(box.input, 'tr');
-        // Three at most once the store is asked, so the answer never cuts the list shorter.
-        expect(screen.getAllByRole('option')).toHaveLength(3);
         await user.keyboard('{ArrowDown}{ArrowDown}');
-        expect(box.input).toHaveAttribute(
-            'aria-activedescendant',
-            expect.stringContaining('option-1')
+        expect(screen.getByRole('option', { name: 'trail map' })).toHaveAttribute(
+            'aria-selected',
+            'true'
         );
         await waitFor(() => expect(network.pending).toHaveLength(1));
         network.pending[0]?.answer({ queries: ['trek poles'], products: [] });
-        await toHear('3 recent searches and 1 suggestion');
+        await toHear('2 recent searches and 1 suggestion');
+        const kept = screen.getByRole('option', { name: 'trail map' });
+        expect(kept).toHaveAttribute('aria-selected', 'true');
+        expect(box.input).toHaveAttribute('aria-activedescendant', kept.id);
+        await user.keyboard('{Enter}');
+        expect(box.onSearch).toHaveBeenCalledWith('trail map');
+    });
+
+    it('moves the highlight with its suggestion, and drops it when the suggestion leaves the list', async () => {
+        for (const phrase of ['trail map', 'trail shoes', 'trail mix']) rememberSearch(phrase);
+        const box = renderBox(createNetwork().client);
+        const user = userEvent.setup();
+        await user.type(box.input, 'tr');
+        await user.keyboard('{ArrowDown}{ArrowDown}');
+        const marked = () =>
+            screen
+                .getAllByRole('option')
+                .filter((option) => option.getAttribute('aria-selected') === 'true')
+                .map((option) => option.textContent);
+        expect(marked()).toEqual(['trail shoes']);
+        // Searches made in another tab, the last of them pushing the marked one off the list.
+        act(() => rememberSearch('trail runner'));
+        expect(marked()).toEqual(['trail shoes']);
+        act(() => rememberSearch('trail jacket'));
+        expect(marked()).toEqual([]);
         expect(box.input).not.toHaveAttribute('aria-activedescendant');
         await user.keyboard('{Enter}');
         expect(box.onSearch).toHaveBeenCalledWith('tr');
