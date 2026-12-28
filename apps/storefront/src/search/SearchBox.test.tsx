@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Parts } from '../app/parts.js';
 import { createClient, type GraphQLClient } from '../client/graphql.js';
 import type { SuggestQuery } from '../generated/operations.js';
+import { endSteppedClock } from '../test/clock.js';
 import { heard, toHaveHeardOnly, toHear } from '../test/heard.js';
 import { clearRecentSearches, rememberSearch } from './recent.js';
 import { SearchBox, SearchBoxRoom, SUGGESTIONS_FAILED } from './SearchBox.jsx';
@@ -27,8 +28,8 @@ const stepClock = (ms: number) => {
 /*
  * Every test steps a clock rather than waiting out the box's pauses. Testing Library knows a
  * stepped clock only by a global of this name, and without it its waits, and a simulated user's
- * keys, would never end. Only timeouts are stepped, since the test document draws its frames on an
- * interval, and one begun on the stepped clock would never tick again.
+ * keys, would never end. Only timeouts are stepped, since the box's pauses and the test document's
+ * frames are all timeouts.
  */
 beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
@@ -36,16 +37,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-    // Every timer left on the clock runs before it goes, and any those start in turn. A test document
-    // that draws its frames by a timeout would otherwise never draw the one left there, nor any after
-    // it in this file.
-    while (vi.getTimerCount() > 0) {
-        act(() => {
-            vi.runOnlyPendingTimers();
-        });
-    }
+    endSteppedClock();
     vi.unstubAllGlobals();
-    vi.useRealTimers();
 });
 
 /** A simulated user whose keys and clicks step the clock. */

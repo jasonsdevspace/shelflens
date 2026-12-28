@@ -15,6 +15,7 @@ import {
     StoreDocument,
 } from './generated/operations.js';
 import { jasonbyLayout } from './jasonby/Jasonby.jsx';
+import { endSteppedClock } from './test/clock.js';
 import { regionSaying } from './test/dom.js';
 import { catalog, featured, open, shopAs } from './test/store.jsx';
 import { GUIDED_TOUR } from './tour/guided.js';
@@ -168,12 +169,7 @@ describe('a store that starts', () => {
             expect(moved).toBeGreaterThanOrEqual(REVEAL_WITHIN_MS);
             expect(moved).toBeLessThanOrEqual(REVEAL_WITHIN_MS + 50);
         } finally {
-            // The test document draws its frames by setTimeout. One it asked the stepped clock for
-            // is run before that clock goes, or it never draws another.
-            act(() => {
-                vi.runOnlyPendingTimers();
-            });
-            vi.useRealTimers();
+            endSteppedClock();
         }
         expect(screen.queryByRole('navigation', { name: 'Categories' })).not.toBeInTheDocument();
     });
