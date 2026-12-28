@@ -51,10 +51,10 @@ phrase, category and shopper group, and later answers change only the counts.
   off, since a finger may still be on them. A new value goes to the end of its list, and a price or
   rating band in its own place.
 - A choice with no results stays, says 0 and is off. A ticked one can always be taken off.
-- The engine cuts a long list short, so a value left out of it may still have products. It is at 0
-  only where the answer lists fewer values than another did, which a cut list never does. Otherwise
-  it shows no count and can be ticked. Sizes were cut at 20 with more in the catalog, and now take
-  the engine's own limit.
+- The engine cuts a long list short, so a value left out of it may still have products. A list that
+  gives as many values as the store's limit shows no count for one it leaves out, which can be
+  ticked. A shorter list is whole, and what it leaves out is at 0. Sizes were cut at 20 with more in
+  the catalog, and now share the limit of 100 the other lists have.
 
 This has costs. A shopper takes the other filter off before ticking a choice that is off. A page
 opened with filters in its address starts from that answer's order, so a common value can stay

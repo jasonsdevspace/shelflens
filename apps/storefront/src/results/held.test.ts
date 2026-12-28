@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { FACET_LIMIT } from '@shelflens/api';
 import { describe, expect, it } from 'vitest';
 
 import { hold, inPlace } from './held.js';
@@ -36,14 +37,21 @@ describe('the places filters hold', () => {
 
     it('give no count to a value left out of a list that may be cut short', () => {
         const held = hold(undefined, SHOES, first, WHOLE);
-        const next = [color(['Red', 3], ['White', 2], ['Black', 1])];
-        const [drawn] = inPlace(hold(held, SHOES, next, NARROWED), next);
-        expect(drawn).toHaveProperty('buckets', [
-            { value: 'Black', count: 1 },
-            { value: 'White', count: 2 },
-            { value: 'Navy' },
-            { value: 'Red', count: 3 },
+        const many = Array.from({ length: FACET_LIMIT - 1 }, (_, i): [string, number] => [
+            `${i}`,
+            1,
         ]);
+        const next = [color(['White', 2], ...many)];
+        const [drawn] = inPlace(hold(held, SHOES, next, NARROWED), next);
+        expect(drawn).toHaveProperty('buckets.0', { value: 'Black' });
+        expect(drawn).toHaveProperty('buckets.1', { value: 'White', count: 2 });
+    });
+
+    it('give 0 to a value a short answer swaps for another', () => {
+        const held = hold(undefined, SHOES, first, NARROWED);
+        const next = [color(['White', 4], ['Navy', 2], ['Red', 1])];
+        const [drawn] = inPlace(hold(held, SHOES, next, NARROWED), next);
+        expect(drawn).toHaveProperty('buckets.0', { value: 'Black', count: 0 });
     });
 
     it.each([
@@ -52,10 +60,7 @@ describe('the places filters hold', () => {
     ])('start afresh, by count, for %s', (_name, search, how) => {
         const held = hold(undefined, SHOES, first, WHOLE);
         const next = [color(['White', 4], ['Black', 1])];
-        expect(hold(held, search, next, how).facets).toHaveProperty('color.values', [
-            'White',
-            'Black',
-        ]);
+        expect(hold(held, search, next, how).facets).toHaveProperty('color', ['White', 'Black']);
     });
 
     it('are the same object while nothing moves, so holding them draws nothing', () => {

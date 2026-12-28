@@ -1,3 +1,5 @@
+import { FACET_LIMIT } from '@shelflens/api';
+
 import type { SearchQuery } from '../generated/operations.js';
 
 /**
@@ -28,16 +30,10 @@ export type DrawnFacet =
     | { readonly name: string; readonly buckets: readonly Choice[] }
     | { readonly name: string; readonly ranges: readonly Band[] };
 
-/** A facet's values in order, and the most of them one answer has listed. */
-interface Places {
-    readonly values: readonly string[];
-    readonly most: number;
-}
-
-/** The places of every facet, and the search they are for. */
+/** Every facet's values in order, and the search they are for. */
 export interface Held {
     readonly search: string;
-    readonly facets: Readonly<Record<string, Places>>;
+    readonly facets: Readonly<Record<string, readonly string[]>>;
 }
 
 const keyOf = (band: Band): string => `${band.from}-${band.to}`;
@@ -79,17 +75,10 @@ export const hold = (
     const next: Held = {
         search,
         facets: Object.fromEntries(
-            facets.map((facet) => {
-                const values = offered(facet, rating);
-                const places = before[facet.name];
-                return [
-                    facet.name,
-                    {
-                        values: [...new Set([...(places?.values ?? []), ...values])],
-                        most: Math.max(places?.most ?? 0, values.length),
-                    },
-                ];
-            })
+            facets.map((facet) => [
+                facet.name,
+                [...new Set([...(before[facet.name] ?? []), ...offered(facet, rating)])],
+            ])
         ),
     };
     return held && JSON.stringify(held) === JSON.stringify(next) ? held : next;
@@ -99,13 +88,12 @@ export const hold = (
 export const inPlace = (held: Held, facets: readonly Facet[]): DrawnFacet[] =>
     facets.flatMap((facet): DrawnFacet[] => {
         const { name } = facet;
-        const { values, most } = held.facets[name] ?? { values: [], most: 0 };
+        const values = held.facets[name] ?? [];
         if ('buckets' in facet) {
             const counts = new Map(facet.buckets.map((bucket) => [bucket.value, bucket.count]));
-            // The engine cuts a long list short, always at the same length. An answer that lists
-            // fewer values than another did is whole, so what it leaves out has no results. One
-            // that lists as many may be cut, so a value it leaves out has a count nobody knows.
-            const whole = facet.buckets.length < most;
+            // A list at the limit may be cut short, so a value it leaves out has a count nobody
+            // knows. A shorter one is whole, so what it leaves out has no results.
+            const whole = facet.buckets.length < FACET_LIMIT;
             return [
                 {
                     name,
