@@ -134,6 +134,8 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
             .then(() => readLoaded(catalogUrl))
             .then(
                 (loaded) => {
+                    // Searches over products no longer here, as where a tab closed mid removal.
+                    if (!loaded) clearRecentSearches();
                     if (live) setStage(loaded ? { kind: 'searching', loaded } : { kind: 'choose' });
                 },
                 (error: unknown) => {
