@@ -80,7 +80,11 @@ self.addEventListener('message', (event) => {
     if (type === VISIT_MESSAGE.type) {
         // Answer on the port the page sent, once the visit's store is ready.
         const [port] = event.ports;
-        event.waitUntil(refreshed().then(() => port?.postMessage(VISITED_MESSAGE)));
+        event.waitUntil(
+            refreshed()
+                .then(() => api.version())
+                .then((version) => port?.postMessage({ ...VISITED_MESSAGE, version }))
+        );
     }
 });
 

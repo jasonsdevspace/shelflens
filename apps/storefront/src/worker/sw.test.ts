@@ -69,11 +69,15 @@ describe('the worker script', () => {
         const answered = new Promise<unknown>((resolve) => {
             channel.port1.onmessage = (event) => resolve(event.data);
         });
+        // A claim leaves the store built, as an install does.
+        await send(CLAIM_MESSAGE);
         page.postMessage.mockClear();
         try {
             await send(VISIT_MESSAGE, [channel.port2]);
             expect(page.postMessage).not.toHaveBeenCalled();
-            expect(await answered).toEqual(VISITED_MESSAGE);
+            const reply = await answered;
+            expect(reply).toMatchObject(VISITED_MESSAGE);
+            expect(reply).toHaveProperty('version', expect.stringMatching(/./));
         } finally {
             channel.port1.close();
         }

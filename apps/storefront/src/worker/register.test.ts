@@ -53,7 +53,7 @@ const fakeContainer = ({
         postMessage: vi.fn<PageWorker['postMessage']>((message, transfer) => {
             const [port] = transfer ?? [];
             if (message === VISIT_MESSAGE && port instanceof MessagePort) {
-                port.postMessage(VISITED_MESSAGE);
+                port.postMessage({ ...VISITED_MESSAGE, version: 'v1' });
             }
         }),
     };
@@ -77,7 +77,7 @@ const fakeContainer = ({
 
 const hostWith = (
     container: ReturnType<typeof fakeContainer>,
-    wouldBeSame?: () => Promise<boolean>
+    wouldBeSame?: WorkerHost['wouldBeSame']
 ) => {
     const reload = vi.fn();
     const host: WorkerHost = { serviceWorker: container, reload, wouldBeSame };
@@ -137,12 +137,17 @@ describe('registering the worker', () => {
 
     it('stays on a new one where a reload would bring the same page, and begins a visit with it', async () => {
         const container = fakeContainer({ controlled: true, active: true });
-        const { host, reload } = hostWith(container, () => Promise.resolve(true));
+        const heard = vi.fn();
+        const { host, reload } = hostWith(container, async (visit) => {
+            heard(await visit);
+            return true;
+        });
         await controlledByWorker('/sw.js', '/', host);
         container.takeOver();
         // One visit as the page opened, and one with the worker that took over, which reads the
         // rules and the clicks again.
-        await vi.waitFor(() => expect(container.worker.postMessage).toHaveBeenCalledTimes(2));
+        expect(container.worker.postMessage).toHaveBeenCalledTimes(2);
+        await vi.waitFor(() => expect(heard).toHaveBeenCalledWith({ version: 'v1' }));
         expect(container.worker.postMessage.mock.calls[1]?.[0]).toEqual(VISIT_MESSAGE);
         expect(reload).not.toHaveBeenCalled();
     });
@@ -156,6 +161,26 @@ describe('registering the worker', () => {
         await vi.waitFor(() => expect(reload).toHaveBeenCalled());
         await Promise.resolve();
         expect(reload).toHaveBeenCalledOnce();
+    });
+
+    it('reloads where the start gives up while the page is being asked for', async () => {
+        const container = fakeContainer({ controlled: true, active: true });
+        container.register.mockRejectedValue(new TypeError('no script'));
+        let answer = (_same: boolean) => {};
+        const { host, reload } = hostWith(
+            container,
+            () =>
+                new Promise((resolve) => {
+                    answer = resolve;
+                })
+        );
+        const start = controlledByWorker('/sw.js', '/', host);
+        // Taken over before the start has failed, so only a look after the wait finds that it did.
+        container.takeOver();
+        await expect(start).rejects.toThrow();
+        expect(reload).not.toHaveBeenCalled();
+        answer(true);
+        await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
     });
 
     it('reloads a page whose start gave up, though a reload would bring the same page', async () => {
@@ -272,7 +297,7 @@ describe('announcing a visit', () => {
     it('resolves when the worker answers, and on its own when the worker does not', async () => {
         const answering = fakeContainer({ controlled: true, active: true }).worker;
         // A wait longer than the test may take, so only an answer can end it.
-        await expect(announceVisit(answering, 60_000)).resolves.toBeUndefined();
+        await expect(announceVisit(answering, 60_000)).resolves.toEqual({ version: 'v1' });
         const silent = { postMessage: vi.fn() };
         vi.useFakeTimers();
         try {

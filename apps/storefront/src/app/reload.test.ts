@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const SCRIPT = 'https://store.example/shelflens/assets/main-abc.js';
 const pageWith = (script: string) => `<script type="module" src="${script}"></script>`;
+const VISIT = Promise.resolve({ version: 'v1' });
 const CURRENT = pageWith('/shelflens/assets/main-abc.js');
 
 /** The module afresh, since a failure is remembered for as long as a page is open. */
@@ -31,13 +32,13 @@ describe('whether a reload would bring the same page', () => {
     it('says yes where the server gives a page that runs this script', async () => {
         fetching.mockResolvedValue(new Response(CURRENT));
         const { wouldBeSame } = await load();
-        expect(await wouldBeSame(SCRIPT)).toBe(true);
+        expect(await wouldBeSame(SCRIPT, VISIT)).toBe(true);
     });
 
     it('asks past the cache, and sends nothing of the search in the address', async () => {
         fetching.mockResolvedValue(new Response(CURRENT));
         const { wouldBeSame } = await load();
-        await wouldBeSame(SCRIPT);
+        await wouldBeSame(SCRIPT, VISIT);
         expect(fetching).toHaveBeenCalledExactlyOnceWith(
             '/shelflens/',
             expect.objectContaining({ cache: 'no-cache' })
@@ -51,13 +52,13 @@ describe('whether a reload would bring the same page', () => {
     ])('says no to %s', async (_, answer) => {
         fetching.mockResolvedValue(answer());
         const { wouldBeSame } = await load();
-        expect(await wouldBeSame(SCRIPT)).toBe(false);
+        expect(await wouldBeSame(SCRIPT, VISIT)).toBe(false);
     });
 
     it('says no with no answer', async () => {
         fetching.mockRejectedValue(new TypeError('offline'));
         const { wouldBeSame } = await load();
-        expect(await wouldBeSame(SCRIPT)).toBe(false);
+        expect(await wouldBeSame(SCRIPT, VISIT)).toBe(false);
     });
 
     it('says no once anything has failed, before the server is asked or while it answers', async () => {
@@ -66,8 +67,27 @@ describe('whether a reload would bring the same page', () => {
             askFailed();
             return Promise.resolve(new Response(CURRENT));
         });
-        expect(await wouldBeSame(SCRIPT)).toBe(false);
-        expect(await wouldBeSame(SCRIPT)).toBe(false);
+        expect(await wouldBeSame(SCRIPT, VISIT)).toBe(false);
+        expect(await wouldBeSame(SCRIPT, VISIT)).toBe(false);
         expect(fetching).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+        ['the store the page shows', 'v1', true],
+        ['nothing shown yet', undefined, true],
+        ['other products or rules', 'v0', false],
+    ])('compares the store of the new worker, with %s', async (_, version, same) => {
+        fetching.mockImplementation(() => Promise.resolve(new Response(CURRENT)));
+        const { nowShowing, wouldBeSame } = await load();
+        const done = nowShowing(() => version);
+        expect(await wouldBeSame(SCRIPT, VISIT)).toBe(same);
+        done();
+        expect(await wouldBeSame(SCRIPT, VISIT)).toBe(true);
+    });
+
+    it('says no where the new worker did not answer the visit', async () => {
+        fetching.mockResolvedValue(new Response(CURRENT));
+        const { wouldBeSame } = await load();
+        expect(await wouldBeSame(SCRIPT, Promise.resolve(undefined))).toBe(false);
     });
 });

@@ -25,6 +25,8 @@
  * stalls with nothing failing is given up on after a time.
  */
 
+import { isRecord } from '@shelflens/api';
+
 /**
  * A worker as the page talks to it: where its script came from, and a message to it, with a
  * port when the page wants an answer.
@@ -60,8 +62,11 @@ export interface WorkerContainer {
 export interface WorkerHost {
     readonly serviceWorker: WorkerContainer | undefined;
     reload(): void;
-    /** Whether a reload would bring the same page. One that cannot say reloads. */
-    readonly wouldBeSame?: (() => Promise<boolean>) | undefined;
+    /**
+     * Whether a reload would bring the same page, given what a worker that took over answers to a
+     * visit, or nothing where it did not in time. A page that cannot say reloads.
+     */
+    readonly wouldBeSame?: ((visit: Promise<Visited | undefined>) => Promise<boolean>) | undefined;
 }
 
 /** What the page sends a worker that is active but not in charge of it. */
@@ -70,8 +75,13 @@ export const CLAIM_MESSAGE = { type: 'shelflens:claim' } as const;
 /** What a page sends its worker on every load, so the clicks collected so far count. */
 export const VISIT_MESSAGE = { type: 'shelflens:visit' } as const;
 
-/** What the worker answers once the visit's store is ready. */
+/** What the worker answers once the visit's store is ready, with that store's version. */
 export const VISITED_MESSAGE = { type: 'shelflens:visited' } as const;
+
+/** The worker's answer to a visit: the version of its store, or none where it holds no catalog. */
+export interface Visited {
+    readonly version: string | undefined;
+}
 
 /** How long a page waits for that answer before searching anyway. */
 const VISIT_TIMEOUT_MS = 3000;
@@ -154,19 +164,20 @@ const registerWorker = async (
 /**
  * Tells the worker a visit has begun and waits for its answer, so every
  * request of the visit is answered by one store. A worker that does not
- * answer in time is searched anyway, since a page that never loads would
- * be worse than one visit answered by two versions.
+ * answer in time gives nothing and is searched anyway, since a page that
+ * never loads would be worse than one visit answered by two versions.
  */
 export const announceVisit = (
     worker: Pick<PageWorker, 'postMessage'>,
     timeoutMs = VISIT_TIMEOUT_MS
-): Promise<void> =>
+): Promise<Visited | undefined> =>
     new Promise((resolve) => {
         const channel = new MessageChannel();
-        const timer = setTimeout(resolve, timeoutMs);
-        channel.port1.onmessage = () => {
+        const timer = setTimeout(() => resolve(undefined), timeoutMs);
+        channel.port1.onmessage = ({ data }: MessageEvent<unknown>) => {
             clearTimeout(timer);
-            resolve();
+            const version = isRecord(data) ? data['version'] : undefined;
+            resolve({ version: typeof version === 'string' ? version : undefined });
         };
         worker.postMessage(VISIT_MESSAGE, [channel.port2]);
     });
@@ -178,7 +189,7 @@ export const announceVisit = (
  */
 export const browserHost = (
     reload: () => void = () => window.location.reload(),
-    wouldBeSame?: () => Promise<boolean>
+    wouldBeSame?: WorkerHost['wouldBeSame']
 ): WorkerHost => ({
     serviceWorker: 'serviceWorker' in navigator ? navigator.serviceWorker : undefined,
     reload,
@@ -215,11 +226,18 @@ export const controlledByWorker = async (
         reloaded = true;
         host.reload();
     };
-    /** A new build has taken over. A page that stays begins a visit with it, as a reload would. */
-    const takenOver = async (wouldBeSame: () => Promise<boolean>) => {
-        // A start that gave up says the store failed, which only a reload clears.
-        if (gaveUp || !(await wouldBeSame())) reloadOnce();
-        else if (serviceWorker.controller) await announceVisit(serviceWorker.controller);
+    /**
+     * A new build has taken over. The visit is announced at once, as a reload would, so a rule
+     * saved while the worker was installing counts for whatever the page asks next.
+     */
+    const takenOver = async (wouldBeSame: NonNullable<WorkerHost['wouldBeSame']>) => {
+        const { controller } = serviceWorker;
+        const same = await wouldBeSame(
+            controller ? announceVisit(controller) : Promise.resolve(undefined)
+        );
+        // Read after the wait, since a start can give up during it. The page then says the store
+        // failed, which only a reload clears.
+        if (gaveUp || !same) reloadOnce();
     };
     const claimed = new Promise<void>((resolve) => {
         serviceWorker.addEventListener('controllerchange', () => {

@@ -29,7 +29,7 @@ const ready = import.meta.env.DEV
     : controlledByWorker(
           config.scriptUrl,
           base,
-          browserHost(reloadPage, () => wouldBeSame(import.meta.url))
+          browserHost(reloadPage, (visit) => wouldBeSame(import.meta.url, visit))
       );
 
 // The build puts the page's first screen in its HTML, and the page hydrates it rather than drawing

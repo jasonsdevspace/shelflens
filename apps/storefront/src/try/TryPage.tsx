@@ -316,6 +316,7 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
             } else next = { ...from, problem: GONE };
         } catch (error) {
             if (mine !== choice.current) return;
+            askFailed();
             const problem = `Your products could not be read (${messageOf(error)}). Reload the page to get back to them.`;
             if (from.kind === 'review') {
                 const { replacing: _replacing, ...rest } = from;

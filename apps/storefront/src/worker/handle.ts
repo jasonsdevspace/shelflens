@@ -80,6 +80,8 @@ export interface WorkerApi {
      * it was built, so the visit sees them. True when it was rebuilt.
      */
     refresh(): Promise<boolean>;
+    /** The version of the store being served, or none where no catalog is loaded. */
+    version(): Promise<string | undefined>;
 }
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}): Response =>
@@ -465,6 +467,7 @@ export const createWorkerApi = ({
             return host.startup();
         },
         refresh: () => host.refresh(),
+        version: async () => (await host.served())?.api.version,
         handle: async (request) => {
             try {
                 return await answerRoute(request);

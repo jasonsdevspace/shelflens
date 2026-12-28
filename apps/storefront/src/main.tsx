@@ -48,6 +48,6 @@ render(
         : controlledByWorker(
               `${base}sw.js`,
               base,
-              browserHost(reloadPage, () => wouldBeSame(import.meta.url))
+              browserHost(reloadPage, (visit) => wouldBeSame(import.meta.url, visit))
           )
 );

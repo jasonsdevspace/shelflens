@@ -20,7 +20,7 @@ const nextWorker = (page: Page, script = '/sw.js?build=next', scope = '/') =>
         [script, scope] as const
     );
 
-/** Resolves once the next worker to take over the page has, asked for before it is sent. */
+/** Marks the page once a new worker has taken it over. The mark goes if the page loads again. */
 const watchTakeover = (page: Page) =>
     page.evaluate(() => {
         navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -208,6 +208,19 @@ test('a new worker reloads a page of its own build that is showing a failure', a
     await search.fill('jacket');
     await search.press('Enter');
     await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+    const loaded = page.waitForEvent('load');
+    await nextWorker(page);
+    await loaded;
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('results for "jacket"');
+});
+
+test('a new worker reloads a page of its own build whose store holds other rules', async ({
+    page,
+    context,
+}) => {
+    await page.goto('/?q=jacket');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('results for "jacket"');
+    await context.route('**/rules.json', (route) => route.fulfill({ json: { rules: [] } }));
     const loaded = page.waitForEvent('load');
     await nextWorker(page);
     await loaded;

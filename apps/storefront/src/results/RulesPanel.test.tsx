@@ -5,10 +5,17 @@ import userEvent from '@testing-library/user-event';
 import { useEffect, useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
+import { askFailed } from '../app/reload.js';
 import { alertSaying, nth, regionSaying } from '../test/dom.js';
 import { RulesPanel, type RulesPanelProps } from './RulesPanel.jsx';
 import { onlyUnderRelevance } from './setAside.js';
 import { useRulesEditor } from './useRulesEditor.js';
+
+// Watched, since what it notes is read only as a new build takes over the page.
+vi.mock('../app/reload.js', async (original) => ({
+    ...(await original<typeof import('../app/reload.js')>()),
+    askFailed: vi.fn(),
+}));
 
 /*
  * The panel on its own, over the rules path of a small host: the shipped
@@ -532,9 +539,11 @@ describe('the rules panel', () => {
         await user.type(screen.getByRole('combobox', { name: 'Product' }), 'SL-2');
         closePanel();
         const live = globalThis.fetch;
+        vi.mocked(askFailed).mockClear();
         vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
         reopenPanel();
         await alertSaying('The rules could not be loaded.');
+        expect(askFailed).toHaveBeenCalledOnce();
         // In development, why, for whoever runs the host.
         expect(
             screen.getByText('the rules path did not answer with a set of rules')
