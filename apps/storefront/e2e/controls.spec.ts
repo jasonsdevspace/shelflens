@@ -1,14 +1,16 @@
 import type { Page } from '@playwright/test';
 
-import { loadSample, PAGES } from '../src/bench/pages.js';
+import { chooseSample, loadSample, PAGES } from '../src/bench/pages.js';
+import { SAMPLE_PRODUCTS } from '../src/try/sample.js';
 import { expect, rulesPanel, test } from './support.js';
 
 /*
  * Every control on every page, in both themes, on the desktop and the
- * phone. A control's edge stands out from what is behind it by 3 to 1, as
- * WCAG asks of anything a visitor has to find to use, and every control
- * draws the one focus ring, in the accent unless the page sets a color for
- * it. axe checks text, not edges or rings.
+ * phone. A control's edge or its fill stands out from what is behind it by
+ * 3 to 1, as WCAG asks of anything a visitor has to find to use. Tab reaches
+ * every control, and each draws the one focus ring, in the accent unless the
+ * page sets a color for it. axe checks text, not edges, rings or what Tab
+ * reaches.
  *
  * Each select is drawn alike: its caret as far in from the right as its
  * text from the left, room kept so a long value never runs under it, and
@@ -57,7 +59,12 @@ const inspect = () => {
             element.shadowRoot ? [element, ...all(element.shadowRoot)] : [element]
         );
     const name = (element: Element) => {
-        const text = element.textContent.trim().slice(0, 30);
+        // A field is named by its label, since a select's own text is its options.
+        const label =
+            element instanceof HTMLInputElement || element instanceof HTMLSelectElement
+                ? element.labels?.[0]
+                : undefined;
+        const text = (label ?? element).textContent.trim().slice(0, 30);
         return `${element.tagName.toLowerCase()}.${[...element.classList].join('.')} "${text === '' ? (element.getAttribute('aria-label') ?? '') : text}"`;
     };
     const shown = (element: Element) => {
@@ -65,7 +72,15 @@ const inspect = () => {
         return box.width > 2 && box.height > 2 && getComputedStyle(element).visibility !== 'hidden';
     };
 
-    /** An edge that is a control's only outline stands out by 3 to 1. A filled control stands out by its fill. */
+    /**
+     * The controls drawn with neither an edge nor a fill on purpose. design-kit's text button is
+     * drawn as its words alone, in the accent, so the words are what a visitor finds it by. One
+     * with no words has nothing to be found by, and is held to the rule.
+     */
+    const wordsAlone = (control: Element) =>
+        control.matches('button.dk-button-text') && control.textContent.trim() !== '';
+
+    /** A control stands out by its fill or by its edge, either at 3 to 1. */
     const edgeOf = (control: Element): string[] => {
         const style = getComputedStyle(control);
         const around = behind(control);
@@ -76,7 +91,10 @@ const inspect = () => {
             style.borderTopStyle !== 'none' &&
             edge[3] > 0.5;
         const filled = fill[3] > 0.5 && contrast(fill, around) >= 3;
-        if (!bordered || filled) return [];
+        if (filled) return [];
+        if (!bordered) {
+            return wordsAlone(control) ? [] : [`${name(control)} has neither an edge nor a fill`];
+        }
         const ratio = contrast(edge, around);
         return ratio < 3 ? [`${name(control)} has an edge of ${ratio.toFixed(2)} to 1`] : [];
     };
@@ -115,10 +133,12 @@ const inspect = () => {
 
     return (
         all(document)
+            // The browser draws a checkbox and a radio button itself, and a file input's edge is
+            // on the box around it.
             .filter(
                 (element) =>
                     element.matches(
-                        'button, select, input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"])'
+                        'button, select, textarea, input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"])'
                     ) &&
                     !('disabled' in element && element.disabled === true) &&
                     shown(element)
@@ -139,30 +159,79 @@ const inspect = () => {
  */
 const MOST_STOPS = 250;
 
+/** What a visitor can work. A heading or a region that only takes focus from a script is not. */
+const CONTROLS =
+    'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex^="-"])';
+
+/** What a walk keeps on the page's window, since each press reads the page in a fresh evaluate. */
+interface Walk {
+    /** Each element Tab has reached, so scrolling never makes one look new. */
+    reached?: Set<Element>;
+    /** Each control that was there to be reached at some press, such as one in a list that opens. */
+    offered?: Set<Element>;
+}
+
 /**
- * Each control focus reaches by Tab, and how its ring is drawn, until focus
- * comes back to one it has already reached. Each is marked in the page as
- * it is reached, so scrolling never makes one look new.
+ * Each control Tab was never on, of those shown and available during the walk. The radio buttons
+ * of one group are one stop, so reaching any of them reaches the group.
  */
-const rings = async (page: Page): Promise<string[]> => {
+const unreached = (page: Page): Promise<string[]> =>
+    page.evaluate(() => {
+        const { reached = new Set(), offered = new Set() }: Window & Walk = window;
+        const oneStop = (a: Element, b: Element) =>
+            a === b ||
+            (a instanceof HTMLInputElement &&
+                b instanceof HTMLInputElement &&
+                a.type === 'radio' &&
+                b.type === 'radio' &&
+                a.name !== '' &&
+                a.name === b.name &&
+                a.form === b.form &&
+                a.getRootNode() === b.getRootNode());
+        return (
+            [...offered]
+                // One the page has since taken away is no longer there for Tab to reach.
+                .filter((control) => control.isConnected)
+                .filter((control) => ![...reached].some((stop) => oneStop(stop, control)))
+                .filter(
+                    (control, index, missed) =>
+                        missed.findIndex((other) => oneStop(other, control)) === index
+                )
+                .map((control) => {
+                    const label =
+                        control instanceof HTMLInputElement || control instanceof HTMLSelectElement
+                            ? control.labels?.[0]
+                            : undefined;
+                    const text = (label ?? control).textContent.trim().slice(0, 30);
+                    return `Tab does not reach ${control.tagName.toLowerCase()} "${text === '' ? (control.getAttribute('aria-label') ?? '') : text}"`;
+                })
+        );
+    });
+
+/**
+ * Walks the page by Tab until focus comes back to a control it has already reached, and gives each
+ * control whose ring is not the one ring, then each control the walk never reached.
+ */
+const walk = async (page: Page): Promise<string[]> => {
     const problems: string[] = [];
     for (let step = 0; step < MOST_STOPS; step += 1) {
         await page.keyboard.press('Tab');
-        const found = await page.evaluate(() => {
+        // A locator's selector reads a widget's shadow root too.
+        const found = await page.locator(CONTROLS).evaluateAll((controls, selector) => {
+            const walked: Window & Walk = window;
+            const offered = (walked.offered ??= new Set());
+            const available = (control: Element) =>
+                !control.matches(':disabled, [aria-disabled="true"]') &&
+                control.closest('[inert]') === null &&
+                control.checkVisibility({ visibilityProperty: true });
+            for (const control of controls.filter(available)) offered.add(control);
             let active = document.activeElement;
             while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
             if (!active || active === document.body) return undefined;
-            // The controls reached so far are kept on the page's window, since each press reads
-            // focus in a fresh evaluate.
-            const walked: Window & { reached?: WeakSet<Element> } = window;
-            const reached = (walked.reached ??= new WeakSet());
+            const reached = (walked.reached ??= new Set());
             if (reached.has(active)) return 'around';
             reached.add(active);
-            if (
-                !active.matches("a[href], button, input, select, textarea, summary, [tabindex='0']")
-            ) {
-                return undefined;
-            }
+            if (!active.matches(selector)) return undefined;
             const style = getComputedStyle(active);
             const probe = document.createElement('i');
             // As design-kit draws the ring: in the focus color a page sets, or else the accent.
@@ -184,14 +253,18 @@ const rings = async (page: Page): Promise<string[]> => {
                         ? getComputedStyle(active.parentElement).outlineStyle
                         : undefined,
             };
-        });
-        if (found === 'around') return problems;
+        }, CONTROLS);
+        if (found === 'around') return [...problems, ...(await unreached(page))];
         if (!found || found.around === 'solid') continue;
         if (found.ring !== found.expected) {
             problems.push(`${found.id} draws ${found.ring}, not ${found.expected}`);
         }
     }
-    return [...problems, `focus did not come back around within ${String(MOST_STOPS)} stops`];
+    return [
+        ...problems,
+        `focus did not come back around within ${String(MOST_STOPS)} stops`,
+        ...(await unreached(page)),
+    ];
 };
 
 /**
@@ -212,9 +285,26 @@ const SET_UP: Readonly<Record<string, (page: Page, origin: string) => Promise<vo
     '/try/widget/': loadSample,
 };
 
+/**
+ * The step of the try page where a visitor matches a file's columns to the store's. It has no
+ * address of its own, so it is not in the shared list, whose pages are each opened by one.
+ */
+const COLUMNS: (typeof PAGES)[number] & { readonly step: string } = {
+    path: '/try/',
+    step: ' where columns are matched',
+    ready: async (page) => {
+        await chooseSample(page);
+        // The button counts the products once every row is checked, and nothing moves after that.
+        await page.getByRole('button', { name: `Search ${SAMPLE_PRODUCTS} products` }).waitFor();
+    },
+};
+
 for (const colorScheme of ['light', 'dark'] as const) {
-    for (const { path, prepare = SET_UP[path], ready } of PAGES) {
-        test(`every control stands out and draws the one focus ring at ${path}, in the ${colorScheme} theme`, async ({
+    for (const { path, step, prepare = SET_UP[path], ready } of [
+        ...PAGES.map((listed) => ({ ...listed, step: '' })),
+        COLUMNS,
+    ]) {
+        test(`Tab reaches every control, and each stands out and draws the one focus ring, at ${path}${step}, in the ${colorScheme} theme`, async ({
             page,
             baseURL,
         }) => {
@@ -225,8 +315,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
             if (prepare) await prepare(page, origin);
             await page.goto(`${origin}${path}`);
             if (ready) await ready(page);
-            const problems = [...(await page.evaluate(inspect)), ...(await rings(page))];
-            expect(problems, `controls of ${path} in the ${colorScheme} theme`).toEqual([]);
+            // What the page puts behind focus partway through the walk would read as not reached.
+            await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+            const problems = [...(await page.evaluate(inspect)), ...(await walk(page))];
+            expect(problems, `controls of ${path}${step} in the ${colorScheme} theme`).toEqual([]);
         });
     }
 }
