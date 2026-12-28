@@ -168,6 +168,11 @@ describe('a store that starts', () => {
             expect(moved).toBeGreaterThanOrEqual(REVEAL_WITHIN_MS);
             expect(moved).toBeLessThanOrEqual(REVEAL_WITHIN_MS + 50);
         } finally {
+            // The test document draws its frames by setTimeout. One it asked the stepped clock for
+            // is run before that clock goes, or it never draws another.
+            act(() => {
+                vi.runOnlyPendingTimers();
+            });
             vi.useRealTimers();
         }
         expect(screen.queryByRole('navigation', { name: 'Categories' })).not.toBeInTheDocument();
