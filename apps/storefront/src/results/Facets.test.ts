@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { distinctBands } from './Facets.jsx';
+import { distinctBands } from './held.js';
 
 describe('the rating bands', () => {
     const bands = [

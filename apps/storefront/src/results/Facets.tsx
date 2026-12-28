@@ -15,7 +15,7 @@ import {
 } from '../app/url.js';
 import { count, formatCount } from '../format/count.js';
 import { priceBandText } from '../format/money.js';
-import type { SearchQuery } from '../generated/operations.js';
+import type { Choice, DrawnFacet } from './held.js';
 import { Stars } from './Stars.jsx';
 
 /**
@@ -28,10 +28,8 @@ import { Stars } from './Stars.jsx';
  * the first, since the old page number means nothing over a different set of results.
  */
 
-type Facet = SearchQuery['search']['facets'][number];
-
 export interface FacetsProps {
-    readonly facets: readonly Facet[];
+    readonly facets: readonly DrawnFacet[];
     readonly state: SearchState;
     /**
      * The search the facets' counts answer, which is the one before while the next is on its way.
@@ -65,6 +63,15 @@ const bandOf = (bucket: { from: number | null; to: number | null }): PriceBand =
     ...(bucket.from !== null && { from: bucket.from }),
     ...(bucket.to !== null && { to: bucket.to }),
 });
+
+/**
+ * A choice with no results keeps its place and focus, and does nothing. One that is on can always
+ * be taken off, whatever it counts.
+ */
+const isOff = (count: number | undefined, on = false): boolean => count === 0 && !on;
+
+/** The row around a checkbox or a radio. */
+const optionClass = (off: boolean): string => (off ? 'facet-option is-off' : 'facet-option');
 
 /** How many results a choice gives: a number to see, and what it counts to hear. */
 const FacetCount = ({ n, figure = false }: { readonly n: number; readonly figure?: boolean }) => {
@@ -109,13 +116,12 @@ const CategoryFacet = ({
     answered,
     categories,
     onChange,
-}: FacetsProps & { readonly facet: Facet }) => {
+}: FacetsProps & { readonly facet: DrawnFacet }) => {
     if (!('buckets' in facet)) return null;
     const counts = new Map(facet.buckets.map((bucket) => [bucket.value, bucket.count]));
     // The categories the counts are for, so a chosen link stays until the answer replaces it.
     const next = childrenOf(categories, answered.category).flatMap((category) => {
-        const n = counts.get(category.id);
-        return n === undefined ? [] : [{ category, n }];
+        return counts.has(category.id) ? [{ category, n: counts.get(category.id) }] : [];
     });
     // Where the shopper is, with the way up above it, so the group never goes away at a leaf.
     const current = answered.category === undefined ? undefined : categories.get(answered.category);
@@ -160,11 +166,12 @@ const CategoryFacet = ({
                             to={{ ...state, category: category.id, page: 1 }}
                             navigate={onChange}
                             className="dk-row"
+                            off={isOff(n)}
                         >
                             <span className="dk-row-text">
                                 <span className="dk-row-title">{category.name}</span>
                             </span>
-                            <FacetCount n={n} figure />
+                            {n !== undefined && <FacetCount n={n} figure />}
                         </StateLink>
                     </li>
                 ))}
@@ -182,7 +189,7 @@ const ListFacet = ({
     state,
     answered,
     onChange,
-}: FacetsProps & { readonly facet: Facet | undefined; readonly name: ListName }) => {
+}: FacetsProps & { readonly facet: DrawnFacet | undefined; readonly name: ListName }) => {
     const id = useId();
     const [all, setAll] = useState(false);
     // Entries past the first few that a tick brought into view. They stay until the list
@@ -195,7 +202,7 @@ const ListFacet = ({
     // stays under focus once it is, until the answer without it is in.
     const stranded = [...new Set([...answered[name], ...state[name]])]
         .filter((value) => !counted.some((bucket) => bucket.value === value))
-        .map((value): { value: string; count?: number } => ({ value }));
+        .map((value): Choice => ({ value }));
     const listed = [...counted, ...stranded];
     const buckets = all
         ? listed
@@ -207,26 +214,32 @@ const ListFacet = ({
     };
     return (
         <Group title={title} id={id} name={name}>
-            {buckets.map((bucket) => (
-                <label key={bucket.value} className="facet-option">
-                    <input
-                        type="checkbox"
-                        name={name}
-                        value={bucket.value}
-                        checked={state[name].includes(bucket.value)}
-                        onChange={() =>
-                            onChange({
-                                ...state,
-                                [name]: toggled(state[name], bucket.value),
-                                page: 1,
-                            })
-                        }
-                    />
-                    <span className="facet-label">{bucket.value}</span>
-                    {/* A ticked value the answer left out has no count to show. */}
-                    {bucket.count !== undefined && <FacetCount n={bucket.count} />}
-                </label>
-            ))}
+            {buckets.map((bucket) => {
+                const on = state[name].includes(bucket.value);
+                const off = isOff(bucket.count, on);
+                return (
+                    <label key={bucket.value} className={optionClass(off)}>
+                        <input
+                            type="checkbox"
+                            name={name}
+                            value={bucket.value}
+                            checked={on}
+                            aria-disabled={off || undefined}
+                            onChange={() => {
+                                if (off) return;
+                                onChange({
+                                    ...state,
+                                    [name]: toggled(state[name], bucket.value),
+                                    page: 1,
+                                });
+                            }}
+                        />
+                        <span className="facet-label">{bucket.value}</span>
+                        {/* A value the answer left out of a list cut short has no count to show. */}
+                        {bucket.count !== undefined && <FacetCount n={bucket.count} />}
+                    </label>
+                );
+            })}
             {listed.length > SHOWN && (
                 <Button text small aria-expanded={all} aria-controls={id} onClick={fold}>
                     {all
@@ -238,10 +251,9 @@ const ListFacet = ({
     );
 };
 
-const PriceFacet = ({ facet, state, onChange }: FacetsProps & { readonly facet: Facet }) => {
+const PriceFacet = ({ facet, state, onChange }: FacetsProps & { readonly facet: DrawnFacet }) => {
     const store = useStoreInfo();
     if (!('ranges' in facet)) return null;
-    const bands = facet.ranges.filter((bucket) => bucket.count > 0);
     const choose = (price: PriceBand | undefined) =>
         onChange(price ? { ...state, price, page: 1 } : withoutPrice(state));
     return (
@@ -255,16 +267,21 @@ const PriceFacet = ({ facet, state, onChange }: FacetsProps & { readonly facet: 
                 />
                 <span className="facet-label">Any price</span>
             </label>
-            {bands.map((bucket) => {
+            {facet.ranges.map((bucket) => {
                 const band = bandOf(bucket);
+                const on = sameBand(state.price, band);
+                const off = isOff(bucket.count, on);
                 const text = priceBandText(band, store.currency, store.locale);
                 return (
-                    <label key={text} className="facet-option">
+                    <label key={text} className={optionClass(off)}>
                         <input
                             type="radio"
                             name="price"
-                            checked={sameBand(state.price, band)}
-                            onChange={() => choose(band)}
+                            checked={on}
+                            aria-disabled={off || undefined}
+                            onChange={() => {
+                                if (!off) choose(band);
+                            }}
                         />
                         <span className="facet-label">{text}</span>
                         <FacetCount n={bucket.count} />
@@ -275,30 +292,16 @@ const PriceFacet = ({ facet, state, onChange }: FacetsProps & { readonly facet: 
     );
 };
 
-/**
- * The rating bands worth offering, strictest first. A looser band that finds
- * no more than the stricter one before it adds nothing to choose, unless it
- * is the one chosen. It is not "Any rating", which also keeps what nobody rated.
- */
-export const distinctBands = <T extends { readonly from: number; readonly count: number }>(
-    bands: readonly T[],
-    chosen: number | undefined
-): T[] =>
-    bands.filter(
-        (band, index) =>
-            index === 0 || band.count !== bands[index - 1]?.count || chosen === band.from
-    );
-
 const RatingFacet = ({
     facet,
     state,
     answered,
     onChange,
-}: FacetsProps & { readonly facet: Facet }) => {
+}: FacetsProps & { readonly facet: DrawnFacet }) => {
     const { locale } = useStoreInfo();
     if (!('ranges' in facet)) return null;
     const counted = facet.ranges.flatMap((bucket) =>
-        bucket.count > 0 && bucket.from !== null ? [{ ...bucket, from: bucket.from }] : []
+        bucket.from !== null ? [{ ...bucket, from: bucket.from }] : []
     );
     // A rating the address chose that no band counts stays shown, chosen, so the column and the
     // chip above the results agree on what is on and it can be cleared here too. Cleared, it stays
@@ -308,10 +311,9 @@ const RatingFacet = ({
         chosen !== undefined && !counted.some((bucket) => bucket.from === chosen)
             ? [{ from: chosen, count: undefined }]
             : [];
-    const bands: { from: number; count: number | undefined }[] = [
-        ...distinctBands(counted, chosen),
-        ...stranded,
-    ].sort((a, b) => b.from - a.from);
+    const bands: { from: number; count: number | undefined }[] = [...counted, ...stranded].sort(
+        (a, b) => b.from - a.from
+    );
     const choose = (rating: number | undefined) =>
         onChange(rating !== undefined ? { ...state, rating, page: 1 } : withoutRating(state));
     return (
@@ -326,12 +328,20 @@ const RatingFacet = ({
                 <span className="facet-label">Any rating</span>
             </label>
             {bands.map((bucket) => (
-                <label key={bucket.from} className="facet-option">
+                <label
+                    key={bucket.from}
+                    className={optionClass(isOff(bucket.count, state.rating === bucket.from))}
+                >
                     <input
                         type="radio"
                         name="rating"
                         checked={state.rating === bucket.from}
-                        onChange={() => choose(bucket.from)}
+                        aria-disabled={
+                            isOff(bucket.count, state.rating === bucket.from) || undefined
+                        }
+                        onChange={() => {
+                            if (!isOff(bucket.count)) choose(bucket.from);
+                        }}
                     />
                     {/*
                      * Seen, the stars a card shows at that rating, then "and up". Heard, the
@@ -362,8 +372,8 @@ const RatingFacet = ({
 export const kindsOf = (props: FacetsProps): FilterKind[] => {
     const { facets, state, answered, categories } = props;
     const facetFor = (name: string) => facets.find((facet) => facet.name === name);
-    const counted = (facet: Facet | undefined) =>
-        facet !== undefined && 'ranges' in facet && facet.ranges.some((bucket) => bucket.count > 0);
+    const counted = (facet: DrawnFacet | undefined) =>
+        facet !== undefined && 'ranges' in facet && facet.ranges.length > 0;
     const kind = (
         name: keyof typeof TITLES,
         chosen: number | undefined,

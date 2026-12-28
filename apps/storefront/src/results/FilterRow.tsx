@@ -42,7 +42,11 @@ const Kind = ({ title, chosen = 0, choices }: FilterKind) => {
                     // A link leads to other results, whose choices replace it, so the panel closes
                     // first and focus goes back to the button.
                     const { target, currentTarget } = event;
-                    if (target instanceof Element && target.closest('a') && isPlainClick(event)) {
+                    if (
+                        target instanceof Element &&
+                        target.closest('a[href]') &&
+                        isPlainClick(event)
+                    ) {
                         currentTarget.hidePopover();
                     }
                 }}

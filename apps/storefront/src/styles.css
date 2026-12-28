@@ -352,7 +352,18 @@ select:not(:disabled),
     border-radius: var(--dk-radius-small);
 }
 
-.facet-option:hover,
+/* A choice with no results stays where it is, and is off. */
+.facet-option.is-off,
+.facet-links [aria-disabled] {
+    color: var(--dk-muted);
+    cursor: default;
+}
+
+.facet-links [aria-disabled] .dk-row-title {
+    text-decoration: none;
+}
+
+.facet-option:not(.is-off):hover,
 .facet-option:has(:focus-visible) {
     background: var(--dk-highlight);
 }

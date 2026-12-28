@@ -21,6 +21,7 @@ import { createCollector } from './events/collector.js';
 import { EventsProvider } from './events/EventsContext.jsx';
 import { sessionId } from './events/session.js';
 import { ProductPage } from './product/ProductPage.jsx';
+import type { Held } from './results/held.js';
 import { ResultsPage } from './results/ResultsPage.jsx';
 import { DiscardRules } from './results/RulesPanel.jsx';
 import { ExplainSwitch, RulesSwitch, type Switch } from './results/Toolbar.jsx';
@@ -327,6 +328,7 @@ export const App = ({
     const isReady = readiness === 'ready';
     const tourShown = isReady && touring;
     const fresh = freshFrom(state);
+    const [held, setHeld] = useState<Held>();
     const { layout, switches, setBare } = useArrangement(parts, state, navigate);
 
     const info = useMemo(() => ({ ...storeInfoOf(store.data), parts }), [store.data, parts]);
@@ -432,6 +434,8 @@ export const App = ({
                             searched={searched}
                             switches={!switches}
                             onBare={setBare}
+                            held={held}
+                            onHeld={setHeld}
                             layout={layout}
                         />
                     )}

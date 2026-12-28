@@ -136,7 +136,7 @@ export const storeConfig = (): EngineConfig => ({
         category: { kind: 'keyword', attribute: 'category' },
         brand: { kind: 'keyword', attribute: 'brand' },
         color: { kind: 'keyword', attribute: 'color' },
-        size: { kind: 'keyword', attribute: 'size', maxBuckets: 20 },
+        size: { kind: 'keyword', attribute: 'size' },
         rating: { kind: 'range', attribute: 'rating', ranges: RATING_RANGES },
         ...priceFacets(),
         [COMPLETION_WORDS]: { kind: 'keyword', attribute: COMPLETION_WORDS, maxBuckets: Infinity },

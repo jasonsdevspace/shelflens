@@ -5,7 +5,7 @@ import {
     useKeptFocus,
     useSaid,
 } from '@jasonsdevspace/design-kit/react';
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { ancestry, type CategoryTree } from '../app/categories.js';
 import { LoadFailure } from '../app/LoadFailure.jsx';
@@ -32,6 +32,7 @@ import { CardList } from './CardList.jsx';
 import { Drawer, type DrawerProps, FiltersLabel } from './Drawer.jsx';
 import { ClearFilters, Facets, type FacetsProps, kindsOf } from './Facets.jsx';
 import { FilterChips } from './FilterChips.jsx';
+import { type DrawnFacet, type Held, hold, inPlace } from './held.js';
 import { NoResults } from './NoResults.jsx';
 import { Pagination } from './Pagination.jsx';
 import { RulesPanel } from './RulesPanel.jsx';
@@ -76,6 +77,9 @@ export interface ResultsPageProps {
      * Told whether a failure is all the page shows, so Explain ranking and Rules have no results.
      */
     readonly onBare: (bare: boolean) => void;
+    /** The places the filters hold, kept above this page so they outlast a product opened. */
+    readonly held: Held | undefined;
+    readonly onHeld: (held: Held) => void;
     /** Where the page puts the pieces of the results, and the side its drawers open from. */
     readonly layout: Layout | undefined;
     readonly client: GraphQLClient;
@@ -490,6 +494,35 @@ const useAnsweredState = (state: SearchState, answered: boolean): SearchState =>
     return answered ? state : shown;
 };
 
+/**
+ * The filters in the places held for one phrase and category, as one group of shoppers sees them.
+ * An answer still on its way leaves the ones before it as they are. A preview is drawn in the
+ * places held, and what it adds is never kept.
+ */
+const useFacetsInPlace = ({
+    result,
+    answered,
+    own,
+    group,
+    state,
+    held,
+    onHeld,
+}: Pick<ResultsPageProps, 'group' | 'state' | 'held' | 'onHeld'> &
+    Pick<ReturnType<typeof useResults>, 'result' | 'answered' | 'own'>): readonly DrawnFacet[] => {
+    const facets = result?.facets;
+    const places = useMemo(() => {
+        if (!facets || (!answered && held)) return held;
+        return hold(held, JSON.stringify([group, state.phrase, state.category]), facets, {
+            sets: own && !hasFilters(state),
+            rating: state.rating,
+        });
+    }, [held, facets, answered, own, group, state]);
+    useEffect(() => {
+        if (own && places) onHeld(places);
+    }, [own, places, onHeld]);
+    return places && facets ? inPlace(places, facets) : [];
+};
+
 /** With the editor closed, a failure takes the results' place, and the control that had focus. */
 const retryRefFor = (came: boolean, editing: boolean) =>
     came && !editing ? takeFreeFocus : undefined;
@@ -511,6 +544,8 @@ export const ResultsPage = ({
     searched,
     switches,
     onBare,
+    held,
+    onHeld,
     layout: { results: arrange, drawers, filtersLabel } = {},
 }: ResultsPageProps) => {
     const { locale } = useStoreInfo();
@@ -557,6 +592,7 @@ export const ResultsPage = ({
     // its own controls.
     const kept = useKeptFocus<HTMLDivElement>(headingId);
     const shownState = useAnsweredState(state, answered);
+    const facets = useFacetsInPlace({ result, answered, own, group, state, held, onHeld });
     const [cameBack] = useState(focusSku !== undefined);
     const { arrival, turn } = useTurnArrival(answered, cameBack);
     // Try again goes as it is pressed, so the wait in its place is an arrival too. A new search or
@@ -651,7 +687,7 @@ export const ResultsPage = ({
         </Panel>
     );
     const narrowing: FacetsProps = {
-        facets: result.facets,
+        facets,
         state,
         answered: shownState,
         categories,
