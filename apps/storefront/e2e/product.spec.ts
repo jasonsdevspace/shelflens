@@ -29,6 +29,21 @@ test('keeps its place: a search is announced, a product takes focus, and back la
     await audit(page);
 });
 
+test('back from a product far down the results brings its card into view', async ({ page }) => {
+    await page.goto('/?q=jacket');
+    const last = page.getByRole('list', { name: 'Products' }).getByRole('link').last();
+    await expect(last).toBeVisible();
+    // The card is out of view from the top of the page, so coming back has to scroll to it.
+    await expect(last).not.toBeInViewport();
+    const sku = await last.getAttribute('data-sku');
+    await last.click();
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    await page.getByRole('button', { name: 'Back to results' }).click();
+    const link = cardOf(page, sku ?? '').getByRole('link');
+    await expect(link).toBeFocused();
+    await expect(link).toBeInViewport();
+});
+
 test('browser Back along the rail shows each product from its heading', async ({ page }) => {
     // Where the focused heading sits once the page has settled. The browser's own restore
     // comes after focus and the product's answer, with no event of its own, so the test
