@@ -306,10 +306,6 @@ select:not(:disabled),
     gap: 0;
 }
 
-.facets > .dk-button-text {
-    margin-bottom: var(--dk-space-3);
-}
-
 .facet {
     /* A fieldset is as wide as its widest row unless told otherwise, and the column is narrower. */
     min-inline-size: 0;
@@ -583,6 +579,14 @@ select:not(:disabled),
 .drawer-badge {
     font-weight: var(--dk-weight-strong);
     color: var(--dk-accent);
+}
+
+/*
+ * Its words name how many results there are, which changes with each filter. At this least width,
+ * and the usual letter spacing, they never decide if the foot takes one row or two under a finger.
+ */
+.drawer-done {
+    min-inline-size: 10rem;
 }
 
 /* Rows a thumb can hit, as the kit's options are. */

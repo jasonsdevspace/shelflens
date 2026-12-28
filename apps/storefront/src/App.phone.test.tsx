@@ -60,15 +60,15 @@ describe('on a phone', () => {
         const drawer = screen.getByRole('dialog', { name: 'Filters' });
         expect(within(drawer).getByRole('heading', { name: 'Filters' })).toHaveFocus();
 
+        // The drawer covers the chips, so it carries its own way to clear the filters.
+        const clear = within(drawer).getByRole('button', { name: 'Clear all filters' });
+        expect(clear).toHaveAttribute('aria-disabled', 'true');
         const [first] = within(drawer).getAllByRole('checkbox');
         if (!first) throw new Error('expected a facet');
         await user.click(first);
         await settled();
         expect(window.location.search).not.toBe('');
-        // The drawer covers the chips, so it carries its own way to clear the filters.
-        expect(
-            within(drawer).getByRole('button', { name: 'Clear all filters' })
-        ).toBeInTheDocument();
+        expect(clear).not.toHaveAttribute('aria-disabled');
 
         const audit = await axe.run(document.body, {
             rules: { 'color-contrast': { enabled: false } },

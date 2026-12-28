@@ -23,6 +23,8 @@ export interface DrawerProps {
     readonly title: string;
     /** What the button at the bottom says, which closes the drawer. */
     readonly done: string;
+    /** What stands beside that button, such as a way to clear what the drawer holds. */
+    readonly beside?: ReactNode;
     /** Whether what the drawer holds stays mounted while it is closed, as a form being typed must. */
     readonly keep?: boolean;
     /**
@@ -41,6 +43,7 @@ export const Drawer = ({
     opener,
     title,
     done,
+    beside,
     keep = false,
     away,
     speaker,
@@ -113,7 +116,8 @@ export const Drawer = ({
                         </form>
                         <div className="drawer-body">{(shown || keep) && children}</div>
                         <form className="dk-dialog-actions" method="dialog">
-                            <Button type="submit" accent>
+                            {beside}
+                            <Button type="submit" accent className="drawer-done">
                                 {done}
                             </Button>
                         </form>

@@ -41,8 +41,6 @@ export interface FacetsProps {
     readonly answered: SearchState;
     readonly categories: CategoryTree;
     readonly onChange: (next: SearchState) => void;
-    /** Whether the facets offer to clear every filter, as in a drawer, which covers the chips. */
-    readonly offersClear?: boolean;
 }
 
 const LISTS = ['brand', 'color', 'size'] as const;
@@ -413,19 +411,24 @@ export const kindsOf = (props: FacetsProps): FilterKind[] => {
     ];
 };
 
+/**
+ * Clears every filter from a drawer, which covers the chips. It is always at the drawer's foot, and
+ * off while there is nothing to clear. One that came with the first filter would move an option, or
+ * stand where a finger is about to land, and one that left with the last would take focus with it.
+ */
+export const ClearFilters = ({ state, onChange }: Pick<FacetsProps, 'state' | 'onChange'>) => (
+    <Button text off={!hasFilters(state)} onClick={() => onChange(withoutFilters(state))}>
+        Clear all filters
+    </Button>
+);
+
 export const Facets = (props: FacetsProps) => {
-    const { state, answered, onChange, offersClear = false } = props;
     return (
         <form
             className="facets"
             aria-label="Narrow the results"
             onSubmit={(event) => event.preventDefault()}
         >
-            {offersClear && hasFilters(answered) && (
-                <Button text small onClick={() => onChange(withoutFilters(state))}>
-                    Clear all filters
-                </Button>
-            )}
             {kindsOf(props).map(({ name, choices }) => (
                 <Fragment key={name}>{choices}</Fragment>
             ))}
