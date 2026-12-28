@@ -115,8 +115,9 @@ either passes a callback instead.
 
 ## How it is tested
 
-- The bundle: the widget's file stays under its budget with nothing from GraphQL in it, its sheets
-  cut by the same step its build uses. A build that cut no rule fails.
+- The bundle: `npm run budget` holds the widget's file under its budget. That check and the bundle
+  test refuse anything from GraphQL in it, and the test cuts the sheets by the same step the build
+  uses. A build that cut no rule fails.
 - The cut sheets: in a browser, every element and its `::before`, `::after`, `::placeholder` and
   `::selection` compute the same styles with the sheet the widget ships as with the whole one. That
   is checked at rest, over recent searches, with Clear under the pointer, pressed and focused, over
