@@ -89,5 +89,5 @@ tracker runs, and finds the privacy page counted and the not-found page not.
 - The bundle test finds the tracker in every page the app serves but the not-found page, a page not
   yet in git included, read from each page's own entry, and nowhere in the not-found page's entry or
   the widget.
-- The bundle budgets hold the store's page and the page for a visitor's catalog each under
-  its own, with the tracker in it.
+- `npm run budget` holds the store's page and the page for a visitor's catalog each under its own
+  budget, with the tracker in it.

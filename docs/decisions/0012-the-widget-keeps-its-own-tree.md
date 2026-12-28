@@ -108,15 +108,16 @@ either passes a callback instead.
 - The widget reads this browser's recent searches and never writes them, since a phrase joins on
   a landed result and the widget's default search opens the store before one lands. On the demo
   the store's page records it. On another origin the list stays empty.
-- The widget has a budget of its own in the bundle test, set above its measured size so growth is
-  caught rather than hidden under the page's.
+- The widget has a budget of its own, held by `npm run budget` and set above its measured size so
+  growth is caught rather than hidden under the page's.
 - The host page carries a React of its own and the widget another, which the demo shows counting
   on after the widget mounts.
 
 ## How it is tested
 
-- The bundle: the widget's file stays under its budget with nothing from GraphQL in it, its sheets
-  cut by the same step its build uses. A build that cut no rule fails.
+- The bundle: `npm run budget` holds the widget's file under its budget. That check and the bundle
+  test refuse anything from GraphQL in it, and the test cuts the sheets by the same step the build
+  uses. A build that cut no rule fails.
 - The cut sheets: in a browser, every element and its `::before`, `::after`, `::placeholder` and
   `::selection` compute the same styles with the sheet the widget ships as with the whole one. That
   is checked at rest, over recent searches, with Clear under the pointer, pressed and focused, over
