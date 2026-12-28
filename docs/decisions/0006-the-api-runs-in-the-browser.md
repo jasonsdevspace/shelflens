@@ -54,32 +54,32 @@ Option B, with option A available at any time.
 - **The viewer comes from the request in both.** The server and the worker read the same
   header. The API only ever sees a viewer it was handed.
 
-**Amended when a page could outlast its worker.** A page reloads once as a new build of the worker
-takes over, so the two are one build. On the first visit after a release the page came from the
-network and is that build already, and the reload lost what the visitor had typed and a file they
-had just chosen. So the page now stays where all of these hold, and reloads as before otherwise:
+**Amended when a reload waited for the visitor.** A page reloads once as a new build of the worker
+takes over, so the two are one build. That comes about three seconds after a returning visitor opens
+the page, on a fast connection too, and it lost the words they were typing and a file they had just
+chosen. The reload now waits while the page holds either one:
 
-- The server's page names the script this one is running. The page asks past the browser's cache and
-  without the search in its address.
-- The new worker's store has the version the page's results came from, where it shows any, so what
-  is on the screen is still what the store holds. The version covers the products, the rules and the
-  clicks, so a product opened from the results since the visit began can be enough for a reload. The
-  worker gives its version in its answer to the visit, which the page announces as soon as it is
-  taken over, so a rule saved while the worker was installing counts.
-- No request for something to show has failed since the page opened, since a reload clears that. A
-  change that failed, such as a rule that was not saved, keeps its own way to try again.
+- **Words** wait for the address's search to change, which a search, a product picked, a filter,
+  another page and Back all do. Emptying the box or leaving it does not end the wait, since a
+  visitor can be about to type again.
+- **A file** waits from the press that opens the browser's list of files until it is searched or let
+  go. The words that say why a file could not be read are held as the file is.
+- **"Try again"** on something that could not be loaded ends the wait too, since an old page can go
+  on failing.
 
-A page that cannot tell reloads. It gives the server two seconds to answer and the worker three,
-both at once. An older page reloads as soon as the server answers, so it is used for two seconds at
-the most. A build number shared by the page and the worker was set aside. Taken from the commit, it
-would have every visitor download the worker and the products again at each release. The two pages
-with the embedded search still reload, since the search box there is a file the page's own script
-does not name.
+A page that holds nothing reloads at once, as before. Every page still reloads, so nothing old stays
+past the visitor's next step.
 
-A search that an old worker refuses still says it failed until the page reloads, about four seconds
-later on a slow phone. It takes a release that changed a stored search, which few have, and typed
-words are lost with that reload. Showing it as loading would take a wait with its own limit and a
-rule for each way a worker can refuse.
+Leaving a page alone where it could show that a reload would bring it back the same was built first
+and set aside. The page's script, the products and the rules could all be the same while the worker's
+own code had changed, and a search or a saved rule still on its way could land after the page had
+decided. Each needed a check of its own.
+
+What the wait costs is a first search that loads the page, and a failure that stays on the screen
+until the visitor's next step where they have typed something. A search that an old worker refuses,
+after a release that changed a stored search, shows as failed for the few seconds before the reload.
+Rules being typed are lost with it, as they were. The two pages with the embedded search still
+reload at once.
 
 ## Consequences
 
@@ -123,5 +123,5 @@ rule for each way a worker can refuse.
   bundle test and `npm run budget` refuse a worker that holds a line of them, and the Node server is
   asked for a description and answers with it.
 - The worker itself is tested where it lives, in the storefront, and the browser suite runs the
-  production build with the worker answering. It also takes a page over with a new worker, and holds
-  which pages stay, with what was typed or chosen in them, and which reload.
+  production build with the worker answering. It also takes a page over with a new worker,
+  and holds what the reload waits for and what ends the wait.

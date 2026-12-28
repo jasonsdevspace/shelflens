@@ -6,7 +6,7 @@ import { hydrateRoot } from 'react-dom/client';
 
 import { startAnalytics } from './analytics.js';
 import { App } from './App.jsx';
-import { reloadPage, wouldBeSame } from './app/reload.js';
+import { reloadWhenSent } from './app/reload.js';
 import { STORE_ROOM } from './app/StoreRoom.jsx';
 import { GUIDED_TOUR } from './tour/guided.js';
 import { browserHost, controlledByWorker } from './worker/register.js';
@@ -45,9 +45,5 @@ const render = (ready: Promise<void>) => {
 render(
     import.meta.env.DEV
         ? Promise.resolve()
-        : controlledByWorker(
-              `${base}sw.js`,
-              base,
-              browserHost(reloadPage, (visit) => wouldBeSame(import.meta.url, visit))
-          )
+        : controlledByWorker(`${base}sw.js`, base, browserHost(reloadWhenSent))
 );

@@ -5,7 +5,7 @@ import { StrictMode } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 
 import { startAnalytics } from '../analytics.js';
-import { reloadPage, wouldBeSame } from '../app/reload.js';
+import { reloadWhenSent } from '../app/reload.js';
 import { hostConfig } from '../widget/host-config.js';
 import { browserHost, controlledByWorker, OnlyOnTheBuiltSite } from '../worker/register.js';
 import { TryPage } from './TryPage.jsx';
@@ -26,11 +26,7 @@ startAnalytics();
 
 const ready = import.meta.env.DEV
     ? Promise.reject(new OnlyOnTheBuiltSite())
-    : controlledByWorker(
-          config.scriptUrl,
-          base,
-          browserHost(reloadPage, (visit) => wouldBeSame(import.meta.url, visit))
-      );
+    : controlledByWorker(config.scriptUrl, base, browserHost(reloadWhenSent));
 
 // The build puts the page's first screen in its HTML, and the page hydrates it rather than drawing
 // it again, so the waiting lines in it keep their elements and their wait.

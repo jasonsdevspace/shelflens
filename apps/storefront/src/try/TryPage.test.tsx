@@ -4,11 +4,10 @@ import {
     createMemoryRuleStore,
     PERSISTED_OPERATIONS,
 } from '@shelflens/api';
-import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
+import { act, configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { askFailed } from '../app/reload.js';
 import { alertSaying } from '../test/dom.js';
 import { heard, toHear } from '../test/heard.js';
 import { createMemoryCatalogStore } from '../worker/catalog-db.js';
@@ -20,12 +19,6 @@ import { guessMapping } from './mapping.js';
 import { SAMPLE_FILE, sampleCsv } from './sample.js';
 import { toCatalog } from './to-catalog.js';
 import { TryPage } from './TryPage.jsx';
-
-// Watched, since what it notes is read only as a new build takes over the page.
-vi.mock('../app/reload.js', async (original) => ({
-    ...(await original<typeof import('../app/reload.js')>()),
-    askFailed: vi.fn(),
-}));
 
 // Each wait here goes through the store's own handler and a stand-in for IndexedDB, which
 // a loaded run can keep past the usual second, so every wait in this file allows five.
@@ -258,28 +251,6 @@ describe('the page for a visitor’s own catalog', () => {
         await chooser();
         await shownAndSaid('Your products were removed from this browser in another tab.');
         expect(screen.queryByRole('button', { name: 'Back to your products' })).toBeNull();
-    });
-
-    it('notes products it could not read, on opening and on the way back, for a new build to clear', async () => {
-        const unread = failWhen('GET', `${BASE}catalog`, () =>
-            Promise.resolve(new Response('{}', { status: 200 }))
-        );
-        vi.mocked(askFailed).mockClear();
-        failure = unread;
-        page();
-        await waitFor(() => expect(askFailed).toHaveBeenCalledOnce());
-        cleanup();
-
-        failure = undefined;
-        page();
-        await loadSample();
-        await userEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
-        await chooser();
-        vi.mocked(askFailed).mockClear();
-        failure = unread;
-        await userEvent.click(screen.getByRole('button', { name: 'Back to your products' }));
-        await alertSaying(/Your products could not be read/);
-        expect(askFailed).toHaveBeenCalledOnce();
     });
 
     it('stays as it is when it is back and nothing changed', async () => {

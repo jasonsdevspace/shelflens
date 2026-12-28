@@ -12,7 +12,7 @@ import { hydrateRoot } from 'react-dom/client';
 
 import { startAnalytics } from '../analytics.js';
 import { App } from '../App.jsx';
-import { reloadPage, wouldBeSame } from '../app/reload.js';
+import { reloadWhenSent } from '../app/reload.js';
 import { browserHost, controlledByWorker } from '../worker/register.js';
 import { Banner, jasonbyCard, jasonbyLayout, JasonbyLogo, jasonbySuggestion } from './Jasonby.jsx';
 import { jasonbyRoom } from './Rooms.jsx';
@@ -70,9 +70,5 @@ const render = (ready: Promise<void>) => {
 render(
     import.meta.env.DEV
         ? Promise.resolve()
-        : controlledByWorker(
-              `${base}sw.js`,
-              base,
-              browserHost(reloadPage, (visit) => wouldBeSame(import.meta.url, visit))
-          )
+        : controlledByWorker(`${base}sw.js`, base, browserHost(reloadWhenSent))
 );

@@ -76,13 +76,10 @@ export interface WorkerApi {
     /** The response for an API request, or nothing for any other request. */
     handle(request: Request): Promise<Response | undefined>;
     /**
-     * A visit begins, as a page loads or as this worker takes one over. Build the store again if
-     * the clicks or the saved rules changed since it was built, so the visit sees them. True when
-     * it was rebuilt.
+     * A page is loading. Build the store again if the clicks changed since
+     * it was built, so the visit sees them. True when it was rebuilt.
      */
     refresh(): Promise<boolean>;
-    /** The version of the store being served, or none where none has been built. */
-    version(): Promise<string | undefined>;
 }
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}): Response =>
@@ -468,7 +465,6 @@ export const createWorkerApi = ({
             return host.startup();
         },
         refresh: () => host.refresh(),
-        version: async () => (await host.served())?.api.version,
         handle: async (request) => {
             try {
                 return await answerRoute(request);

@@ -10,9 +10,7 @@
  * A worker that takes over a page already controlled is a new build. The
  * page reloads once, so the page and the worker answering it come from
  * the same build, rather than a returning visitor keeping the old worker
- * until the next reload. On the first visit after a release the page came from
- * the network and is that build already. A page stays, and keeps what the
- * visitor typed, where it can show that a reload would bring the same page.
+ * until the next reload.
  *
  * A page the worker already controls tells it a visit has begun, so the
  * clicks collected since the store was built can be folded in for this
@@ -24,8 +22,6 @@
  * download, is given up on as soon as it is discarded, and a start that
  * stalls with nothing failing is given up on after a time.
  */
-
-import { isRecord } from '@shelflens/api';
 
 /**
  * A worker as the page talks to it: where its script came from, and a message to it, with a
@@ -62,28 +58,18 @@ export interface WorkerContainer {
 export interface WorkerHost {
     readonly serviceWorker: WorkerContainer | undefined;
     reload(): void;
-    /**
-     * Whether a reload would bring the same page, given what a worker that took over answers to a
-     * visit, or nothing where it did not in time. A page that cannot say reloads.
-     */
-    readonly wouldBeSame?: ((visit: Promise<Visited | undefined>) => Promise<boolean>) | undefined;
 }
 
 /** What the page sends a worker that is active but not in charge of it. */
 export const CLAIM_MESSAGE = { type: 'shelflens:claim' } as const;
 
-/** What a page sends its worker on each load and takeover, so the clicks and rules so far count. */
+/** What a page sends its worker on every load, so the clicks collected so far count. */
 export const VISIT_MESSAGE = { type: 'shelflens:visit' } as const;
 
-/** What the worker answers once the visit's store is ready, with that store's version. */
+/** What the worker answers once the visit's store is ready. */
 export const VISITED_MESSAGE = { type: 'shelflens:visited' } as const;
 
-/** The worker's answer to a visit: its store's version, or none where it has no store built. */
-export interface Visited {
-    readonly version: string | undefined;
-}
-
-/** How long a page waits for that answer before going on without it. */
+/** How long a page waits for that answer before searching anyway. */
 const VISIT_TIMEOUT_MS = 3000;
 
 /**
@@ -164,36 +150,30 @@ const registerWorker = async (
 /**
  * Tells the worker a visit has begun and waits for its answer, so every
  * request of the visit is answered by one store. A worker that does not
- * answer in time gives nothing and is searched anyway, since a page that
- * never loads would be worse than one visit answered by two versions.
+ * answer in time is searched anyway, since a page that never loads would
+ * be worse than one visit answered by two versions.
  */
 export const announceVisit = (
     worker: Pick<PageWorker, 'postMessage'>,
     timeoutMs = VISIT_TIMEOUT_MS
-): Promise<Visited | undefined> =>
+): Promise<void> =>
     new Promise((resolve) => {
         const channel = new MessageChannel();
-        const timer = setTimeout(() => resolve(undefined), timeoutMs);
-        channel.port1.onmessage = ({ data }: MessageEvent<unknown>) => {
+        const timer = setTimeout(resolve, timeoutMs);
+        channel.port1.onmessage = () => {
             clearTimeout(timer);
-            const version = isRecord(data) ? data['version'] : undefined;
-            resolve({ version: typeof version === 'string' ? version : undefined });
+            resolve();
         };
         worker.postMessage(VISIT_MESSAGE, [channel.port2]);
     });
 
 /**
  * The browser as the start uses it. A page hands over its own way to load itself again where there
- * is something to take along, as who the visitor shops as, and its way to tell whether that would
- * bring anything new.
+ * is something to take along, as who the visitor shops as.
  */
-export const browserHost = (
-    reload: () => void = () => window.location.reload(),
-    wouldBeSame?: WorkerHost['wouldBeSame']
-): WorkerHost => ({
+export const browserHost = (reload: () => void = () => window.location.reload()): WorkerHost => ({
     serviceWorker: 'serviceWorker' in navigator ? navigator.serviceWorker : undefined,
     reload,
-    wouldBeSame,
 });
 
 /**
@@ -221,24 +201,6 @@ export const controlledByWorker = async (
     let controlled = isOwnController(serviceWorker.controller, scriptUrl);
     let reloaded = false;
     let gaveUp = false;
-    const reloadOnce = () => {
-        if (reloaded) return;
-        reloaded = true;
-        host.reload();
-    };
-    /**
-     * A new build has taken over. The visit is announced at once, as a reload would, so a rule
-     * saved while the worker was installing counts for whatever the page asks next.
-     */
-    const takenOver = async (wouldBeSame: NonNullable<WorkerHost['wouldBeSame']>) => {
-        const { controller } = serviceWorker;
-        const same = await wouldBeSame(
-            controller ? announceVisit(controller) : Promise.resolve(undefined)
-        );
-        // Read after the wait, since a start can give up during it. The page then says the store
-        // failed, which only a reload clears.
-        if (gaveUp || !same) reloadOnce();
-    };
     const claimed = new Promise<void>((resolve) => {
         serviceWorker.addEventListener('controllerchange', () => {
             if (!controlled) {
@@ -246,14 +208,17 @@ export const controlledByWorker = async (
                 // A claim after the page gave up means the store is ready after all,
                 // so the page loads again to use it rather than keep saying it failed.
                 if (gaveUp) {
-                    reloadOnce();
+                    reloaded = true;
+                    host.reload();
                     return;
                 }
                 resolve();
                 return;
             }
-            if (host.wouldBeSame) void takenOver(host.wouldBeSame);
-            else reloadOnce();
+            if (!reloaded) {
+                reloaded = true;
+                host.reload();
+            }
         });
     });
     const start = async () => {

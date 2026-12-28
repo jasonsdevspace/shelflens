@@ -1,5 +1,3 @@
-import type { BrowserContext } from '@playwright/test';
-
 import { sampleCsv } from '../src/try/sample.js';
 import { expect, type Page, test } from './support.js';
 
@@ -20,37 +18,27 @@ const nextWorker = (page: Page, script = '/sw.js?build=next', scope = '/') =>
         [script, scope] as const
     );
 
-/** Marks the page once a new worker has taken it over. The mark goes if the page loads again. */
-const watchTakeover = (page: Page) =>
-    page.evaluate(() => {
+/** Resolves once the next worker has taken the page over, for a page that puts its reload off. */
+const takeOver = async (page: Page, script?: string, scope?: string) => {
+    await page.evaluate(() => {
         navigator.serviceWorker.addEventListener('controllerchange', () => {
             document.documentElement.dataset['takenOver'] = 'yes';
         });
     });
+    await nextWorker(page, script, scope);
+    await expect(page.locator('html')).toHaveAttribute('data-taken-over', 'yes');
+};
 
-/** Resolves once the page has asked the server for itself, or has loaded again without asking. */
-const askedOrReloaded = (page: Page, path: string) =>
-    Promise.race([
-        page.waitForResponse(
-            (response) =>
-                response.request().resourceType() === 'fetch' &&
-                new URL(response.url()).pathname === path
-        ),
-        page.waitForEvent('load'),
-    ]);
+/** Counts the times the page loads from here on. */
+const countLoads = (page: Page) => {
+    const seen = { loads: 0 };
+    page.on('load', () => {
+        seen.loads += 1;
+    });
+    return seen;
+};
 
-/** The server's page as a later release has it, for a page that asks whether it is still current. */
-const releaseNewPage = (context: BrowserContext) =>
-    context.route(
-        (url) => url.pathname === '/' || url.pathname === '/jasonby/',
-        (route) =>
-            route.request().resourceType() === 'fetch'
-                ? route.fulfill({
-                      contentType: 'text/html',
-                      body: '<script type="module" src="/assets/main-next.js"></script>',
-                  })
-                : route.fallback()
-    );
+const FILE = { name: 'mine.csv', mimeType: 'text/csv', buffer: Buffer.from(sampleCsv()) };
 
 test('a page loaded past the worker is claimed by it and can search', async ({ page }) => {
     // Each load notes whether a worker answered it, before the page's own script runs.
@@ -85,9 +73,8 @@ test('a page loaded past the worker is claimed by it and can search', async ({ p
     await expect(page.getByRole('heading', { level: 1 })).toContainText('results for "jacket"');
 });
 
-test('a new worker that takes over an older page reloads it once, and the page searches after', async ({
+test('a new worker that reloads a page with nothing typed once, and the page searches after', async ({
     page,
-    context,
 }) => {
     await page.goto('/');
     await expect(page.getByRole('combobox', { name: 'Search the store' })).toBeVisible();
@@ -95,7 +82,6 @@ test('a new worker that takes over an older page reloads it once, and the page s
     page.on('load', () => {
         loads += 1;
     });
-    await releaseNewPage(context);
     await nextWorker(page);
 
     await expect.poll(() => loads, { timeout: 15_000 }).toBe(1);
@@ -120,7 +106,6 @@ test('a member stays one as the page reloads itself, and is a guest after a relo
 
     // A new build takes over once the page is in use, well after the store was ready.
     const loaded = page.waitForEvent('load');
-    await releaseNewPage(context);
     await nextWorker(page);
     await loaded;
     await expect(viewer).toHaveValue('member');
@@ -147,49 +132,86 @@ test('a member stays one as the page reloads itself, and is a guest after a relo
 });
 
 for (const path of ['/', '/jasonby/'])
-    test(`a new worker leaves a page of its own build as it was, with the words typed in it, on ${path}`, async ({
+    test(`words typed as a new worker takes over are searched, and then the page reloads, on ${path}`, async ({
         page,
     }) => {
         await page.goto(path);
         const search = page.getByRole('combobox', { name: 'Search the store' });
         await expect(search).toBeVisible();
-        const decided = askedOrReloaded(page, path);
-        await watchTakeover(page);
         await search.pressSequentially('waterproof ja');
-        await nextWorker(page);
-        await decided;
-        await expect(page.locator('html')).toHaveAttribute('data-taken-over', 'yes');
-        await search.pressSequentially('cket');
+        const seen = countLoads(page);
+        await takeOver(page);
+        // Emptying the box, leaving it and a link within the page are not the end of typing.
+        await search.fill('');
+        await search.blur();
+        await page.evaluate(() => {
+            window.location.hash = 'main-content';
+        });
+        await search.focus();
+        await search.pressSequentially('waterproof jacket');
+        await expect(search).toHaveValue('waterproof jacket');
+        expect(seen.loads).toBe(0);
+
+        const loaded = page.waitForEvent('load');
         await search.press('Enter');
-        await expect(page.getByRole('heading', { level: 1 })).toContainText(
-            'results for "waterproof jacket"'
-        );
-        // Gone with the page, had it loaded again.
-        await expect(page.locator('html')).toHaveAttribute('data-taken-over', 'yes');
+        await loaded;
+        const heading = page.getByRole('heading', { level: 1 });
+        await expect(heading).toContainText('results for "waterproof jacket"');
+        await page.goBack();
+        await expect(page).toHaveURL(new RegExp(`${path}(#main-content)?$`));
+        await expect(search).toHaveValue('');
+        expect(seen.loads).toBe(1);
     });
 
-test("a new worker leaves a file in review on the page for a visitor's own products", async ({
+test('a product picked with words typed lands the reload a new worker asked for', async ({
+    page,
+}) => {
+    await page.goto('/');
+    const search = page.getByRole('combobox', { name: 'Search the store' });
+    await expect(search).toBeVisible();
+    await search.pressSequentially('jacket');
+    await takeOver(page);
+    const loaded = page.waitForEvent('load');
+    await page.getByRole('listbox', { name: 'Suggestions' }).getByRole('option').last().click();
+    await loaded;
+    await expect(page).toHaveURL(/[?&]product=/);
+});
+
+const TRY_WORKER = ['/sw.js?store=try&build=next', '/try/'] as const;
+
+test('a file in review stays as a new worker takes over, and is searched after the reload', async ({
     page,
 }) => {
     await page.goto('/try/');
-    await page.getByLabel('Choose a file').setInputFiles({
-        name: 'mine.csv',
-        mimeType: 'text/csv',
-        buffer: Buffer.from(sampleCsv()),
-    });
+    await page.getByLabel('Choose a file').setInputFiles(FILE);
     const review = page.getByRole('heading', { name: 'What is in mine.csv' });
     await expect(review).toBeVisible();
-    await watchTakeover(page);
-    const decided = askedOrReloaded(page, '/try/');
-    await nextWorker(page, '/sw.js?store=try&build=next', '/try/');
-    await decided;
-    await expect(page.locator('html')).toHaveAttribute('data-taken-over', 'yes');
+    const seen = countLoads(page);
+    await takeOver(page, ...TRY_WORKER);
+    await expect(review).toBeVisible();
+    expect(seen.loads).toBe(0);
+    const loaded = page.waitForEvent('load');
     await page.getByRole('button', { name: /^Search \d+ products$/ }).click();
+    await loaded;
     await expect(page.getByText(/products you loaded/)).toBeVisible();
-    await expect(page.locator('html')).toHaveAttribute('data-taken-over', 'yes');
+    expect(seen.loads).toBe(1);
 });
 
-test('a new worker reloads a page of its own build that is showing a failure', async ({ page }) => {
+test('a new worker leaves the list of files open, and the words that say why a file was refused', async ({
+    page,
+}) => {
+    await page.goto('/try/');
+    const choosing = page.waitForEvent('filechooser');
+    await page.getByText('Choose a file', { exact: true }).click();
+    const chooser = await choosing;
+    const seen = countLoads(page);
+    await takeOver(page, ...TRY_WORKER);
+    await chooser.setFiles({ name: 'mine.csv', mimeType: 'text/csv', buffer: Buffer.from('') });
+    await expect(page.getByRole('alert')).toContainText(/mine\.csv|empty|no /i);
+    expect(seen.loads).toBe(0);
+});
+
+test('Try again on a page a new worker has taken over loads the page again', async ({ page }) => {
     // The page keeps the browser's fetch from the moment it opens, so the failure is staged before.
     await page.addInitScript(() => {
         const real = window.fetch.bind(window);
@@ -207,22 +229,12 @@ test('a new worker reloads a page of its own build that is showing a failure', a
     });
     await search.fill('jacket');
     await search.press('Enter');
-    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+    const again = page.getByRole('button', { name: 'Try again' });
+    await expect(again).toBeVisible();
+    await search.pressSequentially('s');
+    await takeOver(page);
     const loaded = page.waitForEvent('load');
-    await nextWorker(page);
-    await loaded;
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('results for "jacket"');
-});
-
-test('a new worker reloads a page of its own build whose store holds other rules', async ({
-    page,
-    context,
-}) => {
-    await page.goto('/?q=jacket');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('results for "jacket"');
-    await context.route('**/rules.json', (route) => route.fulfill({ json: { rules: [] } }));
-    const loaded = page.waitForEvent('load');
-    await nextWorker(page);
+    await again.click();
     await loaded;
     await expect(page.getByRole('heading', { level: 1 })).toContainText('results for "jacket"');
 });

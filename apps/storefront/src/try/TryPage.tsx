@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { flushSync } from 'react-dom';
 
 import { App } from '../App.jsx';
-import { askFailed } from '../app/reload.js';
+import { holdFile } from '../app/reload.js';
 import { changeCatalog, type Loaded, readLoaded } from '../client/catalog.js';
 import { readRules } from '../client/rules.js';
 import { count } from '../format/count.js';
@@ -92,6 +92,16 @@ const firstRows = (table: Table): Table => ({
 /** The way back to the store's first page, so a new catalog never opens on the last one's search. */
 const clearSearch = (base: string) => window.history.replaceState(null, '', base);
 
+/**
+ * Whether the page holds a file that a reload would lose, from the moment it is read until it is
+ * searched. A file that could not be read is held for the words that say why.
+ */
+const holdsFile = (stage: Stage): boolean =>
+    stage.kind === 'reading' ||
+    stage.kind === 'review' ||
+    stage.kind === 'loading' ||
+    (stage.kind === 'choose' && stage.problem !== undefined);
+
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 export const TryPage = ({ ready, base }: TryPageProps) => {
@@ -104,7 +114,11 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
     const lastSearch = useRef('');
     // Set while products are loaded and the visitor looks at another file, so they can go back.
     const [back, setBack] = useState(false);
+    // Set from the press that opens the browser's list of files, which a reload would close.
+    const [picking, setPicking] = useState(false);
     const catalogUrl = `${base}catalog`;
+    const holding = stage.kind !== 'searching' && (picking || holdsFile(stage));
+    useEffect(() => holdFile(holding), [holding]);
     // Ends a change with the worker. The next stage, with anything drawn beside it, is drawn before
     // the guard is let go. Otherwise a quick second press lands on the old button, whose handler
     // still sees the stage before, and repeats the change. The guard goes whatever happens.
@@ -130,7 +144,6 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
                     if (live) setStage(loaded ? { kind: 'searching', loaded } : { kind: 'choose' });
                 },
                 (error: unknown) => {
-                    askFailed();
                     if (live) {
                         setStage({
                             kind: 'failed',
@@ -148,6 +161,7 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
     const onFile = useCallback(async (file: FileLike) => {
         choice.current += 1;
         const mine = choice.current;
+        setPicking(false);
         setStage({ kind: 'reading', name: file.name });
         try {
             const table = await readFile(file);
@@ -316,7 +330,6 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
             } else next = { ...from, problem: GONE };
         } catch (error) {
             if (mine !== choice.current) return;
-            askFailed();
             const problem = `Your products could not be read (${messageOf(error)}). Reload the page to get back to them.`;
             if (from.kind === 'review') {
                 const { replacing: _replacing, ...rest } = from;
@@ -449,6 +462,7 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
             ) : (
                 <BeforeStore
                     stage={stage}
+                    onPicking={() => setPicking(true)}
                     onFile={(file) => void onFile(file)}
                     onSample={() => void onSample()}
                     onSearch={() => void load(false)}

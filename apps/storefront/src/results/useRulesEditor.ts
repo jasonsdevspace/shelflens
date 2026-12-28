@@ -2,7 +2,6 @@ import type { Rule } from '@jasonsdevspace/shelflens';
 import { VERSION_HEADER } from '@shelflens/api';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 
-import { askFailed } from '../app/reload.js';
 import { createLatest } from '../client/latest.js';
 import { readRules, type RulesBody, saveRules } from '../client/rules.js';
 import { type Form, type Named, type Problems, problemsOf, ruleOf } from './rule-form.js';
@@ -127,7 +126,6 @@ const useLoadedRules = (rulesUrl: string, storeRevision: number, enabled: boolea
                     // A read that failed at this revision is made good by this one.
                     setFailedFor(undefined);
                 } else {
-                    askFailed();
                     setFailedFor(storeRevision);
                 }
             });

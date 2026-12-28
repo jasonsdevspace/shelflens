@@ -1,6 +1,8 @@
 import { Button, Callout } from '@jasonsdevspace/design-kit/react';
 import type { ReactNode, Ref } from 'react';
 
+import { reloadIfPutOff } from './reload.js';
+
 /**
  * What a page says when what it asked the store for did not arrive, in the
  * design kit's callout for something that went wrong: what failed, what to
@@ -40,7 +42,14 @@ export const LoadFailure = ({
                 {...(announce ? { live: 'alert' as const } : {})}
                 actions={
                     <>
-                        <Button ref={retryRef} onClick={onRetry}>
+                        <Button
+                            ref={retryRef}
+                            onClick={() => {
+                                // A page a new build has taken over loads again, since asking the
+                                // new worker with the old page's searches can go on failing.
+                                if (!reloadIfPutOff()) onRetry();
+                            }}
+                        >
                             Try again
                         </Button>
                         {children}
