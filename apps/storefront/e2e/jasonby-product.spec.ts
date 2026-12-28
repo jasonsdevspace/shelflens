@@ -13,7 +13,7 @@ import {
 /*
  * A product as Jasonby arranges it: its colors beside its name on a wide screen and over it on a
  * phone, read in one order, with the related products in whole rows, and both the colors and the
- * name on an upright phone's screen wherever the page stood as it opened.
+ * name on a phone's screen, held either way, wherever the page stood as it opened.
  */
 
 const JACKET = '?q=jacket&color=Rust&product=SL-00141';
@@ -182,6 +182,29 @@ test('the rating of a related product ends at its card’s edge', async ({ page 
             })
         );
         expect(Math.max(...short), String(width)).toBeLessThanOrEqual(1);
+    }
+});
+
+test('the colors and the whole name are on screen as a product opens on a phone held sideways', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 740, height: 360 });
+    await page.goto('/jasonby/?q=jacket');
+    await cards(page).first().getByRole('link').focus();
+    await page.keyboard.press('Enter');
+    const opened = await onScreen(page);
+    expect.soft(opened.colorsTop).toBeGreaterThanOrEqual(0);
+    expect.soft(opened.below).toBeLessThanOrEqual(0);
+});
+
+test('the facts of a product with no color have the width of the page', async ({ page }) => {
+    for (const width of [1280, 390, 320]) {
+        await open(page, width);
+        await page.locator('.jasonby-picture').evaluate((colors) => colors.remove());
+        const view = await page.locator('.jasonby-view').boundingBox();
+        const facts = await page.locator('.jasonby-view > div').boundingBox();
+        if (!view || !facts) throw new Error('expected the facts');
+        expect(facts.width, String(width)).toBeCloseTo(view.width, 0);
     }
 });
 
