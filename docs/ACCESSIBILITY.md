@@ -72,7 +72,9 @@ box on another site's page draws its light colors in a browser without `light-da
 - The browser tests run only in Chromium, on a desktop and a phone profile, so the other browsers at
   the floor are held to it by what they document rather than by a test here.
 - No test runs a screen reader. What one would announce is checked through the names, roles and
-  states the browser gives it, and through each message the status line is given.
+  states the browser gives it, and through each message the status line is given. [Checked by
+  hand](HAND-CHECKS.md) lists what is walked with one, with which reader, and when each walk was
+  last made.
 - Only a few tests run the pages in forced colors, where the system draws its own colors. They hold
   the suggestion the arrow keys reach, the line under the current category, the second brand's logo,
   the colors of its suggested products and of its cards, a card's focus ring and the edge of its Top

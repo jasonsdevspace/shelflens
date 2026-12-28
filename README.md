@@ -434,8 +434,9 @@ Most unit tests sit in the folder of the code they test.
           audits.
         - `test/` holds the helpers the unit tests share.
         - `operations/` and `generated/` hold the storefront's operations and their generated types.
-- `docs/` holds the accessibility statement in `ACCESSIBILITY.md`, the recorded measurements in
-  `benchmarks/` and the decision records in `decisions/`.
+- `docs/` holds the accessibility statement in `ACCESSIBILITY.md`, the walks made by hand in
+  `HAND-CHECKS.md`, the recorded measurements in `benchmarks/` and the decision records in
+  `decisions/`.
 - `scripts/` holds the run summaries, the screenshot collector, the release notes script, the shared
   repository and JSON helpers in `repository.mjs` and `json.ts`, the helpers that read a workflow
   and run one of its steps in a test, and the tests that read the whole repository.
