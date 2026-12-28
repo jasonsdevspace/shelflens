@@ -98,16 +98,16 @@ jobs:
     # The storefront in a real browser, served as the demo is served, with
     # the service worker answering and axe auditing each page. Desktop and
     # phone, since the facets and the popover lay out differently on each.
-    # The tests are split into two even halves across both, each in a job of
-    # its own, so the two halves run side by side.
+    # The tests are split into three parts across both, each in a job of its
+    # own, so the parts run side by side.
     browser:
-        name: Browser tests (${{ matrix.shard }} of 2)
+        name: Browser tests (${{ matrix.shard }} of 3)
         runs-on: ubuntu-26.04
         timeout-minutes: 10
         strategy:
             fail-fast: false
             matrix:
-                shard: [1, 2]
+                shard: [1, 2, 3]
         steps:
             - name: Checkout
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -142,9 +142,9 @@ jobs:
               run: |
                   rm -f apps/storefront/playwright-results.json
                   status=0
-                  npm run e2e -- --shard "$SHARD/2" || status=$?
+                  npm run e2e -- --shard "$SHARD/3" || status=$?
                   if [ -f apps/storefront/playwright-results.json ]; then
-                      node scripts/summary.mjs playwright apps/storefront/playwright-results.json "Browser tests, part $SHARD of 2" "$status" ||
+                      node scripts/summary.mjs playwright apps/storefront/playwright-results.json "Browser tests, part $SHARD of 3" "$status" ||
                           echo "The summary of the browser tests could not be written."
                   fi
                   exit "$status"

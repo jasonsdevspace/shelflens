@@ -308,7 +308,7 @@ with `npm run e2e` and audits it with `npm run lighthouse`, which need Chromium 
 <details>
 <summary>What CI runs, and what it reports</summary>
 
-In CI the browser tests, desktop and phone together, are split into two even halves that run side by
+In CI the browser tests, desktop and phone together, are split into three parts that run side by
 side. Every job runs on a named Ubuntu image within a time limit, which a test holds. Every install
 skips the install scripts of what it installs, which `npm run installs` holds, as [record
 21](docs/decisions/0021-installs-follow-npms-own-settings.md) says. Each check writes what it found to its run's page on GitHub: the browser tests'
