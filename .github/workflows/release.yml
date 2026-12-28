@@ -28,8 +28,8 @@ permissions:
 
 # No job in a release uses a cache, the checks it calls included, so the engine is
 # built and packed from the lockfile and the registry alone. A called workflow gets no
-# more of the cache than its caller, so those checks install afresh here and ask for a
-# cache only on their own runs.
+# more of the cache than its caller, so those checks install afresh here, though they
+# ask for the cache as they do on every run.
 cache-mode: none
 
 # One release run for a tag at a time, so a tag pushed again while its run is
