@@ -8,7 +8,8 @@
 # TypeScript and its lint plugin in a group of their own, the GraphQL codegen
 # packages in another, majors and all, the shared config beside TypeScript, and the prose check
 # and the repo check each in one of its own.
-# Security fixes arrive separately, as soon as an advisory is published.
+# Security fixes arrive separately, as soon as an advisory is published, except for a package
+# that an ignore rule below names without a version or an update type.
 # Each update carries the dependencies label alone, so pull requests sort by
 # the kind of work rather than by the package manager. A new version is offered
 # on the first monthly run at least two weeks after its release, so a release
@@ -68,10 +69,10 @@ updates:
           # again in the new image.
           - dependency-name: '@playwright/test'
           - dependency-name: playwright
-          # The design kit's version moves by hand, in a pull request of its own that
-          # reads the release's Upgrading notes and checks the pages, since a release of
-          # the kit can change what a page draws. A security fix for it still arrives on
-          # its own, since a rule that names only the package holds back version updates.
+          # design-kit, my design system, moves by hand in a pull request of its own that
+          # reads the release's Upgrading notes and checks the pages, since a release can
+          # change what a page draws. The rule names only the package, so it holds back
+          # security updates as well as version updates, and a security fix moves by hand too.
           - dependency-name: '@jasonsdevspace/design-kit'
 
     - package-ecosystem: github-actions
