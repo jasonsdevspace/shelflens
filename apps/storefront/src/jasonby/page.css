@@ -184,12 +184,8 @@
     stroke: var(--dk-control);
 }
 
-/* A product's colors beside its name and facts, and over them on a phone. */
+/* design-kit's subject stands a product's colors beside its name and facts, or over them. */
 .jasonby-view {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: var(--dk-space-4) var(--dk-space-6);
     margin: var(--dk-space-4) 0 var(--dk-space-6);
 }
 
@@ -198,16 +194,8 @@
     margin-bottom: 0;
 }
 
-/* The facts of a product with no color have the width of the page. */
-.jasonby-view > :only-child {
-    grid-column: 1 / -1;
-}
-
 .jasonby-picture {
-    box-sizing: border-box;
-    width: 100%;
     border: 1px solid var(--dk-control);
-    border-radius: var(--dk-radius-large);
 }
 
 /* Where Top rated and the colors take a line each, they stand a little off each other. */
@@ -268,24 +256,21 @@
         margin-bottom: var(--dk-space-3);
     }
 
-    .jasonby-view {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    /* The width of a phone and no more, so the name stays near it on a tablet or in large text. */
-    .jasonby-picture {
-        max-width: 28rem;
-    }
-
-    /* The name takes focus as a product opens, and the colors over it come on screen with it. Where
-       the page moves down to it, a little room under it is on screen too. */
-    .jasonby-view h1 {
-        scroll-margin-top: 60vh;
-        scroll-margin-bottom: 10vh;
-    }
-
     :root {
         --dk-tile-gap: var(--dk-space-3);
+    }
+}
+
+/*
+ * The name takes focus as a product opens, and the colors over it come on screen with it. Where the
+ * page moves down to it, a little room under it is on screen too. The width is the subject's own,
+ * at which it stands the colors over the name, no taller than half the screen. The rest of the
+ * margin is the room between the two.
+ */
+@container (width <= 48rem) {
+    .jasonby-view h1 {
+        scroll-margin-top: calc(50svh + 3rem);
+        scroll-margin-bottom: 10vh;
     }
 }
 

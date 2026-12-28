@@ -152,9 +152,14 @@ them on either look, and the address brings them back on the way out.
 **Jasonby's product stands its colors beside its name,** at 4 to 3, from the drawing its cards have
 at 2 to 1. The table is under both, at the page's full width, where each of its columns has room. On
 a phone the colors are over the name. The name takes focus as a product opens, so its scroll margins
-bring the colors on screen with it on a phone held upright, wherever the page stood. The colors are
-named in words and are no buttons, since nothing on the page is picked. design-kit has no piece for
-a picture beside its facts, so the page lays the two out with classes of its own.
+bring the colors on screen with it on a phone, held either way, wherever the page stood. The colors
+are named in words and are no buttons, since nothing on the page is picked. design-kit's
+`dk-subject` lays the two out. It stands them side by side where the page's column is wider than
+48rem, holds the colors over the name to half the screen's height, and gives a product with no color
+the whole width. Around the piece the page sets the edge of the picture, the room above and below,
+two spacings among the facts and the name's scroll margins, which apply at the width where the piece
+stands one over the other. Until design-kit had the piece the page laid the two out with a grid of
+its own.
 
 **The band is design-kit's dark part.** It wears `dk-look dk-look-dark`, so every color design-kit
 draws in it takes its dark value, the quiet text and the focus ring included. What opens from the
