@@ -28,22 +28,28 @@
     border: 4px double #7cf29a;
     font-family: monospace;
 }
+
+/*
+ * Stacked over everything, right under the search box, so the list opens over it. It has a place in
+ * the page rather than one fixed on the screen, where it would cover whatever scrolled under it, the
+ * control with focus included.
+ */
 .host-banner {
-    position: fixed;
-    top: 7.5rem;
-    left: 0;
-    right: 0;
+    position: relative;
     z-index: 9999;
+    margin-block: var(--dk-space-4);
     padding: var(--dk-space-2) var(--dk-space-4);
     background: #ffd166;
     color: #1a1a1a;
     font-weight: var(--dk-weight-strong);
     text-align: center;
 }
+
+/* It clips what spills out of it, and grows with the words that can stand in for the search box. */
 .host-clip {
     overflow: hidden;
     cursor: crosshair;
-    height: 6rem;
+    min-height: 6rem;
     border: 1px solid var(--dk-line);
     border-radius: var(--dk-radius-large);
     padding: var(--dk-space-4);
