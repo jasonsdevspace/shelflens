@@ -99,7 +99,9 @@ jobs:
     # the service worker answering and axe auditing each page. Desktop and
     # phone, since the facets and the popover lay out differently on each.
     # The tests are split into three parts across both, each in a job of its
-    # own, so the parts run side by side.
+    # own, so the parts run side by side. The weights share the tests out so
+    # the parts take about the same time, going by what each took over ten runs
+    # of an even split, where the middle part finished well before the others.
     browser:
         name: Browser tests (${{ matrix.shard }} of 3)
         runs-on: ubuntu-26.04
@@ -139,6 +141,7 @@ jobs:
             - name: Browser tests
               env:
                   SHARD: ${{ matrix.shard }}
+                  PWTEST_SHARD_WEIGHTS: '30:40:30'
               run: |
                   rm -f apps/storefront/playwright-results.json
                   status=0

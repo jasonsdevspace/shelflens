@@ -74,10 +74,11 @@ jobs:
 
     # Only the commit at the head of main is deployed, so a run of an older commit, started again
     # after a newer one has deployed, never puts its build back. The check is a job of its own with
-    # no environment, so a commit left out never starts the deploy job and records no deployment.
+    # no environment, so a commit left out never starts the deploy job and records no deployment. It
+    # runs beside the site's build, which it needs nothing from.
     head:
         name: Check the commit is the head of main
-        needs: site
+        needs: checks
         runs-on: ubuntu-26.04
         timeout-minutes: 5
         permissions:
