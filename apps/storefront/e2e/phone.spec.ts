@@ -1,5 +1,16 @@
 import { STOPS } from '../src/tour/stops.js';
-import { audit, expect, type Locator, type Page, setTextSize, settle, test } from './support.js';
+import {
+    audit,
+    expect,
+    expectSaidOnce,
+    type Locator,
+    openAndListen,
+    type Page,
+    resultsHeading,
+    setTextSize,
+    settle,
+    test,
+} from './support.js';
 
 /*
  * The same storefront on a phone: the facets are a drawer, and the popover
@@ -667,55 +678,6 @@ test('a drawer that goes while focus waits to leave a link an answer took puts f
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 });
 
-/** What a status line was given, and whether the line was in an open drawer or on the page. */
-interface Heard {
-    readonly on: 'drawer' | 'page';
-    readonly words: string;
-}
-
-/**
- * Once the page has said its first results, every message any status line is given from then on.
- * The page behind an open drawer is inert, so a screen reader is given only what the line inside
- * the drawer takes.
- */
-const listenToLines = async (page: Page) => {
-    const line = '.dk-visually-hidden[role="log"]';
-    const heading = (await page.getByRole('heading', { level: 1 }).textContent())?.trim() ?? '';
-    // The first results have to be said before listening starts, or they would be counted.
-    await expect(page.locator(`${line} > *`).filter({ hasText: heading })).toHaveCount(1);
-    const heard = await page.evaluateHandle((lineSelector) => {
-        const given: Heard[] = [];
-        new MutationObserver((records) => {
-            for (const { target, addedNodes } of records) {
-                if (!(target instanceof Element) || !target.matches(lineSelector)) continue;
-                const on = target.closest('dialog[open]') ? 'drawer' : 'page';
-                for (const node of addedNodes) given.push({ on, words: node.textContent ?? '' });
-            }
-        }).observe(document.body, { childList: true, subtree: true });
-        return given;
-    }, line);
-    let read = 0;
-    return {
-        /** What has been said since this was last asked, after longer than a line waits to settle. */
-        sinceLast: async () => {
-            await page.waitForTimeout(1500);
-            const fresh = (await heard.jsonValue()).slice(read);
-            read += fresh.length;
-            return fresh;
-        },
-    };
-};
-
-/** The results' own heading, which a status line says with the page after it. */
-const resultsHeading = async (page: Page) =>
-    (await page.locator('.results-main h1').textContent())?.trim() ?? '';
-
-/** Holds that the lines said these results once, on that line, and nothing else on any. */
-const expectSaidOnce = (heard: readonly Heard[], on: Heard['on'], heading: string) => {
-    expect(heard.map((message) => message.on)).toEqual([on]);
-    expect(heard[0]?.words).toContain(heading);
-};
-
 for (const { title, opener, path, choose } of [
     {
         title: 'Filters',
@@ -745,11 +707,7 @@ for (const { title, opener, path, choose } of [
         test(`a choice in the ${title} drawer is said inside it, and on the page's line once it closes, on ${look}`, async ({
             page,
         }) => {
-            await page.goto(`${at}${path}`);
-            // What says it is busy is the whole page in one look and the products in the other.
-            await expect(page.locator('.results-main [data-sku]').first()).toBeVisible();
-            await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
-            const lines = await listenToLines(page);
+            const lines = await openAndListen(page, `${at}${path}`);
             await page.getByRole('button', { name: opener }).click();
             const drawer = page.getByRole('dialog', { name: title });
             await expect(drawer.getByRole('heading', { name: title, exact: true })).toBeFocused();
@@ -770,11 +728,9 @@ test('a filter changed with the editor open on a wide screen is said in the draw
     page,
 }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/?q=jacket&explain=1&rules=1');
-    await expect(page.locator('.results-layout')).toHaveAttribute('aria-busy', 'false');
+    const lines = await openAndListen(page, '/?q=jacket&explain=1&rules=1');
     const sku = await page.locator('.results-main [data-sku]').last().getAttribute('data-sku');
     const editor = page.getByRole('complementary', { name: 'Rules' });
-    const lines = await listenToLines(page);
     await editor.getByRole('button', { name: 'Add a rule' }).click();
     await editor.getByRole('combobox', { name: 'Product', exact: true }).fill(sku ?? '');
     await expect(page.getByText('Previewing a draft')).toBeVisible();
@@ -795,9 +751,7 @@ test('a filter changed with the editor open on a wide screen is said in the draw
 test("typing a rule's name in the drawer says nothing of the results, and changing what it does says them", async ({
     page,
 }) => {
-    await page.goto('/?q=jacket&explain=1&rules=1');
-    await expect(page.locator('.results-layout')).toHaveAttribute('aria-busy', 'false');
-    const lines = await listenToLines(page);
+    const lines = await openAndListen(page, '/?q=jacket&explain=1&rules=1');
     const sku = await page.locator('.results-main [data-sku]').last().getAttribute('data-sku');
     await page.getByRole('button', { name: 'Edit rules' }).tap();
     const drawer = page.getByRole('dialog', { name: 'Rules' });
@@ -821,8 +775,7 @@ for (const { look, at } of LOOKS) {
     test(`a drawer opened and closed with nothing chosen says nothing, on ${look}`, async ({
         page,
     }) => {
-        await page.goto(`${at}?category=shoes`);
-        const lines = await listenToLines(page);
+        const lines = await openAndListen(page, `${at}?category=shoes`);
         const drawer = await openFilters(page);
         await page.keyboard.press('Escape');
         await expect(drawer).toBeHidden();
@@ -834,8 +787,7 @@ for (const { look, at } of LOOKS) {
     test(`going back to the results the drawer opened on is said inside it too, on ${look}`, async ({
         page,
     }) => {
-        await page.goto(`${at}?category=shoes`);
-        const lines = await listenToLines(page);
+        const lines = await openAndListen(page, `${at}?category=shoes`);
         const before = await resultsHeading(page);
         const drawer = await openFilters(page);
         const brands = drawer.getByRole('group', { name: 'Brand' });
@@ -849,8 +801,7 @@ for (const { look, at } of LOOKS) {
 test('widening the screen with the drawer open gives the words back to the page', async ({
     page,
 }) => {
-    await page.goto('/?category=shoes');
-    const lines = await listenToLines(page);
+    const lines = await openAndListen(page, '/?category=shoes');
     const drawer = await openFilters(page);
     await drawer.getByRole('group', { name: 'Brand' }).getByRole('checkbox').first().check();
     expectSaidOnce(await lines.sinceLast(), 'drawer', await resultsHeading(page));
