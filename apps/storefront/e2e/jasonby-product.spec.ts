@@ -185,6 +185,29 @@ test('the rating of a related product ends at its card’s edge', async ({ page 
     }
 });
 
+test('the colors and the whole name are on screen as a product opens on a phone held sideways', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 740, height: 360 });
+    await page.goto('/jasonby/?q=jacket');
+    await cards(page).first().getByRole('link').focus();
+    await page.keyboard.press('Enter');
+    const opened = await onScreen(page);
+    expect.soft(opened.colorsTop).toBeGreaterThanOrEqual(0);
+    expect.soft(opened.below).toBeLessThanOrEqual(0);
+});
+
+test('the facts of a product with no color have the width of the page', async ({ page }) => {
+    for (const width of [1280, 390, 320]) {
+        await open(page, width);
+        await page.locator('.jasonby-picture').evaluate((colors) => colors.remove());
+        const view = await page.locator('.jasonby-view').boundingBox();
+        const facts = await page.locator('.jasonby-view > div').boundingBox();
+        if (!view || !facts) throw new Error('expected the facts');
+        expect(facts.width, String(width)).toBeCloseTo(view.width, 0);
+    }
+});
+
 // On a screen this short the name alone can be in view with the colors above it, out of sight.
 test('the colors and the whole name are on screen on a phone, from a card and from a related product', async ({
     page,

@@ -308,7 +308,7 @@ export const jasonbyLayout: Layout = {
         return (
             <>
                 {back}
-                <div className="jasonby-view">
+                <div className="dk-subject jasonby-view">
                     {colors.length > 0 && (
                         <Field className="jasonby-picture" colors={colors} tall={1.5} />
                     )}
