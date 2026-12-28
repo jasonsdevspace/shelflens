@@ -68,10 +68,11 @@ updates:
           # again in the new image.
           - dependency-name: '@playwright/test'
           - dependency-name: playwright
-          # The design kit's version moves by hand, in a pull request of its own that
-          # reads the release's Upgrading notes and checks the pages, since a release of
-          # the kit can change what a page draws. A security fix for it still arrives on
-          # its own, since a rule that names only the package holds back version updates.
+          # design-kit's version, security fixes included, moves by hand in a pull request
+          # of its own that reads the release's Upgrading notes and checks the pages, since
+          # a release of design-kit can change what a page draws. A rule that names only
+          # the package holds back security updates as well as version updates, so
+          # Dependabot proposes neither.
           - dependency-name: '@jasonsdevspace/design-kit'
 
     - package-ecosystem: github-actions
