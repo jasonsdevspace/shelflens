@@ -6,7 +6,8 @@ import { reloadIfPutOff } from './reload.js';
 /**
  * What a page says when what it asked the store for did not arrive, in the
  * design kit's callout for something that went wrong: what failed, what to
- * do, and a button that asks again. The reason itself is for a developer,
+ * do, and a button that asks again, or loads the page again where a reload
+ * was put off. The reason itself is for a developer,
  * so it is shown only in development, outside the callout. Only the message
  * is the alert, so the buttons below it are not read as part of it. Where the
  * failure stands in for the whole page, what failed is the page's heading. It

@@ -7,7 +7,7 @@ import { PageTop } from './app/PageTop.jsx';
 import type { Arriving, Parts } from './app/parts.js';
 import { Footer } from './app/Portfolio.jsx';
 import { Preparing } from './app/Preparing.jsx';
-import { holdWords } from './app/reload.js';
+import { holdWords, reloadIfPutOff } from './app/reload.js';
 import { SetApart } from './app/SetApart.jsx';
 import { StartFailure } from './app/StartFailure.jsx';
 import { type StoreInfo, storeInfoOf, StoreProvider } from './app/StoreContext.jsx';
@@ -219,6 +219,8 @@ const mastheadPieces = ({
             initialPhrase={state.phrase ?? ''}
             onSearch={(phrase) => {
                 navigate({ ...freshFrom(state), phrase });
+                // The search already shown changes no address, and is sent all the same.
+                reloadIfPutOff();
                 onSearched();
             }}
             onPick={(sku) => navigate({ ...state, product: sku })}

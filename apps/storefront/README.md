@@ -207,8 +207,8 @@ the page.
   them to GitHub Pages at jasonsdevspace.com/shelflens/. A merge that fails a check is never
   deployed. A returning visitor's page reloads once when a new worker takes over, so the page and
   the worker answering it are from the same build. Where the visitor has typed words they have not
-  searched for, or has a file on the page for their own products, the reload waits until they have
-  sent it or let it go. A page that bypassed the worker, as a hard reload does, asks it to take
+  searched for, or is choosing a file of their own products, the reload waits until they search or
+  move to other results. A page that bypassed the worker, as a hard reload does, asks it to take
   charge.
 - **The cold first visit is measured.** `npm run bench:cold` visits the production build in a
   fresh browser, records when the page was ready to search, how long the worker spent downloading

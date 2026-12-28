@@ -50,7 +50,7 @@ export interface SearchBoxProps {
     readonly initialPhrase?: string;
     /** Draws the content of each option, given the suggestion and what the box would draw there. */
     readonly suggestion?: Parts['suggestion'];
-    /** Hears whether the box holds words other than the page's phrase, and that it left the page. */
+    /** Told whether the box differs from the page's phrase, and told no once the box is gone. */
     readonly onUnsent?: ((unsent: boolean) => void) | undefined;
 }
 

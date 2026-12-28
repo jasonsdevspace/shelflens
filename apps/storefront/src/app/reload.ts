@@ -1,6 +1,9 @@
 import type { CustomerGroup } from '../client/graphql.js';
 
 /*
+ * How the page loads itself again, and when: at once, or after what the visitor has typed or chosen
+ * is dealt with.
+ *
  * Who the visitor shops as goes from one page to the next after the # of an address, and nowhere
  * else, so nothing is kept in the browser and a shopper's group is never in a store's address for
  * longer than a page takes to open.
@@ -28,9 +31,9 @@ export const reloadPage = (): void => {
     window.location.reload();
 };
 
-/** What the visitor has typed in the search box and not yet searched for. */
+/** Whether the search box holds something other than the page's own search. */
 let words = false;
-/** What the visitor has chosen on the page for their own products, until it is searched or let go. */
+/** Whether the visitor is choosing a file of their own products, or has one not yet searched. */
 let file = false;
 /** The search in the address when a reload was put off, while one is. */
 let putOffAt: string | undefined;
@@ -47,9 +50,10 @@ const moved = () => {
 };
 
 /**
- * Reloads for a new build taking over the page, once the visitor holds nothing a reload would lose.
- * Words wait for the address's search to change, which every search, filter, page and Back does.
- * Emptying the box or leaving it is not the end of typing, so neither reloads.
+ * Reloads for a new build taking over the page, at once where the visitor holds nothing a reload
+ * would lose. Words wait for a search to be sent, or for the search in the address to change, as a
+ * filter, another page of results and Back change it. A file waits until it is let go. Emptying the
+ * box or leaving it is not the end of typing, so neither reloads.
  */
 export const reloadWhenSent = (): void => {
     if (!words && !file) {

@@ -73,7 +73,7 @@ test('a page loaded past the worker is claimed by it and can search', async ({ p
     await expect(page.getByRole('heading', { level: 1 })).toContainText('results for "jacket"');
 });
 
-test('a new worker that reloads a page with nothing typed once, and the page searches after', async ({
+test('a new worker reloads a page with nothing typed once, and the page searches after', async ({
     page,
 }) => {
     await page.goto('/');
@@ -177,6 +177,22 @@ test('a product picked with words typed lands the reload a new worker asked for'
     await expect(page).toHaveURL(/[?&]product=/);
 });
 
+test('the search already shown, sent again, lands the reload a new worker asked for', async ({
+    page,
+}) => {
+    await page.goto('/?q=jacket');
+    const search = page.getByRole('combobox', { name: 'Search the store' });
+    await expect(search).toHaveValue('jacket');
+    await search.press('End');
+    await search.pressSequentially('s');
+    await takeOver(page);
+    await search.press('Backspace');
+    const loaded = page.waitForEvent('load');
+    await search.press('Enter');
+    await loaded;
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('results for "jacket"');
+});
+
 const TRY_WORKER = ['/sw.js?store=try&build=next', '/try/'] as const;
 
 test('a file in review stays as a new worker takes over, and is searched after the reload', async ({
@@ -188,6 +204,11 @@ test('a file in review stays as a new worker takes over, and is searched after t
     await expect(review).toBeVisible();
     const seen = countLoads(page);
     await takeOver(page, ...TRY_WORKER);
+    await expect(review).toBeVisible();
+    expect(seen.loads).toBe(0);
+    // Another file in its place is still the visitor's, so the chooser stays for it too.
+    await page.getByRole('button', { name: 'Choose another file' }).click();
+    await page.getByLabel('Choose a file').setInputFiles(FILE);
     await expect(review).toBeVisible();
     expect(seen.loads).toBe(0);
     const loaded = page.waitForEvent('load');
