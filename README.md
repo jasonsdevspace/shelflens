@@ -186,9 +186,11 @@ The API's budget is held by a test that bundles it for a browser with its schema
 test fixture nor the schema's descriptions go in anything the demo sends a visitor. The storefront
 runs in a real browser on a desktop and a phone profile with an accessibility audit of every page it
 reaches, and every control's edge, focus ring and caret are held to the design in both themes.
-Lighthouse must score a hundred for accessibility, and at least ninety for performance with the
-largest paint inside two and a half seconds and a layout shift of no more than a tenth on a first
-visit, on every page listed in [`pages.ts`](apps/storefront/src/bench/pages.ts).
+Lighthouse must score a hundred for accessibility on every page listed in
+[`pages.ts`](apps/storefront/src/bench/pages.ts), the results over a visitor's own catalog included.
+On a first visit each must also score at least ninety for performance, with the largest paint inside
+two and a half seconds and a layout shift of no more than a tenth. Those results are left out of
+that measure, since a first visit there has no catalog and finds the page that asks for one.
 
 ## How the parts fit
 

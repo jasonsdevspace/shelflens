@@ -16,8 +16,9 @@ import { runPopoverBench, typedPrefixes } from './bench.js';
  * slowest sample is as often a pause of the garbage collector or the
  * scheduler as it is the engine. The budget is held at the 95th
  * percentile, where one such pause cannot reach, and the typical answer is
- * held far below it, at a floor twenty times the measured value, which a
- * regression in the engine crosses long before the budget is in danger.
+ * held far below it, at a floor about seventy times a suggestion, measured
+ * at 0.07 ms, and forty times a search, at 0.12 ms, which a regression in
+ * the engine crosses long before the budget is in danger.
  * The slowest sample still has to fit the whole 150 ms, since a shopper
  * notices the slow one.
  */

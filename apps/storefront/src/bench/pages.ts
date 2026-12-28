@@ -35,12 +35,15 @@ const resultsReady = (query: string) => (page: Page) =>
  * Each page audited, what to do first when there is something, and what to
  * wait for before the audit. Storage is kept from one page to the next, so
  * the empty page for a visitor's catalog comes before the one that loads a
- * file into it.
+ * file into it. `firstVisitAs` names the page a first visitor finds at that
+ * address, where it is the same as another's, so the audit measures the
+ * first visit once.
  */
 export const PAGES: readonly {
     readonly path: string;
     readonly prepare?: (page: Page, origin: string) => Promise<void>;
     readonly ready?: (page: Page) => Promise<void>;
+    readonly firstVisitAs?: string;
 }[] = [
     { path: '/', ready: storeReady },
     { path: '/?q=jacket&explain=1', ready: storeReady },
@@ -56,6 +59,11 @@ export const PAGES: readonly {
     { path: '/404.html' },
     { path: '/widget/', ready: storeReady },
     { path: '/try/', ready: chooserReady },
-    { path: '/try/?q=bag&explain=1', prepare: loadSample, ready: resultsReady('bag') },
+    {
+        path: '/try/?q=bag&explain=1',
+        prepare: loadSample,
+        ready: resultsReady('bag'),
+        firstVisitAs: '/try/',
+    },
     { path: '/try/widget/', ready: storeReady },
 ];

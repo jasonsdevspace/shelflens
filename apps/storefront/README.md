@@ -218,8 +218,10 @@ the page.
   on a category and on a product, the explainer, the guide to a design of your own, the privacy
   page, the not-found page, the widget's host page, the page for a visitor's own catalog empty and
   with the sample loaded, and the widget's host page over that catalog. Each must score a hundred
-  for accessibility, and on a first visit at least ninety for performance, with the largest paint
-  inside two and a half seconds and a layout shift of no more than a tenth.
+  for accessibility as it is once ready, and on a first visit at least ninety for performance, with
+  the largest paint inside two and a half seconds and a layout shift of no more than a tenth. The
+  page with the sample loaded is not measured for performance, since a first visit there finds the
+  empty one. A page that misses is measured three times and judged on the middle.
 - **A real browser in CI.** `npm run e2e` builds the production page, serves it, and runs
   Playwright against it on a desktop and a phone profile with the service worker answering, with
   an axe audit of each page it reaches. Nothing is mocked.
