@@ -35,7 +35,7 @@ export interface ToolPieces {
     readonly tour?: ReactNode;
 }
 
-/** One kind of filter that has something to choose, such as Color. */
+/** One kind of filter the search has choices for, such as Color. */
 export interface FilterKind {
     readonly name: string;
     readonly title: string;

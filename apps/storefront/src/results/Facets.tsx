@@ -70,6 +70,13 @@ const bandOf = (bucket: { from: number | null; to: number | null }): PriceBand =
  */
 const isOff = (count: number | undefined, on = false): boolean => count === 0 && !on;
 
+/**
+ * Whether a press on a choice that is off is let go. While the next answer is on its way the 0 is
+ * the last one's, so a press then goes through.
+ */
+const ignores = (off: boolean, { state, answered }: Pick<FacetsProps, 'state' | 'answered'>) =>
+    off && state === answered;
+
 /** The row around a checkbox or a radio. */
 const optionClass = (off: boolean): string => (off ? 'facet-option is-off' : 'facet-option');
 
@@ -226,7 +233,7 @@ const ListFacet = ({
                             checked={on}
                             aria-disabled={off || undefined}
                             onChange={() => {
-                                if (off) return;
+                                if (ignores(off, { state, answered })) return;
                                 onChange({
                                     ...state,
                                     [name]: toggled(state[name], bucket.value),
@@ -251,7 +258,12 @@ const ListFacet = ({
     );
 };
 
-const PriceFacet = ({ facet, state, onChange }: FacetsProps & { readonly facet: DrawnFacet }) => {
+const PriceFacet = ({
+    facet,
+    state,
+    answered,
+    onChange,
+}: FacetsProps & { readonly facet: DrawnFacet }) => {
     const store = useStoreInfo();
     if (!('ranges' in facet)) return null;
     const choose = (price: PriceBand | undefined) =>
@@ -280,7 +292,7 @@ const PriceFacet = ({ facet, state, onChange }: FacetsProps & { readonly facet: 
                             checked={on}
                             aria-disabled={off || undefined}
                             onChange={() => {
-                                if (!off) choose(band);
+                                if (!ignores(off, { state, answered })) choose(band);
                             }}
                         />
                         <span className="facet-label">{text}</span>
@@ -340,7 +352,9 @@ const RatingFacet = ({
                             isOff(bucket.count, state.rating === bucket.from) || undefined
                         }
                         onChange={() => {
-                            if (!isOff(bucket.count)) choose(bucket.from);
+                            if (!ignores(isOff(bucket.count), { state, answered })) {
+                                choose(bucket.from);
+                            }
                         }}
                     />
                     {/*
@@ -365,9 +379,10 @@ const RatingFacet = ({
 };
 
 /**
- * Each kind of filter that has anything to choose, in the order the store lists them, with how many
- * of its choices are on and the choices themselves as the store draws them. A kind turned off stays
- * until the answer without it is in, so none goes from under focus.
+ * Each kind of filter the search has choices for, in the order the store lists them, with how many
+ * of its choices are on and the choices themselves as the store draws them. A kind stays where all
+ * its choices are off, and one turned off stays until the answer without it is in, so none goes
+ * from under focus.
  */
 export const kindsOf = (props: FacetsProps): FilterKind[] => {
     const { facets, state, answered, categories } = props;

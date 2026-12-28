@@ -47,8 +47,9 @@ second tap on its way to one color landed on another. The engine still reports t
 a package cannot know who is in the middle of choosing. The storefront now holds the order for one
 phrase, category and shopper group, and later answers change only the counts.
 
-- An answer with no filters on sets the order. A new value goes to the end of its list, and a price
-  or rating band in its own place.
+- An answer with no filters on sets the order, except where a tick in the lists took the last filter
+  off, since a finger may still be on them. A new value goes to the end of its list, and a price or
+  rating band in its own place.
 - A choice with no results stays, says 0 and is off. A ticked one can always be taken off.
 - The engine cuts a long list short, so a value left out of it may still have products. It is at 0
   only where the answer lists fewer values than another did, which a cut list never does. Otherwise
@@ -56,8 +57,8 @@ phrase, category and shopper group, and later answers change only the counts.
   the engine's own limit.
 
 This has costs. A shopper takes the other filter off before ticking a choice that is off. A page
-opened with filters in its address starts from that answer's order, and sorts afresh once the last
-filter comes off.
+opened with filters in its address starts from that answer's order, so a common value can stay
+behind "Show all" until the filters are cleared or a new search starts.
 
 Three other ways were weighed. A choice at 0 that can still be ticked leads to an empty page with
 nothing to say so first. One that leaves moves everything below it. Asking a second question, for

@@ -96,6 +96,34 @@ test('the filters beside the results keep their order through a product and Back
     expect(placesOf(await read(filters))).toEqual(before);
 });
 
+test('taking the last filter off by hand moves no brand on a page opened with filters on', async ({
+    page,
+}) => {
+    await page.goto('/?category=shoes&brand=Brightwater&color=Black');
+    const brands = page.getByRole('group', { name: 'Brand' });
+    const colors = page.getByRole('group', { name: 'Color' });
+    const heading = page.getByRole('heading', { level: 1 });
+    const order = () => brands.locator('.facet-label').allTextContents();
+    await expect(brands).toBeVisible();
+    const before = await order();
+    for (const option of [
+        colors.getByRole('checkbox', { name: 'Black' }),
+        brands.getByRole('checkbox', { name: 'Brightwater' }),
+    ]) {
+        const said = await heading.textContent();
+        await option.uncheck();
+        await expect(heading).not.toHaveText(said ?? '');
+        expect((await order()).slice(0, before.length)).toEqual(before);
+    }
+    // Cleared by the button, with no finger on the lists, they sort by count again.
+    await brands.getByRole('checkbox', { name: 'Brightwater' }).check();
+    await page
+        .getByRole('button', { name: /^Clear all/ })
+        .first()
+        .click();
+    await expect.poll(order).not.toEqual(before);
+});
+
 test('a new search puts its own most common values first', async ({ page }) => {
     const colors = page.getByRole('group', { name: 'Color' });
     const order = () => colors.locator('.facet-label').allTextContents();

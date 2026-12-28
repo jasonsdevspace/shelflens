@@ -369,6 +369,33 @@ describe('a rule kept while the Rules editor is off', () => {
         return panel;
     };
 
+    it('holds the filters in place for a category chosen while a draft is previewed', async () => {
+        const net = network();
+        const user = await open(EDITING);
+        await settled();
+        const panel = await openRule(user, 'Add a rule');
+        const sku = cards().at(-1)?.getAttribute('data-sku');
+        fireEvent.change(within(panel).getByRole('combobox', { name: 'Product' }), {
+            target: { value: sku },
+        });
+        await previewNotice();
+        const drawer = await openFilters(user);
+        await user.click(within(drawer).getByRole('link', { name: /^Clothing/ }));
+        await settled();
+        const order = () =>
+            within(within(drawer).getByRole('group', { name: 'Color' }))
+                .getAllByRole('checkbox')
+                .map((box) => box.getAttribute('value'));
+        const before = order();
+        net.holds = () => true;
+        await user.click(firstBrand(drawer));
+        expect(order()).toEqual(before);
+        net.holds = () => false;
+        net.landed();
+        await settled();
+        expect(order()).toEqual(before);
+    });
+
     it('never shows a preview that lands after the editor is turned off', async () => {
         const net = network();
         const user = await open(EDITING);

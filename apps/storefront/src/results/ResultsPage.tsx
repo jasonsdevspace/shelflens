@@ -32,7 +32,7 @@ import { CardList } from './CardList.jsx';
 import { Drawer, type DrawerProps, FiltersLabel } from './Drawer.jsx';
 import { ClearFilters, Facets, type FacetsProps, kindsOf } from './Facets.jsx';
 import { FilterChips } from './FilterChips.jsx';
-import { type DrawnFacet, type Held, hold, inPlace } from './held.js';
+import { type Held, hold, inPlace } from './held.js';
 import { NoResults } from './NoResults.jsx';
 import { Pagination } from './Pagination.jsx';
 import { RulesPanel } from './RulesPanel.jsx';
@@ -495,9 +495,12 @@ const useAnsweredState = (state: SearchState, answered: boolean): SearchState =>
 };
 
 /**
- * The filters in the places held for one phrase and category, as one group of shoppers sees them.
- * An answer still on its way leaves the ones before it as they are. A preview is drawn in the
- * places held, and what it adds is never kept.
+ * The filters in the places held for one phrase and category, as one group of shoppers sees them,
+ * and what a choice in them calls.
+ *
+ * An answer with no filters on sets the places, by count, except where a choice in the lists took
+ * the last filter off, since a finger may still be on them. A preview is drawn in the places held.
+ * Its own are held only for a search that has none, and the store's next answers build on them.
  */
 const useFacetsInPlace = ({
     result,
@@ -505,22 +508,35 @@ const useFacetsInPlace = ({
     own,
     group,
     state,
+    navigate,
     held,
     onHeld,
-}: Pick<ResultsPageProps, 'group' | 'state' | 'held' | 'onHeld'> &
-    Pick<ReturnType<typeof useResults>, 'result' | 'answered' | 'own'>): readonly DrawnFacet[] => {
+}: Pick<ResultsPageProps, 'group' | 'state' | 'navigate' | 'held' | 'onHeld'> &
+    Pick<ReturnType<typeof useResults>, 'result' | 'answered' | 'own'>) => {
     const facets = result?.facets;
-    const places = useMemo(() => {
-        if (!facets || (!answered && held)) return held;
-        return hold(held, JSON.stringify([group, state.phrase, state.category]), facets, {
-            sets: own && !hasFilters(state),
-            rating: state.rating,
-        });
-    }, [held, facets, answered, own, group, state]);
+    // The search the facets answer, which is the one before while the next is on its way.
+    const asked = JSON.stringify([group, state.phrase, state.category]);
+    const [shown, setShown] = useState(asked);
+    if (answered && shown !== asked) setShown(asked);
+    const search = answered ? asked : shown;
+    // The search the last choice in the lists asked for.
+    const [chosen, setChosen] = useState<string>();
+    const sets = own && !hasFilters(state) && chosen !== searchKey(state);
+    const places = useMemo(
+        () => facets && hold(held, search, facets, { sets, rating: state.rating }),
+        [held, search, facets, sets, state.rating]
+    );
+    const keeps = own || (answered && held?.search !== search);
     useEffect(() => {
-        if (own && places) onHeld(places);
-    }, [own, places, onHeld]);
-    return places && facets ? inPlace(places, facets) : [];
+        if (keeps && places) onHeld(places);
+    }, [keeps, places, onHeld]);
+    return {
+        facets: places && facets ? inPlace(places, facets) : [],
+        choose: (next: SearchState) => {
+            setChosen(searchKey(next));
+            navigate(next);
+        },
+    };
 };
 
 /** With the editor closed, a failure takes the results' place, and the control that had focus. */
@@ -592,7 +608,16 @@ export const ResultsPage = ({
     // its own controls.
     const kept = useKeptFocus<HTMLDivElement>(headingId);
     const shownState = useAnsweredState(state, answered);
-    const facets = useFacetsInPlace({ result, answered, own, group, state, held, onHeld });
+    const { facets, choose } = useFacetsInPlace({
+        result,
+        answered,
+        own,
+        group,
+        state,
+        navigate,
+        held,
+        onHeld,
+    });
     const [cameBack] = useState(focusSku !== undefined);
     const { arrival, turn } = useTurnArrival(answered, cameBack);
     // Try again goes as it is pressed, so the wait in its place is an arrival too. A new search or
@@ -691,7 +716,7 @@ export const ResultsPage = ({
         state,
         answered: shownState,
         categories,
-        onChange: navigate,
+        onChange: choose,
     };
     const filters = !facetless && (
         <Panel
@@ -700,7 +725,7 @@ export const ResultsPage = ({
             opener={<FiltersLabel active={activeFilterCount(state)} words={filtersLabel} />}
             title="Filters"
             done={`Show ${count(result.total, 'result', 'results', locale)}`}
-            beside={<ClearFilters state={state} onChange={narrowing.onChange} />}
+            beside={<ClearFilters state={state} onChange={navigate} />}
         >
             <Facets {...narrowing} />
         </Panel>

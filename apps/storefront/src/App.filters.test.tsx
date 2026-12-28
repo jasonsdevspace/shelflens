@@ -217,6 +217,37 @@ describe.each(PLACES)('a filter in %s', (place, look, within_) => {
         }
     );
 
+    it('lets a choice at 0 go through while the answer that may bring it back is on the way', async () => {
+        const net = network();
+        const { user, facet } = await openIn('?category=clothing');
+        for (const title of ['Brand', 'Size']) {
+            await user.click(within(facet(title)).getByRole('button', { name: /^Show all/ }));
+        }
+        const pick = (title: string, name: RegExp) =>
+            within(facet(title)).getByRole('checkbox', { name });
+        await user.click(pick('Brand', /^Ridgeback/));
+        await settled();
+        await user.click(pick('Color', /^Black/));
+        await settled();
+        const size = nth(
+            within(facet('Size')).getAllByRole('checkbox', { name: /, 0 results$/ }),
+            0,
+            'a size with no results'
+        );
+        await user.click(size);
+        await settled();
+        expect(size).not.toBeChecked();
+
+        net.holds = () => true;
+        await user.click(pick('Brand', /^Ridgeback/));
+        await user.click(size);
+        expect(size).toBeChecked();
+        net.holds = () => false;
+        net.landed();
+        await settled();
+        expect(size).toBeChecked();
+    });
+
     it('undoes a filter with the back button', async () => {
         const { user, facet } = await openIn();
         await user.click(nth(within(facet('Color')).getAllByRole('checkbox'), 0, 'a color'));

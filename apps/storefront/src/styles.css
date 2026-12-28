@@ -363,6 +363,32 @@ select:not(:disabled),
     text-decoration: none;
 }
 
+/* The stars go quiet with the words. */
+.facet-option.is-off {
+    --rating: var(--dk-muted);
+}
+
+.facet-option.is-off > input {
+    cursor: default;
+}
+
+/* The box fades as a disabled one does, but not under focus, where its ring would fade too. */
+@media (forced-colors: none) {
+    .facet-option.is-off > input:not(:focus-visible) {
+        opacity: 0.5;
+    }
+}
+
+@media (forced-colors: active) {
+    .facet-option.is-off,
+    .facet-option.is-off .hint,
+    .facet-links [aria-disabled],
+    .facet-links [aria-disabled] .dk-row-figure {
+        --rating: GrayText;
+        color: GrayText;
+    }
+}
+
 .facet-option:not(.is-off):hover,
 .facet-option:has(:focus-visible) {
     background: var(--dk-highlight);
