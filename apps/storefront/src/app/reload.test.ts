@@ -94,4 +94,17 @@ describe('a reload for a new build', () => {
         expect(reloadIfPutOff()).toBe(true);
         expect(reload).toHaveBeenCalledOnce();
     });
+
+    it('waits on with no connection, and leaves the search to the page', async () => {
+        const { holdWords, reloadAt, reloadIfPutOff, reloadWhenSent } = await load();
+        holdWords(true);
+        reloadWhenSent();
+        const online = vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(false);
+        expect(reloadAt('?q=jacket')).toBe(false);
+        expect(reloadIfPutOff()).toBe(false);
+        expect(reload).not.toHaveBeenCalled();
+        online.mockRestore();
+        expect(reloadAt('?q=jacket')).toBe(true);
+        expect(reload).toHaveBeenCalledOnce();
+    });
 });

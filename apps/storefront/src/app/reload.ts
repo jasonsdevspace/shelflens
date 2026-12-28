@@ -40,27 +40,35 @@ let putOff = false;
 
 /**
  * Reloads for a new build taking over the page, at once where the visitor holds nothing a reload
- * would lose. Words wait for a search to be sent or a product picked, and a file until it is let go.
- * Nothing else ends the wait, since what the page asks for meanwhile the new worker answers.
+ * would lose. Words wait for a search to be sent or a product picked, and a file until products are
+ * being searched. Otherwise only a second try at something that failed ends the wait, since what
+ * the page asks for meanwhile the new worker answers.
  */
 export const reloadWhenSent = (): void => {
     if (words || file) putOff = true;
     else reloadPage();
 };
 
-/** Lands a reload that was put off, and says whether there was one. */
+/**
+ * Whether a reload that was put off can land. With no connection it waits on, since the worker
+ * answers searches without one and the page itself does not load.
+ */
+const canLand = (): boolean => putOff && navigator.onLine;
+
+/** Lands a reload that was put off, and says whether it did. */
 export const reloadIfPutOff = (): boolean => {
-    if (putOff) reloadPage();
-    return putOff;
+    if (!canLand()) return false;
+    reloadPage();
+    return true;
 };
 
 /**
- * Lands a reload that was put off on the search a visitor sent, and says whether there was one. The
+ * Lands a reload that was put off on the search a visitor sent, and says whether it did. The
  * page is not told of the new address, so it neither asks for that search nor counts it before the
  * page that replaces it does.
  */
 export const reloadAt = (search: string): boolean => {
-    if (!putOff) return false;
+    if (!canLand()) return false;
     const { pathname } = window.location;
     if (search !== window.location.search) window.history.pushState(null, '', pathname + search);
     reloadPage();
@@ -71,7 +79,7 @@ export const holdWords = (held: boolean): void => {
     words = held;
 };
 
-/** A file that is let go lands the reload it put off. */
+/** Products being searched land the reload their file put off. */
 export const holdFile = (held: boolean): void => {
     const letGo = file && !held;
     file = held;

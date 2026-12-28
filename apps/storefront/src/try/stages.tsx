@@ -46,6 +46,8 @@ export type Stage =
           /** What the last change said of a column it moved, said with the preview that follows. */
           readonly note?: string;
           readonly problem?: string;
+          /** Whether the store did not take this file when it was last sent. */
+          readonly refused?: boolean;
           /** Asked first, since this file would replace a catalog the visitor saved rules for. */
           readonly replacing?: boolean;
       }

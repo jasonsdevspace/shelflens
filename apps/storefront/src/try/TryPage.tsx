@@ -229,9 +229,9 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
     // page asks then and loads again once the visitor agrees.
     const load = async (discardRules: boolean) => {
         if (stage.kind !== 'review' || pending.current) return;
-        // A file refused after a new build took over can be refused for as long as this page is
-        // open, so a second try starts again on the new one.
-        if (stage.problem !== undefined && reloadIfPutOff()) return;
+        // A file the store did not take after a new build took over can be refused for as long as
+        // this page is open, so a second try starts again on the new one.
+        if (stage.refused && reloadIfPutOff()) return;
         const { replacing: _replacing, ...current } = stage;
         const whole = current.partial ? toCatalog(current.table, current.mapping) : current.result;
         const review = { ...current, result: whole, partial: false };
@@ -244,7 +244,7 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
         pending.current = true;
         choice.current += 1;
         const mine = choice.current;
-        const { problem: _last, ...asking } = review;
+        const { problem: _last, refused: _before, ...asking } = review;
         let next: Stage | undefined;
         try {
             // Asked before the store is built, so the page never says it is building and then
@@ -270,7 +270,7 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
                 return;
             }
             if (!response.ok) {
-                next = { ...review, problem: await errorOf(response, retry) };
+                next = { ...review, refused: true, problem: await errorOf(response, retry) };
                 return;
             }
             // The products the visitor could have gone back to are replaced now.
@@ -281,11 +281,13 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
                 ? { kind: 'searching', loaded }
                 : {
                       ...review,
+                      refused: true,
                       problem: `The store did not keep your products. Press \u201c${retry}\u201d to try again.`,
                   };
         } catch (error) {
             next = {
                 ...review,
+                refused: true,
                 problem: `The store could not be reached (${messageOf(error)}). Press \u201c${retry}\u201d to try again.`,
             };
         } finally {
