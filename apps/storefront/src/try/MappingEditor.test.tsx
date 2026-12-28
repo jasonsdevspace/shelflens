@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { nth } from '../test/dom.js';
 import { heard, toHaveHeardOnly, toHear } from '../test/heard.js';
-import { parseCsv } from './csv.js';
+import { parseCsv, type Table } from './csv.js';
 import { guessMapping, type Mapping } from './mapping.js';
 import { MappingEditor, Preview, samplesOf, withField, withSearchOnly } from './MappingEditor.jsx';
 import { toCatalog } from './to-catalog.js';
@@ -17,14 +17,14 @@ const CSV =
 const TABLE = parseCsv(CSV);
 
 /** The editor and the preview together, as the review shows them. */
-const Harness = () => {
-    const [mapping, setMapping] = useState<Mapping>(() => guessMapping(TABLE));
+const Harness = ({ table = TABLE }: { readonly table?: Table }) => {
+    const [mapping, setMapping] = useState<Mapping>(() => guessMapping(table));
     const [note, setNote] = useState<string | undefined>(undefined);
-    const result = toCatalog(TABLE, mapping, new Date('2026-10-31T00:00:00Z'));
+    const result = toCatalog(table, mapping, new Date('2026-10-31T00:00:00Z'));
     return (
         <main>
             <MappingEditor
-                table={TABLE}
+                table={table}
                 mapping={mapping}
                 onChange={(next, said) => {
                     setMapping(next);
@@ -32,7 +32,11 @@ const Harness = () => {
                 }}
             />
             {result.ok ? (
-                <Preview catalog={result.catalog} note={note} />
+                <Preview
+                    catalog={result.catalog}
+                    stock={mapping.inStock !== undefined}
+                    note={note}
+                />
             ) : (
                 <p role="alert">{result.error}</p>
             )}
@@ -133,6 +137,7 @@ describe('the preview', () => {
     it('shows the parts a guess can get wrong: the description, the rating and the ID', () => {
         render(
             <Preview
+                stock
                 catalog={catalogOf(
                     'name,price,description,stars,reviews,code\nBench,120,Solid oak with a waxed finish,4.5,12,B-1\n'
                 )}
@@ -148,6 +153,7 @@ describe('the preview', () => {
     it('names each fact by its part, the price first and the description last, and leaves out an empty one', () => {
         render(
             <Preview
+                stock
                 catalog={catalogOf(
                     'name,price,member price,in stock,brand,category,colors,sizes,material,stars,reviews,id,description\n' +
                         'Trail Boot,140,119,no,Acme,Footwear > Boots,"Navy, Teal",9,Leather,4.5,12,TB-1,Dry feet\n' +
@@ -176,6 +182,7 @@ describe('the preview', () => {
             ],
             [
                 'Price: $120',
+                'In stock: yes',
                 'Brand: Unbranded',
                 'Category: All products',
                 'Material: Oak',
@@ -184,9 +191,29 @@ describe('the preview', () => {
         ]);
     });
 
+    it('says whether each product is in stock while a column is chosen for it, and names no stock when none is', async () => {
+        render(<Harness table={parseCsv('name,price,in stock\nBoot,1,no\nHat,2,yes\nMug,3,\n')} />);
+        const stock = () =>
+            factsShown().map((facts) => facts.filter((fact) => fact.startsWith('In stock')));
+        expect(stock()).toEqual([['In stock: no'], ['In stock: yes'], ['In stock: yes']]);
+        await userEvent.selectOptions(screen.getByLabelText('In stock'), 'Not used');
+        expect(stock()).toEqual([[], [], []]);
+        const line = 'Preview updated. The first product is Boot, $1.';
+        await toHear(line);
+    });
+
+    it('says a column chosen for stock, though every product stays in stock', async () => {
+        render(<Harness table={parseCsv('name,price,left\nBoot,1,4\nHat,2,6\n')} />);
+        expect(preview().queryByText(/^In stock/)).not.toBeInTheDocument();
+        await userEvent.selectOptions(screen.getByLabelText('In stock'), 'left');
+        expect(preview().getAllByText('In stock: yes')).toHaveLength(2);
+        await toHear('Preview updated. The first product is Boot, $1.');
+    });
+
     it('ends a list of colors or sizes in an ellipsis only where it is cut at three', () => {
         render(
             <Preview
+                stock
                 catalog={catalogOf(
                     'name,price,colors,sizes\nBoot,1,"Navy, Teal, Slate, Rust","8, 9, 10"\nHat,2,"Oat, Rust, Navy","S, M, L, XL"\n'
                 )}
@@ -202,9 +229,7 @@ describe('the preview', () => {
         render(<Harness />);
         const { textContent: choices } = screen.getByRole('heading', { name: /^Where each part/ });
         expect(
-            screen.getByText(
-                `If a part is wrong or missing, choose its column under \u201c${choices}\u201d.`
-            )
+            screen.getByText(`Fix a wrong or missing part under \u201c${choices}\u201d.`)
         ).toBeInTheDocument();
     });
 
@@ -279,7 +304,7 @@ describe('changing the mapping', () => {
         ['Check the first two products', 'Boot,$1.00\nHat,$2.00\n'],
         ['Check the first three products', 'Boot,$1.00\nHat,$2.00\nMug,$3.00\nTent,$4.00\n'],
     ])('says to check as many products as it shows: %s', (name, rows) => {
-        render(<Preview catalog={catalogOf(`name,price\n${rows}`)} />);
+        render(<Preview stock catalog={catalogOf(`name,price\n${rows}`)} />);
         expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
     });
 
@@ -332,7 +357,7 @@ describe('the preview', () => {
             ...first,
             price: { guest: { min: 5000, max: 6000 }, member: { min: 5000, max: 5500 } },
         };
-        render(<Preview catalog={{ ...result.catalog, products: [ranged, ...rest] }} />);
+        render(<Preview stock catalog={{ ...result.catalog, products: [ranged, ...rest] }} />);
         expect(preview().getAllByRole('listitem')[0]).toHaveTextContent('Member price: $50 to $55');
     });
 });

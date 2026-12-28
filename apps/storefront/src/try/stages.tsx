@@ -264,7 +264,11 @@ const Review = ({
             and a wrong one is put right just below. */}
             {result.ok ? (
                 <>
-                    <Preview catalog={result.catalog} note={note} />
+                    <Preview
+                        catalog={result.catalog}
+                        stock={mapping.inStock !== undefined}
+                        note={note}
+                    />
                     {checking && <p className="dk-muted">{checking}</p>}
                     {partial ? null : (
                         <>
@@ -372,14 +376,8 @@ export const BeforeStore = ({
             )}
             {stage.kind === 'review' && (
                 <Review
-                    name={stage.name}
-                    table={stage.table}
-                    mapping={stage.mapping}
-                    result={stage.result}
+                    {...stage}
                     partial={stage.partial ?? false}
-                    note={stage.note}
-                    problem={stage.problem}
-                    replacing={stage.replacing}
                     back={back}
                     onSearch={onSearch}
                     onAnother={onAnother}

@@ -233,14 +233,15 @@ const priceOf = ({ min, max }: Product['price']['guest'], { currency, locale }: 
 const factsOf = (
     product: Product,
     catalog: Catalog,
-    categories: ReadonlyMap<string, string>
+    categories: ReadonlyMap<string, string>,
+    stock: boolean
 ): readonly string[] => {
     // In the order they are read, with the description last, since it is the longest.
     const facts: Readonly<Record<Exclude<MappedField, 'name' | 'ratingCount'>, string | false>> = {
         price: priceOf(product.price.guest, catalog),
         // By the store's own rule, so the preview and the store name a member price alike.
         memberPrice: paysLess(product, 'member') && priceOf(product.price.member, catalog),
-        inStock: product.variants[0]?.inStock === false && 'no',
+        inStock: stock && (product.variants[0]?.inStock ? 'yes' : 'no'),
         brand: product.brand,
         category: product.categoryPath.map((id) => categories.get(id) ?? id).join(' › '),
         colors: listed(product.colors),
@@ -271,16 +272,19 @@ const COUNTED = ['', 'product', 'two products', 'three products'];
  */
 export const Preview = ({
     catalog,
+    stock,
     note,
 }: {
     readonly catalog: Catalog;
+    /** Whether a column feeds the stock, since the cards name it only then. */
+    readonly stock: boolean;
     /** What to say first, of a column the last change moved from one part to another. */
     readonly note?: string | undefined;
 }) => {
     const categories = categoryNames(catalog);
     const products = catalog.products.slice(0, 3);
     const [first] = products;
-    const cards = products.map((product) => factsOf(product, catalog, categories));
+    const cards = products.map((product) => factsOf(product, catalog, categories, stock));
     // The cards are drawn from the same facts, so a change to any part of them is a change to
     // say, and a change they do not show, such as a column searched as words, is not.
     const shows = JSON.stringify(cards);
@@ -298,7 +302,7 @@ export const Preview = ({
         <>
             <h2>{`Check the first ${COUNTED[cards.length]}`}</h2>
             <p className="dk-muted">
-                If a part is wrong or missing, choose its column under &ldquo;{CHOICES_HEADING}
+                Fix a wrong or missing part under &ldquo;{CHOICES_HEADING}
                 &rdquo;.
             </p>
             {/* Written out, since Safari drops a list's role where its markers are taken off. */}
