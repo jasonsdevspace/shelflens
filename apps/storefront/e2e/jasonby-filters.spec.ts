@@ -3,9 +3,12 @@ import {
     audit,
     cards,
     expect,
+    expectSaidOnce,
     holdAnswers,
     type Locator,
+    openAndListen,
     type Page,
+    resultsHeading,
     setTextSize,
     settle,
     smallTargets,
@@ -231,8 +234,8 @@ test('a kind a choice leaves empty keeps its button until focus leaves the row',
 });
 
 test('two choices by keyboard are said once, when the results settle', async ({ page }) => {
-    await open(page);
-    const line = page.getByRole('log');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const lines = await openAndListen(page, `/jasonby/${JACKETS}`);
     await button(page, 'Color').focus();
     await page.keyboard.press('Enter');
     const boxes = panelOf(page, 'Color').getByRole('checkbox');
@@ -243,11 +246,7 @@ test('two choices by keyboard are said once, when the results settle', async ({ 
     await expect(page).toHaveURL(/color=.*color=/);
     await expect(boxes.nth(1)).toBeFocused();
     await expect(button(page, 'Color')).toHaveAccessibleName('Color 2 on');
-    const count = /\d+/.exec((await page.locator('h1').textContent()) ?? '')?.[0] ?? '';
-    await expect.poll(async () => (await line.textContent()) ?? '').toContain(`${count} results`);
-    // Longer than the line waits to settle, so a second saying of it would be there.
-    await page.waitForTimeout(1500);
-    expect((await line.textContent())?.split(`${count} results`)).toHaveLength(2);
+    expectSaidOnce(await lines.sinceLast(), 'page', await resultsHeading(page));
 });
 
 test('a price chosen with the arrow keys keeps the panel and focus', async ({ page }) => {

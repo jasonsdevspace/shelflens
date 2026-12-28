@@ -30,7 +30,8 @@ const release = (
     lead?: string,
     exists = false,
     title = 'ShelfLens engine 0.6.0',
-    changelog = CHANGELOG
+    changelog = CHANGELOG,
+    flags: readonly string[] = []
 ) => {
     const at = mkdtempSync(join(tmpdir(), 'github-release-'));
     try {
@@ -51,7 +52,7 @@ done
         chmodSync(gh, 0o755);
         // The lead is only the one this call gives, never one the shell running the tests has set.
         const { NOTES_LEAD: _outside, ...env } = process.env;
-        execFileSync('bash', [SCRIPT, 'engine-v0.6.0', '0.6.0', 'CHANGELOG.md', title], {
+        execFileSync('bash', [SCRIPT, 'engine-v0.6.0', '0.6.0', 'CHANGELOG.md', title, ...flags], {
             cwd: at,
             encoding: 'utf8',
             env: {
@@ -83,6 +84,12 @@ describe('the release on GitHub', () => {
         ]);
         // The blank line before the next version's heading comes along, as it always has.
         expect(notes).toBe('- **Faster.** It is faster.\n\n');
+    });
+
+    it('passes on every flag it is given, each as it was written', () => {
+        const flags = ['--latest=false', '--prerelease', '--discussion-category', 'Release notes'];
+        const { args } = release(undefined, false, undefined, undefined, flags);
+        expect(args.slice(5)).toEqual(['--notes-file', 'notes.md', ...flags, '']);
     });
 
     it('puts a lead paragraph above the entry when it is given one', () => {
