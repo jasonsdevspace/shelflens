@@ -20,10 +20,13 @@ past the API's query limits, or lets a crafted query do more work than the limit
 
 ## Dependencies and licenses
 
-What ships is the engine, which depends on nothing, and the demo's pages, which carry React and
-GraphQL, all under the MIT license. The tools used to build and check the project are not shipped.
-Among them, the accessibility checker and a CSS parser are under the Mozilla Public License, a
-lint plugin is under the GNU Lesser General Public License, and a package the Lighthouse audit
-depends on is under the Functional Source License. All are accepted for tools that run only in
-development. A moderate advisory in a pattern matcher that the lint and code generation
-tools depend on waits for those tools to take its fix, and touches nothing that ships.
+What ships is the engine, which depends on nothing, and the demo. The demo's pages carry React, my
+design system, design-kit, and the script that counts visits, and its service worker carries
+GraphQL. All of that code is under the MIT license. The font of Jasonby's headings is under the SIL
+Open Font License, and its license and notice ship beside it.
+
+The tools used to build and check the project are not shipped. Among them, the accessibility checker
+and a CSS parser are under the Mozilla Public License, and a package the Lighthouse audit depends on
+is under the Functional Source License. All are accepted for tools that run only in development. A
+moderate advisory in a pattern matcher that the lint and code generation tools depend on waits for
+the code generation tools to allow the fixed version, and touches nothing that ships.

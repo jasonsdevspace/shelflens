@@ -188,10 +188,7 @@ runs in a real browser on a desktop and a phone profile with an accessibility au
 reaches, and every control's edge, focus ring and caret are held to the design in both themes.
 Lighthouse must score a hundred for accessibility, and at least ninety for performance with the
 largest paint inside two and a half seconds and a layout shift of no more than a tenth on a first
-visit, on the home page, a results page in explain mode, a category, a product, the store as another
-brand with and without a search, the explainer, the guide to a design of your own, the privacy page,
-the not-found page, the widget's host page, and the page for a visitor's own catalog, both empty and
-with a file loaded, and the widget on a store's page over that file.
+visit, on every page listed in [`pages.ts`](apps/storefront/src/bench/pages.ts).
 
 ## How the parts fit
 
@@ -384,9 +381,12 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
 <details>
 <summary>What each folder holds</summary>
 
+A unit test sits in the folder of the code it tests.
+
 - `packages/engine/` holds the search engine, published as `@jasonsdevspace/shelflens`. Its `src/`
   holds normalize, phrase, index-builder, match, edits, synonyms, filters, facets, rules, signals,
-  recover, order, sort and search.
+  recover, order, sort and search. Its `smoke/` holds the check of the packed engine on the oldest
+  Node it declares, and the test of what it exports and compiles against.
 - `packages/catalog/` holds the generator, its vocabulary and its types.
 - `packages/search/` holds the documents, the store config, customer groups, completions, golden
   queries and the benchmark.
@@ -395,12 +395,14 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
   steps codegen runs after it, which inline the schema and name each operation, and the test of
   the operation naming step.
 - `apps/server/` holds the API behind HTTP, with a rate limit and a request id.
-- `apps/storefront/` holds the demo page and the widget's hosts, with design-kit's theme script.
+- `apps/storefront/` holds the demo page and the widget's hosts.
     - `about/`, `customize/`, `privacy/`, `jasonby/`, `try/` and `widget/` hold the pages built
       beside the store's, the last two with the search box on another store's page, and `404.html` is
       the not-found page.
-    - `public/` holds the rules file, the license of Jasonby's font, and the catalog the build writes
-      beside them.
+    - `public/` holds the rules file, the license and notice of Jasonby's font, and the catalog and
+      the file of sample products the build writes beside them.
+    - `e2e/` holds the browser tests, the pictures the screenshot comparison is held to, and the
+      server of the page on another origin that the widget is tested from.
     - `src/` holds `tokens.css`, the store's values over design-kit's, and `styles.css`, and
       these folders:
         - `app/` holds the URL as state, categories, the store context, the first screen, focus and
@@ -424,14 +426,17 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
         - `widget/` holds the search box for other pages.
         - `worker/` holds the API as a service worker, and the events, rules and catalog it keeps.
         - `dev/` holds the API inside the dev server, the first screen, the theme switch in the
-          footers written by hand, each built page's policy and the cut to the widget's sheets.
-        - `bench/` holds the measurements and the audit.
+          footers written by hand, the guide's drawing of a card, each built page's policy, and the
+          cuts to the widget's sheets and the worker's schema.
+        - `bench/` holds the measurements, the size budget check, the audit and the list of pages it
+          audits.
+        - `test/` holds the helpers the unit tests share.
         - `operations/` and `generated/` hold the storefront's operations and their generated types.
 - `docs/` holds the accessibility statement in `ACCESSIBILITY.md`, the recorded measurements in
   `benchmarks/` and the decision records in `decisions/`.
 - `scripts/` holds the run summaries, the screenshot collector, the release notes script, the shared
-  repository and JSON helpers in `repository.mjs` and `json.ts`, and the tests that read the whole
-  repository.
+  repository and JSON helpers in `repository.mjs` and `json.ts`, the helpers that read a workflow
+  and run one of its steps in a test, and the tests that read the whole repository.
 - `.github/` holds the contributing guide, the security policy, the templates, the workflows, the
   Dependabot config in `dependabot.yml` and the README's pictures in `readme/`.
 
