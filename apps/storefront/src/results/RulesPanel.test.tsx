@@ -257,7 +257,7 @@ describe('the rules panel', () => {
         const problem = screen.getByText(/^Say which searches this rule applies to/);
         expect(problem.compareDocumentPosition(words)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
         expect(screen.getByRole('combobox', { name: 'Product' })).toHaveAccessibleDescription(
-            /Error: ?The results have not shown a product with the SKU SL-9\. Choose one from the list\./
+            /Error: ?“SL-9” is not the code of a product the results have shown\. Choose a product from the list\./
         );
         expect(posted).toEqual([]);
         expect(onDraft).toHaveBeenLastCalledWith(undefined);
@@ -274,7 +274,7 @@ describe('the rules panel', () => {
         const first = screen.getByRole('combobox', { name: 'Product' });
         const another = screen.getByRole('combobox', { name: 'Another product' });
         expect(another).toHaveAttribute('aria-invalid', 'true');
-        expect(another).toHaveAccessibleDescription(/Error: ?The results have not shown a product/);
+        expect(another).toHaveAccessibleDescription(/Error: ?“SL-9” is not the code of a product/);
         expect(another).toHaveFocus();
         expect(first).not.toHaveAttribute('aria-invalid');
         expect(first).not.toHaveAccessibleDescription(/Error:/);
@@ -358,7 +358,7 @@ describe('the rules panel', () => {
         await user.click(await screen.findByRole('button', { name: /all-boots/ }));
         expect(
             screen.getByText(
-                'This rule also applies only with the category "boots" ticked, from 2024-01-01, which stays as it is.'
+                'This rule applies only with the category "boots" chosen, from 2024-01-01. This form does not change that.'
             )
         ).toBeInTheDocument();
         await user.type(screen.getByRole('textbox', { name: 'Name' }), 'No boots');
@@ -543,7 +543,7 @@ describe('the rules panel', () => {
         await user.click(screen.getByRole('button', { name: 'Save rule' }));
         await waitFor(() =>
             expect(
-                screen.getByText(/Nothing was saved\. Load the rules again first\./)
+                screen.getByText(/Nothing was saved\. Press “Try again” first, to load the rules\./)
             ).toBeInTheDocument()
         );
         expect(posted).toEqual([]);

@@ -75,7 +75,7 @@ interface Said {
 }
 
 const NOT_SAVED = 'The rules could not be saved. Try again.';
-const NOT_READ = 'Nothing was saved. Load the rules again first.';
+const NOT_READ = 'Nothing was saved. Press \u201cTry again\u201d first, to load the rules.';
 const NOT_YET = 'The rules are being read again. Try again in a moment.';
 
 interface Loaded extends RulesBody {

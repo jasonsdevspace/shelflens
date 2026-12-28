@@ -29,8 +29,10 @@ export interface Form {
     readonly target: Target;
     readonly skus: readonly string[];
     readonly brand: string;
-    /** Which of the named steps, for a boost or a bury. */
+    /** Which of the steps its action offers, for a boost or a bury. */
     readonly step: number;
+    /** The strength the rule was opened with, where it is none of the named steps. */
+    readonly own?: OwnStep | undefined;
     /** The parts of an existing rule the form does not edit, kept as they are. */
     readonly kept: Kept;
     /** The products the page has shown while this rule was open, which it may still name. */
@@ -54,10 +56,18 @@ export type Problems = Partial<Record<'words' | 'skus' | 'brand', string>> & {
     readonly skuAt?: number;
 };
 
+interface Step {
+    readonly label: string;
+    readonly weight: number;
+}
+
+interface OwnStep {
+    readonly action: Action;
+    readonly weight: number;
+}
+
 /** The weight each named step means, so the label says what the explain line will. */
-export const STEPS: Readonly<
-    Record<'boost' | 'bury', readonly { readonly label: string; readonly weight: number }[]>
-> = {
+const STEPS: Readonly<Record<'boost' | 'bury', readonly Step[]>> = {
     boost: [
         { label: 'A little, 1.25×', weight: 1.25 },
         { label: 'More, 1.5×', weight: 1.5 },
@@ -69,6 +79,12 @@ export const STEPS: Readonly<
         { label: 'A lot, 0.25×', weight: 0.25 },
     ],
 };
+
+/** The steps a form offers: the named ones, then the rule's own strength where it is none of them. */
+export const stepsOf = (action: 'boost' | 'bury', own: Form['own']): readonly Step[] =>
+    own?.action === action
+        ? [...STEPS[action], { label: `As it is, ${own.weight}×`, weight: own.weight }]
+        : STEPS[action];
 
 export const ACTIONS: readonly {
     readonly value: Action;
@@ -113,11 +129,15 @@ const actionOf = (rule: Rule): Action => {
     return 'bury';
 };
 
-/** Which named step an adjustment's weight is, or the middle one when it is none of them. */
-const stepOf = (action: Action, adjustment: RuleAdjustment | undefined): number => {
-    const steps = STEPS[action === 'boost' ? 'boost' : 'bury'];
-    const found = steps.findIndex((step) => step.weight === adjustment?.weight);
-    return found === -1 ? 1 : found;
+/** Which step an adjustment's weight is, its own where it is none named, or the middle one. */
+const stepOf = (
+    action: Action,
+    adjustment: RuleAdjustment | undefined
+): Pick<Form, 'step' | 'own'> => {
+    if (!adjustment || (action !== 'boost' && action !== 'bury')) return { step: 1 };
+    const { weight } = adjustment;
+    const found = STEPS[action].findIndex((step) => step.weight === weight);
+    return found === -1 ? { step: STEPS[action].length, own: { action, weight } } : { step: found };
 };
 
 /** The products a rule names, or one empty field where it names none, so a problem has a place. */
@@ -139,7 +159,7 @@ export const formOf = (rule: Rule): Form => {
         target: targetOf(adjustment),
         skus,
         brand: adjustment?.attribute?.value ?? '',
-        step: stepOf(action, adjustment),
+        ...stepOf(action, adjustment),
         kept: {
             ...(rule.when?.filter && { filter: rule.when.filter }),
             ...(rule.active && { active: rule.active }),
@@ -153,13 +173,13 @@ export const formOf = (rule: Rule): Form => {
 export const keptLine = (kept: Kept): string | undefined => {
     const parts: string[] = [];
     if (kept.filter)
-        parts.push(`only with the ${kept.filter.attribute} "${kept.filter.value}" ticked`);
+        parts.push(`only with the ${kept.filter.attribute} "${kept.filter.value}" chosen`);
     if (kept.active?.from && kept.active.to) {
         parts.push(`from ${kept.active.from.slice(0, 10)} to ${kept.active.to.slice(0, 10)}`);
     } else if (kept.active?.from) parts.push(`from ${kept.active.from.slice(0, 10)}`);
     else if (kept.active?.to) parts.push(`until ${kept.active.to.slice(0, 10)}`);
     return parts.length > 0
-        ? `This rule also applies ${parts.join(', ')}, which stays as it is.`
+        ? `This rule applies ${parts.join(', ')}. This form does not change that.`
         : undefined;
 };
 
@@ -186,7 +206,7 @@ export const ruleOf = (form: Form): Rule => {
     };
     if (form.action === 'pin') return { ...base, pin: skusOf(form) };
     if (form.action === 'hide') return { ...base, hide: skusOf(form) };
-    const weight = STEPS[form.action][form.step]?.weight ?? 1;
+    const weight = stepsOf(form.action, form.own)[form.step]?.weight ?? 1;
     const adjustment: RuleAdjustment =
         form.target === 'brand'
             ? { attribute: { name: 'brand', value: form.brand }, weight }
@@ -209,7 +229,7 @@ export const problemsOf = (form: Form, known: ReadonlySet<string>): Problems => 
             problems.skus = 'Name at least one product.';
             problems.skuAt = 0;
         } else if (unknown) {
-            problems.skus = `The results have not shown a product with the SKU ${unknown}. Choose one from the list.`;
+            problems.skus = `\u201c${unknown}\u201d is not the code of a product the results have shown. Choose a product from the list.`;
             problems.skuAt = form.skus.findIndex((sku) => sku.trim() === unknown);
         }
     } else if (!form.brand) {

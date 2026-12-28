@@ -9,7 +9,7 @@ import {
     type Named,
     namesProducts,
     type Problems,
-    STEPS,
+    stepsOf,
     type Target,
     TARGETS,
 } from './rule-form.js';
@@ -19,7 +19,8 @@ import { onlyUnderRelevance } from './setAside.js';
 const TARGET_LABELS: Readonly<Record<Target, string>> = { product: 'A product', brand: 'A brand' };
 
 /** Which products a rule may name, said once, above the first product field. */
-const SKU_HINT = 'A product the results have shown, or one a saved rule names';
+const SKU_HINT =
+    'Choose from the list, which holds products the results have shown. The field fills with the product\u2019s code.';
 
 /*
  * One rule, as a form of the design kit's fields. Every change goes up at
@@ -148,7 +149,7 @@ const WeightField = ({
             value={form.step}
             onChange={(event) => onChange({ ...form, step: Number(event.target.value) })}
         >
-            {STEPS[form.action].map((step, index) => (
+            {stepsOf(form.action, form.own).map((step, index) => (
                 <option key={step.label} value={index}>
                     {step.label}
                 </option>
