@@ -39,3 +39,4 @@ export { createMemoryRuleStore, receiveRules, type RuleStore } from './rules.js'
 export { parseRulesFile } from './rules-file.js';
 export { createStore } from './store.js';
 export { createStoreHost, type HostedStore, type Startup, type StoreHost } from './store-host.js';
+export { FACET_LIMIT } from '@shelflens/search';

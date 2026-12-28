@@ -42,7 +42,11 @@ const Kind = ({ title, chosen = 0, choices }: FilterKind) => {
                     // A link leads to other results, whose choices replace it, so the panel closes
                     // first and focus goes back to the button.
                     const { target, currentTarget } = event;
-                    if (target instanceof Element && target.closest('a') && isPlainClick(event)) {
+                    if (
+                        target instanceof Element &&
+                        target.closest('a[href]') &&
+                        isPlainClick(event)
+                    ) {
                         currentTarget.hidePopover();
                     }
                 }}
@@ -62,8 +66,8 @@ const Kind = ({ title, chosen = 0, choices }: FilterKind) => {
  * A button for each kind of filter.
  *
  * While focus is among them, which it is as long as a panel is open, the kinds stay the ones it
- * found there. So no button moves from under a pointer or an open panel, and a kind a choice leaves
- * empty says so in its panel. Once focus leaves, the kinds are the answer's again.
+ * found there. So no button moves from under a pointer or an open panel, and a kind the answer
+ * leaves out says so in its panel. Once focus leaves, the kinds are the answer's again.
  */
 const Kinds = ({ kinds }: { readonly kinds: readonly FilterKind[] }) => {
     const [held, setHeld] = useState<readonly FilterKind[]>();

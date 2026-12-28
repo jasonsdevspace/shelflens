@@ -41,6 +41,29 @@ Option B, computed on the fly.
   into values. Counting by string meant a map lookup and an update per value per candidate, which on
   a wide query was most of the facets' cost.
 
+**Amended when the storefront held its filters in place.** The engine reports a list's values by
+count and leaves out the ones with no results, so each tick put the other lists in a new order. A
+second tap on its way to one color landed on another. The engine still reports them that way, since
+a package cannot know who is in the middle of choosing. The storefront now holds the order for one
+phrase, category and shopper group, and later answers change only the counts.
+
+- An answer with no filters on sets the order, except where a tick in the lists took the last filter
+  off, since a finger may still be on them. A new value goes to the end of its list, and a price or
+  rating band in its own place.
+- A choice with no results stays, says 0 and is off. A ticked one can always be taken off.
+- The engine cuts a long list short, so a value left out of it may still have products. A list that
+  gives as many values as the store's limit shows no count for one it leaves out, which can be
+  ticked. A shorter list is whole, and what it leaves out is at 0. Sizes were cut at 20 with more in
+  the catalog, and now share the limit of 100 the other lists have.
+
+This has costs. A shopper takes the other filter off before ticking a choice that is off. A page
+opened with filters in its address starts from that answer's order, so a common value can stay
+behind "Show all" until the filters are cleared or a new search starts.
+
+Three other ways were weighed. A choice at 0 that can still be ticked leads to an empty page with
+nothing to say so first. One that leaves moves everything below it. Asking a second question, for
+the search with no filters, can move the lists as its answer lands after the first.
+
 ## Consequences
 
 - On the benchmark catalog, counting eight facets over a hundred thousand candidates was about half
@@ -63,3 +86,5 @@ Option B, computed on the fly.
   keyword facet on an attribute that holds no words counts nothing. A narrow search counted after
   a wide one counts as it did before it, and an attribute no keyword facet counts is not coded.
 - The benchmark reports every query with every facet counted.
+- The storefront's unit tests hold the order, the count of 0 and the value with no count. A browser
+  test ticks a brand and a color in both designs and finds every option where it was.

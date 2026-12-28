@@ -15,6 +15,8 @@ export interface StateLinkProps {
     readonly navigate: Navigate;
     readonly className?: string | undefined;
     readonly current?: boolean | undefined;
+    /** Leads nowhere for now. It keeps its place and focus, and says it is off. */
+    readonly off?: boolean;
     readonly children: ReactNode;
 }
 
@@ -25,13 +27,16 @@ export interface StateLinkProps {
  * navigates in place when clicked plainly, so the page changes without a
  * reload and the URL changes with it.
  */
-export const StateLink = ({ to, navigate, className, current, children }: StateLinkProps) => (
+export const StateLink = ({ to, navigate, className, current, off, children }: StateLinkProps) => (
     <a
         className={className}
-        href={serializeSearchState(to) || '?'}
+        // One element whether it is off or on, so focus stays as that changes.
+        {...(off
+            ? { role: 'link', 'aria-disabled': true, tabIndex: 0 }
+            : { href: serializeSearchState(to) || '?' })}
         aria-current={current ? 'page' : undefined}
         onClick={(event) => {
-            if (!isPlainClick(event)) return;
+            if (off || !isPlainClick(event)) return;
             event.preventDefault();
             navigate(to);
         }}

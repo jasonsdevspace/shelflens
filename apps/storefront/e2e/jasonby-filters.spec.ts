@@ -209,7 +209,7 @@ test('the only choice of a kind, unticked, stays with its panel and focus until 
     await expect.poll(async () => (await named(page)).length).toBe(6);
 });
 
-test('a kind a choice leaves empty keeps its button until focus leaves the row', async ({
+test('a kind a choice leaves with no results keeps its button, and its choices are off', async ({
     page,
 }) => {
     // No tote of this brand from $100 to $200 has a rating.
@@ -225,12 +225,20 @@ test('a kind a choice leaves empty keeps its button until focus leaves the row',
     expect(await named(page)).toHaveLength(all);
     expect(await place()).toBe(before);
     const empty = await openPanel(page, 'Rating');
-    await expect(empty).toContainText('Nothing to choose');
+    const bands = empty.getByRole('radio', { name: /stars/ });
+    for (const band of await bands.all()) await expect(band).toBeDisabled();
+    // An arrow reaches a band that is off and chooses nothing.
+    await empty.getByRole('radio', { name: 'Any rating' }).focus();
+    const address = page.url();
+    await page.keyboard.press('ArrowDown');
+    await expect(bands.first()).toBeFocused();
+    await expect(empty.getByRole('radio', { name: 'Any rating' })).toBeChecked();
+    expect(page.url()).toBe(address);
     await page.keyboard.press('Escape');
     await expect(button(page, 'Rating')).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('combobox', { name: 'Sort by' })).toBeFocused();
-    await expect(button(page, 'Rating')).toHaveCount(0);
+    expect(await named(page)).toHaveLength(all);
 });
 
 test('two choices by keyboard are said once, when the results settle', async ({ page }) => {

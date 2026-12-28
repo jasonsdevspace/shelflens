@@ -133,6 +133,11 @@ failure takes the row away, and the kinds it kept with it.
 | The products do not load after a choice in a panel | Try again                                     |
 | Skip to results, the row's first stop              | The products, after the row and not before it |
 
+**Amended when the filters kept their places.** Later answers to one search now keep every choice
+where it was ([record 4](0004-facets-count-past-their-own-filter.md)). So a kind a choice leaves
+with no results keeps its button after focus leaves the row too, and its panel shows its choices at
+0 and off. A kind the answer leaves out altogether is still held as above, until focus leaves.
+
 **On a page that arranges its results, the products alone say they are busy.** The frame around
 everything says so on the store's own page. A panel inside it would be in a part marked busy just as
 a visitor reads its new counts.

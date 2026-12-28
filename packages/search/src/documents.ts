@@ -99,6 +99,15 @@ const priceFacets = (): Record<string, FacetConfig> => {
 };
 
 /**
+ * The most values one list of filters gives. One that gives as many may have been cut short, which
+ * the page says by showing no count for a value it leaves out.
+ */
+export const FACET_LIMIT = 100;
+
+const listed = (attribute: string) =>
+    ({ kind: 'keyword', attribute, maxBuckets: FACET_LIMIT }) as const;
+
+/**
  * The store's search configuration.
  *
  * A match in the name counts most, then the brand, then the category and
@@ -133,10 +142,10 @@ export const storeConfig = (): EngineConfig => ({
         [COMPLETION_WORDS]: 'keyword',
     },
     facets: {
-        category: { kind: 'keyword', attribute: 'category' },
-        brand: { kind: 'keyword', attribute: 'brand' },
-        color: { kind: 'keyword', attribute: 'color' },
-        size: { kind: 'keyword', attribute: 'size', maxBuckets: 20 },
+        category: listed('category'),
+        brand: listed('brand'),
+        color: listed('color'),
+        size: listed('size'),
         rating: { kind: 'range', attribute: 'rating', ranges: RATING_RANGES },
         ...priceFacets(),
         [COMPLETION_WORDS]: { kind: 'keyword', attribute: COMPLETION_WORDS, maxBuckets: Infinity },
