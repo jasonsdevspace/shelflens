@@ -511,6 +511,22 @@ describe('what this browser searched before', () => {
         expect(box.onSearch).toHaveBeenCalledWith('tr');
     });
 
+    it('drops the highlight when the page changes the words in the box, though the option still matches', async () => {
+        rememberSearch('trail map');
+        const props = { client: createNetwork().client, onSearch: vi.fn(), onPick: vi.fn() };
+        const { rerender } = render(<SearchBox {...props} />, { wrapper: StatusProvider });
+        const input = screen.getByRole('combobox');
+        const user = userEvent.setup();
+        await user.type(input, 'tr');
+        await user.keyboard('{ArrowDown}');
+        expect(input).toHaveAttribute('aria-activedescendant');
+        rerender(<SearchBox {...props} initialPhrase="trail" />);
+        expect(screen.getByRole('option', { name: 'trail map' })).toBeInTheDocument();
+        expect(input).not.toHaveAttribute('aria-activedescendant');
+        await user.keyboard('{Enter}');
+        expect(props.onSearch).toHaveBeenCalledWith('trail');
+    });
+
     it('drops the highlight with Escape on the clear button, so Enter submits what is typed', async () => {
         rememberSearch('boots');
         const { input, user, onSearch } = await openEmpty();
