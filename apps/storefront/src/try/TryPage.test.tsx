@@ -574,6 +574,25 @@ describe('the page for a visitor’s own catalog', () => {
         expect(screen.getByRole('combobox', { name: 'Brand' })).not.toBeRequired();
     });
 
+    it.each([
+        ['names no stock for a file with no stock column', 'name,price\nBench,120\n', []],
+        [
+            'names the stock a file has a column for',
+            'name,price,in stock\nBench,120,no\n',
+            ['In stock: no'],
+        ],
+    ])('%s', async (_, csv, stock) => {
+        page();
+        await chooser();
+        await userEvent.upload(
+            screen.getByLabelText('Choose a file'),
+            new File([csv], 'bench.csv')
+        );
+        const preview = within(await screen.findByRole('list', { name: 'Preview' }));
+        expect(preview.getByText('Price: $120')).toBeInTheDocument();
+        expect(preview.queryAllByText(/^In stock/).map((fact) => fact.textContent)).toEqual(stock);
+    });
+
     it('leaves the last search behind when another file is chosen', async () => {
         page();
         await loadSample();
