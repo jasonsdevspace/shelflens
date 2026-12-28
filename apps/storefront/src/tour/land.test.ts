@@ -25,6 +25,9 @@ describe('landing on a stop', () => {
         vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'performance', 'setTimeout'] });
     });
     afterEach(() => {
+        // The test document draws its frames by setTimeout. One it asked the stepped clock for is
+        // run before that clock goes, or it never draws another.
+        vi.runOnlyPendingTimers();
         vi.useRealTimers();
         document.body.innerHTML = '';
     });
