@@ -391,6 +391,17 @@ const inOrder = (text: string, patterns: readonly RegExp[]): string[] => {
     });
 };
 
+describe('the browser test check', () => {
+    it('waits for every browser test job and runs whatever they did, under a name with no number', () => {
+        const check = jobsOf(uncommented(read('ci.yml'))).get('browser-tests') ?? '';
+        expect(check).toMatch(/^ {8}name: Browser tests$/m);
+        expect(check).toMatch(/^ {8}needs: browser$/m);
+        // A job GitHub skips counts as passed to the rule on main, so this one is never skipped.
+        expect(check).toMatch(/^ {8}if: always\(\)$/m);
+        expect(check).toMatch(/^ +RESULT: \$\{\{ needs\.browser\.result \}\}$/m);
+    });
+});
+
 describe('the oldest Node job', () => {
     const ci = workflows.get('.github/workflows/ci.yml') ?? '';
     const floor = /^ {4}floor:\n(?: {8}.*\n|[ \t]*\n)*/m.exec(ci)?.[0] ?? '';
