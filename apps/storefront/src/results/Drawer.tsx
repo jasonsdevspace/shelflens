@@ -9,8 +9,8 @@ import { createPortal } from 'react-dom';
  * A button opens it as a modal dialog, so the browser holds focus inside it and makes the page
  * behind it inert, and Escape, its Close, its button at the bottom and a tap on the scrim each close
  * it and hand focus back to the button. The facets and the rules panel both take this shape, with
- * their own words on the buttons. What it holds is drawn only while it is in sight, its motion as it
- * closes included, unless it is kept, as a form being typed must be so it keeps what was typed.
+ * their own words on the buttons. What it holds is drawn only while it is in sight, its motion as
+ * it closes included, unless it is kept, as a form being typed must be so it keeps what was typed.
  *
  * The page behind an open drawer is inert, its status line included, so the drawer has a line of
  * its own inside the dialog, which takes the words of every part the drawer holds.
@@ -68,7 +68,7 @@ export const Drawer = ({
             dialog.addEventListener(
                 'close',
                 () => {
-                    // It slides out after it closes. One opened again meanwhile keeps what it holds.
+                    // It slides out after it closes, and one opened again meanwhile stays full.
                     void Promise.allSettled(
                         dialog.getAnimations().map((motion) => motion.finished)
                     ).then(() => setShown(dialog.open));

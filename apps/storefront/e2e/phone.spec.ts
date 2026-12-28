@@ -160,7 +160,7 @@ test('the drawer keeps what it holds until it is out of sight, and when it is op
     await page.goto('/?category=shoes');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Shoes, \d+ products$/);
     const drawer = await openFilters(page);
-    // The motion is held where it starts, so what is in sight does not rest on how fast a test runs.
+    // The motion is held where it starts, so nothing rests on how fast the test runs.
     const closed = () =>
         drawer.evaluate(async (dialog: HTMLDialogElement) => {
             const closing = new Promise((resolve) => {

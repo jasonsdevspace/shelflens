@@ -513,9 +513,9 @@ upgrade note asks anything of it, and no budget moves.
   kit 0.9.12, and the widget's copies of the kit's tokens and rules went when the widget loaded the
   kit's sheets into its shadow root. The test setup's `checkVisibility` went with design kit
   0.9.13, and the drawer's own request for focus as it is taken away with design kit 0.9.14.
-  [design-kit#1111](https://github.com/jasonsdevspace/design-kit/issues/1111) tracked each. The rule on
-  the not-found page's drawing, which held it to the theme's own colors and ground in a contrast
-  theme, went with design-kit 0.9.24, and the store keeps no workaround now.
+  [design-kit#1111](https://github.com/jasonsdevspace/design-kit/issues/1111) tracked each. The
+  rule on the not-found page's drawing, which held it to the theme's own colors and ground in a
+  contrast theme, went with design-kit 0.9.24, and the store keeps no workaround now.
 - The filter drawer is the kit's side dialog, so the store keeps no drawer frame, focus trap or
   Escape handling of its own, and nothing of it is listed with the gaps above. The facet rows
   inside it and the count on its button stay the store's.
