@@ -11,12 +11,6 @@ const load = async () => {
     return import('./reload.js');
 };
 
-/** Goes to an address as the page does, and announces it. */
-const go = (address: string) => {
-    window.history.pushState(null, '', address);
-    window.dispatchEvent(new PopStateEvent('popstate'));
-};
-
 describe('a reload for a new build', () => {
     const reload = vi.fn();
 
@@ -46,23 +40,44 @@ describe('a reload for a new build', () => {
         expect(reload).toHaveBeenCalledOnce();
     });
 
-    it('waits while words are typed, until the address has another search', async () => {
-        const { holdWords, reloadWhenSent } = await load();
+    it('waits while words are typed, until a search is sent', async () => {
+        const { holdWords, reloadAt, reloadWhenSent } = await load();
         holdWords(true);
         reloadWhenSent();
-        // Emptying the box is not the end of typing, and a link within the page is not a search.
+        // Emptying the box is not the end of typing.
         holdWords(false);
-        go('/?q=boots#main-content');
         expect(reload).not.toHaveBeenCalled();
-        go('/?q=jacket');
+        const announced = vi.fn();
+        window.addEventListener('popstate', announced);
+        expect(reloadAt('?q=jacket')).toBe(true);
+        window.removeEventListener('popstate', announced);
+        expect(reload).toHaveBeenCalledOnce();
+        expect(document.location.search).toBe('?q=jacket');
+        expect(announced).not.toHaveBeenCalled();
+    });
+
+    it('adds no step to the history for the search already shown', async () => {
+        const { holdWords, reloadAt, reloadWhenSent } = await load();
+        holdWords(true);
+        reloadWhenSent();
+        const { length } = window.history;
+        expect(reloadAt('?q=boots')).toBe(true);
+        expect(window.history).toHaveLength(length);
         expect(reload).toHaveBeenCalledOnce();
     });
 
-    it('waits for a file until it is let go, whatever the address does meanwhile', async () => {
+    it('leaves a search to the page where no reload was put off', async () => {
+        const { holdWords, reloadAt } = await load();
+        holdWords(true);
+        expect(reloadAt('?q=jacket')).toBe(false);
+        expect(document.location.search).toBe('?q=boots');
+        expect(reload).not.toHaveBeenCalled();
+    });
+
+    it('waits for a file until it is let go', async () => {
         const { holdFile, reloadWhenSent } = await load();
         holdFile(true);
         reloadWhenSent();
-        go('/');
         expect(reload).not.toHaveBeenCalled();
         holdFile(false);
         expect(reload).toHaveBeenCalledOnce();

@@ -35,40 +35,35 @@ export const reloadPage = (): void => {
 let words = false;
 /** Whether the visitor is choosing a file of their own products, or has one not yet searched. */
 let file = false;
-/** The search in the address when a reload was put off, while one is. */
-let putOffAt: string | undefined;
-
-const land = () => {
-    window.removeEventListener('popstate', moved);
-    putOffAt = undefined;
-    reloadPage();
-};
-
-const moved = () => {
-    // A link within the page announces itself as a search does, with the address's search as it was.
-    if (!file && window.location.search !== putOffAt) land();
-};
+/** Whether a reload was put off. */
+let putOff = false;
 
 /**
  * Reloads for a new build taking over the page, at once where the visitor holds nothing a reload
- * would lose. Words wait for a search to be sent, or for the search in the address to change, as a
- * filter, another page of results and Back change it. A file waits until it is let go. Emptying the
- * box or leaving it is not the end of typing, so neither reloads.
+ * would lose. Words wait for a search to be sent or a product picked, and a file until it is let go.
+ * Nothing else ends the wait, since what the page asks for meanwhile the new worker answers.
  */
 export const reloadWhenSent = (): void => {
-    if (!words && !file) {
-        reloadPage();
-        return;
-    }
-    if (putOffAt !== undefined) return;
-    putOffAt = window.location.search;
-    window.addEventListener('popstate', moved);
+    if (words || file) putOff = true;
+    else reloadPage();
 };
 
 /** Lands a reload that was put off, and says whether there was one. */
 export const reloadIfPutOff = (): boolean => {
-    if (putOffAt === undefined) return false;
-    land();
+    if (putOff) reloadPage();
+    return putOff;
+};
+
+/**
+ * Lands a reload that was put off on the search a visitor sent, and says whether there was one. The
+ * page is not told of the new address, so it neither asks for that search nor counts it before the
+ * page that replaces it does.
+ */
+export const reloadAt = (search: string): boolean => {
+    if (!putOff) return false;
+    const { pathname } = window.location;
+    if (search !== window.location.search) window.history.pushState(null, '', pathname + search);
+    reloadPage();
     return true;
 };
 
@@ -76,9 +71,9 @@ export const holdWords = (held: boolean): void => {
     words = held;
 };
 
-/** A file that is let go lands the reload it put off, unless words are held too. */
+/** A file that is let go lands the reload it put off. */
 export const holdFile = (held: boolean): void => {
     const letGo = file && !held;
     file = held;
-    if (letGo && !words) reloadIfPutOff();
+    if (letGo) reloadIfPutOff();
 };

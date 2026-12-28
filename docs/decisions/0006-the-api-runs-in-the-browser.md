@@ -59,31 +59,29 @@ takes over, so the two are one build. That comes about three seconds after a ret
 the page, on a fast connection too, and it lost the words they were typing and a file they had just
 chosen. The reload now waits while the page holds either one:
 
-- **Words** wait for a search to be sent, or for the search in the address to change, which a product
-  picked, a filter, another page of results and Back all do. Emptying the box or leaving it does not
-  end the wait, since a visitor can be about to type again.
+- **Words** wait until a search is sent or a product is picked from the box. Emptying the box or
+  leaving it does not end the wait, since a visitor can be about to type again. Nor does a filter or
+  another page of results, which would close the filters on a phone after one choice.
 - **A file** waits from the press that opens the browser's list of files until products are being
   searched. That holds through a file that was refused, the words that say why and the choice of
   another, since the chooser shows nothing old.
-- **"Try again"** on something that could not be loaded ends the wait too, since an old page can go
-  on failing.
+- **"Try again"** on something that could not be loaded ends the wait too, and so does a second try
+  at a file that was refused, since an old page can go on failing.
 
-A page that holds nothing reloads at once, as before. Every page still reloads, so what is old stays
-only until the visitor searches or moves to other results.
+A page that holds nothing reloads at once, as before.
 
 Another way was built first and set aside: no reload at all where the page could show that it would
 come back the same. The page's script, the products and the rules could all be the same while the
 worker's own code had changed, and a search or a saved rule still on its way could land after the
 page had decided. Each needed a check of its own.
 
-The wait has costs. The first search loads the page. Words not yet searched for are still lost where
-a filter, another page of results or "Try again" ends the wait. Where the visitor has typed
-something, a failure stays on the screen until the wait ends. Where they have not, a search that an
-old worker refuses, after a release that changed a stored search, shows as failed for a few seconds
-before the reload. A file loaded from an old page after a release that changed what the worker takes
-is refused with its reason, and the visitor has to load the page again. Rules being typed do not hold
-the reload, so they are lost with it, as they were. The two pages with the embedded search still
-reload at once.
+The wait has costs. The first search loads the page. A visitor who types something and then only
+browses stays on the old page for that visit, with every new question answered by the new worker. A
+failure stays on the screen until "Try again" where the visitor has typed something. Where they have
+not, a search that an old worker refuses, after a release that changed a stored search, shows as
+failed for a few seconds before the reload. A second try at a refused file loads the page again, and
+the file has to be chosen again. Rules being typed do not hold the reload, so they are lost with it,
+as they were. The two pages with the embedded search still reload at once.
 
 ## Consequences
 

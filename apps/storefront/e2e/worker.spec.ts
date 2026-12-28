@@ -141,12 +141,12 @@ for (const path of ['/', '/jasonby/'])
         await search.pressSequentially('waterproof ja');
         const seen = countLoads(page);
         await takeOver(page);
-        // Emptying the box, leaving it and a link within the page are not the end of typing.
+        // Emptying the box, leaving it and another category are not the end of typing.
         await search.fill('');
         await search.blur();
-        await page.evaluate(() => {
-            window.location.hash = 'main-content';
-        });
+        const categories = page.getByRole('navigation', { name: 'Categories' });
+        await categories.getByRole('link', { name: 'Shoes' }).click();
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Shoes, \d+ products$/);
         await search.focus();
         await search.pressSequentially('waterproof jacket');
         await expect(search).toHaveValue('waterproof jacket');
@@ -158,7 +158,7 @@ for (const path of ['/', '/jasonby/'])
         const heading = page.getByRole('heading', { level: 1 });
         await expect(heading).toContainText('results for "waterproof jacket"');
         await page.goBack();
-        await expect(page).toHaveURL(new RegExp(`${path}(#main-content)?$`));
+        await expect(page).toHaveURL(/\?category=shoes$/);
         await expect(search).toHaveValue('');
         expect(seen.loads).toBe(1);
     });

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { flushSync } from 'react-dom';
 
 import { App } from '../App.jsx';
-import { holdFile } from '../app/reload.js';
+import { holdFile, reloadIfPutOff } from '../app/reload.js';
 import { changeCatalog, type Loaded, readLoaded } from '../client/catalog.js';
 import { readRules } from '../client/rules.js';
 import { count } from '../format/count.js';
@@ -229,6 +229,9 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
     // page asks then and loads again once the visitor agrees.
     const load = async (discardRules: boolean) => {
         if (stage.kind !== 'review' || pending.current) return;
+        // A file refused after a new build took over can be refused for as long as this page is
+        // open, so a second try starts again on the new one.
+        if (stage.problem !== undefined && reloadIfPutOff()) return;
         const { replacing: _replacing, ...current } = stage;
         const whole = current.partial ? toCatalog(current.table, current.mapping) : current.result;
         const review = { ...current, result: whole, partial: false };
