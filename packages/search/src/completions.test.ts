@@ -70,6 +70,27 @@ describe('completions', () => {
         expect(wool.complete('wool sne', 1)).toEqual(['wool sneakers']);
     });
 
+    it('finishes a word that only a category holds, alone and after a word of the name', () => {
+        const named = catalogOf([['Trail Runner', 'Acme']]);
+        const shoes = guestCompletions({
+            ...named,
+            categories: [{ id: 'shoes', name: 'Shoes', path: ['shoes'] }],
+            products: named.products.map((product) => ({
+                ...product,
+                categoryId: 'shoes',
+                categoryPath: ['shoes'],
+            })),
+        });
+        expect(shoes.complete('sho', 5)).toEqual(['shoes']);
+        expect(shoes.complete('trail sho', 5)).toEqual(['trail shoes']);
+    });
+
+    it('finishes a word that only a brand holds, alone and after a word of the name', () => {
+        const runner = guestCompletions(catalogOf([['Trail Runner', 'Acme']]));
+        expect(runner.complete('ac', 5)).toEqual(['acme']);
+        expect(runner.complete('trail ac', 5)).toEqual(['trail acme']);
+    });
+
     it('completes the last word of a phrase of any length', () => {
         const mens = guestCompletions(catalogOf([["Men's Sneakers", 'Acme']]));
         const before = Array.from({ length: 20 }, () => "men's").join(' ');
