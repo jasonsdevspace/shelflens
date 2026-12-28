@@ -376,7 +376,7 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
     // again whole once the visitor pauses, so each change stays quick on a phone.
     const onMapping = (mapping: Mapping, note?: string) => {
         if (stage.kind !== 'review') return;
-        const { problem: _last, note: _said, ...review } = stage;
+        const { problem: _last, note: _said, refused: _before, ...review } = stage;
         const quick = stage.table.rows.length <= QUICK_ROWS;
         const result = toCatalog(quick ? stage.table : firstRows(stage.table), mapping);
         setStage({ ...review, mapping, result, partial: !quick, ...(note && { note }) });

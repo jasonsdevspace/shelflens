@@ -70,7 +70,11 @@ export const reloadIfPutOff = (): boolean => {
 export const reloadAt = (search: string): boolean => {
     if (!canLand()) return false;
     const { pathname } = window.location;
-    if (search !== window.location.search) window.history.pushState(null, '', pathname + search);
+    if (search !== window.location.search) {
+        window.history.pushState(null, '', pathname + search);
+        // A product's page scrolls for itself, and would hand that on with its place in the history.
+        window.history.scrollRestoration = 'auto';
+    }
     reloadPage();
     return true;
 };

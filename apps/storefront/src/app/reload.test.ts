@@ -49,11 +49,13 @@ describe('a reload for a new build', () => {
         expect(reload).not.toHaveBeenCalled();
         const announced = vi.fn();
         window.addEventListener('popstate', announced);
+        window.history.scrollRestoration = 'manual';
         expect(reloadAt('?q=jacket')).toBe(true);
         window.removeEventListener('popstate', announced);
         expect(reload).toHaveBeenCalledOnce();
         expect(document.location.search).toBe('?q=jacket');
         expect(announced).not.toHaveBeenCalled();
+        expect(window.history.scrollRestoration).toBe('auto');
     });
 
     it('adds no step to the history for the search already shown', async () => {

@@ -1045,6 +1045,11 @@ describe('the page for a visitor’s own catalog', () => {
         const price = screen.getByLabelText('Price');
         await userEvent.selectOptions(price, 'Member price');
         expect(price).toHaveFocus();
+        // The corrected products were never sent, so a new build that waits does not take them away.
+        vi.mocked(reloadIfPutOff).mockClear();
+        await userEvent.click(screen.getByRole('button', { name: /^Search .+ products$/ }));
+        await screen.findByRole('alert');
+        expect(reloadIfPutOff).not.toHaveBeenCalled();
     });
 
     /** A file of 1,500 rows whose second price column does not read on row 1,300, past the first rows. */
