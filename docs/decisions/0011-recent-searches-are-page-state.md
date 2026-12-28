@@ -56,7 +56,7 @@ the nothing-found page stays a page with a way forward rather than a place to re
 
 - The list is per browser and per site, and it is lost with the browser's storage. That is the
   point.
-- The page's bundle budget test holds with the list in it.
+- `npm run budget` holds the page under its budget with the list in it.
 - A phrase reached by a shared link counts as a search this browser ran, once it found
   something, which is the honest reading.
 - The listbox grows groups once recent phrases sit beside suggestions. The combobox contract is

@@ -14,8 +14,8 @@ const shippedRoots = (): string[] =>
 
 /**
  * The names as the page reads them, one to a line. A string rather than a list, since a bundler
- * writes a string in where it is read and nowhere else, and esbuild, which the bundle test measures
- * with, adds a module of its own for a list to every bundle, whether or not it reads it.
+ * writes a string in where it is read and nowhere else, and esbuild, which the bundle test uses,
+ * adds a module of its own for a list to every bundle, whether or not it reads it.
  */
 export const shippedRootLines = (): string => shippedRoots().join('\n');
 

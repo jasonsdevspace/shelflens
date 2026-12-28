@@ -91,7 +91,7 @@ jobs:
               run: npm run storefront
 
             # The budgets held over the files the build ships, compressed as a
-            # server sends them, beside the test that measures the source.
+            # server sends them.
             - name: Size budgets on the build
               run: npm run budget
 
