@@ -3,7 +3,7 @@ import { keysOf, paysLess } from '@shelflens/api';
 import { type Catalog, categoryNames, type Product } from '@shelflens/catalog';
 import { useEffect, useId, useMemo, useState } from 'react';
 
-import { formatMoney, formatPriceRange } from '../format/money.js';
+import { formatPriceRange } from '../format/money.js';
 import { ratingText } from '../format/rating.js';
 import type { Table } from './csv.js';
 import type { MappedField, Mapping } from './mapping.js';
@@ -11,9 +11,8 @@ import { DEFAULT_BRAND, DEFAULT_CATEGORY } from './to-catalog.js';
 
 /**
  * The visitor's say over the guess: which column feeds each part of a
- * product, which others are searched as words, and three products as the
- * store will show them, so a wrong guess is seen and put right before the
- * store is built.
+ * product, which others are searched as words, and three products to check,
+ * so a wrong guess is seen and put right before the store is built.
  */
 
 const FIELD_LABELS: Readonly<Record<MappedField, string>> = {
@@ -31,6 +30,9 @@ const FIELD_LABELS: Readonly<Record<MappedField, string>> = {
     inStock: 'In stock',
     id: 'Product ID',
 };
+
+/** The heading over the column choices, which the line over the preview names. */
+const CHOICES_HEADING = 'Where each part of a product comes from';
 
 /** The two parts a store cannot do without. Every other part has a default. */
 const REQUIRED = new Set<MappedField>(['name', 'price']);
@@ -50,21 +52,19 @@ export const withField = (mapping: Mapping, field: MappedField, header: string):
     }
     const searchOnly = (mapping.searchOnly ?? []).filter((column) => column !== header);
     const next: Mapping = header === '' ? rest : { ...rest, [field]: header };
-    return searchOnly.length > 0 ? { ...next, searchOnly } : withoutSearchOnly(next);
+    return searching(next, searchOnly);
 };
 
-const withoutSearchOnly = (mapping: Mapping): Mapping => {
-    const { searchOnly: _none, ...rest } = mapping;
-    return rest;
-};
+/** The mapping with these columns searched as words, or with none named when there are none. */
+const searching = (
+    { searchOnly: _none, ...rest }: Mapping,
+    searchOnly: readonly string[]
+): Mapping => (searchOnly.length > 0 ? { ...rest, searchOnly } : rest);
 
 /** The mapping with a column added to, or taken from, the ones searched as words. */
 export const withSearchOnly = (mapping: Mapping, header: string, on: boolean): Mapping => {
-    const current = mapping.searchOnly ?? [];
-    const searchOnly = on
-        ? [...current.filter((column) => column !== header), header]
-        : current.filter((column) => column !== header);
-    return searchOnly.length > 0 ? { ...mapping, searchOnly } : withoutSearchOnly(mapping);
+    const others = (mapping.searchOnly ?? []).filter((column) => column !== header);
+    return searching(mapping, on ? [...others, header] : others);
 };
 
 /** Text cut to so many characters, by character rather than by code unit, so no emoji is split. */
@@ -97,7 +97,7 @@ export const samplesOf = (table: Table, header: string): string => {
 /** What an option says: the column, the part it feeds now when that is another, and what it holds. */
 const optionText = (header: string, usedFor: MappedField | undefined, samples: string): string =>
     [header, usedFor && usedText(header, usedFor), samples && `like ${samples}`]
-        .filter((part) => typeof part === 'string' && part !== '')
+        .filter(Boolean)
         .join(', ');
 
 /** The part a column feeds, or only that it is taken when the column bears the part's own name. */
@@ -151,15 +151,13 @@ export const MappingEditor = ({
                 ? `Its column, ${moved.header}, went to ${FIELD_LABELS[moved.to]}.`
                 : '',
         ]
-            .filter((part) => part !== '')
+            .filter(Boolean)
             .join('. ') || undefined;
-    const fed = new Set(
-        FIELDS.map((field) => mapping[field]).filter((header) => header !== undefined)
-    );
+    const fed = new Set(FIELDS.map((field) => mapping[field]));
     const others = table.headers.filter((header) => !fed.has(header));
     return (
         <>
-            <h2>Where each part of a product comes from</h2>
+            <h2>{CHOICES_HEADING}</h2>
             <p className="dk-muted">
                 These are guesses from your column names and what is in them. Change any that are
                 wrong. Only &ldquo;Name&rdquo; and &ldquo;Price&rdquo; need a column. A part left
@@ -217,80 +215,56 @@ export const MappingEditor = ({
     );
 };
 
-const PreviewCard = ({
-    product,
-    catalog,
-    categories,
-}: {
-    readonly product: Product;
-    readonly catalog: Catalog;
-    readonly categories: ReadonlyMap<string, string>;
-}) => {
-    const [variant] = product.variants;
-    const path = product.categoryPath.map((id) => categories.get(id) ?? id).join(' › ');
-    const details = [
-        ...product.colors.slice(0, 3),
-        ...product.sizes.slice(0, 3),
-        product.material,
-    ].filter((detail) => detail !== '');
-    return (
-        <li className="try-preview-card">
-            <span className="try-preview-name">{product.name}</span>
-            <span className="dk-muted">
-                {[product.brand, path].filter((part) => part !== '').join(' · ')}
-            </span>
-            <span>
-                {formatMoney(
-                    { amount: product.price.guest.min, currency: catalog.currency },
-                    catalog.locale
-                )}
-                {/* By the store's own rule, so the preview and the cards say the same. */}
-                {paysLess(product, 'member') &&
-                    `, member price ${formatPriceRange(
-                        { amount: product.price.member.min, currency: catalog.currency },
-                        { amount: product.price.member.max, currency: catalog.currency },
-                        catalog.locale
-                    )}`}
-                {variant?.inStock === false && ', out of stock'}
-            </span>
-            {details.length > 0 && <span className="dk-muted">{details.join(', ')}</span>}
-            {product.description !== '' && (
-                <span className="dk-muted">{excerpt(product.description)}</span>
-            )}
-            {product.rating.count > 0 && (
-                <span className="dk-muted">
-                    {ratingText(product.rating.average, product.rating.count, catalog.locale)}
-                </span>
-            )}
-            <span className="dk-muted">ID {product.sku}</span>
-        </li>
-    );
-};
-
-/** Each part of a product its preview card shows. */
-const shownOf = (product: Product) => [
-    product.name,
-    product.brand,
-    product.categoryPath,
-    product.price,
-    product.variants[0]?.inStock,
-    product.colors.slice(0, 3),
-    product.sizes.slice(0, 3),
-    product.material,
-    product.description,
-    product.rating,
-    product.sku,
-];
-
 /** The longest a description runs in the preview before it is cut. */
 const EXCERPT_CHARACTERS = 90;
 
-const excerpt = (text: string): string => cut(text, EXCERPT_CHARACTERS);
+/** The most colors or sizes a card names. */
+const LISTED = 3;
 
-const WORDS = ['', 'one', 'two', 'three'];
+/** The first few values of a list, with an ellipsis where there are more. */
+const listed = (values: readonly string[]): string =>
+    values.slice(0, LISTED).join(', ') + (values.length > LISTED ? '\u2026' : '');
+
+/** A guest's or a member's price, as the cards and the message for a new preview both say it. */
+const priceOf = ({ min, max }: Product['price']['guest'], { currency, locale }: Catalog): string =>
+    formatPriceRange({ amount: min, currency }, { amount: max, currency }, locale);
+
+/** What a card says of a product: its name, then each fact under the name its column choice has. */
+const factsOf = (
+    product: Product,
+    catalog: Catalog,
+    categories: ReadonlyMap<string, string>
+): readonly string[] => {
+    // In the order they are read, with the description last, since it is the longest.
+    const facts: Readonly<Record<Exclude<MappedField, 'name' | 'ratingCount'>, string | false>> = {
+        price: priceOf(product.price.guest, catalog),
+        // By the store's own rule, so the preview and the store name a member price alike.
+        memberPrice: paysLess(product, 'member') && priceOf(product.price.member, catalog),
+        inStock: product.variants[0]?.inStock === false && 'no',
+        brand: product.brand,
+        category: product.categoryPath.map((id) => categories.get(id) ?? id).join(' › '),
+        colors: listed(product.colors),
+        sizes: listed(product.sizes),
+        material: product.material,
+        rating:
+            product.rating.count > 0 &&
+            ratingText(product.rating.average, product.rating.count, catalog.locale),
+        id: product.sku,
+        description: cut(product.description, EXCERPT_CHARACTERS),
+    };
+    return [
+        product.name,
+        ...keysOf(facts).flatMap((field) =>
+            facts[field] ? `${FIELD_LABELS[field]}: ${facts[field]}` : []
+        ),
+    ];
+};
+
+/** What the heading asks to check, by how many products there are. */
+const COUNTED = ['', 'product', 'two products', 'three products'];
 
 /**
- * The first three products, as the store will show them. Each time what
+ * The first three products, for the visitor to check. Each time what
  * they show changes from the first guess, it is said, with any note about
  * a column that moved, as one line. A change that leaves them as they were,
  * such as another column searched as words, says nothing.
@@ -304,21 +278,17 @@ export const Preview = ({
     readonly note?: string | undefined;
 }) => {
     const categories = categoryNames(catalog);
-    const shown = catalog.products.slice(0, 3);
-    const [first] = shown;
-    // What the cards show, so a change to any part of them is a change to say, and a change
-    // they do not show, such as a column searched as words, is not.
-    const shows = JSON.stringify(shown.map(shownOf));
+    const products = catalog.products.slice(0, 3);
+    const [first] = products;
+    const cards = products.map((product) => factsOf(product, catalog, categories));
+    // The cards are drawn from the same facts, so a change to any part of them is a change to
+    // say, and a change they do not show, such as a column searched as words, is not.
+    const shows = JSON.stringify(cards);
     const [firstShown] = useState(shows);
     const said =
         shows === firstShown || !first
             ? ''
-            : [
-                  note,
-                  `Preview updated. The first product is ${first.name}, ${formatMoney({ amount: first.price.guest.min, currency: catalog.currency }, catalog.locale)}.`,
-              ]
-                  .filter((line) => line !== undefined)
-                  .join(' ');
+            : `${note ? `${note} ` : ''}Preview updated. The first product is ${first.name}, ${priceOf(first.price.guest, catalog)}.`;
     const say = useStatus();
     // Said for each new preview, so the same words for a new preview are said again.
     useEffect(() => {
@@ -326,16 +296,30 @@ export const Preview = ({
     }, [say, shows, said]);
     return (
         <>
-            <h2>{`${shown.length === 1 ? 'The first product' : `The first ${WORDS[shown.length] ?? shown.length} products`}, as the store will show them`}</h2>
+            <h2>{`Check the first ${COUNTED[cards.length]}`}</h2>
+            <p className="dk-muted">
+                If a part is wrong or missing, choose its column under &ldquo;{CHOICES_HEADING}
+                &rdquo;.
+            </p>
             {/* Written out, since Safari drops a list's role where its markers are taken off. */}
-            <ul className="try-preview" aria-label="Preview" role="list">
-                {shown.map((product) => (
-                    <PreviewCard
-                        key={product.sku}
-                        product={product}
-                        catalog={catalog}
-                        categories={categories}
-                    />
+            <ul
+                className="dk-rows dk-rows-tiles dk-rows-columns try-preview"
+                aria-label="Preview"
+                role="list"
+            >
+                {cards.map(([name, ...facts], place) => (
+                    <li key={place}>
+                        <div className="dk-row">
+                            <div className="dk-row-text">
+                                <h3 className="dk-row-title">{name}</h3>
+                                {facts.map((fact) => (
+                                    <p key={fact} className="dk-row-detail">
+                                        {fact}
+                                    </p>
+                                ))}
+                            </div>
+                        </div>
+                    </li>
                 ))}
             </ul>
         </>

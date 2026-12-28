@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import type { Locator, Request } from '@playwright/test';
 
-import { audit, expect, type Page, reasonsOf, test } from './support.js';
+import { audit, expect, type Page, reasonsOf, setTextSize, test } from './support.js';
 
 /*
  * A visitor's own catalog, through the worker registered for try/.
@@ -198,6 +198,24 @@ test('a column name longer than the screen stops at the edge of each field that 
             .map((select) => select.labels[0]?.textContent ?? select.id)
     );
     expect(past).toEqual([]);
+});
+
+test('at 320 pixels with text at twice its size, the products to check fit the screen', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('try/');
+    await setTextSize(page, 2);
+    await expect(page.locator('html')).toHaveCSS('font-size', '32px');
+    await page.getByLabel('Choose a file').setInputFiles({
+        name: 'boots.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from(
+            'Name,Price,Category,Colors,Product ID\nTrail Boot,$140.00,Footwear > Walking boots,"Navy, Teal, Slate, Rust",TB-1009\nCamp Mug,$12.00,Kitchen,Green,CM-2\nWool Hat,$30.00,Clothing,Oat,WH-3\n'
+        ),
+    });
+    await expect(page.getByRole('list', { name: 'Preview' }).getByRole('listitem')).toHaveCount(3);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
 /** Four products of a made-up file, which the demo's catalog does not have, so the store searched can only be the visitor's. */

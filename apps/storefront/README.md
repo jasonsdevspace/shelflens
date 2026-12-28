@@ -46,9 +46,9 @@ the page.
   choices.
 - **Search your own products.** The page at `try/`, in `src/try`, reads a CSV or JSON file of up
   to 10,000 products in the browser, guesses which column feeds each part of a product, and shows
-  the first products as the store will before the same storefront searches them. Every guess can
-  be corrected, and a file past the cap or not saved as UTF-8 is refused as it is read, with what
-  to do. Nothing is uploaded.
+  the first products to check before the same storefront searches them. Every guess can be
+  corrected, and a file past the cap or not saved as UTF-8 is refused as it is read, with what to
+  do. Nothing is uploaded.
   [Decision record 13](../../docs/decisions/0013-a-visitors-catalog-stays-in-the-browser.md) has
   the choices.
 - **One set of tokens.** The design's values come from my design system, design-kit: its color

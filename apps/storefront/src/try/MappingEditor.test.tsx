@@ -42,6 +42,24 @@ const Harness = () => {
 
 const preview = () => within(screen.getByRole('list', { name: 'Preview' }));
 
+/** A file's catalog, from the guess the page makes of its columns. */
+const catalogOf = (csv: string) => {
+    const table = parseCsv(csv);
+    const result = toCatalog(table, guessMapping(table), new Date('2026-10-31T00:00:00Z'));
+    if (!result.ok) throw new Error(result.error);
+    return result.catalog;
+};
+
+/** Each fact on each card, in the order it is read. */
+const factsShown = () =>
+    preview()
+        .getAllByRole('listitem')
+        .map((card) =>
+            within(card)
+                .queryAllByRole('paragraph')
+                .map((fact) => fact.textContent)
+        );
+
 /** Drawn under the page's status line, as the page for a visitor's catalog draws the editor. */
 const render = (ui: ReactNode) => draw(ui, { wrapper: StatusProvider });
 
@@ -113,15 +131,81 @@ describe('what the mapping tells the visitor', () => {
 
 describe('the preview', () => {
     it('shows the parts a guess can get wrong: the description, the rating and the ID', () => {
-        const table = parseCsv(
-            'name,price,description,stars,reviews,code\nBench,120,Solid oak with a waxed finish,4.5,12,B-1\n'
+        render(
+            <Preview
+                catalog={catalogOf(
+                    'name,price,description,stars,reviews,code\nBench,120,Solid oak with a waxed finish,4.5,12,B-1\n'
+                )}
+            />
         );
-        const result = toCatalog(table, guessMapping(table), new Date('2026-10-31T00:00:00Z'));
-        if (!result.ok) throw new Error(result.error);
-        render(<Preview catalog={result.catalog} />);
-        expect(preview().getByText('Solid oak with a waxed finish')).toBeInTheDocument();
-        expect(preview().getByText('4.5 out of 5, from 12 ratings')).toBeInTheDocument();
-        expect(preview().getByText('ID B-1')).toBeInTheDocument();
+        expect(
+            preview().getByText('Description: Solid oak with a waxed finish')
+        ).toBeInTheDocument();
+        expect(preview().getByText('Rating: 4.5 out of 5, from 12 ratings')).toBeInTheDocument();
+        expect(preview().getByText('Product ID: B-1')).toBeInTheDocument();
+    });
+
+    it('names each fact by its part, the price first and the description last, and leaves out an empty one', () => {
+        render(
+            <Preview
+                catalog={catalogOf(
+                    'name,price,member price,in stock,brand,category,colors,sizes,material,stars,reviews,id,description\n' +
+                        'Trail Boot,140,119,no,Acme,Footwear > Boots,"Navy, Teal",9,Leather,4.5,12,TB-1,Dry feet\n' +
+                        'Bench,120,120,yes,,,,,Oak,,,B-1,\n'
+                )}
+            />
+        );
+        expect(
+            preview()
+                .getAllByRole('heading', { level: 3 })
+                .map((name) => name.textContent)
+        ).toEqual(['Trail Boot', 'Bench']);
+        expect(factsShown()).toEqual([
+            [
+                'Price: $140',
+                'Member price: $119',
+                'In stock: no',
+                'Brand: Acme',
+                'Category: Footwear › Boots',
+                'Colors: Navy, Teal',
+                'Sizes: 9',
+                'Material: Leather',
+                'Rating: 4.5 out of 5, from 12 ratings',
+                'Product ID: TB-1',
+                'Description: Dry feet',
+            ],
+            [
+                'Price: $120',
+                'Brand: Unbranded',
+                'Category: All products',
+                'Material: Oak',
+                'Product ID: B-1',
+            ],
+        ]);
+    });
+
+    it('ends a list of colors or sizes in an ellipsis only where it is cut at three', () => {
+        render(
+            <Preview
+                catalog={catalogOf(
+                    'name,price,colors,sizes\nBoot,1,"Navy, Teal, Slate, Rust","8, 9, 10"\nHat,2,"Oat, Rust, Navy","S, M, L, XL"\n'
+                )}
+            />
+        );
+        expect(preview().getByText('Colors: Navy, Teal, Slate\u2026')).toBeInTheDocument();
+        expect(preview().getByText('Sizes: 8, 9, 10')).toBeInTheDocument();
+        expect(preview().getByText('Colors: Oat, Rust, Navy')).toBeInTheDocument();
+        expect(preview().getByText('Sizes: S, M, L\u2026')).toBeInTheDocument();
+    });
+
+    it('sends a visitor who finds a wrong part to the column choices, by their heading', () => {
+        render(<Harness />);
+        const { textContent: choices } = screen.getByRole('heading', { name: /^Where each part/ });
+        expect(
+            screen.getByText(
+                `If a part is wrong or missing, choose its column under \u201c${choices}\u201d.`
+            )
+        ).toBeInTheDocument();
     });
 
     it('says a change to any part the cards show, though the first product keeps its name and price', async () => {
@@ -159,14 +243,14 @@ describe('the preview', () => {
 });
 
 describe('changing the mapping', () => {
-    it('starts from the guess, with three products as the store will show them', async () => {
+    it('starts from the guess, with three products to check', async () => {
         render(<Harness />);
         expect(screen.getByLabelText('Name')).toHaveValue('Product');
         expect(screen.getByLabelText('Price')).toHaveValue('List price');
         expect(screen.getByLabelText('Brand')).toHaveValue('Maker');
         expect(preview().getAllByRole('listitem')).toHaveLength(3);
         expect(preview().getByText('Trail Boot')).toBeInTheDocument();
-        expect(preview().getByText('$100')).toBeInTheDocument();
+        expect(preview().getByText('Price: $100')).toBeInTheDocument();
         const audit = await axe.run(document.body, {
             rules: { 'color-contrast': { enabled: false } },
         });
@@ -176,8 +260,8 @@ describe('changing the mapping', () => {
     it('shows the price from another column once it is chosen', async () => {
         render(<Harness />);
         await userEvent.selectOptions(screen.getByLabelText('Price'), 'Sale');
-        expect(preview().getByText('$80')).toBeInTheDocument();
-        expect(preview().queryByText('$100')).not.toBeInTheDocument();
+        expect(preview().getByText('Price: $80')).toBeInTheDocument();
+        expect(preview().queryByText('Price: $100')).not.toBeInTheDocument();
     });
 
     it('says the name is needed when no column is chosen for it, and recovers when one is', async () => {
@@ -190,18 +274,13 @@ describe('changing the mapping', () => {
         expect(preview().getByText('Trail Boot')).toBeInTheDocument();
     });
 
-    it('names how many products it shows when there are fewer than three', () => {
-        const two = toCatalog(parseCsv('name,price\nBoot,$1.00\nHat,$2.00\n'), {
-            name: 'name',
-            price: 'price',
-        });
-        if (!two.ok) throw new Error(two.error);
-        render(<Preview catalog={two.catalog} />);
-        expect(
-            screen.getByRole('heading', {
-                name: 'The first two products, as the store will show them',
-            })
-        ).toBeInTheDocument();
+    it.each([
+        ['Check the first product', 'Boot,$1.00\n'],
+        ['Check the first two products', 'Boot,$1.00\nHat,$2.00\n'],
+        ['Check the first three products', 'Boot,$1.00\nHat,$2.00\nMug,$3.00\nTent,$4.00\n'],
+    ])('says to check as many products as it shows: %s', (name, rows) => {
+        render(<Preview catalog={catalogOf(`name,price\n${rows}`)} />);
+        expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
     });
 
     it('offers the columns nothing uses to be searched as words, none of them ticked at first', async () => {
@@ -254,6 +333,6 @@ describe('the preview', () => {
             price: { guest: { min: 5000, max: 6000 }, member: { min: 5000, max: 5500 } },
         };
         render(<Preview catalog={{ ...result.catalog, products: [ranged, ...rest] }} />);
-        expect(preview().getAllByRole('listitem')[0]).toHaveTextContent('member price $50 to $55');
+        expect(preview().getAllByRole('listitem')[0]).toHaveTextContent('Member price: $50 to $55');
     });
 });
