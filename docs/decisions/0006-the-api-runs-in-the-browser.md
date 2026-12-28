@@ -65,7 +65,7 @@ Option B, with option A available at any time.
   thousand, so the page stays responsive, but a far larger catalog would need the index built off
   the main path and persisted.
 - The worker carries GraphQL so the page need not, and it has a size budget of its own, held by
-  `npm run budget` and the bundle test beside the pages'. It reads each of the page's operations
+  `npm run budget` beside the pages'. It reads each of the page's operations
   once: the schema is built once and every query that validates is kept, so a store built again
   for a visit's clicks answers without parsing or validating again. On the demo's catalog that
   takes a fresh search from about half a millisecond to a fifth.

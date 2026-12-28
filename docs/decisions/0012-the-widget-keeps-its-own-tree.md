@@ -108,8 +108,8 @@ either passes a callback instead.
 - The widget reads this browser's recent searches and never writes them, since a phrase joins on
   a landed result and the widget's default search opens the store before one lands. On the demo
   the store's page records it. On another origin the list stays empty.
-- The widget has a budget of its own in the bundle test, set above its measured size so growth is
-  caught rather than hidden under the page's.
+- The widget has a budget of its own, held by `npm run budget` and set above its measured size so
+  growth is caught rather than hidden under the page's.
 - The host page carries a React of its own and the widget another, which the demo shows counting
   on after the widget mounts.
 
