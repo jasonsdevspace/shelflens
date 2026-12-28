@@ -57,35 +57,38 @@ export const nowShowing = (version: () => string | undefined): (() => void) => {
     };
 };
 
-/** Whether the store of a worker that took over is the one the page's results came from. */
-const holdsWhatIsShown = (visited: Visited | undefined): boolean => {
-    const version = shown();
-    return visited !== undefined && (version === undefined || version === visited.version);
-};
-
 /**
  * Whether loading the page again would only bring it back as it is, given the address of the script
- * it runs and the new worker's answer to a visit. That script is named for a hash of all it imports,
- * so the server's page names it only while both run the same one. The page is asked for past the
- * browser's cache, which can hold the old one for minutes after a release, and without the search in
- * its address, which may never have left the browser. No answer, a page that is not this one, other
- * products or rules in the store and a failure on this page each say no.
+ * it runs and the new worker's answer to a visit. The script's name holds a hash of all it imports,
+ * so the server's page names it only while a reload would run the same script. The page is read past
+ * the browser's cache, which can hold the old one for minutes after a release, and without the
+ * search in its address, which may never have left the browser. It says no where the server or the
+ * worker does not answer in time, the server's page runs another script, the store is not the one
+ * the page's results came from, or a request for something to show has failed.
  */
 export const wouldBeSame = async (
     script: string,
     visit: Promise<Visited | undefined>
 ): Promise<boolean> => {
     if (hasFailed()) return false;
+    // Read before the wait as well as after it. The new worker can answer a suggestion meanwhile,
+    // whose version would hide that the results are older, and the old one can still answer a search.
+    const atTakeover = shown();
     try {
-        const asked = fetch(window.location.pathname, {
+        const response = await fetch(window.location.pathname, {
             cache: 'no-cache',
             signal: AbortSignal.timeout(SAME_WITHIN_MS),
-        }).then(async (response) => response.ok && (await response.text()));
-        const [page, visited] = await Promise.all([asked, visit]);
+        });
+        if (!response.ok) return false;
+        const page = await response.text();
+        // An older page is known as soon as the server answers, so it never waits for the worker.
+        if (!page.includes(`"${new URL(script).pathname}"`)) return false;
+        const visited = await visit;
         return (
-            page !== false &&
-            page.includes(`"${new URL(script).pathname}"`) &&
-            holdsWhatIsShown(visited) &&
+            visited !== undefined &&
+            [atTakeover, shown()].every(
+                (version) => version === undefined || version === visited.version
+            ) &&
             !hasFailed()
         );
     } catch {

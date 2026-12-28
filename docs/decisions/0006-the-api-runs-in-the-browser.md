@@ -61,16 +61,25 @@ had just chosen. So the page now stays where all of these hold, and reloads as b
 
 - The server's page names the script this one is running. The page asks past the browser's cache and
   without the search in its address.
-- The new worker's store has the version the page's results came from, so what is on the screen is
-  still what the store holds. The worker says so in its answer to the visit, which the page sends as
-  soon as it is taken over, so a rule saved while the worker was installing counts.
-- Nothing the page asked for to show has failed, since a reload clears that. A change that failed,
-  such as a rule that was not saved, keeps its own way to try again.
+- The new worker's store has the version the page's results came from, where it shows any, so what
+  is on the screen is still what the store holds. The version covers the products, the rules and the
+  clicks, so a product opened from the results since the visit began can be enough for a reload. The
+  worker gives its version in its answer to the visit, which the page announces as soon as it is
+  taken over, so a rule saved while the worker was installing counts.
+- No request for something to show has failed since the page opened, since a reload clears that. A
+  change that failed, such as a rule that was not saved, keeps its own way to try again.
 
-A page that cannot tell within two seconds reloads. An older page can be used for that long before it
-does. A build number shared by the two was set aside. Taken from the commit, it would have every
-visitor download the worker and the products again at each release. The two pages with the embedded
-search still reload, since the search box there is a file the page's own script does not name.
+A page that cannot tell reloads. It gives the server two seconds to answer and the worker three,
+both at once. An older page reloads as soon as the server answers, so it is used for two seconds at
+the most. A build number shared by the page and the worker was set aside. Taken from the commit, it
+would have every visitor download the worker and the products again at each release. The two pages
+with the embedded search still reload, since the search box there is a file the page's own script
+does not name.
+
+A search that an old worker refuses still says it failed until the page reloads, about four seconds
+later on a slow phone. It takes a release that changed a stored search, which few have, and typed
+words are lost with that reload. Showing it as loading would take a wait with its own limit and a
+rule for each way a worker can refuse.
 
 ## Consequences
 

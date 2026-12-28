@@ -76,11 +76,12 @@ export interface WorkerApi {
     /** The response for an API request, or nothing for any other request. */
     handle(request: Request): Promise<Response | undefined>;
     /**
-     * A page is loading. Build the store again if the clicks changed since
-     * it was built, so the visit sees them. True when it was rebuilt.
+     * A visit begins, as a page loads or as this worker takes one over. Build the store again if
+     * the clicks or the saved rules changed since it was built, so the visit sees them. True when
+     * it was rebuilt.
      */
     refresh(): Promise<boolean>;
-    /** The version of the store being served, or none where no catalog is loaded. */
+    /** The version of the store being served, or none where none has been built. */
     version(): Promise<string | undefined>;
 }
 

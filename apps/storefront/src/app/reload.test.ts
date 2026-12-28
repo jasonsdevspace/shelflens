@@ -90,4 +90,24 @@ describe('whether a reload would bring the same page', () => {
         const { wouldBeSame } = await load();
         expect(await wouldBeSame(SCRIPT, Promise.resolve(undefined))).toBe(false);
     });
+
+    it.each([
+        ['the new worker answers a suggestion meanwhile', 'v0', 'v1'],
+        ['the old worker answers a search meanwhile', undefined, 'v0'],
+    ])('says no over older results where %s', async (_, before, after) => {
+        const { nowShowing, wouldBeSame } = await load();
+        let version = before;
+        nowShowing(() => version);
+        fetching.mockImplementation(() => {
+            version = after;
+            return Promise.resolve(new Response(CURRENT));
+        });
+        expect(await wouldBeSame(SCRIPT, VISIT)).toBe(false);
+    });
+
+    it('says no to an older page without waiting for the new worker', async () => {
+        fetching.mockResolvedValue(new Response('<script src="/assets/other.js"></script>'));
+        const { wouldBeSame } = await load();
+        expect(await wouldBeSame(SCRIPT, new Promise(() => {}))).toBe(false);
+    });
 });

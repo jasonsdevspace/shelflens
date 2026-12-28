@@ -11,8 +11,8 @@
  * page reloads once, so the page and the worker answering it come from
  * the same build, rather than a returning visitor keeping the old worker
  * until the next reload. On the first visit after a release the page came from
- * the network and is that build already, so a page that can show a reload would
- * bring nothing stays, and keeps what the visitor typed.
+ * the network and is that build already. A page stays, and keeps what the
+ * visitor typed, where it can show that a reload would bring the same page.
  *
  * A page the worker already controls tells it a visit has begun, so the
  * clicks collected since the store was built can be folded in for this
@@ -72,18 +72,18 @@ export interface WorkerHost {
 /** What the page sends a worker that is active but not in charge of it. */
 export const CLAIM_MESSAGE = { type: 'shelflens:claim' } as const;
 
-/** What a page sends its worker on every load, so the clicks collected so far count. */
+/** What a page sends its worker on each load and takeover, so the clicks and rules so far count. */
 export const VISIT_MESSAGE = { type: 'shelflens:visit' } as const;
 
 /** What the worker answers once the visit's store is ready, with that store's version. */
 export const VISITED_MESSAGE = { type: 'shelflens:visited' } as const;
 
-/** The worker's answer to a visit: the version of its store, or none where it holds no catalog. */
+/** The worker's answer to a visit: its store's version, or none where it has no store built. */
 export interface Visited {
     readonly version: string | undefined;
 }
 
-/** How long a page waits for that answer before searching anyway. */
+/** How long a page waits for that answer before going on without it. */
 const VISIT_TIMEOUT_MS = 3000;
 
 /**
