@@ -485,10 +485,10 @@ not change, and no upgrade note asks anything of the store.
 now gives a drawing in a hero the system's light or dark colors in a contrast theme, so the
 not-found page's own rule for that is gone, and with it the last workaround the store kept. In
 Chrome and Edge a side panel now slides away as it closes, and is in sight for a moment after its
-`close` event. The drawer took out what it holds at that event, so it would have left blank. It now
-waits for the panel's motion, and keeps what it holds where it has been opened again meanwhile. The
-store has no sheet from the bottom, tab bar, app bar or page read right to left, so no other
-upgrade note asks anything of it, and no budget moves.
+`close` event. The filter drawer took out its facets at that event, so it would have left blank. It
+now waits for the panel's motion, and keeps them where it has been opened again meanwhile. The
+store has no sheet from the bottom, tab bar, app bar or page read right to left, and no rule of its
+own that moves a panel, so no other upgrade note asks anything of it, and no budget moves.
 
 ## Consequences
 
