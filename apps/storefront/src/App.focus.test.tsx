@@ -128,19 +128,26 @@ describe('focus on the results while an answer is on its way', () => {
 });
 
 describe.each(DRAWERS)('focus in the filters drawer, %s', (_, isPhone, look) => {
-    it('goes to the drawer’s title when Clear all filters goes once the answer is in', async () => {
+    it('stays on Clear all filters, which is off once nothing is left to clear', async () => {
         if (isPhone) phone();
         const user = await open('?category=shoes&brand=Ridgeback', look);
         await settled();
         await user.click(screen.getByRole('button', { name: /filters/i }));
         const drawer = screen.getByRole('dialog', { name: 'Filters' });
         const clear = within(drawer).getByRole('button', { name: 'Clear all filters' });
+        expect(clear).not.toHaveAttribute('aria-disabled');
         await user.click(clear);
         await settled();
-        await waitFor(() =>
-            expect(within(drawer).getByRole('heading', { name: 'Filters' })).toHaveFocus()
-        );
-        expect(clear).not.toBeInTheDocument();
+        await drawn();
+        expect(window.location.search).toBe('?category=shoes');
+        expect(clear).toHaveFocus();
+        expect(clear).toHaveAttribute('aria-disabled', 'true');
+
+        // A second press has nothing to clear and goes nowhere.
+        const { length } = window.history;
+        await user.click(clear);
+        expect(window.history).toHaveLength(length);
+        expect(drawer).toHaveAttribute('open');
     });
 
     it('goes to the drawer’s title when a category link gives way to its children', async () => {

@@ -490,6 +490,15 @@ now waits for the panel's motion, and keeps them where it has been opened again 
 store has no sheet from the bottom, tab bar, app bar or page read right to left, and no rule of its
 own that moves a panel, so no other upgrade note asks anything of it, and no budget moves.
 
+**Amended when the filters drawer kept its options in place.** "Clear all filters" came with the
+first filter, at the top of the drawer, and pushed the options down under the next tap. It is now
+always in the drawer's foot, where design-kit's own filters panel has it, and off until a filter is
+on. Showing it there only with a filter on was tried first. On the narrowest phones it took a second
+row of the foot, over an option about to be tapped, and pressing it from further down sent the
+drawer back to its top, since focus left with it for the title. Always there, nothing moves and focus
+stays on the button. The cost is a second row of the foot at 320 pixels before any filter is on, and
+a button that a screen reader says is unavailable until then.
+
 ## Consequences
 
 - A fix to a button, a field or a callout is made once, in the kit, and reaches the store with the

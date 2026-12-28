@@ -24,7 +24,7 @@ test('the facets open in a drawer, narrow the results, and close back to them', 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Shoes, \d+ products$/);
     await expect(page.getByRole('group', { name: 'Brand' })).toBeHidden();
 
-    const open = page.getByRole('button', { name: 'Filters' });
+    const open = page.getByRole('button', { name: /^(all )?filters/i });
     // The heading comes first, then the button, on its own line under it.
     const headingBox = await page.getByRole('heading', { level: 1 }).boundingBox();
     const openBox = await open.boundingBox();
@@ -46,8 +46,8 @@ test('the facets open in a drawer, narrow the results, and close back to them', 
 
     await drawer.getByRole('button', { name: /Show \d+ results/ }).click();
     await expect(drawer).toBeHidden();
-    await expect(page.getByRole('button', { name: /filters/i })).toBeFocused();
-    await expect(page.getByRole('button', { name: /filters/i })).toContainText('1');
+    await expect(page.getByRole('button', { name: /^(all )?filters/i })).toBeFocused();
+    await expect(page.getByRole('button', { name: /^(all )?filters/i })).toContainText('1');
 });
 
 /** The store's own page and one that arranges its results, whose drawers open from the other side. */
@@ -58,7 +58,7 @@ const LOOKS = [
 
 /** Opens the filters drawer and waits for it to finish sliding in, as a tap on its scrim asks. */
 const openFilters = async (page: Page) => {
-    await page.getByRole('button', { name: /filters/i }).click();
+    await page.getByRole('button', { name: /^(all )?filters/i }).click();
     const drawer = page.getByRole('dialog', { name: 'Filters' });
     await expect(drawer.getByRole('heading', { name: 'Filters' })).toBeFocused();
     await drawer.evaluate((dialog) =>
@@ -67,34 +67,62 @@ const openFilters = async (page: Page) => {
     return drawer;
 };
 
-for (const [look, path] of [
-    ['the store', '/'],
-    ['the store as another brand', '/jasonby/'],
-] as const)
-    test(`every option keeps its place as the first filter goes on and the last comes off, on ${look}`, async ({
-        page,
-    }) => {
-        await page.goto(`${path}?category=shoes`);
-        await page.getByRole('button', { name: 'Filters' }).click();
-        const drawer = page.getByRole('dialog', { name: 'Filters' });
-        const brands = drawer.getByRole('group', { name: 'Brand' }).getByRole('checkbox');
-        await drawer.evaluate((panel) =>
-            Promise.all(panel.getAnimations().map((motion) => motion.finished))
-        );
-        const second = async () => (await brands.nth(1).boundingBox())?.y;
-        const before = await second();
-        expect(before).toBeDefined();
+/** The drawer's foot, whose height decides how much of the options shows above it. */
+const footOf = (drawer: Locator) => drawer.locator('.dk-dialog-actions');
 
-        await brands.first().check();
-        const clear = drawer.getByRole('button', { name: 'Clear all filters' });
-        await expect(clear).toBeInViewport();
-        expect(await second()).toBe(before);
+for (const { look, at } of LOOKS)
+    for (const width of [320, 390])
+        test(`a quick second tap in the drawer lands on the next option, on ${look} at ${width} pixels`, async ({
+            page,
+        }) => {
+            await page.setViewportSize({ width, height: 640 });
+            await page.goto(`${at}?category=shoes`);
+            const drawer = await openFilters(page);
+            const brands = drawer.getByRole('group', { name: 'Brand' }).getByRole('checkbox');
+            const foot = footOf(drawer);
+            const top = async (part: Locator) => (await part.boundingBox())?.y ?? Number.NaN;
 
-        await clear.click();
-        await expect(clear).toHaveCount(0);
-        await expect(brands.first()).not.toBeChecked();
-        expect(await second()).toBe(before);
-    });
+            // The second brand is the last option above the foot, where a foot that grew would land.
+            await brands.nth(1).evaluate((option) => {
+                const panel = option.closest('dialog');
+                const actions = panel?.querySelector('.dk-dialog-actions');
+                if (!panel || !actions) throw new Error('expected the drawer around the option');
+                panel.scrollTop +=
+                    option.getBoundingClientRect().bottom -
+                    actions.getBoundingClientRect().top +
+                    12;
+            });
+            const placeOf = async (part: Locator) => {
+                const box = await part.boundingBox();
+                if (!box) throw new Error('expected it on the screen');
+                return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+            };
+            const first = await placeOf(brands.first());
+            const second = await placeOf(brands.nth(1));
+            // Pressed by place and not by name, as a finger already on its way lands, and since a
+            // press by name can scroll the drawer first.
+            const press = ({ x, y }: typeof first) => page.mouse.click(x, y);
+            const before = { option: await top(brands.nth(1)), foot: await top(foot) };
+            expect(before.option).toBeLessThan(before.foot);
+
+            await press(first);
+            const clear = drawer.getByRole('button', { name: 'Clear all filters' });
+            await expect(clear).toBeEnabled();
+            expect({ option: await top(brands.nth(1)), foot: await top(foot) }).toEqual(before);
+            await press(second);
+            await expect(brands.first()).toBeChecked();
+            await expect(brands.nth(1)).toBeChecked();
+
+            // Clearing moves nothing either, from part of the way down the options.
+            await drawer.evaluate((panel) => panel.scrollBy({ top: 200, behavior: 'instant' }));
+            const down = { option: await top(brands.nth(1)), foot: await top(foot) };
+            expect(down.option).toBeLessThan(before.option);
+            await press(await placeOf(clear));
+            await expect(brands.first()).not.toBeChecked();
+            await expect(clear).toBeDisabled();
+            await expect(clear).toBeFocused();
+            expect({ option: await top(brands.nth(1)), foot: await top(foot) }).toEqual(down);
+        });
 
 test('the drawer is modal, and Tab never leaves it for the page behind', async ({ page }) => {
     await page.goto('/?category=shoes');
@@ -189,7 +217,7 @@ for (const [way, close] of [
             const drawer = await openFilters(page);
             await close(page, scrimAtEnd);
             await expect(drawer).toBeHidden();
-            await expect(page.getByRole('button', { name: /filters/i })).toBeFocused();
+            await expect(page.getByRole('button', { name: /^(all )?filters/i })).toBeFocused();
         });
     }
 }
@@ -226,7 +254,7 @@ test('the drawer keeps what it holds until it is out of sight, and when it is op
 
     await openFilters(page);
     await closed();
-    await page.getByRole('button', { name: /filters/i }).click();
+    await page.getByRole('button', { name: /^(all )?filters/i }).click();
     await letGo();
     await expect(drawer.getByRole('heading', { name: 'Filters' })).toBeFocused();
     await expect(brands).not.toHaveCount(0);
@@ -359,7 +387,7 @@ test('Escape closes the drawer after a choice takes away the link that had focus
     page,
 }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Filters' }).click();
+    await page.getByRole('button', { name: /^(all )?filters/i }).click();
     const drawer = page.getByRole('dialog', { name: 'Filters' });
     // A category's link gives way to its children once chosen.
     await drawer.getByRole('group', { name: 'Category' }).getByRole('link').first().click();
@@ -367,7 +395,7 @@ test('Escape closes the drawer after a choice takes away the link that had focus
     await expect(drawer.getByRole('heading', { name: 'Filters' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(drawer).toBeHidden();
-    await expect(page.getByRole('button', { name: /filters/i })).toBeFocused();
+    await expect(page.getByRole('button', { name: /^(all )?filters/i })).toBeFocused();
 });
 
 test('on a phone the product name has the width of the page, under its swatch', async ({
@@ -650,7 +678,7 @@ test('the filters stay open with the editor on as the screen turns, with focus w
     await expect(brand).toBeFocused();
 
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: 'Filters' })).toBeFocused();
+    await expect(page.getByRole('button', { name: /^(all )?filters/i })).toBeFocused();
     await page.getByRole('button', { name: 'Edit rules' }).tap();
     await expect(rules.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(
         'Last first'
@@ -718,7 +746,7 @@ test('a drawer that goes while focus waits to leave a link an answer took puts f
         };
     });
     await page.goto('/');
-    await page.getByRole('button', { name: 'Filters' }).click();
+    await page.getByRole('button', { name: /^(all )?filters/i }).click();
     const drawer = page.getByRole('dialog', { name: 'Filters' });
     const link = drawer.getByRole('group', { name: 'Category' }).getByRole('link').first();
     // The link stays while its answer is held, and keeps focus.

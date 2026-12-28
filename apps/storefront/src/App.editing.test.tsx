@@ -166,11 +166,12 @@ describe.each([
         const drawer = await openFilters(user);
         await user.click(firstBrand(drawer));
         await settled();
-        await user.click(within(drawer).getByRole('button', { name: 'Clear all filters' }));
+        const clear = within(drawer).getByRole('button', { name: 'Clear all filters' });
+        await user.click(clear);
         await settled();
         expect(window.location.search).not.toContain('brand=');
+        expect(clear).toHaveFocus();
         const title = within(drawer).getByRole('heading', { name: 'Filters' });
-        await waitFor(() => expect(title).toHaveFocus());
         // A category's link gives way to the categories under it, so focus goes to the title.
         await user.click(
             nth(

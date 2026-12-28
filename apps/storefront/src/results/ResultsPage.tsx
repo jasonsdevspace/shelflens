@@ -553,8 +553,8 @@ export const ResultsPage = ({
         onDone: onFocused,
     });
     // A later answer can take away the control that had focus, such as a category's link replaced
-    // by its children, or "Clear all filters" once nothing is ticked, and the kit then moves focus
-    // to the results heading. The drawer watches its own controls.
+    // by its children, and design-kit then moves focus to the results heading. The drawer watches
+    // its own controls.
     const kept = useKeptFocus<HTMLDivElement>(headingId);
     const shownState = useAnsweredState(state, answered);
     const [cameBack] = useState(focusSku !== undefined);
@@ -664,7 +664,7 @@ export const ResultsPage = ({
             opener={<FiltersLabel active={activeFilterCount(state)} words={filtersLabel} />}
             title="Filters"
             done={`Show ${count(result.total, 'result', 'results', locale)}`}
-            beside={<ClearFilters {...narrowing} />}
+            beside={<ClearFilters state={state} onChange={narrowing.onChange} />}
         >
             <Facets {...narrowing} />
         </Panel>

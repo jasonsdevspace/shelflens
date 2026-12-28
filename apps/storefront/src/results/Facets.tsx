@@ -412,19 +412,15 @@ export const kindsOf = (props: FacetsProps): FilterKind[] => {
 };
 
 /**
- * Clears every filter from a drawer, which covers the chips. It stands at the drawer's foot, so
- * no option moves under a finger as the first filter brings it in or the last takes it away.
+ * Clears every filter from a drawer, which covers the chips. It is always at the drawer's foot, and
+ * off while there is nothing to clear. One that came with the first filter would move an option, or
+ * stand where a finger is about to land, and one that left with the last would take focus with it.
  */
-export const ClearFilters = ({
-    state,
-    answered,
-    onChange,
-}: Pick<FacetsProps, 'state' | 'answered' | 'onChange'>) =>
-    hasFilters(answered) && (
-        <Button text onClick={() => onChange(withoutFilters(state))}>
-            Clear all filters
-        </Button>
-    );
+export const ClearFilters = ({ state, onChange }: Pick<FacetsProps, 'state' | 'onChange'>) => (
+    <Button text off={!hasFilters(state)} onClick={() => onChange(withoutFilters(state))}>
+        Clear all filters
+    </Button>
+);
 
 export const Facets = (props: FacetsProps) => {
     return (
