@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -134,9 +134,38 @@ describe('the browser test summary', () => {
         const command = '`npm run screenshots:accept 42`';
         expect(playwrightSummary(report(true), { ...where, accept: '42' })).toContain(command);
         expect(playwrightSummary(report(true), where)).not.toContain('screenshots:accept');
-        expect(
-            playwrightSummary(report(false), { ...where, failed: false, accept: '42' })
-        ).not.toContain('screenshots:accept');
+        // A run that failed with no test failing, such as one that stopped, changed no picture.
+        expect(playwrightSummary(report(false), { ...where, accept: '42' })).not.toContain(
+            'screenshots:accept'
+        );
+    });
+
+    it.each([
+        ['pull_request', true],
+        ['push', false],
+    ])('gives the command on a %s: %s, since only its branch can take them', (event, given) => {
+        const folder = mkdtempSync(join(tmpdir(), 'summary-'));
+        const file = join(folder, 'report.json');
+        const summary = join(folder, 'summary.md');
+        writeFileSync(file, JSON.stringify(report(true)));
+        const { status } = spawnSync(
+            process.execPath,
+            ['scripts/summary.mjs', 'playwright', file, 'Screenshot comparison', '1', 'accept'],
+            {
+                cwd: join(import.meta.dirname, '..'),
+                env: {
+                    PATH: process.env['PATH'] ?? '',
+                    GITHUB_STEP_SUMMARY: summary,
+                    GITHUB_RUN_ID: '42',
+                    GITHUB_EVENT_NAME: event,
+                },
+            }
+        );
+        const text = readFileSync(summary, 'utf8');
+        rmSync(folder, { recursive: true });
+        expect(status).toBe(0);
+        expect(text).toContain('1 failed');
+        expect(text.includes('screenshots:accept 42')).toBe(given);
     });
 
     it('names each file from the repository, where the report names it from its test folder', () => {

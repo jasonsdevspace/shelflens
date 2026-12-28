@@ -5,13 +5,13 @@
  * Run as `node scripts/summary.mjs playwright <report.json> <title> <status>` after a browser test
  * run, with the status the run exited with, and `accept` after it where the tests compare
  * screenshots, or `node scripts/summary.mjs package <tarball>` after packing. The Lighthouse audit
- * and the size budgets call `lighthouseSummary` and `budgetSummary` themselves, and `sayError` for
- * why they failed. A summary reports a check and never decides it, so the workflow steps that run
+ * and the size budgets call `lighthouseSummary` and `budgetSummary` themselves, and `sayError` or
+ * `sayStopped` for why they failed. A summary reports a check and never decides it, so the workflow steps that run
  * this carry on when it fails.
  */
 import { appendFileSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { stripVTControlCharacters } from 'node:util';
+import { inspect, stripVTControlCharacters } from 'node:util';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
 import { isRunDirectly } from './repository.mjs';
@@ -35,6 +35,14 @@ export const writeSummary = (markdown, env = process.env) => {
 };
 
 /**
+ * Text without the codes that color it, and with the older mark of a workflow command broken up,
+ * since the runner reads that one anywhere in a line.
+ *
+ * @param {string} text
+ */
+const plain = (text) => stripVTControlCharacters(text).replaceAll('##[', '## [');
+
+/**
  * Says why a check failed, as an error on the run's page when it runs in one. The reason is kept to
  * one line, and a percent sign is written so the runner reads it as one, so no text from a page or
  * a tool can start a line of its own.
@@ -43,10 +51,22 @@ export const writeSummary = (markdown, env = process.env) => {
  * @param {Record<string, string | undefined>} [env]
  */
 export const sayError = (reason, env = process.env) => {
-    const line = stripVTControlCharacters(reason).replace(/\p{Cc}+/gu, ' ');
+    const line = plain(reason).replace(/\p{Cc}+/gu, ' ');
     console.error(
         env['GITHUB_ACTIONS'] === 'true' ? `::error::${line.replaceAll('%', '%25')}` : line
     );
+};
+
+/**
+ * Says what stopped a check: the whole error in the log, and its message as the reason. Each line
+ * of the error comes after a bar, so none of its text starts a workflow command.
+ *
+ * @param {unknown} error
+ * @param {Record<string, string | undefined>} [env]
+ */
+export const sayStopped = (error, env = process.env) => {
+    for (const line of plain(inspect(error)).split(/\r?\n|\r/)) console.log(`| ${line}`);
+    sayError(error instanceof Error ? error.message : String(error), env);
 };
 
 /**
@@ -371,7 +391,11 @@ if (isRunDirectly(import.meta.url)) {
         const report = JSON.parse(readFileSync(first, 'utf8'));
         const root = report.config?.rootDir ? relative(process.cwd(), report.config.rootDir) : '';
         const failed = (process.argv[5] ?? '0') !== '0';
-        const accept = process.argv[6] === 'accept' ? process.env['GITHUB_RUN_ID'] : undefined;
+        // The pictures come into the branch the run was for, so only a pull request's run says how.
+        const accept =
+            process.argv[6] === 'accept' && process.env['GITHUB_EVENT_NAME'] === 'pull_request'
+                ? process.env['GITHUB_RUN_ID']
+                : undefined;
         writeSummary(playwrightSummary(report, { title: second, runUrl, root, failed, accept }));
     } else if (kind === 'package' && first) {
         writeSummary(packageSummary(packedOf(first), (path) => /\.(css|js|mjs)$/.test(path)));

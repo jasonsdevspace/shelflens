@@ -53,7 +53,10 @@ const loadedBy = (page: string, patterns: readonly RegExp[]): readonly string[] 
     // check does not know how to measure, and says so.
     return [...new Set(found)].map((src) => {
         const at = src.indexOf('assets/');
-        if (at === -1) throw new Error(`${page} loads ${src}, which is not among the built assets`);
+        if (at === -1) {
+            sayError(`${page} loads ${src}, which is not among the built assets`);
+            process.exit(1);
+        }
         return src.slice(at);
     });
 };

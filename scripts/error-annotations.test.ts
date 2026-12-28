@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { repositoryFiles } from './repository.mjs';
 import { runStep } from './run-step.js';
-import { sayError } from './summary.mjs';
+import { sayError, sayStopped } from './summary.mjs';
 
 /*
  * GitHub shows a failed step on the run's page as an exit code alone, unless a line it prints is
@@ -196,7 +196,26 @@ describe("a failed check's reason, as the runner reads it", () => {
         ]);
     });
 
-    it('is marked at every stop a workflow, the release script or a check of the built demo makes, on its line or the one above', () => {
+    it('is marked beside the whole error, of which no line is a command to the runner', () => {
+        const printed: string[] = [];
+        const keep = (line: string) => void printed.push(line);
+        const log = vi.spyOn(console, 'log').mockImplementation(keep);
+        const error = vi.spyOn(console, 'error').mockImplementation(keep);
+        const thrown = new Error('short of the gate\n::warning::a\r::warning::b ##[error]c');
+        sayStopped(thrown, { GITHUB_ACTIONS: 'true' });
+        log.mockRestore();
+        error.mockRestore();
+        // The runner reads `::` at the start of a line, and the older `##[` anywhere in one.
+        const commands = printed.flatMap((text) =>
+            text.split(/\r?\n|\r/).filter((line) => /^\s*::|##\[/.test(line))
+        );
+        expect(commands).toEqual([
+            '::error::short of the gate ::warning::a ::warning::b ## [error]c',
+        ]);
+        expect(printed.join('\n')).toContain('error-annotations.test.ts');
+    });
+
+    it('is marked at every exit a workflow, the release script or a check of the built demo makes, on its line or the one above', () => {
         const files = repositoryFiles(import.meta.url, (path) =>
             /^(?:\.github\/workflows\/[^/]+\.ya?ml|scripts\/github-release\.sh|apps\/storefront\/src\/bench\/(?:budget|lighthouse)\.ts)$/.test(
                 path
@@ -209,7 +228,7 @@ describe("a failed check's reason, as the runner reads it", () => {
                     ? [
                           {
                               at: `${path}:${String(at + 1)}`,
-                              marked: /::error::|\bsayError\(/.test(
+                              marked: /::error::|\bsay(?:Error|Stopped)\(/.test(
                                   `${lines[at - 1] ?? ''}${line}`
                               ),
                           },
