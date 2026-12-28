@@ -129,6 +129,16 @@ describe('the browser test summary', () => {
         );
     });
 
+    it('says how to accept changed screenshots where their comparison failed, and nowhere else', () => {
+        const where = { title: 'Screenshot comparison', runUrl: 'u', failed: true };
+        const command = '`npm run screenshots:accept 42`';
+        expect(playwrightSummary(report(true), { ...where, accept: '42' })).toContain(command);
+        expect(playwrightSummary(report(true), where)).not.toContain('screenshots:accept');
+        expect(
+            playwrightSummary(report(false), { ...where, failed: false, accept: '42' })
+        ).not.toContain('screenshots:accept');
+    });
+
     it('names each file from the repository, where the report names it from its test folder', () => {
         const failing = report(true);
         const moved = failing.suites.map((suite) => ({

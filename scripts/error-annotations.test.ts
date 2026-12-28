@@ -3,10 +3,11 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { repositoryFiles } from './repository.mjs';
 import { runStep } from './run-step.js';
+import { sayError } from './summary.mjs';
 
 /*
  * GitHub shows a failed step on the run's page as an exit code alone, unless a line it prints is
@@ -182,9 +183,24 @@ describe("a failed check's reason, as the runner reads it", () => {
         ]);
     });
 
-    it('is marked at every stop a workflow or the release script makes, on its line or the one above', () => {
+    it('is one marked line in a run, whatever text it holds, and the reason alone outside one', () => {
+        const printed = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        const reason = '\u001b[31ma\u001b[39m\r\n::warning::b%0A::warning::c';
+        sayError(reason, { GITHUB_ACTIONS: 'true' });
+        sayError(reason, {});
+        const lines = printed.mock.calls;
+        printed.mockRestore();
+        expect(lines).toEqual([
+            ['::error::a ::warning::b%250A::warning::c'],
+            ['a ::warning::b%0A::warning::c'],
+        ]);
+    });
+
+    it('is marked at every stop a workflow, the release script or a check of the built demo makes, on its line or the one above', () => {
         const files = repositoryFiles(import.meta.url, (path) =>
-            /^(?:\.github\/workflows\/[^/]+\.ya?ml|scripts\/github-release\.sh)$/.test(path)
+            /^(?:\.github\/workflows\/[^/]+\.ya?ml|scripts\/github-release\.sh|apps\/storefront\/src\/bench\/(?:budget|lighthouse)\.ts)$/.test(
+                path
+            )
         );
         const stops = [...files].flatMap(([path, text]) => {
             const lines = text.split('\n');
@@ -193,7 +209,9 @@ describe("a failed check's reason, as the runner reads it", () => {
                     ? [
                           {
                               at: `${path}:${String(at + 1)}`,
-                              marked: `${lines[at - 1] ?? ''}${line}`.includes('::error::'),
+                              marked: /::error::|\bsayError\(/.test(
+                                  `${lines[at - 1] ?? ''}${line}`
+                              ),
                           },
                       ]
                     : []

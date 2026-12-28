@@ -236,7 +236,7 @@ jobs:
                   status=0
                   npx --no-install playwright test --config apps/storefront/playwright.config.ts --project visual-desktop --project visual-phone || status=$?
                   if [ -f apps/storefront/playwright-results.json ]; then
-                      node scripts/summary.mjs playwright apps/storefront/playwright-results.json "Screenshot comparison" "$status" ||
+                      node scripts/summary.mjs playwright apps/storefront/playwright-results.json "Screenshot comparison" "$status" accept ||
                           echo "The summary of the screenshot comparison could not be written."
                   fi
                   exit "$status"

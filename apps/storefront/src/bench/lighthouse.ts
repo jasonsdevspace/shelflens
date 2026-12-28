@@ -1,9 +1,11 @@
+import { inspect } from 'node:util';
+
 import { chromium } from '@playwright/test';
 import { launch } from 'chrome-launcher';
 import lighthouse, { snapshot } from 'lighthouse';
 import puppeteer, { TargetType } from 'puppeteer-core';
 
-import { lighthouseSummary, writeSummary } from '../../../../scripts/summary.mjs';
+import { lighthouseSummary, sayError, writeSummary } from '../../../../scripts/summary.mjs';
 import { GATE, judge, type Measure } from './gate.js';
 import { PAGES } from './pages.js';
 import { startPreview } from './preview.js';
@@ -186,6 +188,8 @@ const main = async () => {
 };
 
 main().catch((error: unknown) => {
-    console.error(error);
+    // The log holds the whole stack, each line after a bar, so none starts a workflow command.
+    for (const line of inspect(error).split(/\r?\n|\r/)) console.log(`| ${line}`);
+    sayError(error instanceof Error ? error.message : String(error));
     process.exit(1);
 });

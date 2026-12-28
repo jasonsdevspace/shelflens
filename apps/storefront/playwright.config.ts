@@ -19,10 +19,12 @@ export default defineConfig({
     // A test that passes only when run again is flaky, and fails the run by name
     // rather than hiding behind the retry.
     failOnFlakyTests: Boolean(process.env['CI']),
-    // In CI, a JSON report too, which the run's summary is written from.
+    // In CI, an error on the run's page for each failure too, and a JSON report, which the run's
+    // summary is written from.
     reporter: process.env['CI']
         ? [
               ['list'],
+              ['github'],
               ['html', { open: 'never' }],
               ['json', { outputFile: 'playwright-results.json' }],
           ]

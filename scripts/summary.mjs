@@ -3,13 +3,15 @@
  * opening the log: a table or a line, never the log itself, and nothing at all outside a run.
  *
  * Run as `node scripts/summary.mjs playwright <report.json> <title> <status>` after a browser test
- * run, with the status the run exited with, or
- * `node scripts/summary.mjs package <tarball>` after packing. The Lighthouse audit and the size
- * budgets call `lighthouseSummary` and `budgetSummary` themselves. A summary reports a check and never decides it, so the workflow
- * steps that run this carry on when it fails.
+ * run, with the status the run exited with, and `accept` after it where the tests compare
+ * screenshots, or `node scripts/summary.mjs package <tarball>` after packing. The Lighthouse audit
+ * and the size budgets call `lighthouseSummary` and `budgetSummary` themselves, and `sayError` for
+ * why they failed. A summary reports a check and never decides it, so the workflow steps that run
+ * this carry on when it fails.
  */
 import { appendFileSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { stripVTControlCharacters } from 'node:util';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
 import { isRunDirectly } from './repository.mjs';
@@ -30,6 +32,21 @@ export const writeSummary = (markdown, env = process.env) => {
     } catch (error) {
         console.warn(`The run's summary could not be written: ${String(error)}`);
     }
+};
+
+/**
+ * Says why a check failed, as an error on the run's page when it runs in one. The reason is kept to
+ * one line, and a percent sign is written so the runner reads it as one, so no text from a page or
+ * a tool can start a line of its own.
+ *
+ * @param {string} reason
+ * @param {Record<string, string | undefined>} [env]
+ */
+export const sayError = (reason, env = process.env) => {
+    const line = stripVTControlCharacters(reason).replace(/\p{Cc}+/gu, ' ');
+    console.error(
+        env['GITHUB_ACTIONS'] === 'true' ? `::error::${line.replaceAll('%', '%25')}` : line
+    );
 };
 
 /**
@@ -119,12 +136,12 @@ export const lighthouseSummary = (pages, gates) => {
  * before its tests says why.
  *
  * @param {PlaywrightReport} report
- * @param {{ title: string, runUrl: string, root?: string, failed?: boolean }} where `root` is the
- *     folder the report's files are named from, relative to the repository, so each line names a
- *     file a reader can open, and `failed` whether the run exited with a failure, which is when CI
- *     keeps the report.
+ * @param {{ title: string, runUrl: string, root?: string, failed?: boolean, accept?: string | undefined }} where
+ *     `root` is the folder the report's files are named from, relative to the repository, so each
+ *     line names a file a reader can open, `failed` whether the run exited with a failure, which is
+ *     when CI keeps the report, and `accept` the run's id where its tests compare screenshots.
  */
-export const playwrightSummary = (report, { title, runUrl, root = '', failed = false }) => {
+export const playwrightSummary = (report, { title, runUrl, root = '', failed = false, accept }) => {
     const { expected, unexpected, flaky, skipped } = report.stats;
     const totals = [
         `${String(expected)} passed`,
@@ -174,6 +191,12 @@ export const playwrightSummary = (report, { title, runUrl, root = '', failed = f
         lines.push(
             '',
             `The report, with each failure's trace and screenshot, is in [the run's artifacts](${runUrl}#artifacts).`
+        );
+    }
+    if (failed && accept !== undefined && failing.length > 0) {
+        lines.push(
+            '',
+            `Look at the pictures there first. Where the change is meant, \`npm run screenshots:accept ${accept}\` on this branch brings them in to commit.`
         );
     }
     return `${lines.join('\n')}\n`;
@@ -348,12 +371,13 @@ if (isRunDirectly(import.meta.url)) {
         const report = JSON.parse(readFileSync(first, 'utf8'));
         const root = report.config?.rootDir ? relative(process.cwd(), report.config.rootDir) : '';
         const failed = (process.argv[5] ?? '0') !== '0';
-        writeSummary(playwrightSummary(report, { title: second, runUrl, root, failed }));
+        const accept = process.argv[6] === 'accept' ? process.env['GITHUB_RUN_ID'] : undefined;
+        writeSummary(playwrightSummary(report, { title: second, runUrl, root, failed, accept }));
     } else if (kind === 'package' && first) {
         writeSummary(packageSummary(packedOf(first), (path) => /\.(css|js|mjs)$/.test(path)));
     } else {
         console.error(
-            'Usage: summary.mjs playwright <report.json> <title> <status> | package <tarball>'
+            'Usage: summary.mjs playwright <report.json> <title> <status> [accept] | package <tarball>'
         );
         process.exitCode = 1;
     }
