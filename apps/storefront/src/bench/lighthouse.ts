@@ -23,7 +23,8 @@ import { startPreview } from './preview.js';
  * own, kept from one page to the next, so the page for a visitor's own
  * catalog is audited empty, as a visitor first finds it, and then with the
  * sample file loaded through the page, searching in explain mode, and the
- * widget's page searches that same catalog. Every page must score a hundred.
+ * widget's page under `try/` is audited over that same catalog. Every page
+ * must score a hundred.
  *
  * Performance is measured on a first visit, as a phone on a slow network
  * makes it. Lighthouse loads each page in a tab of its own, in the browser's
@@ -32,15 +33,19 @@ import { startPreview } from './preview.js';
  * store builds while it watches. A page that a first visitor finds the same
  * as another is measured once, at the other's address. `gate.ts` holds what
  * a page must reach and how one that misses is judged. A slow start of the
- * store's worker is not measured here, since the page has painted before the
- * worker answers. `npm run bench:cold` measures it. The bytes of script each
- * page carries are held to their budgets by `npm run budget`, over the same
- * build.
+ * store's worker is not held here. `npm run bench:cold` measures it. The
+ * bytes of script each page carries are held to their budgets by
+ * `npm run budget`, over the same build.
  */
 
 const PORT = 4176;
-/** The screen of the phone Lighthouse measures as, which a snapshot does not set for itself. */
-const PHONE = { width: 412, height: 823 };
+/** The phone Lighthouse measures as, which a snapshot does not set for itself. */
+const PHONE = {
+    viewport: { width: 412, height: 823 },
+    deviceScaleFactor: 1.75,
+    isMobile: true,
+    hasTouch: true,
+};
 
 type Report = NonNullable<Awaited<ReturnType<typeof lighthouse>>>['lhr'];
 
@@ -73,7 +78,7 @@ const auditAccessibility = async (
 ): Promise<void> => {
     const browserURL = `http://localhost:${String(port)}`;
     const browser = await chromium.connectOverCDP(browserURL);
-    const context = await browser.newContext({ viewport: PHONE });
+    const context = await browser.newContext(PHONE);
     const page = await context.newPage();
     // Lighthouse takes a snapshot only through Puppeteer, so the same tab is found from there.
     const viewer = await puppeteer.connect({ browserURL, defaultViewport: null });
@@ -110,7 +115,10 @@ const auditAccessibility = async (
     await browser.close();
 };
 
-/** The second pass: performance, on a first visit to each page. What fails is added to `failures`. */
+/**
+ * The second pass: performance, on a first visit to each page but one that is the same as
+ * another's. What fails is added to `failures`.
+ */
 const measurePerformance = async (
     port: number,
     origin: string,

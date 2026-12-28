@@ -2,8 +2,8 @@
  * What a page must reach on a first visit, and how the Lighthouse audit
  * judges it. One trace on a shared machine can be slow for reasons of its
  * own, so a page that misses is measured twice more, whatever the second
- * trace says, and judged on the middle of the three. Two traces have no
- * middle, and stopping at two would let the better one decide.
+ * trace says, and each figure is judged on the middle of its three. Two
+ * traces have no middle, and stopping at two would let the better one decide.
  */
 
 export const GATE = {

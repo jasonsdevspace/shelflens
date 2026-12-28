@@ -159,10 +159,10 @@ jobs:
                       apps/storefront/test-results
                   retention-days: 7
 
-    # Lighthouse as a phone on a slow network loads each page: a hundred for
-    # accessibility, ninety for performance, and a largest paint and a layout
-    # shift a visit counts as good. Its own job, so it runs beside the browser
-    # tests rather than after them.
+    # Lighthouse over every page the demo serves: a hundred for accessibility once the page is
+    # ready, and, on a first visit as a phone on a slow network makes it, ninety for performance and
+    # a largest paint and a layout shift a visit counts as good. Its own job, so it runs beside the
+    # browser tests rather than after them.
     lighthouse:
         name: Lighthouse audits
         runs-on: ubuntu-26.04

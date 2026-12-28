@@ -4,8 +4,8 @@ import { expect, test, violationsOf } from './support.js';
 /*
  * Every page Lighthouse audits, audited by axe in the light theme and in
  * the dark, on the desktop and on the phone, contrast included. The dark
- * theme is where a token that fails contrast hides, and Lighthouse loads
- * each page in the light theme only.
+ * theme is where a token that fails contrast hides, and the Lighthouse audit
+ * reads each page in the light theme only.
  */
 
 for (const colorScheme of ['light', 'dark'] as const) {

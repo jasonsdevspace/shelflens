@@ -188,9 +188,9 @@ runs in a real browser on a desktop and a phone profile with an accessibility au
 reaches, and every control's edge, focus ring and caret are held to the design in both themes.
 Lighthouse must score a hundred for accessibility on every page listed in
 [`pages.ts`](apps/storefront/src/bench/pages.ts), the results over a visitor's own catalog included.
-On a first visit each must also score at least ninety for performance, with the largest paint inside
-two and a half seconds and a layout shift of no more than a tenth. Those results are left out of
-that measure, since a first visit there has no catalog and finds the page that asks for one.
+On a first visit every page but those results must also score at least ninety for performance, with
+the largest paint inside two and a half seconds and a layout shift of no more than a tenth. A first
+visit to their address has no catalog and finds the page that asks for one.
 
 ## How the parts fit
 

@@ -46,8 +46,8 @@ export const table = (head, rows) => {
 
 /**
  * A page as the audit judged it, with what it missed of the gates in the audit's own words. A page
- * the audit stopped before measuring for performance has no performance figures, and neither has one
- * a first visitor finds the same as another, which `firstVisitAs` names.
+ * the audit stopped before measuring for performance has no performance figures. Neither has a page
+ * that a first visitor finds the same as another, and `firstVisitAs` names that other.
  *
  * @typedef {{
  *     path: string,
@@ -89,11 +89,11 @@ export const lighthouseSummary = (pages, gates) => {
     ]);
     return (
         '### Lighthouse\n\n' +
-        `Each page once it is ready, and on a first visit as a slow phone makes it, held to ` +
-        `accessibility ${String(gates.accessibility)}, performance ` +
-        `${String(Math.round(gates.performance * 100))} ` +
-        `or more, a largest paint within ${String(gates.paint)} ms and a layout shift of ` +
-        `${String(gates.shift)} or less.\n\n` +
+        `Each page is held to accessibility ${String(gates.accessibility)}, performance ` +
+        `${String(Math.round(gates.performance * 100))} or more, a largest paint within ` +
+        `${String(gates.paint)} ms and a layout shift of ${String(gates.shift)} or less. ` +
+        `Accessibility is read once the page is ready, and the rest on a first visit as a slow ` +
+        `phone makes it.\n\n` +
         table(
             ['Page', 'Accessibility', 'Performance', 'Largest paint', 'Layout shift', 'Result'],
             rows
