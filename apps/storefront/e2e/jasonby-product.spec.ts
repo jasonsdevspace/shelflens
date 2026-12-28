@@ -13,7 +13,7 @@ import {
 /*
  * A product as Jasonby arranges it: its colors beside its name on a wide screen and over it on a
  * phone, read in one order, with the related products in whole rows, and both the colors and the
- * name on an upright phone's screen wherever the page stood as it opened.
+ * name on a phone's screen, held either way, wherever the page stood as it opened.
  */
 
 const JACKET = '?q=jacket&color=Rust&product=SL-00141';
