@@ -27,25 +27,9 @@
     --dk-fields-least: 15rem;
 }
 
+/* Three products stand on one line of the stage at the usual text size. */
 .try-preview {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-    gap: var(--dk-space-3);
-    padding: 0;
-    list-style: none;
-}
-
-.try-preview-card {
-    display: grid;
-    align-content: start;
-    gap: var(--dk-space-1);
-    padding: var(--dk-space-3);
-    border: 1px solid var(--dk-line);
-    border-radius: var(--dk-radius-large);
-}
-
-.try-preview-name {
-    font-weight: var(--dk-weight-strong);
+    --dk-tile-least: 13rem;
 }
 
 .try-skipped {
