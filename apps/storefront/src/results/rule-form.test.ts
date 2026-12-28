@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { formOf, fresh, problemsOf, summary } from './rule-form.js';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import 'fake-indexeddb/auto';
 
 import type { Rule } from '@jasonsdevspace/shelflens';

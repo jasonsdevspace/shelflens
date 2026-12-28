@@ -1,5 +1,5 @@
-import { waitFor } from '@testing-library/react';
-import { expect } from 'vitest';
+import { act, waitFor } from '@testing-library/react';
+import { expect, vi } from 'vitest';
 
 /*
  * What a screen reader hears on the design kit's status line. The kit adds each message to the
@@ -81,10 +81,12 @@ export const toHearMatching = (pattern: RegExp, timeout?: number): Promise<void>
 const PUT_IN_MS = 150;
 
 /**
- * Waits past the moment the kit would put a message on the line, then holds that everything said
- * since the test began is these messages, exactly, so nothing more was said. For real timers.
+ * Waits past the moment design-kit would put a message on the line, then holds that everything said
+ * since the test began is these messages, exactly, so nothing more was said. A test that steps a
+ * clock has it stepped.
  */
 export const toHaveHeardOnly = async (messages: readonly string[]): Promise<void> => {
-    await new Promise((resolve) => setTimeout(resolve, PUT_IN_MS));
+    if (vi.isFakeTimers()) await act(() => vi.advanceTimersByTimeAsync(PUT_IN_MS));
+    else await new Promise((resolve) => setTimeout(resolve, PUT_IN_MS));
     expect(heard()).toEqual(messages);
 };
