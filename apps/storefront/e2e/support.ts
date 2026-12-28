@@ -269,6 +269,80 @@ export const expectActiveOutlined = async (page: Page): Promise<void> => {
     ).toEqual([]);
 };
 
+/** What a status line was given, and whether the line was in an open drawer or on the page. */
+export interface Heard {
+    readonly on: 'drawer' | 'page';
+    readonly words: string;
+}
+
+declare global {
+    interface Window {
+        /** Every message the page's status lines have been given, kept by `openAndListen`. */
+        heard?: Heard[];
+    }
+}
+
+/**
+ * Well past the time a status line waits to settle, so a message said again a second after the
+ * first is counted too.
+ */
+const UNTIL_QUIET_MS = 3000;
+
+/** The results' own heading, which a status line says with the page after it. */
+export const resultsHeading = async (page: Page): Promise<string> =>
+    (await page.locator('.results-main h1').textContent())?.trim() ?? '';
+
+/** Holds that the lines said these results once, on that line, and nothing else on any. */
+export const expectSaidOnce = (heard: readonly Heard[], on: Heard['on'], heading: string): void => {
+    expect(heard.map((message) => message.on)).toEqual([on]);
+    expect(heard[0]?.words).toContain(heading);
+};
+
+/**
+ * Opens a page of results and keeps every message its status lines are given, once it has said the
+ * first results. The page behind an open drawer is inert, so a screen reader is given only what the
+ * line inside the drawer takes. It reads what was added rather than what a line holds, since a line
+ * takes a message out when the same part of the page speaks again.
+ *
+ * The page's clock is one the test can step, and runs at the usual speed between steps.
+ */
+export const openAndListen = async (page: Page, address: string) => {
+    await page.clock.install();
+    await page.addInitScript(() => {
+        const heard: Heard[] = [];
+        window.heard = heard;
+        new MutationObserver((records) => {
+            for (const { target, addedNodes } of records) {
+                if (!(target instanceof Element)) continue;
+                if (!target.matches('.dk-visually-hidden[role="log"]')) continue;
+                const on = target.closest('dialog[open]') ? 'drawer' : 'page';
+                for (const node of addedNodes) heard.push({ on, words: node.textContent ?? '' });
+            }
+        }).observe(document, { childList: true, subtree: true });
+    });
+    await page.goto(address);
+    let read = 0;
+    /**
+     * What has been said since this was last asked. The clock does not move the worker, so the
+     * store's answer has to be on the page before the clock is stepped, or the step would end
+     * before there was anything to say.
+     */
+    const sinceLast = async (): Promise<Heard[]> => {
+        await settle(page);
+        await expect(page.locator('.results-main [data-sku]').first()).toBeAttached();
+        // What says it is busy is the whole page in one look and the products in the other.
+        await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+        // React hands the words to the line just after it draws them.
+        await settle(page);
+        await page.clock.runFor(UNTIL_QUIET_MS);
+        const fresh = await page.evaluate((from) => window.heard?.slice(from) ?? [], read);
+        read += fresh.length;
+        return fresh;
+    };
+    expectSaidOnce(await sinceLast(), 'page', await resultsHeading(page));
+    return { sinceLast };
+};
+
 /**
  * Has each request for results, or for the product a page opens, fail or wait while the page asks
  * for that, and answers the rest. The page asks by its address's hash, or by `answers` once open.
