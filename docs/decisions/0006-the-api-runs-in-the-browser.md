@@ -54,6 +54,39 @@ Option B, with option A available at any time.
 - **The viewer comes from the request in both.** The server and the worker read the same
   header. The API only ever sees a viewer it was handed.
 
+**Amended when a reload waited for the visitor.** A page reloads once as a new build of the worker
+takes over, so the two are one build. That comes about three seconds after a returning visitor opens
+the page, on a fast connection too, and it lost the words they were typing and a file they had just
+chosen. The reload now waits while the page holds either one:
+
+- **Words** wait until a search is sent or a product is picked from the box. Emptying the box or
+  leaving it does not end the wait, since a visitor can be about to type again. Nor does a filter or
+  another page of results, since a reload there would close the filters on a phone after one choice.
+- **A file** waits from the press that opens the browser's list of files until products are being
+  searched. That holds through a file that could not be read, the words that say why and the choice
+  of another, since the chooser shows nothing old.
+- **"Try again"** on something that could not be loaded ends the wait too, since an old page can go
+  on failing. So does pressing search again on a file in review after the store did not take it.
+
+With no connection the reload waits on, since the worker answers searches without one and the page
+itself does not load.
+
+A page that holds nothing reloads at once, as before.
+
+Another way was built first and set aside: no reload at all where the page could show that it would
+come back the same. The page's script, the products and the rules could all be the same while the
+worker's own code had changed, and a search or a saved rule still on its way could land after the
+page had decided. Each needed a check of its own.
+
+The wait has costs. The first search loads the page. A visitor who types something and then only
+browses stays on the old page for that visit, with every new question answered by the new worker. A
+failure stays on the screen until the visitor searches, moves on or presses "Try again", where they
+have typed something, and "Try again" loses the words they typed. Where they have not, a search that
+an old worker refuses, after a release that changed a stored search, shows as failed for a few
+seconds before the reload. Pressing search again on a file the store did not take loads the page
+again, and the file has to be chosen again. Rules being typed do not hold the reload, so they are
+lost with it, as they were. The two pages with the embedded search still reload at once.
+
 ## Consequences
 
 - The demo's index is built in the worker from the shipped catalog on first load, which is why the
@@ -96,4 +129,5 @@ Option B, with option A available at any time.
   bundle test and `npm run budget` refuse a worker that holds a line of them, and the Node server is
   asked for a description and answers with it.
 - The worker itself is tested where it lives, in the storefront, and the browser suite runs the
-  production build with the worker answering.
+  production build with the worker answering. It also takes a page over with a new worker,
+  and holds what the reload waits for and what ends the wait.

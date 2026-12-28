@@ -8,6 +8,7 @@ import { act, configure, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { reloadIfPutOff } from '../app/reload.js';
 import { alertSaying } from '../test/dom.js';
 import { heard, toHear } from '../test/heard.js';
 import { createMemoryCatalogStore } from '../worker/catalog-db.js';
@@ -19,6 +20,12 @@ import { guessMapping } from './mapping.js';
 import { SAMPLE_FILE, sampleCsv } from './sample.js';
 import { toCatalog } from './to-catalog.js';
 import { TryPage } from './TryPage.jsx';
+
+// Watched, since jsdom has no page to load again.
+vi.mock('../app/reload.js', async (original) => ({
+    ...(await original<typeof import('../app/reload.js')>()),
+    reloadIfPutOff: vi.fn(() => false),
+}));
 
 // Each wait here goes through the store's own handler and a stand-in for IndexedDB, which
 // a loaded run can keep past the usual second, so every wait in this file allows five.
@@ -191,6 +198,35 @@ describe('the page for a visitor’s own catalog', () => {
         await alertSaying(
             'The store could not use these products, since the catalog has no products.'
         );
+    });
+
+    it('loads the page again on a second try at products the store refused, where a new build waits', async () => {
+        let puts = 0;
+        failure = failWhen('PUT', `${BASE}catalog`, () => {
+            puts += 1;
+            return Promise.resolve(
+                Response.json(
+                    { errors: [{ message: 'the catalog has no products' }] },
+                    { status: 400 }
+                )
+            );
+        });
+        page();
+        await chooser();
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Try it with a sample of 200 products' })
+        );
+        const search = { name: 'Search 200 products' };
+        vi.mocked(reloadIfPutOff).mockClear();
+        await userEvent.click(await screen.findByRole('button', search));
+        await alertSaying(
+            'The store could not use these products, since the catalog has no products.'
+        );
+        expect(reloadIfPutOff).not.toHaveBeenCalled();
+        vi.mocked(reloadIfPutOff).mockReturnValueOnce(true);
+        await userEvent.click(screen.getByRole('button', search));
+        expect(reloadIfPutOff).toHaveBeenCalledOnce();
+        expect(puts).toBe(1);
     });
 
     it('reads a browser’s own reason after “since” as the end of the sentence', async () => {
@@ -775,8 +811,11 @@ describe('the page for a visitor’s own catalog', () => {
         // press, since the page reads the catalog back as soon as it is built, and on a loaded run
         // that read can come before the press returns and find the new products gone.
         failure = undefined;
+        vi.mocked(reloadIfPutOff).mockClear();
         await userEvent.click(screen.getByRole('button', { name: 'Yes, search this file' }));
         await screen.findByText(/the 150 products you loaded/);
+        // The store never refused this file, so a new build that waits does not take it away.
+        expect(reloadIfPutOff).not.toHaveBeenCalled();
     });
 
     it('replaces the products and forgets their rules once the visitor says yes', async () => {
@@ -1006,6 +1045,11 @@ describe('the page for a visitor’s own catalog', () => {
         const price = screen.getByLabelText('Price');
         await userEvent.selectOptions(price, 'Member price');
         expect(price).toHaveFocus();
+        // The corrected products were never sent, so a new build that waits does not take them away.
+        vi.mocked(reloadIfPutOff).mockClear();
+        await userEvent.click(screen.getByRole('button', { name: /^Search .+ products$/ }));
+        await screen.findByRole('alert');
+        expect(reloadIfPutOff).not.toHaveBeenCalled();
     });
 
     /** A file of 1,500 rows whose second price column does not read on row 1,300, past the first rows. */
