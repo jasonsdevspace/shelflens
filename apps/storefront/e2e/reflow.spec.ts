@@ -160,6 +160,11 @@ const openDrawer = async (page: Page, button: string | RegExp, title: string) =>
     await drawer.evaluate((dialog) =>
         Promise.all(dialog.getAnimations().map(({ finished }) => finished))
     );
+    // The page under an open drawer is clipped, so a drawer wider than the screen is not found with
+    // what reaches past it, and one that hangs from the right would run off the left.
+    const box = await drawer.boundingBox();
+    expect(box?.x).toBeGreaterThanOrEqual(0);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
     return drawer;
 };
 
