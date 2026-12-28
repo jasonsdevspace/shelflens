@@ -67,6 +67,35 @@ const openFilters = async (page: Page) => {
     return drawer;
 };
 
+for (const [look, path] of [
+    ['the store', '/'],
+    ['the store as another brand', '/jasonby/'],
+] as const)
+    test(`every option keeps its place as the first filter goes on and the last comes off, on ${look}`, async ({
+        page,
+    }) => {
+        await page.goto(`${path}?category=shoes`);
+        await page.getByRole('button', { name: 'Filters' }).click();
+        const drawer = page.getByRole('dialog', { name: 'Filters' });
+        const brands = drawer.getByRole('group', { name: 'Brand' }).getByRole('checkbox');
+        await drawer.evaluate((panel) =>
+            Promise.all(panel.getAnimations().map((motion) => motion.finished))
+        );
+        const second = async () => (await brands.nth(1).boundingBox())?.y;
+        const before = await second();
+        expect(before).toBeDefined();
+
+        await brands.first().check();
+        const clear = drawer.getByRole('button', { name: 'Clear all filters' });
+        await expect(clear).toBeInViewport();
+        expect(await second()).toBe(before);
+
+        await clear.click();
+        await expect(clear).toHaveCount(0);
+        await expect(brands.first()).not.toBeChecked();
+        expect(await second()).toBe(before);
+    });
+
 test('the drawer is modal, and Tab never leaves it for the page behind', async ({ page }) => {
     await page.goto('/?category=shoes');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Shoes, \d+ products$/);

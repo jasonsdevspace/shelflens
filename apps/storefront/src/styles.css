@@ -306,10 +306,6 @@ select:not(:disabled),
     gap: 0;
 }
 
-.facets > .dk-button-text {
-    margin-bottom: var(--dk-space-3);
-}
-
 .facet {
     /* A fieldset is as wide as its widest row unless told otherwise, and the column is narrower. */
     min-inline-size: 0;

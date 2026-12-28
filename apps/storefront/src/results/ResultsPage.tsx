@@ -30,7 +30,7 @@ import { useRecord } from '../events/EventsContext.jsx';
 import { count } from '../format/count.js';
 import { CardList } from './CardList.jsx';
 import { Drawer, type DrawerProps, FiltersLabel } from './Drawer.jsx';
-import { Facets, type FacetsProps, kindsOf } from './Facets.jsx';
+import { ClearFilters, Facets, type FacetsProps, kindsOf } from './Facets.jsx';
 import { FilterChips } from './FilterChips.jsx';
 import { NoResults } from './NoResults.jsx';
 import { Pagination } from './Pagination.jsx';
@@ -664,8 +664,9 @@ export const ResultsPage = ({
             opener={<FiltersLabel active={activeFilterCount(state)} words={filtersLabel} />}
             title="Filters"
             done={`Show ${count(result.total, 'result', 'results', locale)}`}
+            beside={<ClearFilters {...narrowing} />}
         >
-            <Facets {...narrowing} offersClear={filtersInDrawer} />
+            <Facets {...narrowing} />
         </Panel>
     );
     const { column, filtersDrawer, rulesDrawer } = placed(
