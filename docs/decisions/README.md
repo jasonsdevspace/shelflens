@@ -1,9 +1,9 @@
 # Decision records
 
 The decisions in this project that had a real alternative, with the option rejected, what the choice
-costs, and the test or measurement behind it. Records 1 to 15, 18 and 20 to 25 were written when the
-decision was made, so the evidence was still fresh. Records 16, 17 and 19 were written after the
-work they describe, from the code, its tests and the pull requests that made it.
+costs, and the test or measurement behind it. Records 16, 17 and 19 were written after the work they
+describe, from the code, its tests and the pull requests that made it. Every other record was
+written when the decision was made, so the evidence was still fresh.
 
 1. [An engine of our own, rather than a library](0001-an-engine-of-our-own.md): the parts a
    library hides are the parts the project exists to show.
