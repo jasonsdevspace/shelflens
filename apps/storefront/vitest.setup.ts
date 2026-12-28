@@ -52,6 +52,8 @@ if (typeof HTMLDialogElement !== 'undefined' && !('showModal' in HTMLDialogEleme
             if (returnValue !== undefined) this.returnValue = returnValue;
             this.dispatchEvent(new Event('close'));
         },
+        // Nothing moves here, so nothing is waited for.
+        getAnimations: () => [],
     });
     document.addEventListener('submit', (event) => {
         const form = event.target;

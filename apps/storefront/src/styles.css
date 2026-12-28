@@ -102,17 +102,6 @@ select:not(:disabled),
 }
 
 /*
- * The drawing on the not-found page. In a contrast theme the browser takes the page's ground from
- * the system and leaves the drawing's shapes in the colors of the page's theme, so a dark shape
- * could stand on black. The drawing keeps the theme's own ground with its colors, which outside a
- * contrast theme is the page's.
- */
-.not-found-drawing {
-    forced-color-adjust: none;
-    background: var(--dk-bg);
-}
-
-/*
  * In the line that says a brand is made up, the word with a hyphen and the link each go to the next
  * line whole, and break only where a line has no room for one.
  */

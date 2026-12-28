@@ -7,10 +7,11 @@ import { createPortal } from 'react-dom';
  * A panel over the results, for what has no column beside them: design-kit's panel from the side.
  *
  * A button opens it as a modal dialog, so the browser holds focus inside it and makes the page
- * behind it inert, and Escape, its Close, its button at the bottom and a tap on the scrim each close
- * it and hand focus back to the button. The facets and the rules panel both take this shape, with
- * their own words on the buttons. What it holds is drawn only while it is open, unless it is kept,
- * as a form being typed must be so it keeps what was typed.
+ * behind it inert, and Escape, its Close, its button at the bottom and a tap on the scrim each
+ * close it and hand focus back to the button. The facets and the rules panel both take this shape,
+ * with their own words on the buttons. What it holds is drawn only while it is in sight, its motion
+ * as it closes included, unless it is kept, as a form being typed must be so it keeps what was
+ * typed.
  *
  * The page behind an open drawer is inert, its status line included, so the drawer has a line of
  * its own inside the dialog, which takes the words of every part the drawer holds.
@@ -29,7 +30,7 @@ export interface DrawerProps {
      * the button that opened it is gone.
      */
     readonly away: string;
-    /** What speaks on the drawer's own status line. It is mounted only while the drawer is open. */
+    /** What speaks on the drawer's own status line, mounted only while the drawer is in sight. */
     readonly speaker: ReactNode;
     /** Whether it opens from the end of the line, the right in English, rather than the start. */
     readonly end?: boolean | undefined;
@@ -46,7 +47,7 @@ export const Drawer = ({
     end = false,
     children,
 }: DrawerProps) => {
-    const id = useId();
+    const titleId = useId();
     const open = useRef<OpenDialog>(undefined);
     const [shown, setShown] = useState(false);
     /*
@@ -55,7 +56,7 @@ export const Drawer = ({
      * widened until what the drawer holds has a column, as a tablet turned on its side can be,
      * takes the whole drawer away, title and all, so focus goes on to the place named by `away`.
      */
-    const kept = useKeptFocus<HTMLDialogElement>(`${id}-title`, { fallbacks: [away] });
+    const kept = useKeptFocus<HTMLDialogElement>(titleId, { fallbacks: [away] });
     const attach = useCallback(
         (dialog: HTMLDialogElement) => {
             const held = new AbortController();
@@ -65,7 +66,16 @@ export const Drawer = ({
                 returnTo: () => document.getElementById(away),
                 signal: held.signal,
             });
-            dialog.addEventListener('close', () => setShown(false), { signal: held.signal });
+            dialog.addEventListener(
+                'close',
+                () => {
+                    // It slides out after it closes, and one opened again meanwhile stays full.
+                    void Promise.allSettled(
+                        dialog.getAnimations().map((motion) => motion.finished)
+                    ).then(() => setShown(dialog.open));
+                },
+                { signal: held.signal }
+            );
             return () => {
                 held.abort();
                 letGo?.();
@@ -91,18 +101,15 @@ export const Drawer = ({
                 <dialog
                     ref={attach}
                     className={`dk-dialog dk-dialog-side${end ? '-end' : ''}`}
-                    aria-labelledby={`${id}-title`}
+                    aria-labelledby={titleId}
                 >
                     <StatusProvider>
                         {shown && speaker}
-                        <h2 id={`${id}-title`} className="dk-dialog-title" tabIndex={-1}>
+                        <h2 id={titleId} className="dk-dialog-title" tabIndex={-1}>
                             {title}
                         </h2>
                         <form className="dk-close" method="dialog">
-                            <Button type="submit" text quiet value="close">
-                                <span aria-hidden="true">×</span>
-                                <span className="dk-visually-hidden">Close</span>
-                            </Button>
+                            <Button type="submit" text quiet />
                         </form>
                         <div className="drawer-body">{(shown || keep) && children}</div>
                         <form className="dk-dialog-actions" method="dialog">
@@ -135,7 +142,7 @@ export const FiltersLabel = ({
                     {' '}
                     {active}
                 </span>
-                <span className="dk-visually-hidden">, {active} on</span>
+                <span className="dk-visually-hidden">{`, ${active} on`}</span>
             </>
         )}
     </>
