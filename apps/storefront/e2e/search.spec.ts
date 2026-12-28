@@ -1,4 +1,4 @@
-import { audit, expect, expectActiveOutlined, test } from './support.js';
+import { audit, expect, expectActiveOutlined, settle, test } from './support.js';
 
 /*
  * Finding things: a category, every sort, a search that finds nothing and the line that says so, what was searched before, and the named operations the browser may keep.
@@ -112,6 +112,33 @@ test('what this browser searched before is offered on the next visit, filtered a
     await page.reload();
     await search.click();
     await expect(search).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('a suggestion reached by the arrows keeps its highlight when the list opens under a resting pointer', async ({
+    page,
+}) => {
+    await page.addInitScript(() => {
+        localStorage.setItem('shelflens.recent', JSON.stringify(['boots']));
+    });
+    await page.goto('/?q=jacket');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('results for "jacket"');
+    const box = page.getByRole('combobox', { name: 'Search the store' });
+    const product = page.getByRole('option', { name: /\$/ }).first();
+    // Where a product is drawn, found once, and the pointer left there with the list closed.
+    await box.fill('boot');
+    const place = await product.boundingBox();
+    await box.press('Escape');
+    await box.fill('');
+    await expect(product).toBeHidden();
+    await page.mouse.move((place?.x ?? 0) + 40, (place?.y ?? 0) + 20);
+
+    await box.pressSequentially('boot');
+    await box.press('ArrowDown');
+    await expect(product).toBeVisible();
+    await settle(page);
+    await expect(page.locator('[role="option"][aria-selected="true"]')).toHaveText('boots');
+    await box.press('Enter');
+    await expect(page).toHaveURL(/\?q=boots$/);
 });
 
 test('answers travel as named operations the browser may keep', async ({ page }) => {

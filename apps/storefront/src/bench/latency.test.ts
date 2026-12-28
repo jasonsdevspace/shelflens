@@ -15,9 +15,10 @@ import { runPopoverBench, typedPrefixes } from './bench.js';
  * It runs beside every other test on a shared machine, so the single
  * slowest sample is as often a pause of the garbage collector or the
  * scheduler as it is the engine. The budget is held at the 95th
- * percentile, where one such pause cannot reach, and the typical answer is
- * held far below it, at a floor twenty times the measured value, which a
- * regression in the engine crosses long before the budget is in danger.
+ * percentile, where one such pause cannot reach. The typical answer is held
+ * far below it, at a floor about seventy times what a suggestion takes in
+ * docs/benchmarks/popover.md, 0.07 ms, and forty times a search, 0.12 ms. A
+ * regression in the engine crosses it long before the budget is in danger.
  * The slowest sample still has to fit the whole 150 ms, since a shopper
  * notices the slow one.
  */

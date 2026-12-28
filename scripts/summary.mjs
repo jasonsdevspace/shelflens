@@ -46,7 +46,8 @@ export const table = (head, rows) => {
 
 /**
  * A page as the audit judged it, with what it missed of the gates in the audit's own words. A page
- * the audit stopped before measuring for performance has no performance figures.
+ * the audit stopped before measuring for performance has no performance figures. Neither has a page
+ * that a first visitor finds the same as another, and `firstVisitAs` names that other.
  *
  * @typedef {{
  *     path: string,
@@ -54,6 +55,7 @@ export const table = (head, rows) => {
  *     performance?: number,
  *     paint?: number,
  *     shift?: number,
+ *     firstVisitAs?: string,
  *     missed: readonly string[],
  * }} LighthousePage
  * @typedef {{ accessibility: number, performance: number, paint: number, shift: number }} LighthouseGates
@@ -69,6 +71,12 @@ export const lighthouseSummary = (pages, gates) => {
     if (pages.length === 0) {
         return '### Lighthouse\n\nThe audit stopped before it measured a page.\n';
     }
+    /** @param {LighthousePage} page */
+    const result = ({ firstVisitAs, missed }) =>
+        (missed.length === 0 ? 'Pass' : `Missed: ${missed.join(', ')}`) +
+        (firstVisitAs === undefined
+            ? ''
+            : `. Performance is not measured, since a first visit finds the same page as ${firstVisitAs}`);
     const rows = pages.map((page) => [
         page.path,
         String(page.accessibility),
@@ -77,14 +85,15 @@ export const lighthouseSummary = (pages, gates) => {
             : String(Math.round(page.performance * 100)),
         page.paint === undefined ? 'Not measured' : `${String(Math.round(page.paint))} ms`,
         page.shift === undefined ? 'Not measured' : page.shift.toFixed(3),
-        page.missed.length === 0 ? 'Pass' : `Missed: ${page.missed.join(', ')}`,
+        result(page),
     ]);
     return (
         '### Lighthouse\n\n' +
-        `Each page on a first visit as a slow phone makes it, held to accessibility ` +
-        `${String(gates.accessibility)}, performance ${String(Math.round(gates.performance * 100))} ` +
-        `or more, a largest paint within ${String(gates.paint)} ms and a layout shift of ` +
-        `${String(gates.shift)} or less.\n\n` +
+        `Each page is held to accessibility ${String(gates.accessibility)}, performance ` +
+        `${String(Math.round(gates.performance * 100))} or more, a largest paint within ` +
+        `${String(gates.paint)} ms and a layout shift of ${String(gates.shift)} or less. ` +
+        `Accessibility is read once the page is ready, and the rest on a first visit as a slow ` +
+        `phone makes it.\n\n` +
         table(
             ['Page', 'Accessibility', 'Performance', 'Largest paint', 'Layout shift', 'Result'],
             rows
