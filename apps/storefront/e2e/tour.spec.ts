@@ -417,6 +417,48 @@ test('lands every stop on the page its body describes', async ({ page }) => {
 const CARD_LINKS = '[role="list"][aria-label="Products"] > li > a';
 const TAB_STEPS = 12;
 
+// Wide enough for the box in the corner and too short for it.
+test.describe('on a phone held sideways', () => {
+    test.use({ viewport: { width: 844, height: 390 }, hasTouch: true });
+
+    test('offers the bar, and every part of every stop can be reached', async ({ page }) => {
+        await page.goto('/');
+        const tour = page.getByRole('complementary', { name: 'Tour' });
+        await expect(tour).toContainText('A tour of what to try');
+        await expect(tour.getByRole('button', { name: 'Next' })).toHaveCount(0);
+        await tour.getByRole('button', { name: 'Start' }).click();
+        for (let stop = 1; stop <= STOPS.length; stop += 1) {
+            await expect(tour).toContainText(`Stop ${String(stop)} of`);
+            for (const part of ['.tour-head .dk-button', '.tour-title', '.tour-steps']) {
+                await tour.locator(part).evaluate((it) => it.scrollIntoView({ block: 'nearest' }));
+                expect(await inSheet(page, part), `${part} at stop ${String(stop)}`).toBe(true);
+            }
+            const top = await tour.evaluate((sheet) => sheet.getBoundingClientRect().top);
+            expect(top, `the tour's top at stop ${String(stop)}`).toBeGreaterThanOrEqual(0);
+            if (stop < STOPS.length) await tour.getByRole('button', { name: 'Next' }).click();
+        }
+    });
+
+    test('a card that takes focus shows above the tour', async ({ page }) => {
+        await page.goto('?category=clothing');
+        const tour = page.getByRole('complementary', { name: 'Tour' });
+        await tour.getByRole('button', { name: 'Start' }).click();
+        await page.locator(CARD_LINKS).first().focus();
+        for (let step = 0; step < TAB_STEPS; step += 1) {
+            await page.keyboard.press('Tab');
+            const seen = await page.evaluate(() => {
+                const card = document.activeElement?.getBoundingClientRect();
+                const top = document.querySelector('.tour')?.getBoundingClientRect().top ?? 0;
+                if (!card) return 0;
+                const room = Math.min(card.height, top);
+                return (Math.min(card.bottom, top) - Math.max(card.top, 0)) / room;
+            });
+            // All of it, or as much as the room above the tour holds.
+            expect(seen, `focus after ${String(step + 1)} presses`).toBeGreaterThan(0.75);
+        }
+    });
+});
+
 test('the tour never covers a card that focus reaches', async ({ page }) => {
     await page.goto('?category=clothing');
     await expect(page.getByRole('complementary', { name: 'Tour' })).toBeVisible();

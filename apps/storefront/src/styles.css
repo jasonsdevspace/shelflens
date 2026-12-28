@@ -879,7 +879,8 @@ select:not(:disabled),
     padding-bottom: calc(var(--tour-height, 0dvh) + var(--dk-space-6));
 }
 
-@media (max-width: 48rem) {
+/* On a phone, and on a screen too short for the box in the corner, such as a phone held sideways. */
+@media (max-width: 48rem), (max-height: 30rem) {
     /*
      * A sheet across the bottom, as tall as its stop and never more than half
      * the screen, so a short stop leaves the page in view. A long stop scrolls
