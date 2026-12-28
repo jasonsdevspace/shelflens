@@ -141,7 +141,8 @@ const STATES: readonly {
         name: 'suggestions, with one reached by the arrow keys',
         reach: async ({ page, search }) => {
             await search.fill('boot');
-            await expect(page.getByRole('option', { name: /boot/i }).first()).toBeVisible();
+            // One of the store's own, since the recent search that matches is listed before it answers.
+            await expect(page.getByRole('option', { name: /\$/ }).first()).toBeVisible();
             await search.press('ArrowDown');
             await expect(search).toHaveAttribute('aria-activedescendant', /./);
         },

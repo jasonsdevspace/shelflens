@@ -305,6 +305,20 @@ describe('a test that passed only on a retry', () => {
     });
 });
 
+describe('a page the audit leaves out of the performance measure', () => {
+    const gates = { accessibility: 100, performance: 0.9, paint: 2500, shift: 0.1 };
+    const page = { path: '/try/?q=bag', firstVisitAs: '/try/' };
+
+    it.each([
+        { accessibility: 100, missed: [], result: 'Pass' },
+        { accessibility: 95, missed: ['accessibility 95'], result: 'Missed: accessibility 95' },
+    ])('is said not to be measured, beside its result: $result', ({ result, ...audited }) => {
+        expect(lighthouseSummary([{ ...page, ...audited }], gates)).toContain(
+            `| /try/?q=bag | ${String(audited.accessibility)} | Not measured | Not measured | Not measured | ${result}. Performance is not measured, since a first visit finds the same page as /try/ |`
+        );
+    });
+});
+
 describe('an audit that stopped partway', () => {
     const gates = { accessibility: 100, performance: 0.9, paint: 2500, shift: 0.1 };
 
