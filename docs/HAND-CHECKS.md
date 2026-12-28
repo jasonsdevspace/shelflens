@@ -3,7 +3,8 @@
 No test here runs a screen reader, a phone's own keyboard or a Windows contrast theme, so these
 walks are made by hand on [the live demo](https://jasonsdevspace.com/shelflens/). They cover the
 main parts built in this repository. The pieces that come from my design system, design-kit, have
-[walks of their own](https://github.com/jasonsdevspace/design-kit/blob/main/docs/hand-checks/README.md).
+[walks of their
+own](https://github.com/jasonsdevspace/design-kit/blob/main/docs/hand-checks/README.md).
 
 ## When and with what
 
