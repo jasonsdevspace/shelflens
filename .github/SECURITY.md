@@ -21,9 +21,10 @@ past the API's query limits, or lets a crafted query do more work than the limit
 ## Dependencies and licenses
 
 What ships is the engine, which depends on nothing, and the demo. The demo's pages carry React, my
-design system, design-kit, and the script that counts visits, and its service worker carries
-GraphQL. All of that code is under the MIT license. The font of Jasonby's headings is under the SIL
-Open Font License, and its license and notice ship beside it.
+design system, design-kit, and the script that counts visits, its widget carries React and
+design-kit, and its service worker carries GraphQL. All of that code is under the MIT license. The
+font of Jasonby's headings is under the SIL Open Font License, and its license and notice ship with
+it.
 
 The tools used to build and check the project are not shipped. Among them, the accessibility checker
 and a CSS parser are under the Mozilla Public License, and a package the Lighthouse audit depends on

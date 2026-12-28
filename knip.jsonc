@@ -10,7 +10,7 @@
     // storefront and the root build nothing another package imports, so their
     // files are read as they are. A type a private barrel exports only so a caller
     // can name what one of its functions takes or holds is tagged `@public` there.
-    "$schema": "https://unpkg.com/knip@6.46.1/schema.json",
+    "$schema": "./node_modules/knip/schema.json",
     // What it reports: exports and types nothing imports, a thing exported twice, and
     // dependencies nothing uses, that something uses unlisted, or that do not resolve.
     "include": [

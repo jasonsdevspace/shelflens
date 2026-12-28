@@ -381,7 +381,7 @@ merchandising is `apps/storefront/public/rules.json`, validated when the store i
 <details>
 <summary>What each folder holds</summary>
 
-A unit test sits in the folder of the code it tests.
+Most unit tests sit in the folder of the code they test.
 
 - `packages/engine/` holds the search engine, published as `@jasonsdevspace/shelflens`. Its `src/`
   holds normalize, phrase, index-builder, match, edits, synonyms, filters, facets, rules, signals,
