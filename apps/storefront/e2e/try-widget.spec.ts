@@ -69,7 +69,18 @@ test('searches the visitor’s own products from a store’s page, over its bann
         expect(atCenter).toBe('shelflens-search');
         const clip = await page.locator('.host-clip').boundingBox();
         expect(clip).not.toBeNull();
-        if (clip) expect(box.y + box.height).toBeGreaterThan(clip.y + clip.height);
+        if (clip) {
+            // Below the box or above it, whichever side has the room, and over the banner there.
+            const past = box.y + box.height > clip.y + clip.height || box.y < clip.y;
+            expect(past, JSON.stringify({ box, clip })).toBe(true);
+        }
+        const over = await page.locator('.host-banner').evaluateAll((banners) =>
+            banners.map((banner) => {
+                const { left, top, width, height } = banner.getBoundingClientRect();
+                return document.elementFromPoint(left + width / 2, top + height / 2)?.id;
+            })
+        );
+        expect(over).toContain('shelflens-search');
     }
     // As on the widget's own host page, the list is a scrolling region the
     // combobox scrolls from the arrow keys, so that one rule is left out.
