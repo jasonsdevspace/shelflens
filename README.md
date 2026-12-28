@@ -106,12 +106,12 @@ build a design, and
 this way.
 
 <p><a href="https://jasonsdevspace.com/shelflens/"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="apps/storefront/src/customize/pictures/default-dark.png">
-<img src="apps/storefront/src/customize/pictures/default-light.png" alt="The store in its own look, with the filters in a column beside small cards that each have a lettered square" width="49%">
+<source media="(prefers-color-scheme: dark)" srcset="apps/storefront/src/customize/pictures/default-dark.webp">
+<img src="apps/storefront/src/customize/pictures/default-light.webp" alt="The store in its own look, with the filters in a column beside small cards that each have a lettered square" width="49%">
 </picture></a>
 <a href="https://jasonsdevspace.com/shelflens/jasonby/"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="apps/storefront/src/customize/pictures/jasonby-dark.png">
-<img src="apps/storefront/src/customize/pictures/jasonby-light.png" alt="The same products as Jasonby, under a dark header with its logo, a button for each kind of filter over wide cards that each lead with blocks of the product&#39;s colors" width="49%">
+<source media="(prefers-color-scheme: dark)" srcset="apps/storefront/src/customize/pictures/jasonby-dark.webp">
+<img src="apps/storefront/src/customize/pictures/jasonby-light.webp" alt="The same products as Jasonby, under a dark header with its logo, a button for each kind of filter over wide cards that each lead with blocks of the product&#39;s colors" width="49%">
 </picture></a></p>
 
 The rest of this page is for engineers.
