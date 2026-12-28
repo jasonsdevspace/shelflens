@@ -581,6 +581,14 @@ select:not(:disabled),
     color: var(--dk-accent);
 }
 
+/*
+ * Its words name how many results there are, which changes with each filter. At this width they
+ * never decide whether the foot takes one row or two, so it keeps its height under a finger.
+ */
+.drawer-done {
+    min-inline-size: 10rem;
+}
+
 /* Rows a thumb can hit, as the kit's options are. */
 .drawer-body .facet-option,
 .drawer-body .facet-current {

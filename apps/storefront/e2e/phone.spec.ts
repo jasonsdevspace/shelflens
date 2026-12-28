@@ -124,6 +124,21 @@ for (const { look, at } of LOOKS)
             expect({ option: await top(brands.nth(1)), foot: await top(foot) }).toEqual(down);
         });
 
+test('the drawer’s foot keeps its height however many results it names', async ({ page }) => {
+    // The narrowest phone, where the two buttons are closest to needing a second row.
+    await page.setViewportSize({ width: 320, height: 640 });
+    const heightWith = async (search: string, words: RegExp) => {
+        await page.goto(`/${search}`);
+        const drawer = await openFilters(page);
+        await expect(drawer.getByRole('button', { name: words })).toBeVisible();
+        return (await footOf(drawer).boundingBox())?.height;
+    };
+    const many = await heightWith('', /^Show [\d,]{3,} results$/);
+    expect(many).toBeGreaterThan(0);
+    const few = '?category=shoes&brand=Cobble+Lane&color=Olive&rating=4';
+    expect(await heightWith(few, /^Show \d results?$/)).toBe(many);
+});
+
 test('the drawer is modal, and Tab never leaves it for the page behind', async ({ page }) => {
     await page.goto('/?category=shoes');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Shoes, \d+ products$/);

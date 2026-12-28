@@ -117,7 +117,7 @@ export const Drawer = ({
                         <div className="drawer-body">{(shown || keep) && children}</div>
                         <form className="dk-dialog-actions" method="dialog">
                             {beside}
-                            <Button type="submit" accent>
+                            <Button type="submit" accent className="drawer-done">
                                 {done}
                             </Button>
                         </form>
