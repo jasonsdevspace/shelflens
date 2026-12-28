@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { GROUP_HEADER, VERSION_HEADER } from '@shelflens/api';
 import { describe, expect, it, vi } from 'vitest';
 

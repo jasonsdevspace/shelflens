@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { generateCatalog } from '@shelflens/catalog';
 import { createStoreEngine, searchStore } from '@shelflens/search';
 import { describe, expect, it } from 'vitest';
