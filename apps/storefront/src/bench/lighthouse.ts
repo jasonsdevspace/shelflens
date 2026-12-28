@@ -3,7 +3,7 @@ import { launch } from 'chrome-launcher';
 import lighthouse, { snapshot } from 'lighthouse';
 import puppeteer, { TargetType } from 'puppeteer-core';
 
-import { lighthouseSummary, writeSummary } from '../../../../scripts/summary.mjs';
+import { lighthouseSummary, sayStopped, writeSummary } from '../../../../scripts/summary.mjs';
 import { GATE, judge, type Measure } from './gate.js';
 import { PAGES } from './pages.js';
 import { startPreview } from './preview.js';
@@ -186,6 +186,6 @@ const main = async () => {
 };
 
 main().catch((error: unknown) => {
-    console.error(error);
+    sayStopped(error);
     process.exit(1);
 });

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
-import { budgetSummary, kb, writeSummary } from '../../../../scripts/summary.mjs';
+import { budgetSummary, kb, sayError, writeSummary } from '../../../../scripts/summary.mjs';
 import {
     BUDGET_BYTES,
     CATALOG_BUDGET_BYTES,
@@ -38,7 +38,7 @@ import {
 const DIST = new URL('../../dist/', import.meta.url);
 
 if (!existsSync(DIST)) {
-    console.error('Nothing is built to measure. Run `npm run storefront` first.');
+    sayError('Nothing is built to measure. Run `npm run storefront` first.');
     process.exit(1);
 }
 
@@ -53,7 +53,10 @@ const loadedBy = (page: string, patterns: readonly RegExp[]): readonly string[] 
     // check does not know how to measure, and says so.
     return [...new Set(found)].map((src) => {
         const at = src.indexOf('assets/');
-        if (at === -1) throw new Error(`${page} loads ${src}, which is not among the built assets`);
+        if (at === -1) {
+            sayError(`${page} loads ${src}, which is not among the built assets`);
+            process.exit(1);
+        }
         return src.slice(at);
     });
 };
@@ -167,6 +170,6 @@ if (JASONBY_GROUND === undefined) {
 writeSummary(budgetSummary(parts));
 
 if (failures.length > 0) {
-    console.error(`Past the budget: ${failures.join('. ')}.`);
+    sayError(`Past the budget: ${failures.join('. ')}.`);
     process.exit(1);
 }
