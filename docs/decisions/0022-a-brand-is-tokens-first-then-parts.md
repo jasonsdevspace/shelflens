@@ -249,7 +249,7 @@ address it was built at, `your-brand/`, has no forward, since nothing led to it.
   whole where the font is refused, the page to one request for it at the address its sheet names and
   to asking for every face that stands in, and every other page, sheet and script to naming none.
   The bundle test holds the page's script to none of the outlines the logo is drawn with, and the
-  font to its limit and to the hash in its notice.
+  font to the hash in its notice. `npm run budget` holds the font to its limit.
 - `apps/storefront/e2e/policy.spec.ts` holds each page's tab to its own brand's icon, loaded within
   the page's policy.
 - The bundle test refuses Jasonby's name in the store's script and in that of the page for a

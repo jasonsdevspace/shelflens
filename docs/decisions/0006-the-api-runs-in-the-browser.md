@@ -65,10 +65,10 @@ Option B, with option A available at any time.
   thousand, so the page stays responsive, but a far larger catalog would need the index built off
   the main path and persisted.
 - The worker carries GraphQL so the page need not, and it has a size budget of its own, held by
-  `npm run budget` and the bundle test beside the pages'. It reads each of the page's operations
-  once: the schema is built once and every query that validates is kept, so a store built again
-  for a visit's clicks answers without parsing or validating again. On the demo's catalog that
-  takes a fresh search from about half a millisecond to a fifth.
+  `npm run budget` beside the pages'. It reads each of the page's operations once: the schema is
+  built once and every query that validates is kept, so a store built again for a visit's clicks
+  answers without parsing or validating again. On the demo's catalog that takes a fresh search from
+  about half a millisecond to a fifth.
 - Rate limiting in a worker protects nothing, since the client is the server. It is implemented
   in the Node server where it means something, and the worker does not pretend.
 - Persisted operations work the same way on every host: each accepts one of the storefront's
@@ -92,8 +92,8 @@ Option B, with option A available at any time.
 - The browser bundle test, with its size budget.
 - The server tests, over a real socket: the group header, the body limit, the rate limit and the
   request id.
-- The worker's schema is compared with the API's own and differs only in the descriptions. The size
-  checks refuse a worker that holds a line of them, and the Node server is asked for a description
-  and answers with it.
+- The worker's schema is compared with the API's own and differs only in the descriptions. The
+  bundle test and `npm run budget` refuse a worker that holds a line of them, and the Node server is
+  asked for a description and answers with it.
 - The worker itself is tested where it lives, in the storefront, and the browser suite runs the
   production build with the worker answering.

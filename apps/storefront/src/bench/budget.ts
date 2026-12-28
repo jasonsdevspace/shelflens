@@ -31,9 +31,8 @@ import {
  * descriptions of the API's schema. The worker carries GraphQL by design. The
  * stylesheets of the store and of the page for a visitor's catalog are searched for
  * a color of Jasonby's, so another look costs their visitors nothing. The test
- * beside the budgets measures each entry as esbuild bundles it, and the catalog as
- * the generator writes it, which catches a change in the source before anything is
- * built.
+ * beside the budgets searches each entry as esbuild bundles it, which catches what a
+ * download should not hold before anything is built, and holds no size.
  */
 
 const DIST = new URL('../../dist/', import.meta.url);
