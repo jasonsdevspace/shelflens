@@ -99,6 +99,8 @@ test('each design opens the other on the same search, filters, sort and product'
     const filters = page.getByRole('dialog', { name: 'Filters' });
     await filters.getByRole('group', { name: 'Brand' }).getByRole('checkbox').first().check();
     await expect(page).toHaveURL(/\?q=jacket&brand=/);
+    // The address changes before the products do, so the first one is read once they are in.
+    await expect(page.locator('.results-products')).toHaveAttribute('aria-busy', 'false');
     await page.keyboard.press('Escape');
     const first = cards(page).getByRole('link').first();
     const name = (await first.locator('.dk-row-title').textContent()) ?? '';

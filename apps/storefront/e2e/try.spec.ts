@@ -87,6 +87,8 @@ test('searches a visitor’s file with everything the demo has, without it leavi
 
     await page.getByRole('button', { name: 'Explain ranking' }).click();
     await expect(page).toHaveURL(/explain/);
+    // The address changes before the products do, so the first one is read once they are in.
+    await expect(page.locator('.results-layout')).toHaveAttribute('aria-busy', 'false');
     const first = page.getByRole('list', { name: 'Products' }).getByRole('link').first();
     const name = (await first.locator('.dk-row-title').textContent()) ?? '';
     await first.click();
