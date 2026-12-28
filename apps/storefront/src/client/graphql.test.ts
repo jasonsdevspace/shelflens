@@ -296,6 +296,24 @@ describe('the client', () => {
         await expect(client.query(SuggestDocument, variables)).rejects.toThrow('status 502');
     });
 
+    it('tells of a query that failed, and not of one that answered or was abandoned', async () => {
+        const onFailure = vi.fn();
+        const asking = (fetchImpl: typeof fetch) =>
+            createClient({ url: '/graphql', fetch: fetchImpl, onFailure });
+        await asking(respond(SUGGEST, 'v1')).query(SuggestDocument, variables);
+        const controller = new AbortController();
+        controller.abort();
+        const abandoned = asking(() => Promise.reject(new DOMException('', 'AbortError')));
+        await expect(
+            abandoned.query(SuggestDocument, variables, { signal: controller.signal })
+        ).rejects.toThrow();
+        expect(onFailure).not.toHaveBeenCalled();
+
+        const refused = asking(respond({}, undefined, 404));
+        await expect(refused.query(SuggestDocument, variables)).rejects.toThrow();
+        expect(onFailure).toHaveBeenCalledOnce();
+    });
+
     it('passes the signal through, so a request can be abandoned', async () => {
         const fetchImpl = respond(SUGGEST);
         const client = createClient({ url: '/graphql', fetch: fetchImpl });

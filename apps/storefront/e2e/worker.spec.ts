@@ -1,9 +1,56 @@
-import { expect, test } from './support.js';
+import type { BrowserContext } from '@playwright/test';
+
+import { sampleCsv } from '../src/try/sample.js';
+import { expect, type Page, test } from './support.js';
 
 /*
  * The worker taking charge of a page it did not load, and a new build of it taking over a page
  * the last build answers, for a guest and for a member.
  */
+
+/**
+ * A test's routes do not reach the fetch of a worker's script, so the next build is the same script
+ * at another address, which the browser installs as a new worker for the scope.
+ */
+const nextWorker = (page: Page, script = '/sw.js?build=next', scope = '/') =>
+    page.evaluate(
+        async ([address, under]) => {
+            await navigator.serviceWorker.register(address, { type: 'module', scope: under });
+        },
+        [script, scope] as const
+    );
+
+/** Resolves once the next worker to take over the page has, asked for before it is sent. */
+const watchTakeover = (page: Page) =>
+    page.evaluate(() => {
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            document.documentElement.dataset['takenOver'] = 'yes';
+        });
+    });
+
+/** Resolves once the page has asked the server for itself, or has loaded again without asking. */
+const askedOrReloaded = (page: Page, path: string) =>
+    Promise.race([
+        page.waitForResponse(
+            (response) =>
+                response.request().resourceType() === 'fetch' &&
+                new URL(response.url()).pathname === path
+        ),
+        page.waitForEvent('load'),
+    ]);
+
+/** The server's page as a later release has it, for a page that asks whether it is still current. */
+const releaseNewPage = (context: BrowserContext) =>
+    context.route(
+        (url) => url.pathname === '/' || url.pathname === '/jasonby/',
+        (route) =>
+            route.request().resourceType() === 'fetch'
+                ? route.fulfill({
+                      contentType: 'text/html',
+                      body: '<script type="module" src="/assets/main-next.js"></script>',
+                  })
+                : route.fallback()
+    );
 
 test('a page loaded past the worker is claimed by it and can search', async ({ page }) => {
     // Each load notes whether a worker answered it, before the page's own script runs.
@@ -38,8 +85,9 @@ test('a page loaded past the worker is claimed by it and can search', async ({ p
     await expect(page.getByRole('heading', { level: 1 })).toContainText('results for "jacket"');
 });
 
-test('a new worker that takes over a page reloads it once, and the page searches after', async ({
+test('a new worker that takes over an older page reloads it once, and the page searches after', async ({
     page,
+    context,
 }) => {
     await page.goto('/');
     await expect(page.getByRole('combobox', { name: 'Search the store' })).toBeVisible();
@@ -47,11 +95,8 @@ test('a new worker that takes over a page reloads it once, and the page searches
     page.on('load', () => {
         loads += 1;
     });
-    // A test's routes do not reach the fetch of a worker's script, so the next build is the same
-    // script at another address, which the browser installs as a new worker for the scope.
-    await page.evaluate(async () => {
-        await navigator.serviceWorker.register('/sw.js?build=next', { type: 'module', scope: '/' });
-    });
+    await releaseNewPage(context);
+    await nextWorker(page);
 
     await expect.poll(() => loads, { timeout: 15_000 }).toBe(1);
     const search = page.getByRole('combobox', { name: 'Search the store' });
@@ -75,9 +120,8 @@ test('a member stays one as the page reloads itself, and is a guest after a relo
 
     // A new build takes over once the page is in use, well after the store was ready.
     const loaded = page.waitForEvent('load');
-    await page.evaluate(async () => {
-        await navigator.serviceWorker.register('/sw.js?build=next', { type: 'module', scope: '/' });
-    });
+    await releaseNewPage(context);
+    await nextWorker(page);
     await loaded;
     await expect(viewer).toHaveValue('member');
     await expect(page).toHaveURL('/jasonby/?q=jacket');
@@ -100,4 +144,72 @@ test('a member stays one as the page reloads itself, and is a guest after a relo
     await again.click();
     await expect(viewer).toHaveValue('member');
     await expect(page).toHaveURL('/jasonby/?q=jacket');
+});
+
+for (const path of ['/', '/jasonby/'])
+    test(`a new worker leaves a page of its own build as it was, with the words typed in it, on ${path}`, async ({
+        page,
+    }) => {
+        await page.goto(path);
+        const search = page.getByRole('combobox', { name: 'Search the store' });
+        await expect(search).toBeVisible();
+        const decided = askedOrReloaded(page, path);
+        await watchTakeover(page);
+        await search.pressSequentially('waterproof ja');
+        await nextWorker(page);
+        await decided;
+        await expect(page.locator('html')).toHaveAttribute('data-taken-over', 'yes');
+        await search.pressSequentially('cket');
+        await search.press('Enter');
+        await expect(page.getByRole('heading', { level: 1 })).toContainText(
+            'results for "waterproof jacket"'
+        );
+        // Gone with the page, had it loaded again.
+        await expect(page.locator('html')).toHaveAttribute('data-taken-over', 'yes');
+    });
+
+test("a new worker leaves a file in review on the page for a visitor's own products", async ({
+    page,
+}) => {
+    await page.goto('/try/');
+    await page.getByLabel('Choose a file').setInputFiles({
+        name: 'mine.csv',
+        mimeType: 'text/csv',
+        buffer: Buffer.from(sampleCsv()),
+    });
+    const review = page.getByRole('heading', { name: 'What is in mine.csv' });
+    await expect(review).toBeVisible();
+    await watchTakeover(page);
+    const decided = askedOrReloaded(page, '/try/');
+    await nextWorker(page, '/sw.js?store=try&build=next', '/try/');
+    await decided;
+    await expect(page.locator('html')).toHaveAttribute('data-taken-over', 'yes');
+    await page.getByRole('button', { name: /^Search \d+ products$/ }).click();
+    await expect(page.getByText(/products you loaded/)).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-taken-over', 'yes');
+});
+
+test('a new worker reloads a page of its own build that is showing a failure', async ({ page }) => {
+    // The page keeps the browser's fetch from the moment it opens, so the failure is staged before.
+    await page.addInitScript(() => {
+        const real = window.fetch.bind(window);
+        window.fetch = (input, init) =>
+            document.documentElement.dataset['failing'] === 'yes' &&
+            new Request(input).url.includes('graphql')
+                ? Promise.resolve(new Response('{}', { status: 404 }))
+                : real(input, init);
+    });
+    await page.goto('/');
+    const search = page.getByRole('combobox', { name: 'Search the store' });
+    await expect(search).toBeVisible();
+    await page.evaluate(() => {
+        document.documentElement.dataset['failing'] = 'yes';
+    });
+    await search.fill('jacket');
+    await search.press('Enter');
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+    const loaded = page.waitForEvent('load');
+    await nextWorker(page);
+    await loaded;
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('results for "jacket"');
 });

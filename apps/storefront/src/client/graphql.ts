@@ -74,6 +74,8 @@ export interface ClientOptions {
     readonly fetch?: typeof fetch;
     readonly memory?: ClientMemory;
     readonly now?: () => number;
+    /** Told of each query that failed, and not of one that was abandoned. */
+    readonly onFailure?: (() => void) | undefined;
 }
 
 /** A query's variables, named values as every generated document's are. */
@@ -156,6 +158,7 @@ export const createClient = ({
     fetch: fetchImpl = fetch,
     memory = createClientMemory(),
     now = Date.now,
+    onFailure,
 }: ClientOptions): GraphQLClient => {
     const viewer = { group };
 
@@ -208,43 +211,52 @@ export const createClient = ({
         });
     };
 
+    const ask = async <Result, Variables extends QueryVariables>(
+        document: TypedDocumentString<Result, Variables>,
+        variables: Variables,
+        { signal }: QueryOptions = {}
+    ): Promise<Result> => {
+        const name = nameOf(document);
+        const operation = name ?? document.toString();
+        // A generated document carries only its name. One with neither has
+        // nothing to send, and would share an empty key with every other.
+        if (operation === '') {
+            throw new Error('the document has neither a persisted name nor any text to send');
+        }
+        const known = recall(keyOf(operation, variables));
+        if (known !== undefined) return resultOf(document, known);
+        const response = await send(document, name, variables, signal);
+        const answered = response.headers.get(VERSION_HEADER);
+        if (answered !== null) memory.version = answered;
+        // A body that is not a JSON object reads as an empty envelope, which has no data and
+        // fails below.
+        const body: unknown = await response.json().catch(() => undefined);
+        const envelope = isRecord(body) ? body : {};
+        const { data, errors, extensions } = envelope;
+        const refused = errorsIn(errors);
+        if (refused) throw new GraphQLClientError(refused, response.status);
+        if (!response.ok || data === undefined) {
+            throw new GraphQLClientError([], response.status);
+        }
+        // Keyed under the version that answered, which may be new. An answer that
+        // depends on more than the version says so, and is asked for every time.
+        if (!(isRecord(extensions) && Boolean(extensions['volatile'])))
+            remember(keyOf(operation, variables), data);
+        return resultOf(document, data);
+    };
+
     return {
         group,
         get version() {
             return memory.version;
         },
-        query: async <Result, Variables extends QueryVariables>(
-            document: TypedDocumentString<Result, Variables>,
-            variables: Variables,
-            { signal }: QueryOptions = {}
-        ): Promise<Result> => {
-            const name = nameOf(document);
-            const operation = name ?? document.toString();
-            // A generated document carries only its name. One with neither has
-            // nothing to send, and would share an empty key with every other.
-            if (operation === '') {
-                throw new Error('the document has neither a persisted name nor any text to send');
+        query: async (document, variables, options = {}) => {
+            try {
+                return await ask(document, variables, options);
+            } catch (error) {
+                if (options.signal?.aborted !== true) onFailure?.();
+                throw error;
             }
-            const known = recall(keyOf(operation, variables));
-            if (known !== undefined) return resultOf(document, known);
-            const response = await send(document, name, variables, signal);
-            const answered = response.headers.get(VERSION_HEADER);
-            if (answered !== null) memory.version = answered;
-            // A body that is not a JSON object reads as an empty envelope, which has no data and
-            // fails below.
-            const body: unknown = await response.json().catch(() => undefined);
-            const envelope = isRecord(body) ? body : {};
-            const { data, errors, extensions } = envelope;
-            const refused = errorsIn(errors);
-            if (refused) throw new GraphQLClientError(refused, response.status);
-            if (!response.ok || data === undefined) {
-                throw new GraphQLClientError([], response.status);
-            }
-            // Keyed under the version that answered, which may be new. An answer that
-            // depends on more than the version says so, and is asked for every time.
-            if (!(isRecord(extensions) && Boolean(extensions['volatile'])))
-                remember(keyOf(operation, variables), data);
-            return resultOf(document, data);
         },
     };
 };

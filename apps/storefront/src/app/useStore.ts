@@ -9,6 +9,7 @@ import {
 import { CategoriesDocument, StoreDocument } from '../generated/operations.js';
 import { startFailure, type StartFailureKind } from '../worker/register.js';
 import { treeOf } from './categories.js';
+import { askFailed } from './reload.js';
 import { useQuery } from './useQuery.js';
 
 /**
@@ -36,7 +37,7 @@ export const useStoreClient = (apiUrl: string, group: CustomerGroup) => {
         return counted.current;
     }, [memory]);
     const client = useMemo(
-        () => createClient({ url: apiUrl, group, memory }),
+        () => createClient({ url: apiUrl, group, memory, onFailure: askFailed }),
         // eslint-disable-next-line react-hooks/exhaustive-deps -- the revision is not read in here, and a new one has to make a new client so every open question asks again
         [apiUrl, group, memory, revision]
     );

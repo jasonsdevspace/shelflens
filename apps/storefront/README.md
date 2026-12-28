@@ -206,8 +206,9 @@ the page.
   catalog, the rules and the worker for the path the project site is served under and publishes
   them to GitHub Pages at jasonsdevspace.com/shelflens/. A merge that fails a check is never
   deployed. A returning visitor's page reloads once when a new worker takes over, so the page and
-  the worker answering it are from the same build, and a page that bypassed the worker, as a hard
-  reload does, asks it to take charge.
+  the worker answering it are from the same build. It stays, with what the visitor typed, where it
+  can show that a reload would bring the same page and nothing on it has failed. A page that
+  bypassed the worker, as a hard reload does, asks it to take charge.
 - **The cold first visit is measured.** `npm run bench:cold` visits the production build in a
   fresh browser, records when the page was ready to search, how long the worker spent downloading
   the catalog and building the store, and how long the first suggestion took, and writes it to

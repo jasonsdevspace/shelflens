@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { flushSync } from 'react-dom';
 
 import { App } from '../App.jsx';
+import { askFailed } from '../app/reload.js';
 import { changeCatalog, type Loaded, readLoaded } from '../client/catalog.js';
 import { readRules } from '../client/rules.js';
 import { count } from '../format/count.js';
@@ -129,6 +130,7 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
                     if (live) setStage(loaded ? { kind: 'searching', loaded } : { kind: 'choose' });
                 },
                 (error: unknown) => {
+                    askFailed();
                     if (live) {
                         setStage({
                             kind: 'failed',

@@ -54,6 +54,17 @@ Option B, with option A available at any time.
 - **The viewer comes from the request in both.** The server and the worker read the same
   header. The API only ever sees a viewer it was handed.
 
+**Amended when a page could outlast its worker.** A page reloads once as a new build of the worker
+takes over, so the two are one build. On the first visit after a release the page came from the
+network and is that build already, and the reload lost what the visitor had typed and a file they
+had just chosen. So the page asks the server for itself, past the browser's cache and without the
+search in its address, and stays where the server's page names the script it is running and nothing
+it asked for has failed. It then tells the new worker a visit has begun, so a rule saved while that
+worker was installing counts. Anything else reloads as before, so a page is never kept on a guess. A
+build number shared by the two was set aside. Taken from the commit, it would have every visitor
+download the worker and the products again at each release. The two pages with the embedded search
+still reload, since the search box there is a file the page's own script does not name.
+
 ## Consequences
 
 - The demo's index is built in the worker from the shipped catalog on first load, which is why the

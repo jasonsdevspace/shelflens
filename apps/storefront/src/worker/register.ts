@@ -10,7 +10,9 @@
  * A worker that takes over a page already controlled is a new build. The
  * page reloads once, so the page and the worker answering it come from
  * the same build, rather than a returning visitor keeping the old worker
- * until the next reload.
+ * until the next reload. On the first visit after a release the page came from
+ * the network and is that build already, so a page that can show a reload would
+ * bring nothing stays, and keeps what the visitor typed.
  *
  * A page the worker already controls tells it a visit has begun, so the
  * clicks collected since the store was built can be folded in for this
@@ -58,6 +60,8 @@ export interface WorkerContainer {
 export interface WorkerHost {
     readonly serviceWorker: WorkerContainer | undefined;
     reload(): void;
+    /** Whether a reload would bring the same page. One that cannot say reloads. */
+    readonly wouldBeSame?: (() => Promise<boolean>) | undefined;
 }
 
 /** What the page sends a worker that is active but not in charge of it. */
@@ -169,11 +173,16 @@ export const announceVisit = (
 
 /**
  * The browser as the start uses it. A page hands over its own way to load itself again where there
- * is something to take along, as who the visitor shops as.
+ * is something to take along, as who the visitor shops as, and its way to tell whether that would
+ * bring anything new.
  */
-export const browserHost = (reload: () => void = () => window.location.reload()): WorkerHost => ({
+export const browserHost = (
+    reload: () => void = () => window.location.reload(),
+    wouldBeSame?: () => Promise<boolean>
+): WorkerHost => ({
     serviceWorker: 'serviceWorker' in navigator ? navigator.serviceWorker : undefined,
     reload,
+    wouldBeSame,
 });
 
 /**
@@ -201,6 +210,17 @@ export const controlledByWorker = async (
     let controlled = isOwnController(serviceWorker.controller, scriptUrl);
     let reloaded = false;
     let gaveUp = false;
+    const reloadOnce = () => {
+        if (reloaded) return;
+        reloaded = true;
+        host.reload();
+    };
+    /** A new build has taken over. A page that stays begins a visit with it, as a reload would. */
+    const takenOver = async (wouldBeSame: () => Promise<boolean>) => {
+        // A start that gave up says the store failed, which only a reload clears.
+        if (gaveUp || !(await wouldBeSame())) reloadOnce();
+        else if (serviceWorker.controller) await announceVisit(serviceWorker.controller);
+    };
     const claimed = new Promise<void>((resolve) => {
         serviceWorker.addEventListener('controllerchange', () => {
             if (!controlled) {
@@ -208,17 +228,14 @@ export const controlledByWorker = async (
                 // A claim after the page gave up means the store is ready after all,
                 // so the page loads again to use it rather than keep saying it failed.
                 if (gaveUp) {
-                    reloaded = true;
-                    host.reload();
+                    reloadOnce();
                     return;
                 }
                 resolve();
                 return;
             }
-            if (!reloaded) {
-                reloaded = true;
-                host.reload();
-            }
+            if (host.wouldBeSame) void takenOver(host.wouldBeSame);
+            else reloadOnce();
         });
     });
     const start = async () => {

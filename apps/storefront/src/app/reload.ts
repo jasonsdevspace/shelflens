@@ -27,3 +27,38 @@ export const reloadPage = (): void => {
     if (shopping === 'member') window.history.replaceState(null, '', pathname + search + MEMBER);
     window.location.reload();
 };
+
+/** How long a page waits to hear whether it is still the one the server gives. */
+const SAME_WITHIN_MS = 5000;
+
+/** Whether anything the page asked the store for has failed since the page opened. */
+let failed = false;
+
+/** Notes a failure the page may still be showing, which a reload clears. */
+export const askFailed = (): void => {
+    failed = true;
+};
+
+/** Read afresh each time, since something can fail while the server answers. */
+const hasFailed = (): boolean => failed;
+
+/**
+ * Whether loading the page again would only bring it back as it is, given the address of the script
+ * it runs. That script is named for a hash of all it imports, so the server's page names it only
+ * while both are one build. The page is asked for past the browser's cache, which can hold the old
+ * one for minutes after a release, and without the search in its address, which may never have left
+ * the browser. No answer, a page that is not this one and a failure on this one each say no.
+ */
+export const wouldBeSame = async (script: string): Promise<boolean> => {
+    if (hasFailed()) return false;
+    try {
+        const response = await fetch(window.location.pathname, {
+            cache: 'no-cache',
+            signal: AbortSignal.timeout(SAME_WITHIN_MS),
+        });
+        const page = await response.text();
+        return response.ok && !hasFailed() && page.includes(`"${new URL(script).pathname}"`);
+    } catch {
+        return false;
+    }
+};
