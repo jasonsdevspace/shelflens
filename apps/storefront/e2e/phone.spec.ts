@@ -139,6 +139,22 @@ test('the drawer’s foot keeps its height however many results it names', async
     expect(await heightWith(few, /^Show \d results?$/)).toBe(many);
 });
 
+for (const { look, at } of LOOKS)
+    test(`the drawer’s buttons fit the narrowest phone at twice the text size, on ${look}`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 320, height: 640 });
+        await page.goto(`${at}?category=shoes`);
+        await setTextSize(page, 2);
+        const drawer = await openFilters(page);
+        const foot = await footOf(drawer).boundingBox();
+        expect(foot).not.toBeNull();
+        for (const name of ['Clear all filters', /^Show [\d,]+ results$/]) {
+            const button = await drawer.getByRole('button', { name }).boundingBox();
+            expect(button?.x).toBeGreaterThanOrEqual(foot?.x ?? Number.NaN);
+        }
+    });
+
 test('the drawer is modal, and Tab never leaves it for the page behind', async ({ page }) => {
     await page.goto('/?category=shoes');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Shoes, \d+ products$/);

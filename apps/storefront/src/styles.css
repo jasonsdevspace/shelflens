@@ -584,9 +584,10 @@ select:not(:disabled),
 /*
  * Its words name how many results there are, which changes with each filter. At this least width,
  * and the usual letter spacing, they never decide if the foot takes one row or two under a finger.
+ * It is never wider than the foot, which larger text would otherwise make it on a narrow phone.
  */
 .drawer-done {
-    min-inline-size: 10rem;
+    min-inline-size: min(10rem, 100%);
 }
 
 /* Rows a thumb can hit, as the kit's options are. */
