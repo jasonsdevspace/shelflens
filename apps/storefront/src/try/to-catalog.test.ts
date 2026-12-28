@@ -194,7 +194,7 @@ describe('rows to a catalog', () => {
         );
         expect(result).toEqual({
             ok: false,
-            error: 'The ID “A” is on row 2 and row 4, and each product needs its own. Choose “Not used” for “Product ID” to load the file as it is, or give each row its own ID.',
+            error: 'The ID “A” is on row 2 and row 4, and each product needs its own. Choose “Not used” for “Product ID” to load the file as it is, or give each row its own ID in the file, then choose it again.',
         });
     });
 
