@@ -7,9 +7,14 @@ import { SAMPLE_FILE, SAMPLE_PRODUCTS, sampleCsv } from '../try/sample.js';
  * Lighthouse audit and the browser test that audits each in both themes.
  */
 
-/** A store page is ready once the worker answers and the search box appears. */
-const storeReady = (page: Page) =>
-    page.getByRole('combobox', { name: 'Search the store' }).waitFor();
+/**
+ * A store page is ready once the worker answers and what it holds is drawn. The search box appears
+ * in the same render as a line that says the products are loading, so the box alone is too early.
+ */
+const storeReady = async (page: Page) => {
+    await page.getByRole('combobox', { name: 'Search the store' }).waitFor();
+    await page.locator('[aria-busy="true"]').first().waitFor({ state: 'detached' });
+};
 
 /** The page for a visitor's catalog is ready once it asks for a file. */
 const chooserReady = (page: Page) =>
@@ -35,12 +40,15 @@ const resultsReady = (query: string) => (page: Page) =>
  * Each page audited, what to do first when there is something, and what to
  * wait for before the audit. Storage is kept from one page to the next, so
  * the empty page for a visitor's catalog comes before the one that loads a
- * file into it.
+ * file into it. `firstVisitAs` is set where a first visitor finds the same
+ * page as at another address, and names that address, so the audit measures
+ * the first visit once.
  */
 export const PAGES: readonly {
     readonly path: string;
     readonly prepare?: (page: Page, origin: string) => Promise<void>;
     readonly ready?: (page: Page) => Promise<void>;
+    readonly firstVisitAs?: string;
 }[] = [
     { path: '/', ready: storeReady },
     { path: '/?q=jacket&explain=1', ready: storeReady },
@@ -56,6 +64,11 @@ export const PAGES: readonly {
     { path: '/404.html' },
     { path: '/widget/', ready: storeReady },
     { path: '/try/', ready: chooserReady },
-    { path: '/try/?q=bag&explain=1', prepare: loadSample, ready: resultsReady('bag') },
+    {
+        path: '/try/?q=bag&explain=1',
+        prepare: loadSample,
+        ready: resultsReady('bag'),
+        firstVisitAs: '/try/',
+    },
     { path: '/try/widget/', ready: storeReady },
 ];
