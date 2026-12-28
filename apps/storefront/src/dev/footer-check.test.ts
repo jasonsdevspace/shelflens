@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
 import { checkFooter, THEME_SWITCH } from './footer-check.js';
