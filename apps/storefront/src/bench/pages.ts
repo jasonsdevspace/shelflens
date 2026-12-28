@@ -20,14 +20,18 @@ const storeReady = async (page: Page) => {
 const chooserReady = (page: Page) =>
     page.getByRole('heading', { level: 1, name: 'Search your own products' }).waitFor();
 
-/** Loads the sample file through the page, as a visitor would, made here rather than read from the build. */
-export const loadSample = async (page: Page, origin: string) => {
-    await page.goto(`${origin}/try/`);
-    await page.getByLabel('Choose a file').setInputFiles({
+/** Picks the sample file on the page that asks for one, made here rather than read from the build. */
+export const chooseSample = (page: Page) =>
+    page.getByLabel('Choose a file').setInputFiles({
         name: SAMPLE_FILE,
         mimeType: 'text/csv',
         buffer: Buffer.from(sampleCsv()),
     });
+
+/** Loads the sample file through the page, as a visitor would. */
+export const loadSample = async (page: Page, origin: string) => {
+    await page.goto(`${origin}/try/`);
+    await chooseSample(page);
     await page.getByRole('button', { name: `Search ${SAMPLE_PRODUCTS} products` }).click();
     await page.getByText(`the ${SAMPLE_PRODUCTS} products you loaded`).waitFor();
 };

@@ -244,6 +244,14 @@ describe('the preview', () => {
         await toHaveHeardOnly([line, line]);
     });
 
+    it('says a change that only the second product shows', async () => {
+        render(<Harness table={parseCsv('name,price,notes\nBoot,1,\nHat,2,Teal\n')} />);
+        await userEvent.selectOptions(screen.getByLabelText('Colors'), 'notes');
+        const colors = factsShown().map((facts) => facts.filter((fact) => /^Colors/.test(fact)));
+        expect(colors).toEqual([[], ['Colors: Teal']]);
+        await toHear('Preview updated. The first product is Boot, $1.');
+    });
+
     it('says nothing when a change leaves the cards as they were', async () => {
         render(<Harness />);
         await userEvent.click(screen.getByRole('checkbox', { name: 'Notes' }));

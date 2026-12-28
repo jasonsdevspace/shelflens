@@ -3,8 +3,11 @@ import {
     audit,
     cards,
     expect,
+    expectSaidOnce,
     holdAnswers,
+    openAndListen,
     type Page,
+    resultsHeading,
     setTextSize,
     settle,
     test,
@@ -252,9 +255,9 @@ for (const [look, at] of [
 test('two filters ticked in one opening are said once, counted on the buttons, and keep focus', async ({
     page,
 }) => {
-    await open(page, '?category=shoes');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const lines = await openAndListen(page, '/jasonby/?category=shoes');
     const drawer = await openDrawer(page);
-    const line = drawer.getByRole('log');
     const brands = drawer.getByRole('group', { name: 'Brand' }).getByRole('checkbox');
     await brands.nth(0).focus();
     await page.keyboard.press('Space');
@@ -262,11 +265,11 @@ test('two filters ticked in one opening are said once, counted on the buttons, a
     await page.keyboard.press('Space');
     await expect(page).toHaveURL(/brand=.*brand=/);
     await expect(brands.nth(1)).toBeFocused();
-    const count = /\d+/.exec((await heading(page).textContent()) ?? '')?.[0] ?? '';
-    // Longer than the line waits to settle, so a second saying of it would be there.
-    await expect.poll(async () => (await line.textContent()) ?? '').toContain(count);
-    await page.waitForTimeout(1500);
-    await expect(line.locator('> *')).toHaveCount(1);
+    const said = await lines.sinceLast();
+    // Read once the last answer is in, since the heading before it counts the first brand alone.
+    const results = await resultsHeading(page);
+    expectSaidOnce(said, 'drawer', results);
+    const count = /\d+/.exec(results)?.[0] ?? '';
     await expect(drawer.getByRole('button', { name: `Show ${count} results` })).toBeVisible();
     await expect(brands.nth(1)).toBeFocused();
     await page.keyboard.press('Escape');

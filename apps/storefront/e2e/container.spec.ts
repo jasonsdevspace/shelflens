@@ -1,3 +1,5 @@
+import { keysOf } from '@shelflens/api';
+
 import { expect, type Page, settle, test } from './support.js';
 
 /*
@@ -5,8 +7,10 @@ import { expect, type Page, settle, test } from './support.js';
  * so every token it sets has to reach the pieces inside that container and nothing outside it. A
  * value worked out once at the root, or one the store's sheet writes out rather than reading from a
  * token, would leave a piece half restyled. Here the masthead and the page's main column each take
- * a second set of tokens and wear the design kit's look, and each piece is measured against them in
- * both themes, while the strip, the footer and the body around them keep the first design's.
+ * a second set of tokens and wear design-kit's look, and each piece is measured against them,
+ * while the strip, the footer and the body around them keep the first design's. A color is read in
+ * both themes. A size, a face or a corner does not differ between them, and is read in the light
+ * one. Every value read in a state and a theme is read from one page.
  */
 
 type Theme = 'light' | 'dark';
@@ -60,6 +64,16 @@ const SECOND = {
 
 type Token = keyof typeof SECOND;
 
+/** Whether a token is a color, the one kind of value that differs between the themes. */
+const isColor = (token: Token) => {
+    const { light, dark } = SECOND[token].drawn;
+    return light !== dark;
+};
+
+/** The states a value is read in. Each is drawn on a page of its own, in each theme it is read in. */
+const STATES = ['rest', 'hover', 'focus', 'typed', 'recent'] as const;
+type State = (typeof STATES)[number];
+
 /** What a piece reads a token into, and the state it is drawn in, where that is not at rest. */
 interface Read {
     readonly token: Token;
@@ -70,7 +84,7 @@ interface Read {
      * At rest unless named: pointed at, focused, open on a word typed into the search box, or open
      * on the searches made before, which the results page's own search counts as.
      */
-    readonly state?: 'hover' | 'focus' | 'typed' | 'recent';
+    readonly state?: Exclude<State, 'rest'>;
 }
 
 /** The pieces inside the containers, each the first of its kind, and what each reads. */
@@ -204,14 +218,17 @@ const CONTAINERS = ['.masthead', 'main.content'];
 const OUTSIDE = ['body', '.dk-strip', '.dk-footer'];
 
 /** What is read around the containers: every token set, and what each part draws from them. */
-const OUTSIDE_PROPERTIES = [
-    ...Object.keys(SECOND),
+const OUTSIDE_COLORS = [
+    ...keysOf(SECOND).filter(isColor),
     'color',
     'background-color',
+    'border-top-color',
+];
+const OUTSIDE_SIZES = [
+    ...keysOf(SECOND).filter((token) => !isColor(token)),
     'font-family',
     'font-size',
     'padding-left',
-    'border-top-color',
 ];
 
 /** A store's results with their facets, in the theme given, settled. */
@@ -247,90 +264,137 @@ const setSecond = (page: Page) =>
     );
 
 /** What each part around the containers draws, by part and property. */
-const outside = (page: Page) =>
+const outside = (page: Page, theme: Theme) =>
     page.evaluate(
-        ({ parts, properties }) =>
+        ({ parts, read }) =>
             parts.flatMap((selector) => {
                 const part = document.querySelector(selector);
                 if (!part) throw new Error(`expected ${selector}`);
                 const style = getComputedStyle(part);
-                return properties.map(
+                return read.map(
                     (property) => `${selector} ${property}: ${style.getPropertyValue(property)}`
                 );
             }),
-        { parts: OUTSIDE, properties: OUTSIDE_PROPERTIES }
+        {
+            parts: OUTSIDE,
+            read: theme === 'light' ? [...OUTSIDE_COLORS, ...OUTSIDE_SIZES] : OUTSIDE_COLORS,
+        }
     );
 
-for (const theme of ['light', 'dark'] as const) {
-    for (const { name, at, reads } of PIECES) {
-        for (const { token, property, part, state } of reads) {
-            const where = part ? `${name}'s ${part}` : name;
-            const drawn = SECOND[token].drawn[theme];
-            test(`${where} takes ${token} in its ${property} from a container, in the ${theme} theme`, async ({
-                page,
-            }) => {
-                await openResults(page, theme);
-                const piece = page.locator(at).first();
-                const target = part ? piece.locator(part).first() : piece;
-                if (state === 'hover') await target.hover();
-                if (state === 'focus') await target.focus();
-                const search = page.getByRole('combobox', { name: 'Search the store' });
-                if (state === 'typed') await search.fill('jack');
-                if (state === 'recent') {
-                    await search.fill('');
-                    await search.click();
-                }
-                if (state === 'typed' || state === 'recent') await target.waitFor();
-                const drawnNow = () =>
-                    target.evaluate(
-                        (element, read) => getComputedStyle(element).getPropertyValue(read),
-                        property
-                    );
-                // The first design draws something else, so a piece that keeps it fails.
-                expect(await drawnNow(), `the first design's ${property}`).not.toBe(drawn);
-                await setSecond(page);
-                await expect(target).toHaveCSS(property, drawn);
-            });
-        }
+/** Every value read in a state and a theme: the colors, and in the light theme the rest too. */
+const readsOf = (state: State, theme: Theme) =>
+    PIECES.flatMap(({ name, at, reads }) =>
+        reads
+            .filter((read) => (read.state ?? 'rest') === state)
+            .filter(({ token }) => theme === 'light' || isColor(token))
+            .map(({ token, property, part }) => ({
+                at,
+                part,
+                property,
+                second: SECOND[token].drawn[theme],
+                says: `${part ? `${name}'s ${part}` : name} takes ${token} in its ${property}`,
+            }))
+    );
+
+/** Opens the search box's list, for the states that read it. */
+const openList = async (page: Page, state: State) => {
+    const search = page.getByRole('combobox', { name: 'Search the store' });
+    if (state === 'typed') await search.fill('jack');
+    if (state === 'recent') {
+        await search.fill('');
+        await search.click();
     }
+};
 
-    /*
-     * The masthead lines its content up with the column by design-kit's band sides, which stand a
-     * side step in from the column's edge. The step follows --dk-space-4 up to 16 pixels and holds
-     * there, so a container that sets a smaller one moves the masthead's sides by the change, and
-     * one that sets a larger one, as the second design does, leaves them.
-     */
-    test(`the masthead that holds the search box takes --dk-space-4 in its sides from a container, up to 16 pixels, in the ${theme} theme`, async ({
-        page,
-    }) => {
-        await openResults(page, theme);
-        const masthead = page.locator('.masthead');
-        const side = () =>
-            masthead.evaluate((element) => parseFloat(getComputedStyle(element).paddingLeft));
-        const first = await side();
-        await setSecond(page);
-        expect(await side()).toBeCloseTo(first);
-        await masthead.evaluate((element) => {
-            const container = element.closest<HTMLElement>('.dk-look');
-            if (!container) throw new Error('expected a container round the masthead');
-            container.style.setProperty('--dk-space-4', '0.75rem');
+/** What each piece draws for each value, in order, once no change of style is still under way. */
+const drawnNow = async (page: Page, state: State, reads: ReturnType<typeof readsOf>) => {
+    const drawn: string[] = [];
+    for (const { at, part, property } of reads) {
+        const piece = page.locator(at).first();
+        const target = part ? piece.locator(part).first() : piece;
+        await target.waitFor();
+        if (state === 'hover') await target.hover();
+        if (state === 'focus') await target.focus();
+        drawn.push(
+            await target.evaluate(async (element, read) => {
+                const changes = document
+                    .getAnimations()
+                    .filter((animation) => animation instanceof CSSTransition);
+                await Promise.allSettled(changes.map(({ finished }) => finished));
+                return getComputedStyle(element).getPropertyValue(read);
+            }, property)
+        );
+    }
+    return drawn;
+};
+
+const NAMES: Readonly<Record<State, string>> = {
+    rest: 'at rest',
+    hover: 'pointed at',
+    focus: 'focused',
+    typed: 'open on a word typed',
+    recent: 'open on the searches made before',
+};
+
+for (const theme of ['light', 'dark'] as const) {
+    for (const state of STATES) {
+        test(`the pieces ${NAMES[state]} take each token from a container, in the ${theme} theme`, async ({
+            page,
+        }) => {
+            const reads = readsOf(state, theme);
+            await openResults(page, theme);
+            await openList(page, state);
+            const first = await drawnNow(page, state, reads);
+            const around = await outside(page, theme);
+            await setSecond(page);
+            const now = await drawnNow(page, state, reads);
+            // The first design draws something else, so a piece that keeps it fails.
+            expect
+                .soft(
+                    reads.filter(({ second }, at) => first[at] === second).map(({ says }) => says),
+                    "the values the first design's are the same as"
+                )
+                .toEqual([]);
+            expect
+                .soft(
+                    reads.flatMap(({ says, second }, at) =>
+                        now[at] === second ? [] : [`${says}: ${String(now[at])}, not ${second}`]
+                    ),
+                    'the values that did not reach a piece'
+                )
+                .toEqual([]);
+            // Held in one state, since what is around the containers is drawn the same in each.
+            if (state !== 'rest') return;
+            expect(
+                (await outside(page, theme)).filter((value) => !around.includes(value)),
+                'the values that changed around the containers'
+            ).toEqual([]);
         });
-        // The first design's step is 16 pixels at the usual text size, and this one is 12.
-        expect(await side()).toBeCloseTo(first - 4);
-    });
-
-    test(`the strip, the footer and the body keep the first design's values, in the ${theme} theme`, async ({
-        page,
-    }) => {
-        await openResults(page, theme);
-        const before = await outside(page);
-        await setSecond(page);
-        // The containers did take the second design's tokens.
-        expect(
-            await page
-                .locator('main.content')
-                .evaluate((element) => getComputedStyle(element).getPropertyValue('--dk-line'))
-        ).toBe(SECOND['--dk-line'].set);
-        expect(await outside(page)).toEqual(before);
-    });
+    }
 }
+
+/*
+ * The masthead lines its content up with the column by design-kit's band sides, which stand a
+ * side step in from the column's edge. The step follows --dk-space-4 up to 16 pixels and holds
+ * there, so a container that sets a smaller one moves the masthead's sides by the change, and
+ * one that sets a larger one, as the second design does, leaves them. A page of its own, since the
+ * smaller step is a value no other test sets.
+ */
+test('the masthead that holds the search box takes --dk-space-4 in its sides from a container, up to 16 pixels', async ({
+    page,
+}) => {
+    await openResults(page, 'light');
+    const masthead = page.locator('.masthead');
+    const side = () =>
+        masthead.evaluate((element) => parseFloat(getComputedStyle(element).paddingLeft));
+    const first = await side();
+    await setSecond(page);
+    expect(await side()).toBeCloseTo(first);
+    await masthead.evaluate((element) => {
+        const container = element.closest<HTMLElement>('.dk-look');
+        if (!container) throw new Error('expected a container round the masthead');
+        container.style.setProperty('--dk-space-4', '0.75rem');
+    });
+    // The first design's step is 16 pixels at the usual text size, and this one is 12.
+    expect(await side()).toBeCloseTo(first - 4);
+});
