@@ -1,5 +1,8 @@
 /**
- * The page's download budget.
+ * The page's download budget. `npm run budget` holds this and the budgets below over the files the
+ * build ships. The bundle test, which most of the histories below quote, measured another bundler's
+ * output, and held the same limits until it was found to force raises the shipped files did not
+ * need.
  *
  * The popover is the first thing a shopper waits for, so the page that
  * carries it has a size budget the build enforces. React is most of it.
