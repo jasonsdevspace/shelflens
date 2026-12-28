@@ -927,7 +927,8 @@ select:not(:disabled),
 
     /* The column beside the results would hold its foot under the sheet, so it scrolls instead. */
     :root.is-touring .results-side.is-pinned {
-        position: static;
+        position: relative;
+        top: auto;
     }
 }
 

@@ -494,6 +494,30 @@ test.describe('on a phone held sideways', () => {
                 return button && sheet ? sheet.y - (button.y + button.height) : -1;
             })
             .toBeGreaterThanOrEqual(0);
+
+        // The way past the column still shows at its top.
+        const column = page.locator('.results-side');
+        await column.getByRole('link', { name: 'Skip to results' }).focus();
+        const inColumn = await column.evaluate((side) => {
+            const link = document.activeElement?.getBoundingClientRect() ?? new DOMRect();
+            const { top, bottom } = side.getBoundingClientRect();
+            return link.height > 0 && link.top >= top - 1 && link.bottom <= bottom;
+        });
+        expect(inColumn).toBe(true);
+
+        // A column that grows past the screen leaves the page where it was, since it was not held.
+        await expect(column).toHaveClass(/is-pinned/);
+        await add.focus();
+        await column.evaluate((side) => window.scrollBy(0, side.getBoundingClientRect().top + 60));
+        const before = await page.evaluate(() => window.scrollY);
+        expect(before).toBeGreaterThan(0);
+        // Pressed in place, since Playwright's own press can scroll first.
+        await column
+            .getByRole('button', { name: 'Show every rule' })
+            .evaluate((button) => button instanceof HTMLElement && button.click());
+        await expect(column).not.toHaveClass(/is-pinned/);
+        await settle(page);
+        expect(await page.evaluate(() => window.scrollY)).toBe(before);
     });
 });
 
