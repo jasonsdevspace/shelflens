@@ -233,6 +233,43 @@ test('the popover opens under the box, fits the screen and works from the keyboa
     await expect(page).toHaveURL(/\?q=/);
 });
 
+/*
+ * Most phones draw their keyboard over the page: the window keeps its height, and only the part of
+ * it the visitor sees gets shorter. No keyboard opens here, so what the browser reports of that
+ * part is made shorter by hand, as the phone would report it.
+ */
+for (const { look, at } of LOOKS) {
+    test(`the suggestions end above a keyboard drawn over the page, on ${look}`, async ({
+        page,
+    }) => {
+        await page.goto(at);
+        const search = page.getByRole('combobox', { name: 'Search the store' });
+        await search.tap();
+        await search.fill('jack');
+        await expect(
+            page.getByRole('listbox', { name: 'Suggestions' }).getByRole('option').first()
+        ).toBeVisible();
+        const popover = page.locator('.searchbox-popover');
+        const foot = () => popover.evaluate((list) => list.getBoundingClientRect().bottom);
+        const tall = await page.evaluate(() => window.innerHeight);
+        const seen = Math.round(tall / 2);
+        // With no keyboard the list runs on past where one would start.
+        await expect.poll(foot).toBeGreaterThan(seen);
+        await page.evaluate((height) => {
+            Object.defineProperty(VisualViewport.prototype, 'height', { get: () => height });
+            window.visualViewport?.dispatchEvent(new Event('resize'));
+        }, seen);
+        await expect.poll(foot).toBeLessThanOrEqual(seen);
+        // On whichever side of the box it opened, it starts on the screen and has room for a
+        // suggestion, in a window as tall as it was.
+        const drawn = await popover.boundingBox();
+        const field = await search.boundingBox();
+        expect(drawn?.y).toBeGreaterThanOrEqual(0);
+        expect(drawn?.height).toBeGreaterThan(field?.height ?? Infinity);
+        expect(await page.evaluate(() => window.innerHeight)).toBe(tall);
+    });
+}
+
 test('the explainer fits a phone, with its steps stacked and nothing scrolling sideways', async ({
     page,
 }) => {
