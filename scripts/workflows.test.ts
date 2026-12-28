@@ -467,6 +467,8 @@ describe('the deploy workflow', () => {
         expect(job('checks')).toMatch(/^ {8}permissions:\n {12}contents: read\n(?! {12})/m);
         expect(job('site')).toMatch(/^ {8}needs: checks\s*$/m);
         expect(job('site')).toMatch(/uses: actions\/upload-pages-artifact@[0-9a-f]{40}\b/);
+        // The site is built from a fresh install.
+        expect(job('site')).toMatch(/^ {8}cache-mode: none$/m);
         expect(job('deploy')).toMatch(/^ {8}needs: \[site, head\]\s*$/m);
         expect(job('deploy')).toMatch(
             /^ {8}permissions:\n {12}contents: read\n {12}pages: write\n {12}id-token: write\n {8}environment:\n {12}name: github-pages\n/m
@@ -526,9 +528,10 @@ describe('the deploy workflow', () => {
 });
 
 describe('the release workflow', () => {
-    it('uses no cache in its own jobs, and lets the checks it calls read one', () => {
+    it('installs afresh in every job, the checks it calls included', () => {
         const release = workflows.get('.github/workflows/release.yml') ?? '';
-        expect(release).toMatch(/^cache-mode: none$/m);
-        expect(release).toMatch(/^ {4}checks:\n(?: {8}.*\n)*? {8}cache-mode: read\n/m);
+        // A called workflow gets no more of the cache than the job that calls it, so one line holds
+        // them all.
+        expect(release.match(/^ *cache-mode:.*$/gm)).toEqual(['cache-mode: none']);
     });
 });
