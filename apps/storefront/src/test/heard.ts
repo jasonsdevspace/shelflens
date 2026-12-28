@@ -81,7 +81,7 @@ export const toHearMatching = (pattern: RegExp, timeout?: number): Promise<void>
 const PUT_IN_MS = 150;
 
 /**
- * Waits past the moment the kit would put a message on the line, then holds that everything said
+ * Waits past the moment design-kit would put a message on the line, then holds that everything said
  * since the test began is these messages, exactly, so nothing more was said. A test that steps a
  * clock has it stepped.
  */
