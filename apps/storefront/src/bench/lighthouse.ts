@@ -1,8 +1,10 @@
 import { chromium } from '@playwright/test';
 import { launch } from 'chrome-launcher';
-import lighthouse from 'lighthouse';
+import lighthouse, { snapshot } from 'lighthouse';
+import puppeteer, { TargetType } from 'puppeteer-core';
 
 import { lighthouseSummary, writeSummary } from '../../../../scripts/summary.mjs';
+import { GATE, judge, type Measure } from './gate.js';
 import { PAGES } from './pages.js';
 import { startPreview } from './preview.js';
 
@@ -14,68 +16,44 @@ import { startPreview } from './preview.js';
  * Builds the page with `npm run storefront` first, as the browser tests do. To audit
  * a build already made, run `tsx apps/storefront/src/bench/lighthouse.ts`.
  *
- * Accessibility is audited on each page as it is once ready. One visit
- * first installs the worker and waits for the page, and the audit keeps
- * that storage, so what Lighthouse reads is the storefront, not its
- * loading state. The page for a visitor's own catalog is audited empty, as
- * a visitor first finds it, and with the sample file loaded through the
- * page, searching in explain mode. Every page must score a hundred.
+ * Accessibility is audited on each page as it is once ready. One tab visits
+ * every page in turn, at the size of the phone Lighthouse measures as, and
+ * Lighthouse takes a snapshot of that tab, so it reads the page the script
+ * waited for and never loads one of its own. The tab has a storage of its
+ * own, kept from one page to the next, so the page for a visitor's own
+ * catalog is audited empty, as a visitor first finds it, and then with the
+ * sample file loaded through the page, searching in explain mode, and the
+ * widget's page under `try/` is audited over that same catalog. Every page
+ * must score a hundred.
  *
  * Performance is measured on a first visit, as a phone on a slow network
- * makes it: Lighthouse clears the site's storage before each page, so the
- * worker installs, the catalog downloads and the store builds while it
- * watches. Every page must score at least ninety, paint its largest content
- * within the time a visit counts as good, and shift its layout no more than
- * that either. One trace on a shared machine can be slow for reasons of its
- * own, so a page that misses is measured twice more and judged on the
- * middle of the three. The bytes of script each page carries are held to
- * their budgets by `npm run budget`, over the same build.
+ * makes it. Lighthouse loads each page in a tab of its own, in the browser's
+ * default storage, which the first pass never touches, and clears all of it
+ * before each page, so the worker installs, the catalog downloads and the
+ * store builds while it watches. A page that a first visitor finds the same
+ * as another is measured once, at the other's address. `gate.ts` holds what
+ * a page must reach and how one that misses is judged. A slow start of the
+ * store's worker is not held here. `npm run bench:cold` measures it. The
+ * bytes of script each page carries are held to their budgets by
+ * `npm run budget`, over the same build.
  */
 
 const PORT = 4176;
-
-/** The lowest performance score a page may have. */
-const PERFORMANCE = 0.9;
-/** The largest paint, in milliseconds, within which a visit counts as good. */
-const LARGEST_PAINT_MS = 2500;
-/** The layout shift past which a visit no longer counts as good. */
-const LAYOUT_SHIFT = 0.1;
-/** How many traces a page that misses is judged on. */
-const TRACES = 3;
+/** The phone Lighthouse measures as, which a snapshot does not set for itself. */
+const PHONE = {
+    viewport: { width: 412, height: 823 },
+    deviceScaleFactor: 1.75,
+    isMobile: true,
+    hasTouch: true,
+};
 
 type Report = NonNullable<Awaited<ReturnType<typeof lighthouse>>>['lhr'];
-
-interface Measure {
-    readonly performance: number;
-    readonly paint: number;
-    readonly shift: number;
-}
 
 const measureOf = (report: Report): Measure => ({
     performance: report.categories['performance']?.score ?? 0,
     paint: report.audits['largest-contentful-paint']?.numericValue ?? Number.POSITIVE_INFINITY,
     shift: report.audits['cumulative-layout-shift']?.numericValue ?? Number.POSITIVE_INFINITY,
 });
-
-/** Each figure's middle value across the traces, so one slow trace does not decide. */
-const middle = (measures: readonly Measure[]): Measure => {
-    const of = (pick: (measure: Measure) => number) => {
-        const sorted = measures.map(pick).sort((a, b) => a - b);
-        return sorted[Math.floor(sorted.length / 2)] ?? Number.NaN;
-    };
-    return {
-        performance: of((m) => m.performance),
-        paint: of((m) => m.paint),
-        shift: of((m) => m.shift),
-    };
-};
-
-/** What a measure misses of the gate, each in a few words, or nothing when it passes. */
-const missed = ({ performance, paint, shift }: Measure): readonly string[] => [
-    ...(performance < PERFORMANCE ? [`performance ${String(Math.round(performance * 100))}`] : []),
-    ...(paint > LARGEST_PAINT_MS ? [`largest paint ${String(Math.round(paint))} ms`] : []),
-    ...(shift > LAYOUT_SHIFT ? [`layout shift ${shift.toFixed(3)}`] : []),
-];
 
 const describe = ({ performance, paint, shift }: Measure): string =>
     `performance ${String(Math.round(performance * 100))}, largest paint ${String(Math.round(paint))} ms, layout shift ${shift.toFixed(3)}`;
@@ -87,22 +65,43 @@ const findingsOf = (report: Report): readonly string[] =>
         return audit?.score !== null && audit !== undefined && audit.score < 1 ? [audit.id] : [];
     });
 
-type Run = (url: string, category: string, keepStorage: boolean) => Promise<Report>;
+/** Each page's accessibility score, from the first pass, by its path. */
+const scores = new Map<string, number>();
+/** Each page as the audit judged it for performance, by its path. */
+const judgedPages = new Map<string, { judged: Measure; misses: readonly string[] }>();
 
 /** The first pass: accessibility, on each page as it is once ready. What fails is added to `failures`. */
 const auditAccessibility = async (
     port: number,
     origin: string,
-    run: Run,
     failures: string[]
 ): Promise<void> => {
-    const browser = await chromium.connectOverCDP(`http://localhost:${String(port)}`);
-    const page = await browser.newPage();
+    const browserURL = `http://localhost:${String(port)}`;
+    const browser = await chromium.connectOverCDP(browserURL);
+    const context = await browser.newContext(PHONE);
+    const page = await context.newPage();
+    // Lighthouse takes a snapshot only through Puppeteer, so the same tab is found from there.
+    const viewer = await puppeteer.connect({ browserURL, defaultViewport: null });
     for (const { path, prepare, ready } of PAGES) {
         if (prepare) await prepare(page, origin);
         await page.goto(`${origin}${path}`);
         if (ready) await ready(page);
-        const report = await run(`${origin}${path}`, 'accessibility', true);
+        const target = await viewer.waitForTarget(
+            (one) => one.type() === TargetType.PAGE && one.url() === page.url()
+        );
+        const tab = await target.page();
+        const result =
+            tab &&
+            (await snapshot(tab, {
+                flags: {
+                    onlyCategories: ['accessibility'],
+                    logLevel: 'error',
+                    // Taking one resizes the tab, and nothing here reads it.
+                    disableFullPageScreenshot: true,
+                },
+            }));
+        if (!result) throw new Error(`Lighthouse returned nothing for ${path}`);
+        const report = result.lhr;
         const score = Math.round((report.categories['accessibility']?.score ?? 0) * 100);
         const findings = findingsOf(report);
         const detail = findings.length > 0 ? `, ${findings.join(', ')}` : '';
@@ -110,36 +109,42 @@ const auditAccessibility = async (
         if (score < 100) failures.push(`${path} (accessibility ${String(score)})`);
         scores.set(path, score);
     }
+    await viewer.disconnect();
+    // Closing the context deletes its storage, the loaded catalog included.
+    await context.close();
     await browser.close();
 };
 
-/** Each page's accessibility score, from the first pass, by its path. */
-const scores = new Map<string, number>();
-/** Each page as the audit judged it, for the run's summary. */
-const judgedPages: Parameters<typeof lighthouseSummary>[0][number][] = [];
-
-/** The second pass: performance, on a first visit to each page. What fails is added to `failures`. */
-const measurePerformance = async (origin: string, run: Run, failures: string[]): Promise<void> => {
-    for (const { path } of PAGES) {
-        const url = `${origin}${path}`;
-        const measures = [measureOf(await run(url, 'performance', false))];
-        while (missed(middle(measures)).length > 0 && measures.length < TRACES) {
-            measures.push(measureOf(await run(url, 'performance', false)));
+/**
+ * The second pass: performance, on a first visit to each page but one that is the same as
+ * another's. What fails is added to `failures`.
+ */
+const measurePerformance = async (
+    port: number,
+    origin: string,
+    failures: string[]
+): Promise<void> => {
+    for (const { path, firstVisitAs } of PAGES) {
+        if (firstVisitAs !== undefined) {
+            console.log(`${path} on a first visit: not measured, the same page as ${firstVisitAs}`);
+            continue;
         }
-        const judged = middle(measures);
-        const traces = measures.length > 1 ? `, the middle of ${String(measures.length)}` : '';
-        console.log(`${path} on a first visit: ${describe(judged)}${traces}`);
-        const misses = missed(judged);
-        if (misses.length > 0) failures.push(`${path} (${misses.join(', ')})`);
-        const score = scores.get(path) ?? 0;
-        judgedPages.push({
-            path,
-            accessibility: score,
-            performance: judged.performance,
-            paint: judged.paint,
-            shift: judged.shift,
-            missed: [...(score < 100 ? [`accessibility ${String(score)}`] : []), ...misses],
+        const { judged, misses, traces } = await judge(async () => {
+            const result = await lighthouse(`${origin}${path}`, {
+                port,
+                onlyCategories: ['performance'],
+                logLevel: 'error',
+                // Lighthouse leaves IndexedDB and local storage alone unless told, and the
+                // store's worker opens databases there.
+                clearStorageTypes: ['all'],
+            });
+            if (!result) throw new Error(`Lighthouse returned nothing for ${path}`);
+            return measureOf(result.lhr);
         });
+        const of = traces > 1 ? `, the middle of ${String(traces)}` : '';
+        console.log(`${path} on a first visit: ${describe(judged)}${of}`);
+        if (misses.length > 0) failures.push(`${path} (${misses.join(', ')})`);
+        judgedPages.set(path, { judged, misses });
     }
 };
 
@@ -149,42 +154,25 @@ const main = async () => {
         chromePath: chromium.executablePath(),
         chromeFlags: ['--headless=new', '--no-sandbox'],
     });
-    const run: Run = async (url, category, keepStorage) => {
-        const result = await lighthouse(url, {
-            port: chrome.port,
-            onlyCategories: [category],
-            output: 'json',
-            logLevel: 'error',
-            disableStorageReset: keepStorage,
-        });
-        if (!result) throw new Error(`Lighthouse returned nothing for ${url}`);
-        return result.lhr;
-    };
     const failures: string[] = [];
     try {
-        await auditAccessibility(chrome.port, preview.origin, run, failures);
-        await measurePerformance(preview.origin, run, failures);
+        await auditAccessibility(chrome.port, preview.origin, failures);
+        await measurePerformance(chrome.port, preview.origin, failures);
     } finally {
         // Written whatever happened, so the pages measured before a failure are still reported,
         // a page measured for accessibility alone among them.
-        const reported = PAGES.flatMap(({ path }) => {
-            const judged = judgedPages.find((page) => page.path === path);
-            if (judged) return [judged];
+        const reported = PAGES.flatMap(({ path, firstVisitAs }) => {
             const score = scores.get(path);
             if (score === undefined) return [];
             const short = score < 100 ? [`accessibility ${String(score)}`] : [];
-            return [
-                { path, accessibility: score, missed: [...short, 'stopped before performance'] },
-            ];
+            const page = { path, accessibility: score };
+            if (firstVisitAs !== undefined) return [{ ...page, firstVisitAs, missed: short }];
+            const measured = judgedPages.get(path);
+            return measured
+                ? [{ ...page, ...measured.judged, missed: [...short, ...measured.misses] }]
+                : [{ ...page, missed: [...short, 'stopped before performance'] }];
         });
-        writeSummary(
-            lighthouseSummary(reported, {
-                accessibility: 100,
-                performance: PERFORMANCE,
-                paint: LARGEST_PAINT_MS,
-                shift: LAYOUT_SHIFT,
-            })
-        );
+        writeSummary(lighthouseSummary(reported, { accessibility: 100, ...GATE }));
         preview.stop();
         try {
             chrome.kill();

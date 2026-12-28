@@ -103,14 +103,18 @@ const usePopover = (
     return { options, recentCount, storeHas: suggestions !== undefined };
 };
 
-/** The highlight is an index into the list, so it starts over when the list is another. */
-const useHighlight = (options: readonly Suggestion[]) => {
+/**
+ * The highlight is an index into the list, so when the list changes for the same phrase it follows
+ * the option it was on. A shopper who presses an arrow before the store answers keeps what they
+ * reached. Another phrase, typed or brought back by the page, starts it over.
+ */
+const useHighlight = (options: readonly Suggestion[], phrase: string) => {
     const [active, setActive] = useState(-1);
-    const keys = options.map(keyOf).join('\n');
-    const [listed, setListed] = useState(keys);
-    if (listed !== keys) {
-        setListed(keys);
-        setActive(-1);
+    const [listed, setListed] = useState({ options, phrase });
+    if (listed.options !== options || listed.phrase !== phrase) {
+        const was = listed.phrase === phrase ? listed.options[active] : undefined;
+        setListed({ options, phrase });
+        setActive(was ? options.findIndex((option) => keyOf(option) === keyOf(was)) : -1);
     }
     return [active, setActive] as const;
 };
@@ -431,7 +435,8 @@ const OptionRow = ({
                 event.preventDefault();
                 onChoose(option);
             }}
-            onMouseEnter={onHover}
+            // A move and not an enter, which a list drawn under a resting pointer sets off too.
+            onMouseMove={onHover}
         >
             {/* A part's false is nothing to draw, as its null is. */}
             {(draw?.(option, content) ?? '') || content}
@@ -533,7 +538,7 @@ export const SearchBox = ({
     const recent = useRecentSearches();
     const askable = isAskable(phrase);
     const { options, recentCount, storeHas } = usePopover(recent, phrase, answered);
-    const [active, setActive] = useHighlight(options);
+    const [active, setActive] = useHighlight(options, phrase);
     const expanded = open && (options.length > 0 || (askable && loading));
     const listId = `${id}-listbox`;
     const headingId = `${id}-recent`;
