@@ -1,5 +1,6 @@
 import { inRange } from './filters.js';
 import type { Index, KeywordCodes } from './index-builder.js';
+import { named } from './named.js';
 import {
     type EngineConfig,
     EngineError,
@@ -31,7 +32,7 @@ export const facetsNamed = (
     names: readonly string[]
 ): [string, FacetConfig][] =>
     [...new Set(names)].map((name) => {
-        const facet = config.facets?.[name];
+        const facet = named(config.facets, name);
         if (!facet) throw new EngineError('unknown_facet', `no facet named ${name}`);
         return [name, facet];
     });

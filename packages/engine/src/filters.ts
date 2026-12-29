@@ -1,4 +1,5 @@
 import { isList } from './index-builder.js';
+import { named } from './named.js';
 import { type AttributeValue, type EngineConfig, EngineError, type Filter } from './types.js';
 
 /**
@@ -10,7 +11,7 @@ import { type AttributeValue, type EngineConfig, EngineError, type Filter } from
  */
 
 export const checkFilter = (config: EngineConfig, filter: Filter): void => {
-    const kind = config.attributes[filter.attribute];
+    const kind = named(config.attributes, filter.attribute);
     if (!kind) {
         throw new EngineError('unknown_attribute', `no attribute named ${filter.attribute}`);
     }

@@ -5,6 +5,28 @@ change the public types. Each version is published from a tag by the release wor
 provenance, and has a release on GitHub with the entry below as its notes, under a line that
 names the package on npm and how to install that version once it is promoted.
 
+## 0.9.0
+
+A search can name the filters that always apply, and the engine refuses a name the config does not
+have and a weight that is not finite.
+
+- **Fixed filters.** A request takes `fixedFilters`, the filters a shopper did not choose and cannot
+  take off, such as who may see what. A search reads them as the bounds of the catalog: they narrow
+  the results, the counts and the choice between exact matches and typos, and `recover` keeps them
+  in every search it makes. If you pass a filter on who may see a product in `filters`, or as the
+  second argument of `recover`, move it to `fixedFilters` on both requests. Upgrade first, since an
+  earlier version ignores the field and would show what the filter hides. A request without
+  `fixedFilters` finds what it found before.
+- **`recover` calls its second argument `keptFilters`.** Its behavior is the same. It is for filters
+  a recovery should not drop, such as the category a shopper is browsing.
+- **A name the config does not have is refused**, as a facet, a sort or a filter, and one that every
+  JavaScript object answers to, such as `constructor`, is no exception. The `EngineError` has the
+  code `unknown_facet` for a facet and `unknown_attribute` for a sort or a filter.
+- **A rule's weight must be finite.** A weight of `Infinity` is an `invalid_rule`, so an engine with
+  such a rule is not created. To put a document first, use `pin`.
+- **A page or a page size of `NaN`** is read as none asked for, so a search answers with the first
+  page or the usual size.
+
 ## 0.8.0
 
 A phrase has a longest length, as a page of results has a largest size, and a facet named twice is

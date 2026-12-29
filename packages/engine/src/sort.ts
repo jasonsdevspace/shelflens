@@ -1,4 +1,5 @@
 import { attributeOf, type Index, isList } from './index-builder.js';
+import { named } from './named.js';
 import {
     type AttributeValue,
     type EngineConfig,
@@ -34,8 +35,8 @@ const compareValues = (a: AttributeValue, b: AttributeValue): number => {
 /**
  * Two numbers in the clause's direction, or a tie.
  *
- * A score that is not a number, as a boost of Infinity on a score of zero
- * gives, sorts last either way, so the order stays total and a page taken
+ * A score that is not a number, as boosts too large to multiply give on a
+ * score of zero, sorts last either way, so the order stays total and a page taken
  * from the top of the matches is the page a full sort would give.
  */
 const byNumber = (left: number, right: number, direction: number): number | undefined => {
@@ -157,7 +158,7 @@ export const resolveSort = (
 ): SortClause[] => {
     const resolved: SortClause[] = [];
     for (const clause of request.sort ?? []) {
-        const declared = config.attributes[clause.by] !== undefined;
+        const declared = named(config.attributes, clause.by) !== undefined;
         if (clause.by === 'relevance' || (clause.by === ID_SORT && !declared)) {
             resolved.push(clause);
             continue;
@@ -168,7 +169,7 @@ export const resolveSort = (
                 `cannot sort by unknown attribute ${clause.by}`
             );
         }
-        const scope = config.sortScopes?.[clause.by];
+        const scope = named(config.sortScopes, clause.by);
         const scoped = scope && !(request.filters ?? []).some((f) => f.attribute === scope);
         resolved.push(scoped ? RELEVANCE : clause);
     }

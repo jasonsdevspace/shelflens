@@ -57,12 +57,14 @@ The engine knows nothing about products. Whoever owns the catalog decides what b
   field, by any of the ways below. A match in a heavily weighted field such as the name outranks
   the same match in a description.
 - **Exact first, then one typo.** The fuzzy pass, which allows one inserted, deleted, substituted
-  or swapped character per word, runs only when the exact pass finds nothing. A correctly typed
-  query is never diluted with corrections of itself, and the result says which pass it came from.
+  or swapped character per word, runs only when the exact pass finds nothing the fixed filters let
+  through. A correctly typed query is never diluted with corrections of itself, and the result says
+  which pass it came from.
 - **Nothing is still an answer.** When a search finds nothing, `recover` offers what would: the
-  phrase with a word two typos off replaced by the nearest word in use, the phrase with the words
+  phrase with a word two typos off replaced by the most used word near it, the phrase with the words
   nothing matched left out, or failing that without its rarest word, and a count of what the same
-  phrase finds without its filters. Each is offered only if it finds something.
+  phrase finds without its filters. Each is offered only if it finds something. A second argument
+  names filters it should not drop, such as the category a shopper is browsing.
 - **Synonyms widen the query, not the index.** A rule can be one way or equivalent, a
   multi-word synonym counts only where every word is present, and rules chain through a phrase
   they share.
@@ -84,10 +86,13 @@ which route, and for how much. That is what an explain mode shows.
 
 ## Filters, sorting and paging
 
-- Filters narrow the candidates before anything is scored: a single value, any of several, or a
-  numeric range whose upper bound is exclusive. A filter on an attribute the config does not
-  declare, or one its attribute's kind cannot take, such as a word for a number, is an
-  `EngineError`, since that is the caller's mistake and not an empty result.
+- Filters narrow what a query finds: a single value, any of several, or a numeric range whose upper
+  bound is exclusive. A filter on an attribute the config does not declare, or one its attribute's
+  kind cannot take, such as a word for a number, is an `EngineError`, since that is the caller's
+  mistake and not an empty result.
+- `fixedFilters` holds the filters a shopper did not choose and cannot take off, such as who may see
+  what. They narrow as filters do, no facet counts past them, and `recover` keeps them in every
+  search it makes. A filter on who may see a product belongs here.
 - Sorts take any declared attribute, `relevance`, or `id` for the order the documents were indexed
   in, each clause breaking the ties of the one before it, and every sort ends on the id. Documents
   that tie on everything asked for still come back in one fixed order, so paging never shows a
@@ -96,7 +101,8 @@ which route, and for how much. That is what an explain mode shows.
   actually applied. When no sort is asked for, a query sorts by relevance, browsing one value of a
   scope sorts by its scoped sort, and anything else comes in index order.
 - Pages are one-based. A page past the end is empty rather than an error. The page size is clamped
-  to a limit, and a query can be paged only so far, while the total still reports every match.
+  to a limit, and a query can be paged only so far, while the total still reports every match. A
+  page or a size of `NaN`, as a failed parse gives, is read as none asked for.
 
 ## Facets
 
@@ -104,8 +110,8 @@ A facet is a filter the shopper could add next, with a count beside each choice.
 list an attribute's values, range facets count documents into fixed bands with exclusive upper
 bounds, and stats facets report the smallest and largest value for a slider.
 
-Each facet is counted over the documents that match the query and every filter except the ones on
-its own attribute. Selecting "Red" never drops "Blue" to zero in the same facet, so a shopper can
+Each facet is counted over the documents that match the query and every filter except the shopper's
+own on its attribute. Selecting "Red" never drops "Blue" to zero in the same facet, so a shopper can
 always widen a selection, while a filter on a different attribute narrows every facet as expected.
 
 A search counts every facet the config declares, or only the ones its `facets` names, and an empty
@@ -118,8 +124,8 @@ since a second answer is always the same as the first. A name the config does no
 A rule names when it applies, to certain queries or inside a filter and optionally between two
 dates, and what it does: pin products to the top, boost or bury them, or hide them. Rules are
 checked when the engine is created, so a rule that names a product or an attribute that does not
-exist or does nothing is refused at startup. `engine.reconfigure({ rules })` applies new rules over
-the same index without rebuilding it.
+exist, does nothing, or has a weight that is not a finite number above zero is refused at startup.
+`engine.reconfigure({ rules })` applies new rules over the same index without rebuilding it.
 
 Beside the rules, `signals` names how often each document was chosen, from whatever the host
 collected. A chosen document's relevance score is multiplied by a bounded weight, rising with the

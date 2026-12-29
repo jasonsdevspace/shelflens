@@ -65,10 +65,10 @@ interface Known {
 }
 
 const checkAdjustment = (rule: Rule, adjustment: RuleAdjustment, known: Known): void => {
-    if (!(adjustment.weight > 0)) {
+    if (!(adjustment.weight > 0 && Number.isFinite(adjustment.weight))) {
         throw new EngineError(
             'invalid_rule',
-            `rule ${rule.id} has a weight that is not above zero`
+            `rule ${rule.id} has a weight that is not a finite number above zero`
         );
     }
     if (!adjustment.ids && !adjustment.attribute) {

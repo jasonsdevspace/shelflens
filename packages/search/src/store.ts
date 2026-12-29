@@ -30,7 +30,10 @@ import {
  * account for later.
  */
 
-export interface StoreSearchRequest extends Omit<SearchRequest, 'filters' | 'sort' | 'facets'> {
+export interface StoreSearchRequest extends Omit<
+    SearchRequest,
+    'filters' | 'fixedFilters' | 'sort' | 'facets'
+> {
     readonly group: CustomerGroup;
     /** Filters as the shopper sees them, where `price` is the group's price. */
     readonly filters?: readonly Filter[];
@@ -65,6 +68,14 @@ const asShopperFacet = (facet: Facet, group: CustomerGroup): Facet =>
 export const createStoreEngine = (catalog: Catalog): Engine =>
     createEngine(toDocuments(catalog), storeConfig());
 
+/**
+ * The store's own filter on every search. A product the group may not see is not merely hidden
+ * from the page. It is out of the results, the counts and the totals.
+ */
+const visibleTo = (group: CustomerGroup): readonly Filter[] => [
+    { attribute: 'visibleTo', eq: group },
+];
+
 /** The shopper's filters as the engine names them, prices by the group's column. */
 const engineFilters = (filters: readonly Filter[], group: CustomerGroup): Filter[] =>
     filters.map((filter) =>
@@ -72,24 +83,25 @@ const engineFilters = (filters: readonly Filter[], group: CustomerGroup): Filter
     );
 
 /**
- * What to offer when a search found nothing. The group's visibility is
- * kept throughout, and so is any filter on the attributes named as fixed,
+ * What to offer when a search found nothing. The group's visibility holds
+ * throughout, and so does any filter on the attributes named to be kept,
  * such as the category a shopper is browsing, which is a place rather
  * than a filter they chose.
  */
 export const recoverStore = (
     engine: Engine,
     request: StoreSearchRequest,
-    fixedAttributes: readonly string[] = []
+    keptAttributes: readonly string[] = []
 ): Recovery => {
     const { group, filters = [], sort: _sort, facets: _facets, ...rest } = request;
     const named = engineFilters(filters, group);
     return engine.recover(
-        { ...rest, filters: named.filter((filter) => !fixedAttributes.includes(filter.attribute)) },
-        [
-            { attribute: 'visibleTo', eq: group },
-            ...named.filter((filter) => fixedAttributes.includes(filter.attribute)),
-        ]
+        {
+            ...rest,
+            fixedFilters: visibleTo(group),
+            filters: named.filter((filter) => !keptAttributes.includes(filter.attribute)),
+        },
+        named.filter((filter) => keptAttributes.includes(filter.attribute))
     );
 };
 
@@ -97,12 +109,8 @@ export const searchStore = (engine: Engine, request: StoreSearchRequest): Search
     const { group, filters = [], sort = [], facets = [...SHOPPER_FACETS], ...rest } = request;
     const result = engine.search({
         ...rest,
-        filters: [
-            // A product the group may not see is not merely hidden from the
-            // page. It is out of the results, the counts and the totals.
-            { attribute: 'visibleTo', eq: group },
-            ...engineFilters(filters, group),
-        ],
+        fixedFilters: visibleTo(group),
+        filters: engineFilters(filters, group),
         sort: sort.map((clause) =>
             clause.by === 'price' ? { ...clause, by: priceAttribute(group) } : clause
         ),
@@ -170,7 +178,7 @@ export const wordsFound = (
 ): ReadonlySet<string> => {
     const { facets } = engine.search({
         query,
-        filters: [{ attribute: 'visibleTo', eq: group }],
+        fixedFilters: visibleTo(group),
         sort: [{ by: 'ratingCount', direction: 'desc' }],
         pageSize: 1,
         facets: [COMPLETION_WORDS],

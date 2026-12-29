@@ -209,6 +209,12 @@ export interface SearchRequest {
      */
     readonly query?: string;
     readonly filters?: readonly Filter[];
+    /**
+     * Filters the shopper did not choose and cannot take off, such as who may see what. The search
+     * treats what passes them as the whole catalog, and no facet counts past them. Scores still
+     * weigh words over every document.
+     */
+    readonly fixedFilters?: readonly Filter[];
     /** The first clause orders, and each later one breaks the ties before it. */
     readonly sort?: readonly SortClause[];
     /** One-based. */
@@ -273,11 +279,11 @@ export interface Hit {
 /**
  * Which pass produced the results.
  *
- * Exact matching runs first. Only when it finds nothing does the fuzzy pass
- * run, allowing one typo per word. A result page says which it was, so a
- * shopper can be told their query was corrected. `all` means there was no
- * query, so the results are whatever the filters left, and `none` means the
- * query matched nothing that passes the filters.
+ * Exact matching runs first. Only when it finds nothing the fixed filters let
+ * through does the fuzzy pass run, allowing one typo per word. A result page
+ * says which it was, so a shopper can be told their query was corrected. `all`
+ * means there was no query, so the results are whatever the filters left, and
+ * `none` means the query matched nothing that passes the filters.
  */
 export type MatchMode = 'exact' | 'fuzzy' | 'all' | 'none';
 
@@ -332,8 +338,10 @@ export interface SetAside {
 export interface Recovery {
     /**
      * The phrase with each word nothing matched replaced by the most used
-     * indexed word within two typos of it that finds something. Made of the
-     * words read, so of the first 16 of a longer phrase.
+     * indexed word within two typos of it that finds something. Only uses in
+     * what the fixed filters let through count, and a word with none there is
+     * not offered. Made of the words read, so of the first 16 of a longer
+     * phrase.
      */
     readonly correction?: string;
     /** The phrase with some of the shopper's words left out, and what it finds. */
@@ -348,7 +356,8 @@ export interface Recovery {
     };
     /**
      * How many documents the same phrase finds without the request's own
-     * filters, the fixed ones kept. Zero when the request had none.
+     * filters. Its `fixedFilters`, and any filters given to `recover` to
+     * keep, still apply. Zero when the request had none of its own.
      */
     readonly foundWithoutFilters: number;
 }
