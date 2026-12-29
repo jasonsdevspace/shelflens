@@ -1,7 +1,7 @@
 import { ChoiceField, SelectField, useStatus } from '@jasonsdevspace/design-kit/react';
 import { keysOf, paysLess } from '@shelflens/api';
 import { type Catalog, categoryNames, type Product } from '@shelflens/catalog';
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { formatPriceRange } from '../format/money.js';
 import { ratingText } from '../format/rating.js';
@@ -163,7 +163,8 @@ export const MappingEditor = ({
                 wrong. Only &ldquo;Name&rdquo; and &ldquo;Price&rdquo; need a column. A part left
                 &ldquo;Not used&rdquo; gets a default: the brand &ldquo;{DEFAULT_BRAND}&rdquo;, the
                 category &ldquo;{DEFAULT_CATEGORY}&rdquo;, in stock, and members pay the guest
-                price.
+                price. Prices show in dollars unless the file marks them as euros or pounds. A
+                rating with no number of reviews counts as 1 rating.
             </p>
             {/* A plain form, so the kit sets the step between the row of fields and the columns to search. */}
             <form>
@@ -268,18 +269,25 @@ const COUNTED = ['', 'product', 'two products', 'three products'];
  * The first three products, for the visitor to check. Each time what
  * they show changes from the first guess, it is said, with any note about
  * a column that moved, as one line. A change that leaves them as they were,
- * such as another column searched as words, says nothing.
+ * such as another column searched as words, says nothing. The first products
+ * after a file was refused are news too, so they are said.
  */
 export const Preview = ({
     catalog,
     stock,
     note,
+    afterRefusal = false,
+    hold = false,
 }: {
     readonly catalog: Catalog;
     /** Whether a column feeds the stock, since the cards name it only then. */
     readonly stock: boolean;
     /** What to say first, of a column the last change moved from one part to another. */
     readonly note?: string | undefined;
+    /** Whether the file was refused before this, so the first products shown put it right. */
+    readonly afterRefusal?: boolean;
+    /** Whether to say nothing yet, while the rest of a refused file is checked. */
+    readonly hold?: boolean;
 }) => {
     const categories = categoryNames(catalog);
     const products = catalog.products.slice(0, 3);
@@ -288,16 +296,22 @@ export const Preview = ({
     // The cards are drawn from the same facts, so a change to any part of them is a change to
     // say, and a change they do not show, such as a column searched as words, is not.
     const shows = JSON.stringify(cards);
-    const [firstShown] = useState(shows);
+    const [firstShown] = useState(afterRefusal ? undefined : shows);
     const said =
-        shows === firstShown || !first
+        hold || shows === firstShown || !first
             ? ''
             : `${note ? `${note} ` : ''}Preview updated. The first product is ${first.name}, ${priceOf(first.price.guest, catalog)}.`;
     const say = useStatus();
-    // Said for each new preview, so the same words for a new preview are said again.
+    // Said for each new preview, so the same words for a new preview are said again, and for a note.
+    // A note let go by the next change is not one, though it leaves the words different.
+    const last = useRef<{ readonly shows: string; readonly note: string | undefined }>(undefined);
     useEffect(() => {
-        if (said !== '') say(said);
-    }, [say, shows, said]);
+        if (hold) return;
+        const before = last.current;
+        last.current = { shows, note };
+        const isNews = before?.shows !== shows || (note !== undefined && before.note !== note);
+        if (isNews && said !== '') say(said);
+    }, [say, shows, said, note, hold]);
     return (
         <>
             <h2>{`Check the first ${COUNTED[cards.length]}`}</h2>
