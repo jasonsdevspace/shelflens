@@ -8,6 +8,7 @@ import {
     recoverStore,
     searchStore,
     SHOPPER_FACETS,
+    wordsFound,
 } from './store.js';
 
 const catalog = generateCatalog({ seed: 42, products: 500 });
@@ -223,6 +224,19 @@ describe('customer groups', () => {
                 );
         }
     );
+
+    it('finds for a guest what it would without a members-only product', () => {
+        const misspelled = plain('MISSPELLED', { name: 'Jackit', visibleTo: ['member'] });
+        const beside = createStoreEngine({
+            ...catalog,
+            products: [...catalog.products, misspelled],
+        });
+        const request = { group: 'guest', query: 'jackit' } as const;
+        const { total, mode } = searchStore(engine, request);
+        expect(total).toBeGreaterThan(0);
+        expect(searchStore(beside, request)).toMatchObject({ total, mode });
+        expect(wordsFound(beside, request)).toEqual(wordsFound(engine, request));
+    });
 
     it('counts facets within what the group may see', () => {
         if (!membersOnly) throw new Error('the catalog should have one members-only product');

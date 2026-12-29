@@ -341,3 +341,27 @@ describe("recovering at the request's time", () => {
         });
     });
 });
+
+describe('a recovery beside products its fixed filters leave out', () => {
+    const product = (id: string, name: string, ...groups: string[]): Document => ({
+        id,
+        text: { name },
+        attributes: { visibleTo: groups },
+    });
+    const shown = ['1', '2'].map((id) => product(id, 'jacket', 'guest', 'member'));
+    const membersOnly = ['3', '4', '5'].map((id) => product(id, 'jackit', 'member'));
+    const config: EngineConfig = {
+        fields: { name: { weight: 1 } },
+        attributes: { visibleTo: 'keyword' },
+    };
+
+    it('offers the word it would without them, however often they use another', () => {
+        const request = {
+            query: 'jakkit',
+            fixedFilters: [{ attribute: 'visibleTo', eq: 'guest' }],
+        };
+        const offered = createEngine([...shown, ...membersOnly], config).recover(request);
+        expect(offered.correction).toBe('jacket');
+        expect(offered).toEqual(createEngine(shown, config).recover(request));
+    });
+});
