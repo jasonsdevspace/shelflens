@@ -7,6 +7,20 @@ names the package on npm and how to install that version once it is promoted.
 
 ## 0.9.0
 
+**Upgrade if you use a filter to hide some products from some shoppers.** In 0.8.0 and earlier, a
+hidden product was never in the results or added to the total. It could still change the rest of the
+answer, which hinted that it exists:
+
+- If only hidden products had the words searched for, the search found nothing, even where a product
+  the shopper may see was one typo away. Without the hidden products, it would have found that one.
+- For the same reason, `recover` could offer a different phrase, or none.
+- A facet on the attribute that filter reads counted hidden products too.
+
+To fix all three, upgrade, then pass that filter as `fixedFilters` to both `search` and `recover`.
+Upgrading alone does not fix them. A hidden product still counts toward how common a word is, so it
+can still move a hit's `score` and the order by relevance. Where that matters, build an engine for
+each group of shoppers from the products it may see.
+
 A search can name the filters that always apply, and the engine refuses a name the config does not
 have and a weight that is not finite.
 

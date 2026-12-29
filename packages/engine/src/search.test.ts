@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createEngine } from './search.js';
+import { createEngine, type Engine } from './search.js';
 import { type Document, type EngineConfig, EngineError } from './types.js';
 
 /*
@@ -906,5 +906,59 @@ describe('a page from the top of the matches', () => {
         expect(paged).toEqual(all);
         // The one document without a score, the Northwind shoe, sorts last.
         expect(all.at(-1)).toBe('p1');
+    });
+});
+
+describe('a search beside products its fixed filters leave out', () => {
+    const product = (
+        id: string,
+        name: string,
+        category: string,
+        ...groups: string[]
+    ): Document => ({
+        id,
+        text: { name },
+        attributes: { visibleTo: groups, category },
+    });
+    const shown = [
+        product('1', 'Blue jacket', 'coats', 'guest', 'member'),
+        product('2', 'Red jacket', 'coats', 'guest', 'member'),
+        product('3', 'Warm coat', 'coats', 'guest', 'member'),
+    ];
+    const membersOnly = [
+        product('4', 'Jackit lamp', 'home', 'member'),
+        product('5', 'Bleu jackit', 'coats', 'member'),
+    ];
+    const config: EngineConfig = {
+        fields: { name: { weight: 1 } },
+        attributes: { visibleTo: 'keyword', category: 'keyword' },
+        facets: { category: { kind: 'keyword', attribute: 'category' } },
+        synonyms: [{ kind: 'one-way', from: 'parka', to: 'coat' }],
+    };
+    const fixedFilters = [{ attribute: 'visibleTo', eq: 'guest' }];
+    const whole = createEngine([...shown, ...membersOnly], config);
+    const alone = createEngine(shown, config);
+
+    it.each(['jackit', 'jackt', 'bleu jackit', 'lamp', 'jack', 'parka', 'qqqq', ''])(
+        'finds and counts for "%s" what it would without them',
+        (query) => {
+            for (const filters of [[], [{ attribute: 'category', eq: 'coats' }]]) {
+                const answer = (engine: Engine) => {
+                    const request = { query, filters, fixedFilters, prefixLastTerm: true };
+                    const { hits, total, mode, facets } = engine.search(request);
+                    // Compared in id order, since scores weigh a word over every document, those
+                    // left out included, and can order the same hits another way.
+                    return { ids: hits.map(({ id }) => id).sort(), total, mode, facets };
+                };
+                expect(answer(whole)).toEqual(answer(alone));
+            }
+        }
+    );
+
+    it('reads a word only they hold as the typo it is to everyone else', () => {
+        expect(whole.search({ query: 'jackit', fixedFilters })).toMatchObject({
+            total: 2,
+            mode: 'fuzzy',
+        });
     });
 });
