@@ -212,7 +212,8 @@ the page.
   page that bypassed the worker, as a hard reload does, asks it to take charge.
 - **The cold first visit is measured.** `npm run bench:cold` visits the production build in a
   fresh browser, records when the page was ready to search, how long the worker spent downloading
-  the catalog and building the store, and how long the first suggestion took, and writes it to
+  the catalog, opening it and building the store, and how long the first suggestion took. It does
+  the same over a slow phone connection, and writes both to
   [docs/benchmarks](../../docs/benchmarks/cold-visit.md).
 - **Lighthouse audits every page the demo serves.** `npm run lighthouse` runs in a CI job of its
   own, beside the browser tests, over the pages `src/bench/pages.ts` lists: the home page, a results
@@ -231,7 +232,7 @@ the page.
 - **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 120 KB, the
   page for a visitor's own catalog under 125 KB, the store as another brand under 117 KB, the font
   of its headings under 12 KB as it is, the widget under 84 KB, the service worker under 74 KB and
-  the catalog under 400 KB. `npm run budget` measures what the build ships and fails past any of
+  the packed catalog under 96 KB. `npm run budget` measures what the build ships and fails past any of
   them. It and a test that bundles each entry both fail on anything from GraphQL in a page or the
   widget, on a test fixture in a script, and on the schema's descriptions in the worker.
   `npm run budget` also refuses those descriptions in every other file it measures, a fixture in the

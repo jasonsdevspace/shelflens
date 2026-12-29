@@ -172,7 +172,7 @@ version, the tour's stops name them, and the table links each test file.
 
 | What is held                         | Held to, compressed |
 | ------------------------------------ | ------------------- |
-| The catalog                          | 400 KB              |
+| The catalog                          | 96 KB               |
 | The API, bundled for a browser       | 90 KB               |
 | The page                             | 120 KB              |
 | The page for a visitor's own catalog | 125 KB              |
