@@ -20,6 +20,8 @@ export const useFitsOnScreen = (element: HTMLElement | null): boolean => {
     const fitted = useRef(false);
     // How tall it was drawn while it fit, since it is measured again only once it has grown.
     const fittedHeight = useRef(0);
+    // Whether it stayed in view while it fit, since the tour's sheet has it scroll with the page.
+    const stayed = useRef(false);
     useEffect(() => {
         if (!element || typeof ResizeObserver === 'undefined') return;
         let frame = 0;
@@ -28,6 +30,9 @@ export const useFitsOnScreen = (element: HTMLElement | null): boolean => {
             const height = element.offsetHeight;
             const nowFits = height + 2 * roomAbove(element) <= window.innerHeight;
             if (nowFits) fittedHeight.current = height;
+            else if (fitted.current) {
+                stayed.current = getComputedStyle(element).position === 'sticky';
+            }
             setFits(nowFits);
         };
         const soon = () => {
@@ -44,7 +49,7 @@ export const useFitsOnScreen = (element: HTMLElement | null): boolean => {
         };
     }, [element]);
     useLayoutEffect(() => {
-        if (element && fitted.current && !fits) {
+        if (element && fitted.current && !fits && stayed.current) {
             // Let go, it is back in its place on the page. While it stayed in view it was drawn at
             // that place or at its room from the top, whichever is further down, but never past the
             // end of what holds it, as at the end of the page, so scroll it back.

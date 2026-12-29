@@ -129,6 +129,77 @@ test('removes a loaded catalog, and is back where a file is chosen', async ({ pa
     ).toBeVisible();
 });
 
+test('removing the products removes the searches made over them, and none made in the store', async ({
+    page,
+}) => {
+    const searchFor = async (tab: Page, phrase: string) => {
+        const box = tab.getByRole('combobox', { name: 'Search the store' });
+        await box.fill(phrase);
+        await box.press('Enter');
+        await expect(tab.getByRole('heading', { level: 1 })).toContainText(
+            `results for "${phrase}"`
+        );
+    };
+    const kept = (tab: Page, key: string) =>
+        tab.evaluate((name) => localStorage.getItem(name), key);
+
+    await page.goto('./');
+    await searchFor(page, 'boots');
+    await expect.poll(() => kept(page, 'shelflens.recent')).toContain('boots');
+    await loadSample(page);
+    await searchFor(page, 'bag');
+    await expect.poll(() => kept(page, 'shelflens.try.recent')).toContain('bag');
+
+    // Another tab over the same products, which removes them while this one still shows the search.
+    const other = await page.context().newPage();
+    await other.goto('try/');
+    await other.getByRole('button', { name: 'Remove your products' }).click();
+    await expect(
+        other.getByRole('heading', { level: 1, name: 'Search your own products' })
+    ).toBeVisible();
+    for (const tab of [page, other]) {
+        expect(await kept(tab, 'shelflens.try.recent')).toBeNull();
+        expect(await kept(tab, 'shelflens.recent')).toContain('boots');
+    }
+    // The box in the first tab no longer offers it, and loading products again does not either.
+    await page.bringToFront();
+    const box = page.getByRole('combobox', { name: 'Search the store' });
+    await box.fill('');
+    await expect(page.getByRole('option', { name: 'bag' })).toHaveCount(0);
+    // A search made there before it hears the products are gone is kept, and goes once it does.
+    await searchFor(page, 'bag');
+    await expect.poll(() => kept(page, 'shelflens.try.recent')).toContain('bag');
+    // Headless Chromium fires no focus when a tab is brought back.
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(
+        page.getByRole('heading', { level: 1, name: 'Search your own products' })
+    ).toBeVisible();
+    expect(await kept(page, 'shelflens.try.recent')).toBeNull();
+    await loadSample(other);
+    await other.getByRole('combobox', { name: 'Search the store' }).focus();
+    await expect(other.getByRole('option', { name: 'bag' })).toHaveCount(0);
+});
+
+test('searches left from products no longer here are gone once the page opens', async ({
+    page,
+}) => {
+    await page.goto('./');
+    await page.evaluate(() => {
+        for (const key of ['shelflens.try.recent', 'shelflens.recent']) {
+            localStorage.setItem(key, '["bag"]');
+        }
+    });
+    await page.goto('try/');
+    await expect(
+        page.getByRole('heading', { level: 1, name: 'Search your own products' })
+    ).toBeVisible();
+    const kept = await page.evaluate(() => [
+        localStorage.getItem('shelflens.try.recent'),
+        localStorage.getItem('shelflens.recent'),
+    ]);
+    expect(kept).toEqual([null, '["bag"]']);
+});
+
 test('takes the sample with one press', async ({ page }) => {
     await page.goto('try/');
     await page.getByRole('button', { name: 'Try it with a sample of 200 products' }).click();
