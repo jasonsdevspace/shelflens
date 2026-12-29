@@ -83,9 +83,19 @@ export const WIDGET_BUDGET_BYTES = 84 * 1024;
  * before and 120.2 KB after. Raised to 125 KB for design kit 0.9.14, whose
  * kept focus moves focus on from a part taken away whole: the bundle test
  * measured the page at 126,856 bytes before and 127,462 after, and the
- * build at 122.0 KB before and 122.5 KB after.
+ * build at 122.0 KB before and 122.5 KB after. Lowered to 121 KB when the
+ * part that reads a file began to load on its own, with a budget below: the
+ * build measured the page at 124.9 KB before and 119.3 KB after.
  */
-export const TRY_BUDGET_BYTES = 125 * 1024;
+export const TRY_BUDGET_BYTES = 121 * 1024;
+
+/**
+ * The part of that page that reads a visitor's file and shows what is in it, which the page asks
+ * for as it starts and a visitor whose products are kept does not wait for. Measured at 7.4 KB
+ * when the budget was set. With the page's own budget it allows 4.5 KB more than the page had when
+ * it held both.
+ */
+export const READER_BUDGET_BYTES = 8.5 * 1024;
 
 /**
  * Jasonby's page at jasonby/: the store's page in another brand's look, without the tour, and with
