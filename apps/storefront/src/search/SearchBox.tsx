@@ -252,8 +252,11 @@ const placeUnder = (box: HTMLElement, field: HTMLElement, open: Room['open']): R
     const bottom = seen ? seen.offsetTop + seen.height : window.innerHeight;
     const below = bottom - rect.bottom - GAP_PX - EDGE_PX;
     const above = rect.top - GAP_PX - EDGE_PX;
-    // The height the list takes whole, with its border, whatever height it is held to.
-    const needs = box.scrollHeight + box.offsetHeight - box.clientHeight;
+    // The height the list takes whole, with its border, whatever height it is held to, and with what
+    // the options scroll out of sight where they give way to the words of a failure.
+    const options = box.querySelector('[role="listbox"]');
+    const hidden = options ? options.scrollHeight - options.clientHeight : 0;
+    const needs = box.scrollHeight + hidden + box.offsetHeight - box.clientHeight;
     const flipped = opensAbove({ below, above, needs, open });
     box.style.setProperty('top', flipped ? 'auto' : `${rect.bottom + GAP_PX}px`);
     box.style.setProperty(
@@ -350,6 +353,12 @@ interface Said {
 /** How long a count waits to stop changing, the wait the kit's notes give a count typed into. */
 const COUNT_SETTLE_MS = 700;
 
+/**
+ * How long typing is still before a failure is said. It is said once, and the next key cuts speech
+ * off, so it waits out someone who types a letter a second, as many do by touch with a screen reader.
+ */
+const FAILURE_SETTLE_MS = 2000;
+
 /** Shown and said when the suggestions fail, with the way on that still works. */
 export const SUGGESTIONS_FAILED = 'Suggestions could not be loaded. You can still search.';
 
@@ -383,15 +392,14 @@ const statusOf = ({
 };
 
 /**
- * Says once that suggestions could not be loaded, when typing has been still for as long as a count
- * waits, since the next key would cut the words off. The wait starts again at each letter, which
- * the words alone would not do, since they stay the same. Answers whether they have been said, or
+ * Says once that suggestions could not be loaded, when typing has been still for long enough. The
+ * wait starts again at each letter, which the words alone would not do, since they stay the same. Answers whether they have been said, or
  * are not to be, which a count waits for.
  */
 const useFailureSaid = (failing: boolean, open: boolean, phrase: string): boolean => {
     const [still, setStill] = useState<string>();
     useEffect(() => {
-        const timer = setTimeout(() => setStill(phrase), COUNT_SETTLE_MS);
+        const timer = setTimeout(() => setStill(phrase), FAILURE_SETTLE_MS);
         return () => {
             clearTimeout(timer);
             setStill(undefined);
@@ -635,9 +643,10 @@ export const SearchBox = ({
         action({ move, submit, close });
     };
 
-    /** Focus moving within the popover, to the clear button, is not leaving. */
-    const leaving = (event: FocusEvent) =>
-        !(event.relatedTarget instanceof Node && popover.current?.contains(event.relatedTarget));
+    /** Focus moving between the box and the popover's clear button is not leaving. */
+    const leaving = ({ relatedTarget }: FocusEvent) =>
+        relatedTarget !== input.current &&
+        !(relatedTarget instanceof Node && popover.current?.contains(relatedTarget));
     const closeIfLeft = (event: FocusEvent) => {
         if (!leaving(event)) return;
         close();
@@ -725,7 +734,9 @@ export const SearchBox = ({
             />
             <div
                 ref={popover}
-                className="searchbox-popover"
+                className={`searchbox-popover${failing ? ' has-note' : ''}`}
+                // A press between the options is not a way out of the box, so it keeps focus.
+                onMouseDown={(event) => event.preventDefault()}
                 popover={TOP_LAYER ? 'manual' : undefined}
                 hidden={!showing}
             >
@@ -746,6 +757,8 @@ export const SearchBox = ({
                     className="searchbox-list"
                     role="listbox"
                     hidden={!expanded}
+                    // Never a stop for Tab, which some browsers make of a list that scrolls.
+                    tabIndex={-1}
                     {...naming}
                 >
                     {grouped ? (
@@ -764,8 +777,7 @@ export const SearchBox = ({
                     )}
                 </ul>
                 {failing && (
-                    // A press on the words is not a way out of the box.
-                    <div className="searchbox-note" onMouseDown={(event) => event.preventDefault()}>
+                    <div className="searchbox-note">
                         <span className="dk-note">{SUGGESTIONS_FAILED}</span>
                     </div>
                 )}

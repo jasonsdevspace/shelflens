@@ -41,6 +41,9 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 
+/** Longer than a failure waits for typing to be still, and for the line to put it in. */
+const FAILURE_HEARD_MS = 3000;
+
 /** A simulated user whose keys and clicks step the clock. */
 const setUpUser = () => userEvent.setup({ advanceTimers: stepClock });
 
@@ -566,7 +569,7 @@ describe('what this browser searched before', () => {
         await user.type(box.input, 'bo');
         const request = await requestFor(network, 'bo');
         request.fail('the network is down');
-        await toHear(SUGGESTIONS_FAILED);
+        await toHear(SUGGESTIONS_FAILED, FAILURE_HEARD_MS);
         expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
             'boots',
         ]);
@@ -588,7 +591,7 @@ describe('what this browser searched before', () => {
     /** Past the pause a count and a failure wait for, and past the line putting them in. */
     const pause = async () => {
         // In steps, so what one timer changes is drawn before the next is due.
-        for (let step = 0; step < 10; step += 1) {
+        for (let step = 0; step < 23; step += 1) {
             await act(() => vi.advanceTimersByTimeAsync(100));
         }
     };
@@ -640,7 +643,7 @@ describe('what this browser searched before', () => {
         const user = setUpUser();
         await user.type(box.input, 'bo');
         (await requestFor(network, 'bo')).fail('the network is down');
-        await toHear(SUGGESTIONS_FAILED);
+        await toHear(SUGGESTIONS_FAILED, FAILURE_HEARD_MS);
         const words = shown();
         if (!words) throw new Error('expected the words in the box');
         await user.click(words);
@@ -659,6 +662,49 @@ describe('what this browser searched before', () => {
         await pause();
         expect(shown()).toBeVisible();
         expect(heard().filter((line) => line === SUGGESTIONS_FAILED)).toHaveLength(2);
+    });
+
+    it('says a failure once and whole to someone who types a letter a second', async () => {
+        const network = createNetwork();
+        const box = renderBox(network.client);
+        const user = setUpUser();
+        for (const letter of 'boot') {
+            await user.type(box.input, letter);
+            for (let step = 0; step < 10; step += 1) {
+                await act(() => vi.advanceTimersByTimeAsync(100));
+                network.pending.at(-1)?.fail('the network is down');
+            }
+        }
+        expect(shown()).toBeVisible();
+        expect(heard()).not.toContain(SUGGESTIONS_FAILED);
+        await pause();
+        expect(heard().filter((line) => line === SUGGESTIONS_FAILED)).toHaveLength(1);
+    });
+
+    it.each([
+        ['Shift and Tab', '{Shift>}{Tab}{/Shift}'],
+        ['Escape', '{Escape}'],
+        ['Enter', '{Enter}'],
+    ])('holds the failure when %s goes from the clear button to the box', async (_how, keys) => {
+        rememberSearch('boots');
+        const network = createNetwork();
+        const box = renderBox(network.client);
+        const user = setUpUser();
+        await user.type(box.input, 'bo');
+        (await requestFor(network, 'bo')).fail('the network is down');
+        await toHear(SUGGESTIONS_FAILED, FAILURE_HEARD_MS);
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'Clear recent searches' })).toHaveFocus();
+        await user.keyboard(keys);
+        expect(box.input).toHaveFocus();
+        await pause();
+        // Not asked again, since the box was not left.
+        expect(network.pending).toHaveLength(1);
+        await user.type(box.input, 'o');
+        expect(shown()).toBeVisible();
+        (await askedLast(network, 'boo')).fail('the network is down');
+        await pause();
+        expect(heard().filter((line) => line === SUGGESTIONS_FAILED)).toHaveLength(1);
     });
 
     it('tells nothing of a failure that lands once the box is left', async () => {
@@ -681,7 +727,7 @@ describe('what this browser searched before', () => {
         await user.type(box.input, 'bo');
         const request = await requestFor(network, 'bo');
         request.fail('the network is down');
-        await toHear(SUGGESTIONS_FAILED);
+        await toHear(SUGGESTIONS_FAILED, FAILURE_HEARD_MS);
         // Typed away and back, the same phrase is asked again rather than left failed.
         await user.type(box.input, 'o');
         await user.keyboard('{Backspace}');

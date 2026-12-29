@@ -149,6 +149,25 @@ li[role='group'] + li[role='group'] {
     text-wrap: balance;
 }
 
+/*
+ * Where the popover is held to less than it needs, as on a small phone with larger text, the options
+ * scroll and the words stay in view. The options keep about one of them in view as well.
+ */
+.searchbox-popover.has-note:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+}
+
+.has-note > * {
+    flex: none;
+}
+
+.has-note > .searchbox-list:not(:empty) {
+    flex: 0 1 auto;
+    min-height: 2.6em;
+    overflow-y: auto;
+}
+
 /* Under recent searches it is ruled off, as the store's suggestions are. */
 .searchbox-list:not(:empty) + .searchbox-note {
     border-top: 1px solid var(--dk-line);
