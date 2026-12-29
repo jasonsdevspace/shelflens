@@ -66,9 +66,9 @@ works](https://jasonsdevspace.com/shelflens/about/).
    button beside it.
 4. **[The rules panel on the jacket
    search](https://jasonsdevspace.com/shelflens/?q=jacket&explain=1&rules=1).** Press "Add a rule"
-   and name a jacket from the page, and the results beside the panel pin it while you type. "Save
-   rule" builds the store again under a new version, and the store's own rules are one press away on
-   every page while yours are in effect.
+   and choose a jacket from the list under "Product". The results beside the panel pin it right
+   away, before you save. "Save rule" builds the store again under a new version, and the store's
+   own rules are one press away on every page while yours are in effect.
 5. **[The jacket search](https://jasonsdevspace.com/shelflens/?q=jacket).** Tick a brand. The other
    brands keep their counts, because each filter's counts leave out that filter's own ticks.
    Everything you did is in the address bar, so copy it or share it, and untick the brand then press

@@ -115,9 +115,13 @@ describe('what each choice says', () => {
             'Brand no longer has a column, since Maker went to Description. Preview updated. The first product is Trail Boot, $100.';
         await toHear(line);
         expect(heard()).toEqual([line]);
+        // A change the cards do not show is not said as another preview, without the note.
+        await userEvent.click(screen.getByRole('checkbox', { name: 'Notes' }));
+        await toHaveHeardOnly([line]);
         // The next choice is a new one, so the note goes.
         await userEvent.selectOptions(screen.getByLabelText('Colors'), 'Notes');
         expect(screen.getByLabelText('Brand')).not.toHaveAccessibleDescription();
+        await toHear('Preview updated. The first product is Trail Boot, $100.');
     });
 });
 
@@ -125,7 +129,7 @@ describe('what the mapping tells the visitor', () => {
     it('says what a part left Not used becomes, and what ticking a column to search does', () => {
         render(<Harness />);
         expect(screen.getByText(/A part left “Not used” gets a default/)).toHaveTextContent(
-            'Only “Name” and “Price” need a column. A part left “Not used” gets a default: the brand “Unbranded”, the category “All products”, in stock, and members pay the guest price.'
+            'Only “Name” and “Price” need a column. A part left “Not used” gets a default: the brand “Unbranded”, the category “All products”, in stock, and members pay the guest price. Prices show in dollars unless the file marks them as euros or pounds. A rating with no number of reviews counts as 1 rating.'
         );
         expect(
             screen.getByText('Words in a ticked column find a product but are not shown on it.')

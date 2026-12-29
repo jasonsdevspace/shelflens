@@ -771,6 +771,7 @@ select:not(:disabled),
 
 /* How far through the tour the visitor is, drawn under the count it repeats. */
 .tour-progress {
+    flex: none;
     height: var(--dk-space-1);
     margin-top: var(--dk-space-2);
     background: var(--dk-line);
@@ -879,7 +880,8 @@ select:not(:disabled),
     padding-bottom: calc(var(--tour-height, 0dvh) + var(--dk-space-6));
 }
 
-@media (max-width: 48rem) {
+/* On a phone, and on a screen too short for the box in the corner, such as a phone held sideways. */
+@media (max-width: 48rem), (max-height: 34rem) {
     /*
      * A sheet across the bottom, as tall as its stop and never more than half
      * the screen, so a short stop leaves the page in view. A long stop scrolls
@@ -912,6 +914,54 @@ select:not(:disabled),
     /* The bar that offers the tour is one row where it fits, not a sheet. */
     .tour.tour-offer {
         flex-direction: row;
+    }
+
+    /* No more room than the sheet can take, though it was taller before the phone was turned. */
+    :root.is-touring {
+        scroll-padding-bottom: calc(min(var(--tour-height, 0rem), 50dvh) + var(--dk-space-4) * 2);
+    }
+
+    :root.is-touring body {
+        padding-bottom: calc(min(var(--tour-height, 0dvh), 50dvh) + var(--dk-space-6));
+    }
+
+    /* The column beside the results would hold its foot under the sheet, so it scrolls instead. */
+    :root.is-touring .results-side.is-pinned {
+        position: relative;
+        top: auto;
+    }
+}
+
+/*
+ * On a phone held sideways the buttons stand beside the stop's words, in view as each stop opens
+ * and as a long one scrolls.
+ */
+@media (min-width: 36rem) and (max-height: 34rem) {
+    .tour:not(.tour-offer) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: var(--dk-space-5);
+        align-content: start;
+        padding-bottom: var(--dk-space-3);
+    }
+
+    .tour-head,
+    .tour-progress {
+        grid-column: 1 / -1;
+    }
+
+    .tour-title,
+    .tour-body,
+    .tour-test {
+        grid-column: 1;
+    }
+
+    .tour-nav {
+        position: sticky;
+        top: 0;
+        grid-row: 3 / span 3;
+        grid-column: 2;
+        align-self: start;
     }
 }
 
