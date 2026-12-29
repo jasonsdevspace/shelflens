@@ -6,6 +6,7 @@ import type { ProductPieces, Region } from '../app/parts.js';
 import { useStoreInfo } from '../app/StoreContext.jsx';
 import { type SearchState, serializeSearchState } from '../app/url.js';
 import { useQuery } from '../app/useQuery.js';
+import { useTitle } from '../app/useTitle.js';
 import type { Navigate } from '../app/useUrlState.js';
 import type { CustomerGroup, GraphQLClient } from '../client/graphql.js';
 import { useRecord } from '../events/EventsContext.jsx';
@@ -172,18 +173,6 @@ const useProductFocus = ({
             focusAfterDraw(target, { from: null });
         }
     }, [focusAfterDraw, sku, loading, answer, heading, view]);
-};
-
-/** The browser tab names the product, and gives back its own name once the product closes. */
-const useTitle = (name: string | undefined) => {
-    useEffect(() => {
-        if (name === undefined) return;
-        const before = document.title;
-        document.title = before === '' ? name : `${name}, ${before}`;
-        return () => {
-            document.title = before;
-        };
-    }, [name]);
 };
 
 /**
