@@ -72,11 +72,15 @@ export const createResponseCache = (
         entries.delete(id);
     };
 
-    /** Lets the oldest go until both limits are met. */
+    /**
+     * Lets the oldest go until both limits are met. One still on its way has no size to give back,
+     * so only their number lets it go.
+     */
     const trim = () => {
-        for (const id of entries.keys()) {
-            if (entries.size <= maxEntries && kept <= maxSize) return;
-            drop(id);
+        for (const [id, entry] of entries) {
+            const tooMany = entries.size > maxEntries;
+            if (!tooMany && kept <= maxSize) return;
+            if (tooMany || entry.settled) drop(id);
         }
     };
 
@@ -94,9 +98,9 @@ export const createResponseCache = (
         const settle = (entry: Entry | undefined, answer?: StoreResponse) => {
             // Only this run's own entry. It may have been evicted and replaced.
             if (entry?.response !== response) return;
-            const size = answer ? JSON.stringify(answer).length : Infinity;
+            const size = answer && JSON.stringify(answer).length;
             // One that could never fit is let go alone, rather than every other with it.
-            if (size > maxSize) {
+            if (size === undefined || size > maxSize) {
                 entries.delete(id);
                 return;
             }
