@@ -85,8 +85,32 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--dk-space-3);
+    flex-wrap: wrap;
+    gap: 0 var(--dk-space-3);
     padding: 0 var(--dk-space-3);
+}
+
+/*
+ * Where the two do not fit on a line, the heading wraps and the button's one word stays whole. The
+ * button goes under the heading only where the heading's longest word leaves it no room.
+ */
+.searchbox-head > .dk-eyebrow {
+    flex: 1 1 min-content;
+}
+
+.searchbox-head > .dk-button {
+    flex: none;
+}
+
+/*
+ * On the narrowest phone at a large text size the heading's capitals sit closer, and so does the
+ * button, so the two share a row in a wide font as well.
+ */
+@media (max-width: 12rem) {
+    .searchbox-head {
+        --dk-tracking-caps: 0em;
+        column-gap: var(--dk-space-1);
+    }
 }
 
 .searchbox-group-title {
