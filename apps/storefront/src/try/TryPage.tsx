@@ -1,5 +1,5 @@
 import { StatusProvider } from '@jasonsdevspace/design-kit/react';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { App } from '../App.jsx';
@@ -374,6 +374,21 @@ export const TryPage = ({ ready, reader, base }: TryPageProps) => {
         }
     };
 
+    // The browser's Back does what the button does, at the search it went back to. Any move through
+    // the history counts, since each step is a search of the products and none stands for the
+    // chooser. The search is kept even where the way back is already under way, so the last press
+    // decides it.
+    const onHistory = useEffectEvent(() => {
+        lastSearch.current = window.location.search;
+        void keepProducts();
+    });
+    useEffect(() => {
+        if (!back) return undefined;
+        const moved = () => onHistory();
+        window.addEventListener('popstate', moved);
+        return () => window.removeEventListener('popstate', moved);
+    }, [back]);
+
     // Removing the products discards the visitor's saved rules, so the worker
     // refuses to unless the visitor agreed, and the page asks then.
     const onRemove = async (discardRules: boolean) => {
@@ -447,8 +462,9 @@ export const TryPage = ({ ready, reader, base }: TryPageProps) => {
         if (stage.kind === 'searching') {
             lastSearch.current = window.location.search;
             setBack(true);
-        }
-        clearSearch(base);
+            // A step of its own, so the browser's Back leaves the chooser and not the page.
+            window.history.pushState(null, '', base);
+        } else clearSearch(base);
         setStage({ kind: 'choose' });
     };
 
