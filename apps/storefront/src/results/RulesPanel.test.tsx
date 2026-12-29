@@ -257,7 +257,7 @@ describe('the rules panel', () => {
         const problem = screen.getByText(/^Say which searches this rule applies to/);
         expect(problem.compareDocumentPosition(words)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
         expect(screen.getByRole('combobox', { name: 'Product' })).toHaveAccessibleDescription(
-            /Error: ?The results have not shown a product with the SKU SL-9\. Choose one from the list\./
+            /Error: ?“SL-9” is not the code of a product the results have shown\. Choose a product from the list\./
         );
         expect(posted).toEqual([]);
         expect(onDraft).toHaveBeenLastCalledWith(undefined);
@@ -274,7 +274,7 @@ describe('the rules panel', () => {
         const first = screen.getByRole('combobox', { name: 'Product' });
         const another = screen.getByRole('combobox', { name: 'Another product' });
         expect(another).toHaveAttribute('aria-invalid', 'true');
-        expect(another).toHaveAccessibleDescription(/Error: ?The results have not shown a product/);
+        expect(another).toHaveAccessibleDescription(/Error: ?“SL-9” is not the code of a product/);
         expect(another).toHaveFocus();
         expect(first).not.toHaveAttribute('aria-invalid');
         expect(first).not.toHaveAccessibleDescription(/Error:/);
@@ -358,7 +358,7 @@ describe('the rules panel', () => {
         await user.click(await screen.findByRole('button', { name: /all-boots/ }));
         expect(
             screen.getByText(
-                'This rule also applies only with the category "boots" ticked, from 2024-01-01, which stays as it is.'
+                'This rule also applies whenever the category "boots" is chosen, whatever the search. Either way, it applies from 2024-01-01. This form does not change that.'
             )
         ).toBeInTheDocument();
         await user.type(screen.getByRole('textbox', { name: 'Name' }), 'No boots');
@@ -376,6 +376,27 @@ describe('the rules panel', () => {
             ...kept,
             name: 'No boots',
         });
+    });
+
+    it.each([
+        ['its own', 1.4, '1.4×, as it is'],
+        ['a named', 2, '2×, a lot'],
+    ])('keeps %s strength when another action is tried and left', async (_which, weight, label) => {
+        await store.replace([
+            {
+                id: 'strong',
+                name: 'Strong',
+                when: { queries: ['jacket'] },
+                boost: [{ ids: ['SL-1'], weight }],
+            },
+        ]);
+        const { user, onDraft } = open();
+        await user.click(await screen.findByRole('button', { name: 'Show every rule' }));
+        await user.click(await screen.findByRole('button', { name: /Strong/ }));
+        await user.click(screen.getByRole('radio', { name: /^Bury/ }));
+        await user.click(screen.getByRole('radio', { name: /^Boost/ }));
+        expect(screen.getByRole('combobox', { name: 'How much' })).toHaveDisplayValue(label);
+        expect(lastDraft(onDraft)[0]?.boost?.[0]?.weight).toBe(weight);
     });
 
     it('says under How much that a boost or a bury applies only under relevance', async () => {
@@ -543,12 +564,14 @@ describe('the rules panel', () => {
         await user.click(screen.getByRole('button', { name: 'Save rule' }));
         await waitFor(() =>
             expect(
-                screen.getByText(/Nothing was saved\. Load the rules again first\./)
+                screen.getByText(/Nothing was saved\. Press “Try again” first, to load the rules\./)
             ).toBeInTheDocument()
         );
         expect(posted).toEqual([]);
         await user.click(screen.getByRole('button', { name: 'Try again' }));
         await waitFor(() => expect(screen.queryByText(/The rules could not be loaded/)).toBeNull());
+        // Nor does the line that says to press it, now that it is gone.
+        expect(screen.queryByText(/Nothing was saved/)).toBeNull();
         expect(screen.getByRole('combobox', { name: 'Product' })).toHaveValue('SL-2');
         await user.click(screen.getByRole('button', { name: 'Save rule' }));
         await regionSaying('status', /Rule saved/);
