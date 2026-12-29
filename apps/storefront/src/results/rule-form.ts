@@ -33,6 +33,8 @@ export interface Form {
     readonly step: number;
     /** The strength the rule was opened with, where it is none of the named steps. */
     readonly own?: OwnStep | undefined;
+    /** What the rule was opened doing and how strongly, for a visitor who tries another and returns. */
+    readonly opened?: Pick<Form, 'action' | 'step'> | undefined;
     /** The parts of an existing rule the form does not edit, kept as they are. */
     readonly kept: Kept;
     /** The products the page has shown while this rule was open, which it may still name. */
@@ -66,25 +68,32 @@ interface OwnStep {
     readonly weight: number;
 }
 
-/** The weight each named step means, so the label says what the explain line will. */
+/**
+ * The weight each named step means, so the label says what the explain line will. The number goes
+ * first, since a narrow phone cuts the end of a label off.
+ */
 const STEPS: Readonly<Record<'boost' | 'bury', readonly Step[]>> = {
     boost: [
-        { label: 'A little, 1.25×', weight: 1.25 },
-        { label: 'More, 1.5×', weight: 1.5 },
-        { label: 'A lot, 2×', weight: 2 },
+        { label: '1.25×, a little', weight: 1.25 },
+        { label: '1.5×, more', weight: 1.5 },
+        { label: '2×, a lot', weight: 2 },
     ],
     bury: [
-        { label: 'A little, 0.8×', weight: 0.8 },
-        { label: 'More, 0.5×', weight: 0.5 },
-        { label: 'A lot, 0.25×', weight: 0.25 },
+        { label: '0.8×, a little', weight: 0.8 },
+        { label: '0.5×, more', weight: 0.5 },
+        { label: '0.25×, a lot', weight: 0.25 },
     ],
 };
 
 /** The steps a form offers: the named ones, then the rule's own strength where it is none of them. */
 export const stepsOf = (action: 'boost' | 'bury', own: Form['own']): readonly Step[] =>
     own?.action === action
-        ? [...STEPS[action], { label: `As it is, ${own.weight}×`, weight: own.weight }]
+        ? [...STEPS[action], { label: `${own.weight}×, as it is`, weight: own.weight }]
         : STEPS[action];
+
+/** The step a form starts an action on: the one the rule was opened with, or the middle one. */
+export const startStep = (action: Action, opened: Form['opened']): number =>
+    opened?.action === action ? opened.step : 1;
 
 export const ACTIONS: readonly {
     readonly value: Action;
@@ -151,6 +160,7 @@ export const formOf = (rule: Rule): Form => {
     const action = actionOf(rule);
     const adjustment = rule.boost?.[0] ?? rule.bury?.[0];
     const skus = productsOf(rule, adjustment);
+    const strength = stepOf(action, adjustment);
     return {
         id: rule.id,
         name: rule.name ?? '',
@@ -159,7 +169,8 @@ export const formOf = (rule: Rule): Form => {
         target: targetOf(adjustment),
         skus,
         brand: adjustment?.attribute?.value ?? '',
-        ...stepOf(action, adjustment),
+        ...strength,
+        opened: { action, step: strength.step },
         kept: {
             ...(rule.when?.filter && { filter: rule.when.filter }),
             ...(rule.active && { active: rule.active }),
@@ -170,17 +181,21 @@ export const formOf = (rule: Rule): Form => {
 };
 
 /** What the form keeps as it is, said in a line, or nothing when there is nothing. */
-export const keptLine = (kept: Kept): string | undefined => {
-    const parts: string[] = [];
-    if (kept.filter)
-        parts.push(`only with the ${kept.filter.attribute} "${kept.filter.value}" chosen`);
-    if (kept.active?.from && kept.active.to) {
-        parts.push(`from ${kept.active.from.slice(0, 10)} to ${kept.active.to.slice(0, 10)}`);
-    } else if (kept.active?.from) parts.push(`from ${kept.active.from.slice(0, 10)}`);
-    else if (kept.active?.to) parts.push(`until ${kept.active.to.slice(0, 10)}`);
-    return parts.length > 0
-        ? `This rule applies ${parts.join(', ')}. This form does not change that.`
-        : undefined;
+export const keptLine = ({ filter, active }: Kept): string | undefined => {
+    const lines: string[] = [];
+    // Beside its searches and not instead of them, since the engine takes either as enough.
+    if (filter) {
+        lines.push(
+            `This rule also applies whenever the ${filter.attribute} "${filter.value}" is chosen, whatever the search.`
+        );
+    }
+    const dates = [
+        active?.from && `from ${active.from.slice(0, 10)}`,
+        active?.to && `until ${active.to.slice(0, 10)}`,
+    ].filter(Boolean);
+    if (dates.length > 0)
+        lines.push(`${filter ? 'Either way, it' : 'This rule'} applies ${dates.join(' ')}.`);
+    return lines.length > 0 ? `${lines.join(' ')} This form does not change that.` : undefined;
 };
 
 const wordsOf = (form: Form): string[] =>

@@ -40,10 +40,10 @@ describe('a rule opened and saved untouched', () => {
     it('offers its own strength as it is, beside the named ones and only for what it does', () => {
         const form = formOf(boost(1.4));
         expect(stepsOf('boost', form.own).map((step) => step.label)).toEqual([
-            'A little, 1.25×',
-            'More, 1.5×',
-            'A lot, 2×',
-            'As it is, 1.4×',
+            '1.25×, a little',
+            '1.5×, more',
+            '2×, a lot',
+            '1.4×, as it is',
         ]);
         expect(stepsOf('bury', form.own).map((step) => step.weight)).toEqual([0.8, 0.5, 0.25]);
         expect(ruleOf({ ...form, step: 0 }).boost?.[0]?.weight).toBe(1.25);

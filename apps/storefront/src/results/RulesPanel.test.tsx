@@ -358,7 +358,7 @@ describe('the rules panel', () => {
         await user.click(await screen.findByRole('button', { name: /all-boots/ }));
         expect(
             screen.getByText(
-                'This rule applies only with the category "boots" chosen, from 2024-01-01. This form does not change that.'
+                'This rule also applies whenever the category "boots" is chosen, whatever the search. Either way, it applies from 2024-01-01. This form does not change that.'
             )
         ).toBeInTheDocument();
         await user.type(screen.getByRole('textbox', { name: 'Name' }), 'No boots');
@@ -376,6 +376,27 @@ describe('the rules panel', () => {
             ...kept,
             name: 'No boots',
         });
+    });
+
+    it.each([
+        ['its own', 1.4, '1.4×, as it is'],
+        ['a named', 2, '2×, a lot'],
+    ])('keeps %s strength when another action is tried and left', async (_which, weight, label) => {
+        await store.replace([
+            {
+                id: 'strong',
+                name: 'Strong',
+                when: { queries: ['jacket'] },
+                boost: [{ ids: ['SL-1'], weight }],
+            },
+        ]);
+        const { user, onDraft } = open();
+        await user.click(await screen.findByRole('button', { name: 'Show every rule' }));
+        await user.click(await screen.findByRole('button', { name: /Strong/ }));
+        await user.click(screen.getByRole('radio', { name: /^Bury/ }));
+        await user.click(screen.getByRole('radio', { name: /^Boost/ }));
+        expect(screen.getByRole('combobox', { name: 'How much' })).toHaveDisplayValue(label);
+        expect(lastDraft(onDraft)[0]?.boost?.[0]?.weight).toBe(weight);
     });
 
     it('says under How much that a boost or a bury applies only under relevance', async () => {
@@ -549,6 +570,8 @@ describe('the rules panel', () => {
         expect(posted).toEqual([]);
         await user.click(screen.getByRole('button', { name: 'Try again' }));
         await waitFor(() => expect(screen.queryByText(/The rules could not be loaded/)).toBeNull());
+        // Nor does the line that says to press it, now that it is gone.
+        expect(screen.queryByText(/Nothing was saved/)).toBeNull();
         expect(screen.getByRole('combobox', { name: 'Product' })).toHaveValue('SL-2');
         await user.click(screen.getByRole('button', { name: 'Save rule' }));
         await regionSaying('status', /Rule saved/);

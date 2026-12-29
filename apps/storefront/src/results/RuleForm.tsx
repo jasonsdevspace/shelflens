@@ -9,6 +9,7 @@ import {
     type Named,
     namesProducts,
     type Problems,
+    startStep,
     stepsOf,
     type Target,
     TARGETS,
@@ -200,7 +201,12 @@ export const RuleForm = (props: RuleFormProps) => {
                     label: action.label,
                     hint: action.gloss,
                     checked: form.action === action.value,
-                    onChange: () => onChange({ ...form, action: action.value, step: 1 }),
+                    onChange: () =>
+                        onChange({
+                            ...form,
+                            action: action.value,
+                            step: startStep(action.value, form.opened),
+                        }),
                 }))}
             />
             {adjusts && (

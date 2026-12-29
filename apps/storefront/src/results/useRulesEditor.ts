@@ -343,7 +343,11 @@ export const useRulesEditor = ({
         discarding,
         fields,
         draft,
-        retry,
+        retry: () => {
+            // What the panel last said can name the retry, which is then under way.
+            setMessage(undefined);
+            retry();
+        },
         edit,
         see,
         close,
