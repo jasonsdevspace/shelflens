@@ -55,15 +55,23 @@ const engineFor = (
         : base;
 };
 
-/** The categories holding a product each group may see, with the ones above them, as the tree has them. */
+/**
+ * The categories holding a product each group may see, with the ones above them, as the tree has
+ * them. The ones above come from the category's own path, so none is listed without its parents.
+ */
 const categoriesFor = (catalog: Catalog): Store['categoriesFor'] => {
     const listed = (group: CustomerGroup) => {
-        const filled = new Set(
+        const holding = new Set(
             catalog.products
                 .filter((product) => product.visibleTo.includes(group))
-                .flatMap((product) => product.categoryPath)
+                .map((product) => product.categoryId)
         );
-        return catalog.categories.filter((category) => filled.has(category.id));
+        const shown = new Set(
+            catalog.categories
+                .filter((category) => holding.has(category.id))
+                .flatMap((category) => category.path)
+        );
+        return catalog.categories.filter((category) => shown.has(category.id));
     };
     return { guest: listed('guest'), member: listed('member') };
 };

@@ -777,6 +777,8 @@ describe('what a request may not do', () => {
         const forMembers = catalog.products[0]?.categoryId;
         const products = catalog.products.map((product) => ({
             ...product,
+            // A path that names the leaf alone, which a catalog file may give.
+            categoryPath: [product.categoryId],
             visibleTo:
                 product.categoryId === forMembers
                     ? (['member'] as const)
