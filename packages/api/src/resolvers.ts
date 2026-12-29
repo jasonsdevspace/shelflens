@@ -229,7 +229,7 @@ export const resolvers: Resolvers = {
             );
         },
 
-        categories: (_root, _args, context) => [...context.store.categories.values()],
+        categories: (_root, _args, context) => context.store.categoriesFor[context.viewer.group],
 
         store: (_root, _args, context) => ({
             name: context.store.name,

@@ -20,6 +20,8 @@ export interface Store {
     readonly completions: Completions;
     readonly products: ReadonlyMap<string, Product>;
     readonly categories: ReadonlyMap<string, Category>;
+    /** The categories to list for each group, which leaves out one with nothing it may see. */
+    readonly categoriesFor: Readonly<Record<CustomerGroup, readonly Category[]>>;
     readonly brands: ReadonlyMap<string, Brand>;
     /** How often each product was clicked, folded in when the store was built. */
     readonly signals: Signals;

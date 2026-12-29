@@ -1,5 +1,5 @@
 import type { Rule } from '@jasonsdevspace/shelflens';
-import type { Catalog } from '@shelflens/catalog';
+import type { Catalog, CustomerGroup } from '@shelflens/catalog';
 import { createCompletions, createStoreEngine } from '@shelflens/search';
 
 import type { Store } from './context.js';
@@ -55,19 +55,45 @@ const engineFor = (
         : base;
 };
 
+/**
+ * The categories each group finds a product in, by the path a search reads, and the ones above
+ * them by the tree's own, since a catalog file may give the two apart.
+ */
+const categoriesFor = (
+    catalog: Catalog,
+    categories: Store['categories']
+): Store['categoriesFor'] => {
+    const listed = (group: CustomerGroup) => {
+        const holding = new Set(
+            catalog.products
+                .filter((product) => product.visibleTo.includes(group))
+                .flatMap((product) => product.categoryPath)
+        );
+        const above = [...holding].flatMap((id) => categories.get(id)?.path ?? []);
+        const shown = new Set([...holding, ...above]);
+        return [...categories.values()].filter((category) => shown.has(category.id));
+    };
+    return { guest: listed('guest'), member: listed('member') };
+};
+
 /** What a store looks things up in, built from the catalog. */
-const lookupsFor = (catalog: Catalog) => ({
-    completions: createCompletions(catalog),
-    products: new Map(catalog.products.map((product) => [product.sku, product])),
-    categories: new Map(catalog.categories.map((category) => [category.id, category])),
-    brands: new Map(catalog.brands.map((brand) => [brand.id, brand])),
-});
+const lookupsFor = (catalog: Catalog) => {
+    const categories = new Map(catalog.categories.map((category) => [category.id, category]));
+    return {
+        completions: createCompletions(catalog),
+        products: new Map(catalog.products.map((product) => [product.sku, product])),
+        categories,
+        categoriesFor: categoriesFor(catalog, categories),
+        brands: new Map(catalog.brands.map((brand) => [brand.id, brand])),
+    };
+};
 
 /** The same lookups, taken from a store over the same catalog. */
-const lookupsOf = ({ completions, products, categories, brands }: Store) => ({
+const lookupsOf = ({ completions, products, categories, categoriesFor, brands }: Store) => ({
     completions,
     products,
     categories,
+    categoriesFor,
     brands,
 });
 

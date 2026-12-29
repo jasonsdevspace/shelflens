@@ -232,7 +232,10 @@ export type Product = {
  */
 export type Query = {
     readonly __typename?: 'Query';
-    /** The category tree, roots first. Each category's children follow it. */
+    /**
+     * The category tree, roots first. Each category's children follow it. It
+     * holds the categories with a product the viewer may see.
+     */
     readonly categories: ReadonlyArray<Category>;
     /**
      * The same search, with these rules in place of the store's. For a
