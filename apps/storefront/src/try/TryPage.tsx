@@ -63,25 +63,26 @@ const QUICK_ROWS = 1000;
 const CATCH_UP_MS = 300;
 
 /**
- * Whether loading a catalog of this version would discard rules the visitor
- * saved, as the worker decides it: there are saved rules, and the products
- * loaded, if any, are not these. The same file again keeps its rules. Read
- * before the store is built, so the page can ask first, and an answer that
- * cannot be read asks nothing, since the worker refuses on its own.
+ * What loading a catalog of this version takes the place of: whether it is other products than
+ * those loaded, if any, and whether it would discard rules the visitor saved, as the worker decides
+ * it. The same file again keeps its rules and the searches made over it. Read before the store is
+ * built, so the page can ask first. Where it cannot be read the page asks nothing, since the worker
+ * refuses on its own, and takes the products for others.
  */
-const wouldDiscardRules = async (
+const whatItReplaces = async (
     base: string,
     catalogUrl: string,
     version: string
-): Promise<boolean> => {
+): Promise<{ readonly others: boolean; readonly rules: boolean }> => {
     try {
         const [saved, loaded] = await Promise.all([
             readRules(`${base}rules`),
             readLoaded(catalogUrl),
         ]);
-        return saved?.edited === true && saved.rules.length > 0 && loaded?.version !== version;
+        const others = loaded?.version !== version;
+        return { others, rules: others && saved?.edited === true && saved.rules.length > 0 };
     } catch {
-        return false;
+        return { others: true, rules: false };
     }
 };
 
@@ -284,11 +285,10 @@ export const TryPage = ({ ready, reader, base }: TryPageProps) => {
         try {
             // Asked before the store is built, so the page never says it is building and then
             // asks. The worker still refuses on its own, in case the rules changed meanwhile.
-            const ask =
-                !discardRules && (await wouldDiscardRules(base, catalogUrl, catalog.version));
+            const replaces = await whatItReplaces(base, catalogUrl, catalog.version);
             // A file chosen or dropped while the rules were read is the visitor's latest choice.
             if (mine !== choice.current) return;
-            if (ask) {
+            if (replaces.rules && !discardRules) {
                 next = { ...asking, replacing: true };
                 return;
             }
@@ -308,8 +308,10 @@ export const TryPage = ({ ready, reader, base }: TryPageProps) => {
                 next = { ...review, refused: true, problem: await errorOf(response, retry) };
                 return;
             }
-            // The products the visitor could have gone back to are replaced now.
+            // The products the visitor could have gone back to are replaced now, and the searches
+            // made over them go with them. The store's are kept apart.
             setBack(false);
+            if (replaces.others) clearRecentSearches();
             const loaded = await readLoaded(catalogUrl);
             clearSearch(base);
             next = loaded
