@@ -21,6 +21,7 @@ export interface SlowLine {
 }
 
 export const startSlowLine = async (target: string, port: number): Promise<SlowLine> => {
+    const { hostname, port: targetPort } = new URL(target);
     /** When the line has sent everything handed to it, as Date.now(). */
     let freeAt = 0;
     const send = (response: ServerResponse, body: Buffer, from: number) => {
@@ -42,9 +43,15 @@ export const startSlowLine = async (target: string, port: number): Promise<SlowL
         const trips = connected.has(asked.socket) ? 1 : 3;
         connected.add(asked.socket);
         setTimeout(() => {
+            // The host is always the served build's. Only the path comes from what was asked.
             const passed = request(
-                new URL(asked.url ?? '/', target),
-                { method: asked.method, headers: asked.headers },
+                {
+                    hostname,
+                    port: targetPort,
+                    path: asked.url,
+                    method: asked.method,
+                    headers: asked.headers,
+                },
                 (answer) => {
                     const pieces: Buffer[] = [];
                     answer.on('data', (piece: Buffer) => pieces.push(piece));
@@ -65,7 +72,7 @@ export const startSlowLine = async (target: string, port: number): Promise<SlowL
     });
     await new Promise<void>((resolve, reject) => {
         server.once('error', reject);
-        server.listen(port, resolve);
+        server.listen(port, 'localhost', resolve);
     });
     return {
         origin: `http://localhost:${port}`,
