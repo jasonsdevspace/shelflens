@@ -347,10 +347,14 @@ export const openAndListen = async (page: Page, address: string) => {
 };
 
 /**
- * Has each request for results, for the product a page opens or for suggestions fail or wait while
- * the page asks for that, and answers the rest. The page asks by its address's hash, or by `answers` once open.
+ * Has each request for results, for the product a page opens, for suggestions or for the rules fail
+ * or wait while the page asks for that, and answers the rest. The page asks by its address's hash,
+ * or by `answers` once open.
  */
-export const holdAnswers = (page: Page, of: 'results' | 'product' | 'suggestions' = 'results') =>
+export const holdAnswers = (
+    page: Page,
+    of: 'results' | 'product' | 'suggestions' | 'rules' = 'results'
+) =>
     page.addInitScript((named) => {
         const answer = window.fetch.bind(window);
         const asked = () => document.documentElement.dataset['answers'] ?? window.location.hash;
@@ -363,7 +367,7 @@ export const holdAnswers = (page: Page, of: 'results' | 'product' | 'suggestions
                 ? new Response('unavailable', { status: 503 })
                 : answer(input, init);
         };
-    }, { results: '"pageSize"', product: 'variables={"sku"', suggestions: '"limit"' }[of]);
+    }, { results: '"pageSize"', product: 'variables={"sku"', suggestions: '"limit"', rules: '/rules' }[of]);
 
 /** Says how the requests `holdAnswers` watches are answered from here on. */
 export const answers = (page: Page, how: 'wait' | 'fail' | 'come') =>

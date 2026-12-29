@@ -1,5 +1,19 @@
-import { Button, ChoiceField, InputField, SelectField } from '@jasonsdevspace/design-kit/react';
-import { type FormEvent, type KeyboardEvent, type RefObject, useId } from 'react';
+import {
+    Button,
+    Callout,
+    ChoiceField,
+    InputField,
+    SelectField,
+} from '@jasonsdevspace/design-kit/react';
+import {
+    type FormEvent,
+    type KeyboardEvent,
+    type ReactNode,
+    type RefObject,
+    useEffect,
+    useId,
+    useRef,
+} from 'react';
 
 import {
     ACTIONS,
@@ -15,6 +29,7 @@ import {
     TARGETS,
 } from './rule-form.js';
 import { onlyUnderRelevance } from './setAside.js';
+import type { RulesEditor } from './useRulesEditor.js';
 
 /** How the form names each target, so a target added to the list needs a name to compile. */
 const TARGET_LABELS: Readonly<Record<Target, string>> = { product: 'A product', brand: 'A brand' };
@@ -41,6 +56,10 @@ export interface RuleFormProps {
     /** Whether the rule is one the store already has, which can be removed. */
     readonly existing: boolean;
     readonly fields: RefObject<HTMLFormElement | null>;
+    /** What came of the last save or removal, said beside the buttons. */
+    readonly message: RulesEditor['message'];
+    /** Reads the rules again, where they stopped a change. A removal hands over its button. */
+    readonly onRetry: (pressed: HTMLElement | undefined) => void;
     readonly onChange: (next: Form) => void;
     readonly onSave: () => void;
     readonly onCancel: () => void;
@@ -68,7 +87,7 @@ const ProductFields = ({
             // The first field's hint says which products a rule may name, and every field after
             // it is described by that hint too. The name of the product a field holds is below
             // it, rather than in a hint above it, so the field never moves as a SKU is typed.
-            <div key={index} className="rules-product">
+            <div key={index} className="rules-field">
                 <InputField
                     id={`${id}-sku-${index}`}
                     label={index === 0 ? 'Product' : 'Another product'}
@@ -159,14 +178,78 @@ const WeightField = ({
     );
 };
 
+/** The last press of a button that changes the rules. */
+interface Press {
+    /** The button, or nothing for a save, which Enter in a field asks for as well. */
+    readonly button: HTMLElement | undefined;
+    /** What had focus then, which in Safari is not the button. */
+    readonly focus: Element | null;
+}
+
+/**
+ * The form's buttons, under what came of the last press of one. The alert is in the form before
+ * anything is saved, and anew for each failure, so the same words a second time are heard again.
+ */
+const Actions = ({
+    message,
+    onRetry,
+    press,
+    children,
+}: Pick<RuleFormProps, 'message'> & {
+    readonly onRetry: () => void;
+    /** What the message answers. A form drawn again, as when a tablet is turned, has none. */
+    readonly press: RefObject<Press | undefined>;
+    readonly children: ReactNode;
+}) => {
+    const buttons = useRef<HTMLDivElement>(null);
+    const wrong = message?.failed === true ? message : undefined;
+    const failure = wrong && `${String(wrong.at)} ${wrong.text}`;
+    useEffect(() => {
+        const row = buttons.current;
+        const from = press.current;
+        if (!row || !failure || !from) return;
+        // A late answer never pulls the page away from a visitor who went on to something else. A
+        // read can fail before focus has gone on from "Try again", which went with its message.
+        const at = document.activeElement;
+        const left = at === document.body && from.focus?.isConnected === false;
+        if (at !== from.focus && !left && !row.contains(at)) return;
+        // The message takes the buttons' place, so they are brought into view and then it is, which
+        // wins where there is no room for both.
+        row.scrollIntoView({ block: 'nearest' });
+        row.previousElementSibling?.scrollIntoView({ block: 'nearest' });
+    }, [failure, press]);
+    return (
+        <>
+            {message && !wrong && <Callout live="status">{message.text}</Callout>}
+            <Callout
+                key={wrong?.at ?? 0}
+                tone="danger"
+                live="alert"
+                actions={wrong?.again === true && <Button onClick={onRetry}>Try again</Button>}
+            >
+                {wrong?.text}
+            </Callout>
+            <div className="dk-actions" ref={buttons}>
+                {children}
+            </div>
+        </>
+    );
+};
+
 export const RuleForm = (props: RuleFormProps) => {
     const { form, problems, tried, existing, fields, onChange, onSave, onCancel, onRemove } = props;
     const id = useId();
+    const kept = keptLine(form.kept);
     // The problems the form says, which are none until a save is tried.
     const said = tried ? problems : {};
     const adjusts = form.action === 'boost' || form.action === 'bury';
+    const press = useRef<Press>(undefined);
+    const pressed = (button?: HTMLElement) => {
+        press.current = { button, focus: document.activeElement };
+    };
     const submit = (event: FormEvent) => {
         event.preventDefault();
+        pressed();
         onSave();
     };
     // The press that opens a rule moves focus to its name, where the same key held down would go on
@@ -183,15 +266,23 @@ export const RuleForm = (props: RuleFormProps) => {
                 value={form.name}
                 onChange={(event) => onChange({ ...form, name: event.target.value })}
             />
-            <InputField
-                id={`${id}-words`}
-                label="Search words"
-                hint="Separate alternatives with commas, like jacket, jackets"
-                error={said.words}
-                value={form.words}
-                onChange={(event) => onChange({ ...form, words: event.target.value })}
-            />
-            {keptLine(form.kept) !== undefined && <p className="dk-muted">{keptLine(form.kept)}</p>}
+            {/* What else decides when the rule applies is read with its searches. */}
+            <div className="rules-field">
+                <InputField
+                    id={`${id}-words`}
+                    label="Search words"
+                    hint="Separate alternatives with commas, like jacket, jackets"
+                    error={said.words}
+                    value={form.words}
+                    aria-describedby={kept === undefined ? undefined : `${id}-kept`}
+                    onChange={(event) => onChange({ ...form, words: event.target.value })}
+                />
+                {kept !== undefined && (
+                    <span id={`${id}-kept`} className="dk-field-hint">
+                        {kept}
+                    </span>
+                )}
+            </div>
             <ChoiceField
                 id={`${id}-action`}
                 label="What the rule does"
@@ -233,17 +324,32 @@ export const RuleForm = (props: RuleFormProps) => {
                 <BrandField id={id} {...props} problems={said} />
             )}
             <WeightField id={id} form={form} onChange={onChange} />
-            <div className="dk-actions">
+            <Actions
+                message={props.message}
+                press={press}
+                onRetry={() => {
+                    const button = press.current?.button;
+                    pressed(button);
+                    props.onRetry(button);
+                }}
+            >
                 <Button type="submit" accent>
                     Save rule
                 </Button>
                 <Button onClick={onCancel}>Cancel</Button>
                 {existing && (
-                    <Button text small onClick={onRemove}>
+                    <Button
+                        text
+                        small
+                        onClick={(event) => {
+                            pressed(event.currentTarget);
+                            onRemove();
+                        }}
+                    >
                         Remove rule
                     </Button>
                 )}
-            </div>
+            </Actions>
         </form>
     );
 };

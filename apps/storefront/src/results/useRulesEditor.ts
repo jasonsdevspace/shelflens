@@ -39,8 +39,8 @@ export interface RulesEditor {
     readonly form: Form | undefined;
     readonly tried: boolean;
     readonly problems: Problems;
-    /** What the panel last said, and whether it says something went wrong. */
-    readonly message: Said | undefined;
+    /** What the panel says of the last change it was asked for, or nothing. */
+    readonly message: Line | undefined;
     /**
      * Giving up the saved set: the step the visitor is on and what the host said if it refused,
      * let go when a rule is taken up, when the store changes and when the panel closes.
@@ -55,6 +55,8 @@ export interface RulesEditor {
     readonly draft: readonly Rule[] | undefined;
     /** Reads the rules again after a read failed. */
     readonly retry: () => void;
+    /** Reads them again for a change they stopped, and says so where the change was asked for. */
+    readonly retryForChange: () => void;
     readonly edit: (next: Form, products: readonly Named[]) => void;
     /** Takes in the products the page shows while a rule is open, which the rule may then name. */
     readonly see: (products: readonly Named[]) => void;
@@ -63,20 +65,39 @@ export interface RulesEditor {
     readonly remove: () => void;
 }
 
-/**
- * A line the panel says after a change it was asked for, which is news, or something that went
- * wrong.
- */
+/** What came of a change: news, or something that went wrong. */
 interface Said {
-    readonly text: string;
+    /** The words, or nothing where rules not read stopped the change, which `lineOf` words. */
+    readonly text: string | undefined;
     readonly failed: boolean;
     /** Which line this is, new each time, so the same words said again are a new line. */
     readonly at: number;
 }
 
+/** A line as the panel says it. */
+interface Line extends Said {
+    readonly text: string;
+    /** Whether the way on is to read the rules again. */
+    readonly again: boolean;
+}
+
 const NOT_SAVED = 'The rules could not be saved. Try again.';
-const NOT_READ = 'Nothing was saved. Press \u201cTry again\u201d first, to load the rules.';
+const NOT_READ = 'Nothing was saved. The rules have not loaded.';
 const NOT_YET = 'The rules are being read again. Try again in a moment.';
+const READING = 'Reading the rules.';
+const NOW_READ = 'The rules have loaded. Nothing was saved yet, so try again.';
+
+/**
+ * The words of what came of a change. Where rules not read stopped it, they come from how the read
+ * stands now, so the line never outlives its cause.
+ */
+const lineOf = (said: Said | undefined, editable: boolean, unread: boolean): Line | undefined => {
+    if (!said) return undefined;
+    if (said.text !== undefined) return { ...said, text: said.text, again: false };
+    if (editable) return { ...said, text: NOW_READ, failed: false, again: false };
+    if (unread) return { ...said, text: NOT_READ, failed: true, again: true };
+    return { ...said, text: said.failed ? NOT_YET : READING, again: false };
+};
 
 interface Loaded extends RulesBody {
     /**
@@ -157,6 +178,22 @@ const useLoadedRules = (rulesUrl: string, storeRevision: number, enabled: boolea
     };
 };
 
+/** What came of the last change, put into words by how the read of the rules stands. */
+const useSaid = (editable: boolean, unread: boolean) => {
+    const [said, setSaid] = useState<Said>();
+    const lines = useRef(0);
+    return {
+        line: lineOf(said, editable, unread),
+        put: (text: string | undefined, failed: boolean) => {
+            lines.current += 1;
+            setSaid({ text, failed, at: lines.current });
+        },
+        clear: () => {
+            setSaid(undefined);
+        },
+    };
+};
+
 const versionLine = (response: Response, said: string): string => {
     const version = response.headers.get(VERSION_HEADER);
     return version
@@ -194,8 +231,7 @@ export const useRulesEditor = ({
     );
     const [form, setForm] = useState<Form>();
     const [tried, setTried] = useState(false);
-    const [message, setMessage] = useState<Said>();
-    const lines = useRef(0);
+    const said = useSaid(editable, failed);
     const fields = useRef<HTMLFormElement>(null);
     // Counts the times the visitor moved on from a discard: took up a rule or closed the panel.
     const [movedOn, setMovedOn] = useState(0);
@@ -213,7 +249,7 @@ export const useRulesEditor = ({
         if (was.page !== page && !(was.enabled && enabled)) close();
         if (enabled && !was.enabled) reopen();
         if (!enabled) {
-            setMessage(undefined);
+            said.clear();
             setMovedOn((n) => n + 1);
         }
     }
@@ -224,10 +260,8 @@ export const useRulesEditor = ({
     }, [enabled]);
     // Said only while the panel is open: an answer that lands after it closed is not news on the
     // next open.
-    const say = (text: string, failed: boolean) => {
-        if (!isOpen.current) return;
-        lines.current += 1;
-        setMessage({ text, failed, at: lines.current });
+    const say = (text: string | undefined, failed: boolean) => {
+        if (isOpen.current) said.put(text, failed);
     };
 
     // A product the rule may name: one the page showed while the rule was open, since
@@ -263,7 +297,7 @@ export const useRulesEditor = ({
     };
     const edit = (next: Form, products: readonly Named[]) => {
         hold(next, products);
-        setMessage(undefined);
+        said.clear();
         if (!form) setMovedOn((n) => n + 1);
     };
     const see = (products: readonly Named[]) => {
@@ -272,17 +306,17 @@ export const useRulesEditor = ({
     };
 
     /** The store is new: the page forgets first, so nothing it shows next is from before. */
-    const changed = (said: string): number => {
+    const changed = (news: string): number => {
         const revision = onStoreChanged();
-        say(said, false);
+        say(news, false);
         close();
         return revision;
     };
 
-    const commit = async (set: readonly Rule[], said: string) => {
+    const commit = async (set: readonly Rule[], news: string) => {
         // A set built on rules the panel could not read is not one to post.
         if (!editable) {
-            say(failed ? NOT_READ : NOT_YET, true);
+            say(undefined, true);
             return;
         }
         const saved = await saveRules(rulesUrl, set);
@@ -291,7 +325,7 @@ export const useRulesEditor = ({
             return;
         }
         // The host has the set, so the panel does too, without reading it back.
-        accept(set, changed(versionLine(saved.response, said)));
+        accept(set, changed(versionLine(saved.response, news)));
     };
 
     // A save the form's problems stop puts focus on the first field with a problem, once the
@@ -339,18 +373,26 @@ export const useRulesEditor = ({
         form,
         tried,
         problems,
-        message,
+        message: said.line,
         discarding,
         fields,
         draft,
         retry: () => {
-            // What the panel last said can name the retry, which is then under way.
-            setMessage(undefined);
+            // What stopped a change is on its way to being put right.
+            said.clear();
+            retry();
+        },
+        retryForChange: () => {
+            say(undefined, false);
             retry();
         },
         edit,
         see,
-        close,
+        close: () => {
+            // What a change of the rule came to goes with the rule.
+            said.clear();
+            close();
+        },
         save,
         remove,
     };

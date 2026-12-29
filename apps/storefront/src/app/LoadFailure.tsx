@@ -1,5 +1,5 @@
 import { Button, Callout } from '@jasonsdevspace/design-kit/react';
-import type { ReactNode, Ref } from 'react';
+import { type ReactNode, type Ref, useState } from 'react';
 
 import { reloadIfPutOff } from './reload.js';
 
@@ -28,7 +28,10 @@ export const LoadFailure = ({
     readonly onRetry: () => void;
     /** The button that asks again, for a page that puts focus on it. */
     readonly retryRef?: Ref<HTMLButtonElement> | undefined;
-    /** Whether the message is announced. Off where focus moves to it, which reads it already. */
+    /**
+     * Whether the message is announced. Off where focus moves to it, or another part says it. Read
+     * once, as the message appears, since a message that turns into an alert later is said again.
+     */
     readonly announce?: boolean;
     /** Whether what failed is the page's heading, where the page has no other. */
     readonly heading?: boolean;
@@ -36,11 +39,12 @@ export const LoadFailure = ({
     readonly children?: ReactNode;
 }) => {
     const failed = `${what} could not be loaded.`;
+    const [announced] = useState(announce);
     return (
         <>
             <Callout
                 tone="danger"
-                {...(announce ? { live: 'alert' as const } : {})}
+                {...(announced ? { live: 'alert' as const } : {})}
                 actions={
                     <>
                         <Button
