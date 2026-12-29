@@ -39,7 +39,16 @@ export interface SuggestionState {
     readonly answered: { readonly phrase: string; readonly suggestions: Suggestions } | undefined;
     /** Whether a request for the current phrase is pending or in flight. */
     readonly loading: boolean;
-    readonly error: string | undefined;
+    /**
+     * Whether suggestions could not be loaded. It lasts through the letters typed after, each of
+     * which asks again, until the store answers one, the phrase is too short to ask about or the
+     * box is left.
+     */
+    readonly failing: boolean;
+    /** The visitor is at the box. A failure from before is let go, and the store is asked again. */
+    readonly arrive: () => void;
+    /** The visitor left the box, which ends a failure. */
+    readonly leave: () => void;
 }
 
 export const isAskable = (phrase: string): boolean => phrase.trim().length >= MIN_CHARACTERS;
@@ -67,6 +76,14 @@ const useSettled = (phrase: string): { readonly settled?: string; readonly pause
     return paused;
 };
 
+/** Whether this has happened since it was last over, kept during the render that sees it. */
+const useKept = (happens: boolean, isOver: boolean): boolean => {
+    const [kept, setKept] = useState(false);
+    const now = !isOver && (kept || happens);
+    if (kept !== now) setKept(now);
+    return now;
+};
+
 export const useSuggestions = (client: GraphQLClient, phrase: string): SuggestionState => {
     const wanted = phrase.trim();
     const askable = isAskable(wanted);
@@ -75,22 +92,34 @@ export const useSuggestions = (client: GraphQLClient, phrase: string): Suggestio
     const asked = askable ? settled : undefined;
     // Every pause asks, as typing expects: an answer already held comes from the
     // client's memory, and a phrase whose request failed is asked again.
-    const { data, answers, error } = useQuery(
+    const {
+        data,
+        answers: about,
+        error,
+        retry,
+    } = useQuery(
         client,
         SuggestDocument,
         asked === undefined ? undefined : { phrase: asked, limit: SUGGESTION_LIMIT },
         { again: pauses }
     );
     const answered =
-        askable && data && answers
-            ? { phrase: answers.phrase, suggestions: data.suggest }
-            : undefined;
-    // A failure is told only while the box still holds the phrase that failed.
-    const failed = askable && asked === wanted ? error : undefined;
+        askable && data && about ? { phrase: about.phrase, suggestions: data.suggest } : undefined;
+    // Away until the box is first reached, so what failed before then is asked again and not told.
+    const [away, setAway] = useState(true);
+    const failed = asked === wanted && error !== undefined;
+    const answers = answered?.phrase === wanted;
+    const failing = useKept(failed, away || !askable || (answers && !failed));
     return {
         answered,
         // A failed request is over, not pending.
-        loading: askable && answered?.phrase !== wanted && failed === undefined,
-        error: failed,
+        loading: askable && !answers && !failed,
+        failing,
+        arrive: () => {
+            if (!away) return;
+            setAway(false);
+            if (error !== undefined) retry();
+        },
+        leave: () => setAway(true),
     };
 };

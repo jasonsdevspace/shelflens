@@ -159,7 +159,8 @@ const STATES: readonly {
         reach: async ({ page, search }) => {
             await page.route(API, (route) => route.abort());
             await search.fill('jacket');
-            await expect(page.getByText(/Suggestions could not be loaded/).first()).toBeVisible();
+            // The words in the box, which the line a screen reader hears holds too.
+            await expect(page.locator('.searchbox-note')).toBeVisible();
         },
     },
 ];
