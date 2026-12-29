@@ -348,7 +348,8 @@ export const openAndListen = async (page: Page, address: string) => {
 
 /**
  * Has each request for results, for the product a page opens, for suggestions or for the rules fail
- * or wait while the page asks for that, and answers the rest. The page asks by its address's hash, or by `answers` once open.
+ * or wait while the page asks for that, and answers the rest. The page asks by its address's hash,
+ * or by `answers` once open.
  */
 export const holdAnswers = (
     page: Page,

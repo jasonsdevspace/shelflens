@@ -219,8 +219,9 @@ export const RulesPanel = ({
                         // Reads the rules alone, where the title's button also loads the page again
                         // if a reload was put off, since that would lose the rule being typed.
                         editor.retryForChange();
-                        // The button goes with the message, and the next step is the change it stopped.
-                        // It is under the message, which is what has to stay in view if the read fails.
+                        // The button goes with the message, and the next step is the change it
+                        // stopped. That is under the message, which has to stay in view if the read
+                        // fails.
                         focusAfterDraw(
                             () =>
                                 pressed?.isConnected

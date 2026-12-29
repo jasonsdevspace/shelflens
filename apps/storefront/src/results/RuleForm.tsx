@@ -58,7 +58,7 @@ export interface RuleFormProps {
     readonly fields: RefObject<HTMLFormElement | null>;
     /** What came of the last save or removal, said beside the buttons. */
     readonly message: RulesEditor['message'];
-    /** Reads the rules again, where they stopped a change, asked for with this button if not a save. */
+    /** Reads the rules again, where they stopped a change. A removal hands over its button. */
     readonly onRetry: (pressed: HTMLElement | undefined) => void;
     readonly onChange: (next: Form) => void;
     readonly onSave: () => void;
@@ -209,7 +209,7 @@ const Actions = ({
         const from = press.current;
         if (!row || !failure || !from) return;
         // A late answer never pulls the page away from a visitor who went on to something else. A
-        // read can fail before focus has gone on from "Try again", which left with the last message.
+        // read can fail before focus has gone on from "Try again", which went with its message.
         const at = document.activeElement;
         const left = at === document.body && from.focus?.isConnected === false;
         if (at !== from.focus && !left && !row.contains(at)) return;

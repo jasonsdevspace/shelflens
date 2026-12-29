@@ -84,7 +84,7 @@ for (const { what, press, unread } of FAILURES) {
             if (room) expect(await past(pressed)).toEqual({ above: 0, below: 0 });
             if (!unread) return;
 
-            // The way to try again is there with it, and a second failure is said in the same place.
+            // The way to try again is there with it, and a second failure is said in its place.
             await message.getByRole('button', { name: 'Try again' }).click();
             await expect(pressed).toBeFocused();
             await expect(message.getByRole('alert')).toContainText('Nothing was saved.');
