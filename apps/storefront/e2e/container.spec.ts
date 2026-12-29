@@ -178,8 +178,14 @@ const PIECES: readonly { readonly name: string; readonly at: string; readonly re
                 state: 'typed',
             },
             {
-                token: '--dk-space-3',
+                token: '--dk-space-1',
                 property: 'column-gap',
+                part: '.searchbox-head',
+                state: 'recent',
+            },
+            {
+                token: '--dk-space-3',
+                property: 'padding-left',
                 part: '.searchbox-head',
                 state: 'recent',
             },

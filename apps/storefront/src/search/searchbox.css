@@ -86,7 +86,7 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 0 var(--dk-space-3);
+    gap: 0 var(--dk-space-1);
     padding: 0 var(--dk-space-3);
 }
 
