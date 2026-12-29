@@ -29,12 +29,20 @@ export const readLoaded = async (url: string): Promise<Loaded | undefined> => {
  * Sends a change to the visitor's catalog. The worker refuses one that would
  * discard the visitor's saved rules unless the visitor agreed, and that
  * refusal comes back as `refused` for the page to ask.
+ *
+ * The page promises that nothing is uploaded, so the browser is told never to
+ * take the request to the network. It may only be answered here, by the
+ * worker, and with no worker to answer it fails as a store out of reach does.
  */
 export const changeCatalog = async (
     url: string,
     init: RequestInit,
     discardRules: boolean
 ): Promise<Response | 'refused'> => {
-    const response = await fetch(discardRules ? `${url}?discard-rules=yes` : url, init);
+    const response = await fetch(discardRules ? `${url}?discard-rules=yes` : url, {
+        ...init,
+        cache: 'only-if-cached',
+        mode: 'same-origin',
+    });
     return response.status === 409 ? 'refused' : response;
 };

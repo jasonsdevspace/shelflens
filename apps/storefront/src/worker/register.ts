@@ -210,6 +210,9 @@ export const controlledByWorker = async (
     const claimed = new Promise<void>((resolve) => {
         serviceWorker.addEventListener('controllerchange', () => {
             if (!controlled) {
+                // The worker of another scope can take over first, as the store's can on a first
+                // visit to a page under it. The page goes on waiting for its own.
+                if (!isOwnController(serviceWorker.controller, scriptUrl)) return;
                 controlled = true;
                 // A claim after the page gave up means the store is ready after all,
                 // so the page loads again to use it rather than keep saying it failed.

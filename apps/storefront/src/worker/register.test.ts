@@ -57,8 +57,9 @@ const fakeContainer = ({
             }
         }),
     };
+    const controller: PageWorker | null = controlled ? worker : null;
     const container = {
-        controller: controlled ? worker : null,
+        controller,
         // A registration with no active worker has one installing, as a first visit does.
         register: vi.fn<WorkerContainer['register']>(() =>
             Promise.resolve({
@@ -69,7 +70,11 @@ const fakeContainer = ({
         ),
         addEventListener: (type: 'controllerchange', listener: () => void) =>
             target.addEventListener(type, listener),
-        takeOver: () => target.dispatchEvent(new Event('controllerchange')),
+        /** Puts a worker in charge, this one unless another is named, and tells the page. */
+        takeOver: (by: PageWorker = worker) => {
+            container.controller = by;
+            target.dispatchEvent(new Event('controllerchange'));
+        },
         worker,
     };
     return container;
@@ -89,7 +94,8 @@ describe('registering the worker', () => {
         const waiting = controlledByWorker('/sw.js', '/', host).then(() => {
             ready = true;
         });
-        await Promise.resolve();
+        // Registered by now, and waiting for the claim.
+        await new Promise((resolve) => setTimeout(resolve, 0));
         expect(container.register).toHaveBeenCalledWith('/sw.js', { type: 'module', scope: '/' });
         expect(ready).toBe(false);
 
@@ -269,7 +275,14 @@ describe('announcing a visit', () => {
             VISIT_MESSAGE,
             expect.anything()
         );
+        // A new build of the other scope's worker is no more this page's own than the last was.
         container.takeOver();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(ready).toBe(false);
+        container.takeOver({
+            ...container.worker,
+            scriptURL: new URL('/try/sw.js?store=try', globalThis.location.href).href,
+        });
         await waiting;
         expect(ready).toBe(true);
         expect(reload).not.toHaveBeenCalled();

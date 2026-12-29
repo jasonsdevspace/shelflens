@@ -219,6 +219,33 @@ test('loading other products clears the searches made over the last, and the sam
     expect(await kept('shelflens.recent')).toBe('["boots"]');
 });
 
+test('sends nothing where the worker is gone as a file is searched, and says so', async ({
+    page,
+    browserName,
+}) => {
+    test.skip(browserName !== 'chromium', 'only Chromium lets a test take the worker away');
+    await page.goto('try/');
+    await page.getByLabel('Choose a file').setInputFiles(SAMPLE);
+    const search = page.getByRole('button', { name: 'Search 200 products' });
+    await expect(search).toBeVisible();
+
+    const session = await page.context().newCDPSession(page);
+    await session.send('Network.enable');
+    await session.send('Network.setBypassServiceWorker', { bypass: true });
+    const answered: string[] = [];
+    page.on('response', (response) => answered.push(response.request().method()));
+    const refused = page.waitForEvent('requestfailed', (request) => request.method() === 'PUT');
+    await search.click();
+    await refused;
+    await expect(page.getByRole('alert')).toContainText('The store could not be reached');
+    expect(answered).not.toContain('PUT');
+
+    // Nothing is lost by it. The same press works once the worker answers again.
+    await session.send('Network.setBypassServiceWorker', { bypass: false });
+    await search.click();
+    await expect(page.getByText('the 200 products you loaded')).toBeVisible();
+});
+
 test("the browser's Back leaves the screen for another file, and after Forward the screen matches the address", async ({
     page,
 }) => {
