@@ -1,5 +1,5 @@
 import { StatusProvider } from '@jasonsdevspace/design-kit/react';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { App } from '../App.jsx';
@@ -104,7 +104,8 @@ export const TryPage = ({ ready, reader, base }: TryPageProps) => {
     const choice = useRef(0);
     // Set while a load or a removal is with the worker, so a second press waits.
     const pending = useRef(false);
-    // The search the visitor left when they chose another file.
+    // The search the way back opens: the one left for another file, or the one the browser's
+    // history moved to since.
     const lastSearch = useRef('');
     // Set while products are loaded and the visitor looks at another file, so they can go back.
     const [back, setBack] = useState(false);
@@ -122,6 +123,8 @@ export const TryPage = ({ ready, reader, base }: TryPageProps) => {
     // still sees the stage before, and repeats the change. The guard goes whatever happens.
     const release = (next: Stage | undefined, beside?: () => void) => {
         try {
+            // Back can have moved to the search of a store that is not drawn after all.
+            if (next?.kind !== 'searching') clearSearch(base);
             if (next) {
                 flushSync(() => {
                     beside?.();
@@ -240,16 +243,22 @@ export const TryPage = ({ ready, reader, base }: TryPageProps) => {
     }, [takesFile, onFile]);
 
     const onSample = async () => {
+        // Counted as a choice from the press, so one that comes late never replaces what the
+        // visitor turned to meanwhile.
+        choice.current += 1;
+        const mine = choice.current;
         try {
             const response = await fetch(`${base}${SAMPLE_FILE}`);
             if (!response.ok) throw new Error(`error ${response.status}`);
             const text = await response.text();
+            if (mine !== choice.current) return;
             await onFile({
                 name: SAMPLE_FILE,
                 size: text.length,
                 text: () => Promise.resolve(text),
             });
         } catch (error) {
+            if (mine !== choice.current) return;
             setStage({
                 kind: 'choose',
                 ofSample: true,
@@ -374,6 +383,20 @@ export const TryPage = ({ ready, reader, base }: TryPageProps) => {
         }
     };
 
+    // The browser's Back does what the button does, at the search it went back to. So does any other
+    // move through the history, since no step is marked as the chooser's. The search is kept even
+    // where the way back is already under way, so the last press decides it.
+    const onHistory = useEffectEvent(() => {
+        lastSearch.current = window.location.search;
+        void keepProducts();
+    });
+    useEffect(() => {
+        if (!back) return undefined;
+        const moved = () => onHistory();
+        window.addEventListener('popstate', moved);
+        return () => window.removeEventListener('popstate', moved);
+    }, [back]);
+
     // Removing the products discards the visitor's saved rules, so the worker
     // refuses to unless the visitor agreed, and the page asks then.
     const onRemove = async (discardRules: boolean) => {
@@ -447,8 +470,9 @@ export const TryPage = ({ ready, reader, base }: TryPageProps) => {
         if (stage.kind === 'searching') {
             lastSearch.current = window.location.search;
             setBack(true);
-        }
-        clearSearch(base);
+            // A step of its own, so the browser's Back leaves the chooser and not the page.
+            window.history.pushState(null, '', base);
+        } else clearSearch(base);
         setStage({ kind: 'choose' });
     };
 

@@ -219,6 +219,38 @@ test('loading other products clears the searches made over the last, and the sam
     expect(await kept('shelflens.recent')).toBe('["boots"]');
 });
 
+test("the browser's Back leaves the screen for another file, and after Forward the screen matches the address", async ({
+    page,
+}) => {
+    const box = page.getByRole('combobox', { name: 'Search the store' });
+    const loaded = page.getByText('the 200 products you loaded');
+    const chooser = page.getByRole('heading', { level: 1, name: 'Search your own products' });
+    await loadSample(page);
+    for (const phrase of ['bag', 'boots']) {
+        await box.fill(phrase);
+        await box.press('Enter');
+        await expect(page).toHaveURL(new RegExp(`q=${phrase}$`));
+    }
+    await page.getByRole('button', { name: 'Choose another file' }).click();
+    await expect(chooser).toBeVisible();
+
+    await page.goBack();
+    await expect(loaded).toBeVisible();
+    await expect(page).toHaveURL(/q=boots$/);
+    await expect(box).toHaveValue('boots');
+
+    // The step holds the address of the store's first page, so that is what it shows.
+    await page.goForward();
+    await expect(page).toHaveURL(/try\/$/);
+    await expect(loaded).toBeVisible();
+    await expect(box).toHaveValue('');
+
+    await page.goBack();
+    await page.goBack();
+    await expect(page).toHaveURL(/q=bag$/);
+    await expect(box).toHaveValue('bag');
+});
+
 test('searches left from products no longer here are gone once the page opens', async ({
     page,
 }) => {

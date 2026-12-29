@@ -8,8 +8,8 @@ import { parseSearchState, type SearchState, serializeSearchState } from './url.
  * Reading goes through the browser's location, so the back button and a
  * pasted link are the same thing as a click. Writing pushes a history
  * entry, so every filter is one step back, and announces the change the
- * way the browser would. Asking for the page already shown changes
- * nothing, so the back button never has to step through the same page.
+ * way the browser would. Asking for the page already shown adds no
+ * entry, so a search sent twice is one step back.
  */
 
 export type Navigate = (next: SearchState, options?: { readonly replace?: boolean }) => void;

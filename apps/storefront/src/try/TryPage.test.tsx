@@ -457,6 +457,169 @@ describe('the page for a visitor’s own catalog', () => {
         await screen.findByText(/the 200 products you loaded/);
     });
 
+    it.each([
+        ['the chooser', false],
+        ['a file looked at instead', true],
+    ])(
+        "goes back to the products and their search with the browser's Back from %s",
+        async (_from, file) => {
+            page();
+            await loadSample();
+            act(() => window.history.replaceState(null, '', `${BASE}?q=bag`));
+            await userEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
+            await chooser();
+            expect(window.location.search).toBe('');
+            if (file) {
+                await userEvent.upload(
+                    screen.getByLabelText('Choose a file'),
+                    new File(['name,price\nBench,120\n'], 'bench.csv')
+                );
+                await screen.findByRole('heading', { level: 1, name: 'What is in bench.csv' });
+            }
+            act(() => window.history.back());
+            await screen.findByText(/the 200 products you loaded/);
+            expect(window.location.search).toBe('?q=bag');
+        }
+    );
+
+    it('shows the search of a second Back pressed while the products are read', async () => {
+        const { worker } = page();
+        await loadSample();
+        act(() => {
+            window.history.replaceState(null, '', `${BASE}?q=boot`);
+            window.history.pushState(null, '', `${BASE}?q=bag`);
+        });
+        await userEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
+        await chooser();
+        let answer: (() => void) | undefined;
+        failure = failWhen(
+            'GET',
+            `${BASE}catalog`,
+            () =>
+                new Promise((resolve) => {
+                    answer = () =>
+                        resolve(
+                            worker
+                                .handle(
+                                    new Request(new URL(`${BASE}catalog`, window.location.href))
+                                )
+                                .then((response) => response ?? Response.error())
+                        );
+                })
+        );
+        act(() => window.history.back());
+        await waitFor(() => expect(answer).toBeDefined());
+        act(() => window.history.back());
+        await waitFor(() => expect(window.location.search).toBe('?q=boot'));
+        act(() => answer?.());
+        await screen.findByText(/the 200 products you loaded/);
+        expect(window.location.search).toBe('?q=boot');
+    });
+
+    it("keeps no search in the address where the browser's Back finds the products gone", async () => {
+        page();
+        await loadSample();
+        act(() => window.history.replaceState(null, '', `${BASE}?q=bag`));
+        await userEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
+        await chooser();
+        // Removed in another tab, as far as this one can tell.
+        await fetch(`${BASE}catalog`, { method: 'DELETE' });
+        act(() => window.history.back());
+        await alertSaying('Your products are no longer in this browser');
+        expect(window.location.search).toBe('');
+    });
+
+    it.each([
+        ['arrives', () => Promise.resolve(new Response(sampleCsv(150)))],
+        ['fails', () => Promise.reject(new Error('offline'))],
+    ])(
+        'stays on the products gone back to where a sample asked for before %s',
+        async (_how, ends) => {
+            page();
+            await loadSample();
+            await userEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
+            await chooser();
+            let end: (() => void) | undefined;
+            sample = () =>
+                new Promise((resolve) => {
+                    end = () => resolve(ends());
+                });
+            await userEvent.click(
+                screen.getByRole('button', { name: 'Try it with a sample of 200 products' })
+            );
+            await waitFor(() => expect(end).toBeDefined());
+            act(() => window.history.back());
+            await screen.findByText(/the 200 products you loaded/);
+            await act(async () => {
+                end?.();
+                await new Promise((resolve) => setTimeout(resolve, 50));
+            });
+            expect(screen.getByText(/the 200 products you loaded/)).toBeInTheDocument();
+        }
+    );
+
+    it('keeps the review and its way back where Back was pressed as a file that is refused loads', async () => {
+        page();
+        await loadSample();
+        act(() => window.history.replaceState(null, '', `${BASE}?q=bag`));
+        await userEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
+        await chooser();
+        await userEvent.upload(
+            screen.getByLabelText('Choose a file'),
+            new File(['name,price\nBench,120\n'], 'bench.csv')
+        );
+        let refuse: (() => void) | undefined;
+        failure = failWhen(
+            'PUT',
+            `${BASE}catalog`,
+            () =>
+                new Promise((_resolve, reject) => {
+                    refuse = () => reject(new Error('the worker stopped'));
+                })
+        );
+        await userEvent.click(await screen.findByRole('button', { name: 'Search 1 product' }));
+        await waitFor(() => expect(refuse).toBeDefined());
+        act(() => window.history.back());
+        await waitFor(() => expect(window.location.search).toBe('?q=bag'));
+        act(() => refuse?.());
+        await alertSaying('The store could not be reached');
+        expect(window.location.search).toBe('');
+        await userEvent.click(screen.getByRole('button', { name: 'Back to your products' }));
+        await screen.findByText(/the 200 products you loaded/);
+        expect(window.location.search).toBe('?q=bag');
+    });
+
+    it('opens a new file without the last search where Back was pressed as it loads', async () => {
+        const { worker } = page();
+        await loadSample();
+        act(() => window.history.replaceState(null, '', `${BASE}?q=bag`));
+        await userEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
+        await chooser();
+        await userEvent.upload(
+            screen.getByLabelText('Choose a file'),
+            new File(['name,price\nBench,120\n'], 'bench.csv')
+        );
+        let answer: (() => void) | undefined;
+        failure = (request) =>
+            request.method === 'PUT'
+                ? new Promise((resolve) => {
+                      answer = () =>
+                          resolve(
+                              worker
+                                  .handle(request)
+                                  .then((response) => response ?? Response.error())
+                          );
+                  })
+                : undefined;
+        await userEvent.click(await screen.findByRole('button', { name: 'Search 1 product' }));
+        await waitFor(() => expect(answer).toBeDefined());
+        act(() => window.history.back());
+        await waitFor(() => expect(window.location.search).toBe('?q=bag'));
+        act(() => answer?.());
+        await screen.findByText(/the 1 product you loaded/);
+        expect(window.location.search).toBe('');
+    });
+
     it('lets go of a file still being read when the way back finds the products gone', async () => {
         page();
         await loadSample();
