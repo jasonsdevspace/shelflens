@@ -5,7 +5,7 @@ import { join, sep } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { NARROW, STRIP_NARROW } from './app/useMediaQuery.js';
+import { NARROW, STRIP_NARROW, TOUR_SHEET } from './app/useMediaQuery.js';
 
 /*
  * The design's values are named in the design kit's tokens and in the
@@ -520,6 +520,8 @@ const PIXEL_ALLOWED = [
 const BREAKPOINTS = [
     NARROW,
     `${NARROW} and (min-height: 34rem)`,
+    TOUR_SHEET,
+    '(min-width: 36rem) and (max-height: 34rem)',
     STRIP_NARROW,
     '(max-width: 12rem)',
 ];
@@ -570,15 +572,19 @@ describe('the units', () => {
         ).toEqual([]);
         const named = readFileSync(join(__dirname, 'tokens.css'), 'utf8');
         for (const breakpoint of BREAKPOINTS) {
-            // Each part of the query, as the list says it: "up to 48rem", "at least 34rem tall".
+            // Each part of the query, as the list says it: "up to 48rem", "at least 34rem tall", with "or"
+            // for a comma.
             const said = breakpoint
-                .split(' and ')
+                .replace(', ', ' or ')
+                .split(/(?<= and | or )/)
                 .map((part) =>
                     part
-                        .replace(/^\(max-width: (.*)\)$/, 'up to $1')
-                        .replace(/^\(min-height: (.*)\)$/, 'at least $1 tall')
+                        .replace(/\(max-width: (.*)\)/, 'up to $1')
+                        .replace(/\(min-width: (.*)\)/, 'at least $1')
+                        .replace(/\(min-height: (.*)\)/, 'at least $1 tall')
+                        .replace(/\(max-height: (.*)\)/, 'up to $1 tall')
                 )
-                .join(' and ');
+                .join('');
             expect(named.replace(/\s+\*\s+/g, ' '), breakpoint).toContain(said);
         }
     });
