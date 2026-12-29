@@ -87,6 +87,8 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('fetch', (event) => {
     const { request } = event;
+    // The store's pages ask with requests of their own, so a page load is never one of theirs.
+    if (request.mode === 'navigate') return;
     if (routeOf(request.url, base, served) === undefined) return;
     event.respondWith(api.handle(request).then((response) => response ?? fetch(request)));
 });

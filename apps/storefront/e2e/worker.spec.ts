@@ -304,3 +304,33 @@ test('the site ships the catalog packed for its worker, and whole for a worker f
     const packed = await request.get(`/${PACKED_CATALOG_FILE}`);
     expect(await packed.json()).toEqual(packCatalog(await shippedCatalog(request)));
 });
+
+for (const [store, address] of [
+    ['the store', './'],
+    ['the page for a visitor’s own products', 'try/'],
+] as const) {
+    test(`a page load on the paths of the API is left to the network, on ${store}`, async ({
+        page,
+    }) => {
+        await page.goto(address);
+        await expect
+            .poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null))
+            .toBe(true);
+        for (const path of [
+            'graphql',
+            'events',
+            'rules',
+            ...(address === 'try/' ? ['catalog'] : []),
+        ]) {
+            // The page's own request still goes to the worker, so the path is one it answers.
+            const [asked] = await Promise.all([
+                page.waitForResponse((response) => response.url().endsWith(`/${path}`)),
+                page.evaluate((at) => fetch(at).then(() => undefined), path),
+            ]);
+            expect(asked.fromServiceWorker()).toBe(true);
+            const load = await page.goto(address + path);
+            expect(load?.fromServiceWorker()).toBe(false);
+            await page.goto(address);
+        }
+    });
+}
