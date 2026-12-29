@@ -102,7 +102,8 @@ products are kept does not. It was split off to make room in the page, not to ma
   keyboard starts at the top of the page. After "Back to your products" the same search is in the
   history twice, so the next Back shows it once more. After a new file is loaded, the next Back
   shows the last search, or the product that was open, over the new products. Back pressed while a
-  file is being handed to the store changes nothing on the page.
+  file is being handed to the store changes nothing on the page, and where the store does not take
+  the file, the next Back goes past the last search. "Back to your products" still returns to it.
 - Every tab of the site shares the one worker, so another tab can remove or replace the products
   a tab is searching. A tab coming back into view reads what is loaded, and says the products
   were removed in another tab, or searches the ones loaded there and says so, rather than

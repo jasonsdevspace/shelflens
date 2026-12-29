@@ -243,16 +243,22 @@ export const TryPage = ({ ready, reader, base }: TryPageProps) => {
     }, [takesFile, onFile]);
 
     const onSample = async () => {
+        // Counted as a choice from the press, so one that comes late never replaces what the
+        // visitor turned to meanwhile.
+        choice.current += 1;
+        const mine = choice.current;
         try {
             const response = await fetch(`${base}${SAMPLE_FILE}`);
             if (!response.ok) throw new Error(`error ${response.status}`);
             const text = await response.text();
+            if (mine !== choice.current) return;
             await onFile({
                 name: SAMPLE_FILE,
                 size: text.length,
                 text: () => Promise.resolve(text),
             });
         } catch (error) {
+            if (mine !== choice.current) return;
             setStage({
                 kind: 'choose',
                 ofSample: true,

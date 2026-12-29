@@ -529,6 +529,35 @@ describe('the page for a visitor’s own catalog', () => {
         expect(window.location.search).toBe('');
     });
 
+    it.each([
+        ['arrives', () => Promise.resolve(new Response(sampleCsv(150)))],
+        ['fails', () => Promise.reject(new Error('offline'))],
+    ])(
+        'stays on the products gone back to where a sample asked for before %s',
+        async (_how, ends) => {
+            page();
+            await loadSample();
+            await userEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
+            await chooser();
+            let end: (() => void) | undefined;
+            sample = () =>
+                new Promise((resolve) => {
+                    end = () => resolve(ends());
+                });
+            await userEvent.click(
+                screen.getByRole('button', { name: 'Try it with a sample of 200 products' })
+            );
+            await waitFor(() => expect(end).toBeDefined());
+            act(() => window.history.back());
+            await screen.findByText(/the 200 products you loaded/);
+            await act(async () => {
+                end?.();
+                await new Promise((resolve) => setTimeout(resolve, 50));
+            });
+            expect(screen.getByText(/the 200 products you loaded/)).toBeInTheDocument();
+        }
+    );
+
     it('keeps the review and its way back where Back was pressed as a file that is refused loads', async () => {
         page();
         await loadSample();
