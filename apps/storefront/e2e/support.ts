@@ -161,7 +161,8 @@ const DEFAULT_TEXT = { standard: 16, fixed: 13 };
  * Sets the browser's default text size to `scale` times the usual, as a
  * visitor's own larger text sets it. Every size here is drawn from it, and a
  * media query in rem reads it too, so the layout that larger text brings is
- * the one measured. Chromium only, through its protocol.
+ * the one measured. Chromium only, through its protocol, whose session stays open, since closing it
+ * loses the size at the next page the test opens.
  */
 export const setTextSize = async (page: Page, scale: number): Promise<void> => {
     const session = await page.context().newCDPSession(page);
@@ -172,7 +173,6 @@ export const setTextSize = async (page: Page, scale: number): Promise<void> => {
             fixed: Math.round(DEFAULT_TEXT.fixed * scale),
         },
     });
-    await session.detach();
 };
 
 /** Waits two frames, for what the page does on a resize or a new text size to be drawn. */
