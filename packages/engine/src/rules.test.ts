@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { createEngine } from './search.js';
-import { type Document, type EngineConfig, EngineError, type Rule } from './types.js';
+import { type Document, type EngineConfig, EngineError, type Filter, type Rule } from './types.js';
 
 const product = (
     id: string,
@@ -359,6 +359,48 @@ describe('checking rules at startup', () => {
                 ],
             })
         ).toThrow(/share the id/);
+    });
+});
+
+describe('rules under fixed filters', () => {
+    const northwind: Filter[] = [{ attribute: 'brand', eq: 'Northwind' }];
+    const when = { filter: { attribute: 'category', value: 'shoes' } };
+    const reported = (rule: Omit<Rule, 'id' | 'when'>, by: string, fixedFilters?: Filter[]) =>
+        createEngine(documents, { ...base, rules: [{ id: 'r', when, ...rule }] }).search({
+            filters: [{ attribute: 'category', eq: 'shoes' }],
+            sort: [{ by, direction: by === 'relevance' ? 'desc' : 'asc' }],
+            ...(fixedFilters && { fixedFilters }),
+        }).rules;
+    const nothing = { applied: [], setAsideBySort: [], setAside: [] };
+
+    describe.each(['relevance', 'price', 'position'])('sorted by %s', (by) => {
+        it.each<[string, Omit<Rule, 'id' | 'when'>]>([
+            ['pins', { pin: ['p3'] }],
+            ['hides', { hide: ['p3'] }],
+            ['boosts', { boost: [{ ids: ['p3'], weight: 2 }] }],
+            ['buries', { bury: [{ ids: ['p3'], weight: 0.5 }] }],
+        ])('reports a rule that %s a product only where the filters let it through', (_, rule) => {
+            expect(reported(rule, by, northwind)).toEqual(nothing);
+            expect(reported(rule, by)).not.toEqual(nothing);
+        });
+    });
+
+    it('counts what is left of a rule, and an attribute whoever carries it', () => {
+        const rule = {
+            pin: ['p1', 'p3'],
+            boost: [
+                { ids: ['p3'], weight: 2 },
+                { ids: ['p1', 'p3'], weight: 2 },
+            ],
+            bury: [
+                { ids: ['p3'], weight: 0.5 },
+                { attribute: { name: 'brand', value: 'Ostara' }, weight: 0.5 },
+            ],
+        };
+        const [left] = reported(rule, 'price', northwind).setAside;
+        expect(left).toEqual({ ruleId: 'r', pins: 1, boosts: 1, buries: 1 });
+        const [whole] = reported(rule, 'price').setAside;
+        expect(whole).toEqual({ ruleId: 'r', pins: 2, boosts: 2, buries: 2 });
     });
 });
 

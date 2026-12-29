@@ -199,6 +199,8 @@ export interface RuleContext {
     readonly now: Date | undefined;
     /** Which filter attribute a scoped sort belongs to, if the sort is one. */
     readonly sortScope: string | undefined;
+    /** Whether the request's fixed filters let a product through. Left out where it has none. */
+    readonly letsThrough: ((id: string) => boolean) | undefined;
 }
 
 /** A draft of the plan, filled in one rule at a time. */
@@ -288,6 +290,25 @@ const addEffects = (draft: Draft, rule: Rule, relevance: boolean): void => {
     }
 };
 
+/**
+ * What is left of a rule once the products the fixed filters leave out are
+ * taken from it, or nothing when it named only those. An adjustment on an
+ * attribute names no product, so it stays.
+ */
+const within = (letsThrough: (id: string) => boolean, rule: Rule): Rule | undefined => {
+    const among = (ids: readonly string[] = []) => ids.filter(letsThrough);
+    const reaching = (adjustments: readonly RuleAdjustment[] = []) =>
+        adjustments.filter(({ attribute, ids }) => attribute ?? ids?.some(letsThrough));
+    const left = {
+        pin: among(rule.pin),
+        hide: among(rule.hide),
+        boost: reaching(rule.boost),
+        bury: reaching(rule.bury),
+    };
+    const effects = Object.values(left).some((each) => each.length > 0);
+    return effects ? { ...rule, ...left } : undefined;
+};
+
 export const planRules = (rules: readonly Rule[], context: RuleContext): RulePlan => {
     if (rules.length === 0) return EMPTY_PLAN;
     const relevance = context.sort[0]?.by === 'relevance';
@@ -301,9 +322,12 @@ export const planRules = (rules: readonly Rule[], context: RuleContext): RulePla
         claimed: new Set(),
     };
 
-    for (const rule of rules) {
-        if (!isActive(rule, context.now)) continue;
-        if (!isTriggered(rule, context.terms, context.filters)) continue;
+    const { letsThrough } = context;
+    for (const each of rules) {
+        if (!isActive(each, context.now)) continue;
+        if (!isTriggered(each, context.terms, context.filters)) continue;
+        const rule = letsThrough ? within(letsThrough, each) : each;
+        if (!rule) continue;
         const ownScope =
             rule.when?.filter !== undefined && context.sortScope === rule.when.filter.attribute;
         if (!relevance && !ownScope) {

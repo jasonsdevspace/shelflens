@@ -433,7 +433,15 @@ const createFromIndex = (built: Built, config: EngineConfig): Engine => {
         const { terms, cut } = readPhrase(request.query ?? '');
         const sort = resolveSort(config, { ...request, filters: all }, terms.length > 0);
         const sortScope = sort[0] ? named(config.sortScopes, sort[0].by) : undefined;
-        const plan = planRules(rules, { terms, filters, sort, now: request.now, sortScope });
+        const letsThrough = (id: string): boolean => anyPasses(index, [byId.get(id) ?? -1], fixed);
+        const plan = planRules(rules, {
+            terms,
+            filters,
+            sort,
+            now: request.now,
+            sortScope,
+            letsThrough: fixed.length > 0 ? letsThrough : undefined,
+        });
 
         const matched =
             terms.length === 0

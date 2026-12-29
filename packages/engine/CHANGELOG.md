@@ -5,6 +5,18 @@ change the public types. Each version is published from a tag by the release wor
 provenance, and has a release on GitHub with the entry below as its notes, under a line that
 names the package on npm and how to install that version once it is promoted.
 
+## 0.9.1
+
+What a result says of its rules is read within the request's `fixedFilters`.
+
+- **Products the fixed filters leave out are taken from a rule first.** Its pins and hides of them
+  are not read, nor a boost or a bury that names only them. The counts in `rules.setAside` are of
+  what is left.
+- **A rule left with nothing is not listed**, in `rules.applied`, `rules.setAside` or
+  `rules.setAsideBySort`. A boost or a bury on an attribute names no product, so it always counts.
+- **The results, their order and the facets do not change,** and a request without `fixedFilters`
+  reports what it did before.
+
 ## 0.9.0
 
 **Upgrade if you use a filter to hide some products from some shoppers.** In 0.8.0 and earlier, a

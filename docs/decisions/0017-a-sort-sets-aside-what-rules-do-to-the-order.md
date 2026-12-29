@@ -48,6 +48,14 @@ counted, and a rule that would have placed nothing is not listed. A rule that bo
 is in both lists. `setAsideBySort` lists the same rules by id, and is kept for the clients that
 read it.
 
+**Amended when a search could name its fixed filters.** Rules are read within them. The products a
+request's `fixedFilters` leave out are taken from each rule before it is planned, and a rule left
+with nothing is in none of the three lists. A boost or a bury on an attribute names no product, so
+it stays. Reading only `setAside` this way was weighed, and would have left the three lists
+following different rules. The cost is that a merchandiser who views the store as a guest does not
+see a rule that names only products a guest cannot be shown. It is listed when they view as a
+member.
+
 A sort scoped to a filter, as the store's "Featured" sort is scoped to the category, keeps a rule
 whose filter is on that attribute. Such a rule keeps its pins and its hides and is listed in
 `applied` when it has any. Its boosts and buries do nothing, since the position sort does not read
@@ -82,6 +90,8 @@ set aside together, each once, and marks each one the sort set aside.
 
 ## How it is tested
 
+- `packages/engine/src/rules.test.ts` holds a rule within the fixed filters: a pin, a hide, a boost
+  and a bury of a product they leave out, under relevance, another sort and the rule's own.
 - `packages/engine/src/rules.test.ts`, under "rules and the sort": a rule's pins are counted only
   where it would have placed them, and a rule that would place none is not listed, a query rule is
   set aside under any sort but relevance and says so, by name and with each of its pin, boost and
