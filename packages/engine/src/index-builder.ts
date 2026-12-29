@@ -1,3 +1,4 @@
+import { named } from './named.js';
 import { analyze } from './normalize.js';
 import {
     type AttributeKind,
@@ -139,7 +140,7 @@ const buildColumns = (
     const columns = new Map<string, (AttributeValue | undefined)[]>();
     for (const [name, kind] of Object.entries(config.attributes)) {
         const column = documents.map((document) => {
-            const value = document.attributes[name];
+            const value = named(document.attributes, name);
             if (value !== undefined) checkAttribute(name, kind, value);
             return value;
         });

@@ -339,6 +339,7 @@ describe('checking rules at startup', () => {
     it('refuses a rule that does nothing, a weight of zero, and a window that ends first', () => {
         expect(make({ id: 'r' })).toThrow(/does nothing/);
         expect(make({ id: 'r', boost: [{ ids: ['p1'], weight: 0 }] })).toThrow(/above zero/);
+        expect(make({ id: 'r', boost: [{ ids: ['p1'], weight: Infinity }] })).toThrow(/above zero/);
         expect(
             make({
                 id: 'r',

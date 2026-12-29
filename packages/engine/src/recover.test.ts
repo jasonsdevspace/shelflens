@@ -133,7 +133,22 @@ describe('recovering from no results', () => {
         });
     });
 
-    it('drops first a word that finds nothing under the fixed filters', () => {
+    it("keeps the request's own fixed filters in every search, whatever else it drops", () => {
+        const fixedFilters = [{ attribute: 'category', eq: 'clothing' }];
+        const filters = [{ attribute: 'brand', eq: 'Nobody' }];
+        expect(engine.recover({ query: 'sweater', filters, fixedFilters })).toEqual({
+            foundWithoutFilters: 2,
+        });
+        expect(engine.recover({ query: 'runner', filters, fixedFilters })).toEqual({
+            foundWithoutFilters: 0,
+        });
+        expect(engine.recover({ query: 'wool runner', fixedFilters })).toEqual({
+            relaxed: { query: 'wool', dropped: ['runner'], total: 1 },
+            foundWithoutFilters: 0,
+        });
+    });
+
+    it('drops first a word that finds nothing under the kept filters', () => {
         // Runner finds three products anywhere and none in clothing, so it goes before wool.
         const fixed = [{ attribute: 'category', eq: 'clothing' }];
         expect(engine.recover({ query: 'wool runner' }, fixed)).toEqual({
@@ -265,7 +280,7 @@ describe('choosing a replacement word', () => {
         });
     });
 
-    it('passes over a word that finds nothing under the fixed filters for one that does', () => {
+    it('passes over a word that finds nothing under the kept filters for one that does', () => {
         const fixed = [{ attribute: 'category', eq: 'garden' }];
         expect(shop.recover({ query: 'plaxxer' }, fixed)).toEqual({
             correction: 'planter',
@@ -273,7 +288,7 @@ describe('choosing a replacement word', () => {
         });
     });
 
-    it("chooses the word under the fixed filters alone, and withholds it when the shopper's filters rule it out", () => {
+    it("chooses the word under the kept filters alone, and withholds it when the shopper's filters rule it out", () => {
         // Under Terra both words find something, so plaster wins as the more used. The shopper's
         // garden filter rules plaster out, and the correction is withheld rather than swapped
         // for planter.

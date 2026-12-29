@@ -69,7 +69,7 @@ const limitOf = (limit: number | null | undefined, fallback: number, most: numbe
     Math.min(Math.max(limit ?? fallback, 0), most);
 
 /** A browsed category is a place, not a filter the shopper chose, so it is never offered up. */
-const FIXED_ATTRIBUTES = ['category'];
+const KEPT_ATTRIBUTES = ['category'];
 
 /** The engine's refusal of a request, reported as the caller's mistake. */
 const asUserError = (error: unknown): never => {
@@ -129,7 +129,7 @@ const popularFor = (input: SearchInput, context: Context): Product[] => {
 /** What to offer instead of nothing, asked for only when nothing was found. */
 const whenEmpty = (input: SearchInput, context: Context): NoResultsModel => ({
     input,
-    recovery: recoverStore(context.store.engine, toStoreRequest(input, context), FIXED_ATTRIBUTES),
+    recovery: recoverStore(context.store.engine, toStoreRequest(input, context), KEPT_ATTRIBUTES),
 });
 
 const priceFor = (product: Product, group: CustomerGroup, currency: string) => {

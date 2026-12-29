@@ -64,6 +64,13 @@ Three other ways were weighed. A choice at 0 that can still be ticked leads to a
 nothing to say so first. One that leaves moves everything below it. Asking a second question, for
 the search with no filters, can move the lists as its answer lands after the first.
 
+**Amended when a search could name its fixed filters.** A store that shows some products to some
+shoppers adds a filter the shopper did not choose and cannot take off. A request names those as
+`fixedFilters`, apart from the shopper's own, and no facet counts past them. They are on the
+request, so whatever passes a request on passes them too. A second argument to `search` was the
+other choice, and is easy to leave behind. The category a shopper browses stays among their own
+filters, since its facet has to count past it.
+
 ## Consequences
 
 - On the benchmark catalog, counting eight facets over a hundred thousand candidates was about half

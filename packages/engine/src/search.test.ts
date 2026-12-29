@@ -479,6 +479,94 @@ describe('filters', () => {
     });
 });
 
+describe('fixed filters', () => {
+    const faceted = createEngine(documents, {
+        ...config,
+        facets: {
+            brand: { kind: 'keyword', attribute: 'brand' },
+            color: { kind: 'keyword', attribute: 'color' },
+        },
+    });
+    const ostara = [{ attribute: 'brand', eq: 'Ostara' }];
+    const brandsIn = (request: Parameters<typeof faceted.search>[0]) => {
+        const [facet] = faceted.search({ ...request, facets: ['brand'] }).facets;
+        if (facet?.kind !== 'keyword') throw new Error('expected the brands');
+        return facet.buckets.map((bucket) => bucket.value);
+    };
+
+    it('narrow a search as filters do, beside the shopper’s own', () => {
+        expect(ids({ fixedFilters: ostara })).toEqual(ids({ filters: ostara }));
+        const black = [{ attribute: 'color', eq: 'Black' }];
+        expect(ids({ fixedFilters: ostara, filters: black })).toEqual(['p3']);
+        expect(
+            ids({ fixedFilters: ostara, filters: [{ attribute: 'brand', eq: 'Northwind' }] })
+        ).toEqual([]);
+    });
+
+    it('are never counted past, as a facet does the shopper’s own choice on it', () => {
+        expect(brandsIn({ filters: ostara })).toEqual([
+            'Finch & Co',
+            'Ostara',
+            'Northwind',
+            'Ridgeback',
+        ]);
+        expect(brandsIn({ fixedFilters: ostara })).toEqual(['Ostara']);
+        expect(
+            brandsIn({ fixedFilters: ostara, filters: [{ attribute: 'brand', eq: 'Northwind' }] })
+        ).toEqual(['Ostara']);
+    });
+
+    it('put a scoped sort in effect, as a filter on its scope does', () => {
+        const place = [{ attribute: 'category', eq: 'clothing' }];
+        const sort = [{ by: 'position', direction: 'asc' }] as const;
+        expect(engine.search({ fixedFilters: place, sort }).sort).toEqual(sort);
+        expect(engine.search({ fixedFilters: place }).sort).toEqual(sort);
+    });
+
+    it('are refused where a filter would be', () => {
+        expect(() => engine.search({ fixedFilters: [{ attribute: 'weight', eq: 'x' }] })).toThrow(
+            EngineError
+        );
+    });
+});
+
+describe('a name every object answers to', () => {
+    const names = ['constructor', 'toString', '__proto__'];
+
+    it.each(names)('is refused as a facet, a sort and a filter: %s', (name) => {
+        const code = (ask: () => unknown) => {
+            try {
+                ask();
+                return 'taken';
+            } catch (error) {
+                return error instanceof EngineError ? error.code : 'broken';
+            }
+        };
+        expect(code(() => engine.search({ facets: [name] }))).toBe('unknown_facet');
+        expect(code(() => engine.search({ sort: [{ by: name, direction: 'asc' }] }))).toBe(
+            'unknown_attribute'
+        );
+        expect(code(() => engine.search({ filters: [{ attribute: name, eq: 'x' }] }))).toBe(
+            'unknown_attribute'
+        );
+    });
+
+    it('is only an attribute where a document gives it one', () => {
+        const declared: EngineConfig['attributes'] = Object.fromEntries([
+            ['constructor', 'keyword' as const],
+        ]);
+        const built = createEngine(
+            [
+                { id: 'a', text: { name: 'one' }, attributes: { constructor: 'Acme' } },
+                { id: 'b', text: { name: 'two' }, attributes: {} },
+            ],
+            { fields: { name: { weight: 1 } }, attributes: declared }
+        );
+        const found = built.search({ filters: [{ attribute: 'constructor', eq: 'Acme' }] });
+        expect(found.hits.map((hit) => hit.id)).toEqual(['a']);
+    });
+});
+
 describe('sorting', () => {
     it('sorts by a number either way', () => {
         expect(ids({ sort: [{ by: 'price', direction: 'asc' }] })).toEqual([
@@ -607,6 +695,12 @@ describe('sorting', () => {
 });
 
 describe('pagination', () => {
+    it('reads a page or a size that is not a number as none asked for', () => {
+        const usual = engine.search({});
+        expect(engine.search({ pageSize: Number.NaN, page: Number.NaN })).toEqual(usual);
+        expect(usual.hits).not.toEqual([]);
+    });
+
     it('pages by the size asked for and reports the shape', () => {
         const result = engine.search({ pageSize: 4 });
         expect(result).toMatchObject({ total: 6, page: 1, pageSize: 4, totalPages: 2 });
@@ -790,13 +884,17 @@ describe('configuration', () => {
 
 describe('a page from the top of the matches', () => {
     it('is the page a full sort gives, even when a score is not a number', () => {
-        // A boost of Infinity on a browse, where every score is zero, makes NaN.
+        // Two boosts whose product passes the largest number, on a browse, where every score is
+        // zero, make NaN.
         const boosted = createEngine(documents, {
             ...config,
             rules: [
                 {
                     id: 'endless',
-                    boost: [{ attribute: { name: 'brand', value: 'Northwind' }, weight: Infinity }],
+                    boost: [
+                        { attribute: { name: 'brand', value: 'Northwind' }, weight: 1e200 },
+                        { attribute: { name: 'brand', value: 'Northwind' }, weight: 1e200 },
+                    ],
                 },
             ],
         });

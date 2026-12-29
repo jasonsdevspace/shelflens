@@ -2,6 +2,7 @@ import { computeFacet, facetsNamed } from './facets.js';
 import { checkFilter, type ReadyFilter, readyFilter } from './filters.js';
 import { attributeOf, buildIndex, type Index } from './index-builder.js';
 import { createMatcher, type Expanded, type Readings, type TermMatcher } from './match.js';
+import { named } from './named.js';
 import { firstInOrder } from './order.js';
 import { readPhrase } from './phrase.js';
 import { createRecovery } from './recover.js';
@@ -56,11 +57,11 @@ export interface Engine {
      * What to offer instead of nothing: a corrected phrase or a shorter one,
      * each only if it finds something, and how many the phrase finds without
      * the request's own filters. Costs several searches, so a caller asks only
-     * after a search found nothing. `fixedFilters`, such as who may see what,
-     * are kept through every attempt, while the request's own filters may be
-     * dropped.
+     * after a search found nothing. The request's `fixedFilters` apply to every
+     * attempt, and so do `keptFilters`, such as the place a shopper is
+     * browsing, while the request's own filters may be dropped.
      */
-    recover(request: SearchRequest, fixedFilters?: readonly Filter[]): Recovery;
+    recover(request: SearchRequest, keptFilters?: readonly Filter[]): Recovery;
     /**
      * The same index under different synonyms, rules or signals. Throws an
      * `EngineError` for a rule `createEngine` would refuse.
@@ -150,15 +151,17 @@ const matchUnits = (
  * The documents matching every query unit, scored.
  *
  * Runs the strict pass first. The fuzzy pass runs only if the strict pass
- * finds nothing at all, so a correctly typed query is never diluted with
- * corrections of itself. It adds each unit's one-typo neighbors to the
- * strict readings, and when the narrowest unit is the same in both passes,
- * what the strict pass scored of it is kept rather than scored again.
+ * finds nothing that counts, so a correctly typed query is never diluted with
+ * corrections of itself. `counts` says whether any of the documents does. The
+ * fuzzy pass adds each unit's one-typo neighbors to the strict readings, and
+ * when the narrowest unit is the same in both passes, what the strict pass
+ * scored of it is kept rather than scored again.
  */
 const matchAll = (
     terms: readonly string[],
     prefixLast: boolean,
-    matcher: TermMatcher
+    matcher: TermMatcher,
+    counts: (docs: readonly number[]) => boolean
 ): Candidates => {
     const units = matcher.rewrite(terms);
     const last = units.length - 1;
@@ -168,7 +171,7 @@ const matchAll = (
     }));
     const strict = read.map((each) => each.strict);
     const exact = matchUnits(strict, matcher);
-    if (exact.docs.length > 0) {
+    if (counts(exact.docs)) {
         return { docs: exact.docs, scores: exact.scores, readings: strict, mode: 'exact' };
     }
     const widened = read.map((each) => matcher.widen(each.unit, each.strict));
@@ -177,7 +180,7 @@ const matchAll = (
         docs: fuzzy.docs,
         scores: fuzzy.scores,
         readings: widened,
-        mode: fuzzy.docs.length > 0 ? 'fuzzy' : 'none',
+        mode: counts(fuzzy.docs) ? 'fuzzy' : 'none',
     };
 };
 
@@ -223,13 +226,19 @@ interface Limits {
     readonly maxResults: number;
 }
 
+/** The number asked for, or the usual one where none was or it is not a number. */
+const numberOr = (usual: number, asked: number | undefined): number => {
+    const number = asked ?? usual;
+    return Number.isNaN(number) ? usual : number;
+};
+
 /** The page a request asks for, and where in the ordered results it starts and ends. */
 const pageOf = (count: number, request: SearchRequest, limits: Limits) => {
     const pageSize = Math.min(
-        Math.max(1, request.pageSize ?? DEFAULT_PAGE_SIZE),
+        Math.max(1, numberOr(DEFAULT_PAGE_SIZE, request.pageSize)),
         limits.maxPageSize
     );
-    const page = Math.max(1, Math.floor(request.page ?? 1));
+    const page = Math.max(1, Math.floor(numberOr(1, request.page)));
     const reachable = Math.min(count, limits.maxResults);
     const start = (page - 1) * pageSize;
     return {
@@ -239,16 +248,16 @@ const pageOf = (count: number, request: SearchRequest, limits: Limits) => {
     };
 };
 
-/** Which candidates pass the filters, leaving out those on one attribute. */
+/** Which candidates pass the filters. */
 const passing = (
     index: Index,
     candidates: Candidates,
-    filters: readonly ReadyFilter[],
-    except?: string
+    filters: readonly ReadyFilter[]
 ): Uint8Array => {
-    const applicable = filters
-        .filter((filter) => filter.attribute !== except)
-        .map((filter) => ({ filter, column: index.columns.get(filter.attribute) }));
+    const applicable = filters.map((filter) => ({
+        filter,
+        column: index.columns.get(filter.attribute),
+    }));
     const { docs } = candidates;
     const result = new Uint8Array(docs.length);
     if (applicable.length === 0) return result.fill(1);
@@ -268,32 +277,56 @@ const passing = (
     return result;
 };
 
+/** The filters on a request, checked and readied, with the fixed ones apart from the shopper's. */
+const filtersOf = (config: EngineConfig, request: SearchRequest) => {
+    const fixedFilters = request.fixedFilters ?? [];
+    const filters = request.filters ?? [];
+    const all = [...fixedFilters, ...filters];
+    for (const filter of all) checkFilter(config, filter);
+    return { all, fixed: fixedFilters.map(readyFilter), chosen: filters.map(readyFilter) };
+};
+
+/** Whether any document passes the filters, looked at only until one does. */
+const anyPasses = (
+    index: Index,
+    docs: readonly number[],
+    filters: readonly ReadyFilter[]
+): boolean =>
+    docs.some((doc) =>
+        filters.every((filter) => filter.matches(index.columns.get(filter.attribute)?.[doc]))
+    );
+
 /**
  * Which candidates each facet counts. A facet counts past its own selection,
- * so its pass set leaves out the filters on its attribute, and facets on one
- * attribute share it. Most facets have no such filter and share the one pass
- * set every result used.
+ * so its pass set leaves out the shopper's filters on its attribute, never a
+ * fixed one, and facets on one attribute share it. Most facets have no such
+ * filter and share the one pass set every result used.
  */
 const passesByFacet = (
     {
         index,
         candidates,
-        filters,
+        fixed,
+        chosen,
         passesAll,
     }: {
         readonly index: Index;
         readonly candidates: Candidates;
-        readonly filters: readonly ReadyFilter[];
+        readonly fixed: readonly ReadyFilter[];
+        readonly chosen: readonly ReadyFilter[];
         readonly passesAll: Uint8Array;
     },
     facets: readonly (readonly [string, FacetConfig])[]
 ): ((facet: FacetConfig) => Uint8Array) => {
-    const filtered = new Set(filters.map((filter) => filter.attribute));
+    const filtered = new Set(chosen.map((filter) => filter.attribute));
     const counted = new Set(facets.map(([, facet]) => facet.attribute));
     const past = new Map(
         [...counted]
             .filter((attribute) => filtered.has(attribute))
-            .map((attribute) => [attribute, passing(index, candidates, filters, attribute)])
+            .map((attribute) => {
+                const others = chosen.filter((filter) => filter.attribute !== attribute);
+                return [attribute, passing(index, candidates, [...fixed, ...others])];
+            })
     );
     return (facet) => past.get(facet.attribute) ?? passesAll;
 };
@@ -393,21 +426,22 @@ const createFromIndex = (built: Built, config: EngineConfig): Engine => {
     };
 
     const search = (request: SearchRequest): SearchResult => {
-        const asked = request.filters ?? [];
-        for (const filter of asked) checkFilter(config, filter);
-        const filters = asked.map(readyFilter);
+        const { all, fixed, chosen } = filtersOf(config, request);
+        const filters = [...fixed, ...chosen];
         const facetsAsked = facetsNamed(config, request.facets ?? Object.keys(config.facets ?? {}));
 
         const { terms, cut } = readPhrase(request.query ?? '');
-        const sort = resolveSort(config, request, terms.length > 0);
-        const sortScope = sort[0] ? config.sortScopes?.[sort[0].by] : undefined;
+        const sort = resolveSort(config, { ...request, filters: all }, terms.length > 0);
+        const sortScope = sort[0] ? named(config.sortScopes, sort[0].by) : undefined;
         const plan = planRules(rules, { terms, filters, sort, now: request.now, sortScope });
 
         const matched =
             terms.length === 0
                 ? everything(index)
                 : // Past the longest phrase, the word still being typed is not one that was read.
-                  matchAll(terms, !cut && (request.prefixLastTerm ?? false), matcher);
+                  matchAll(terms, !cut && (request.prefixLastTerm ?? false), matcher, (docs) =>
+                      anyPasses(index, docs, fixed)
+                  );
         const candidates = applyPlan(matched, plan, byId);
         const adjusting = { index, plan, signals };
         adjustScores(candidates, adjusting);
@@ -442,7 +476,10 @@ const createFromIndex = (built: Built, config: EngineConfig): Engine => {
             };
         });
 
-        const passesFor = passesByFacet({ index, candidates, filters, passesAll }, facetsAsked);
+        const passesFor = passesByFacet(
+            { index, candidates, fixed, chosen, passesAll },
+            facetsAsked
+        );
         const facets = facetsAsked.map(([name, facet]) =>
             computeFacet(name, facet, { docs: candidates.docs, passes: passesFor(facet) }, index)
         );
