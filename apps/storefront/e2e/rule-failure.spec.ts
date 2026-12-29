@@ -147,6 +147,25 @@ test('leaves the page where it is for a visitor who went back to a field before 
     expect(await top()).toBe(before);
 });
 
+test('leaves the page where it is for a visitor who went on to the results before the answer', async ({
+    page,
+}) => {
+    const panel = await openRule(page, 1280, 900);
+    const message = panel.locator('form .dk-callout-danger');
+    const save = panel.getByRole('button', { name: 'Save rule' });
+    const scrolled = () => page.evaluate(() => Math.round(window.scrollY));
+
+    await answers(page, 'wait');
+    await save.click();
+    await page.getByRole('combobox', { name: 'Sort by' }).focus();
+    await settle(page);
+    const before = await scrolled();
+    await answers(page, 'fail');
+    await expect(message.getByRole('alert')).toContainText('The rules could not be saved.');
+    await settle(page);
+    expect(await scrolled()).toBe(before);
+});
+
 test('shows a failure that came while the drawer was closed once it opens again', async ({
     page,
 }) => {

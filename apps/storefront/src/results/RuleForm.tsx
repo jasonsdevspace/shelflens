@@ -182,6 +182,12 @@ const WeightField = ({
     );
 };
 
+/** Whether focus is on something outside the panel or the drawer that holds this part. */
+const isElsewhere = (part: HTMLElement): boolean => {
+    const at = document.activeElement;
+    return at !== null && at !== document.body && !part.closest('dialog, aside')?.contains(at);
+};
+
 /**
  * The form's buttons, under what came of the last press of one. The alert is in the form before
  * anything is saved, and anew for each failure, so the same words a second time are heard again.
@@ -209,7 +215,7 @@ const Actions = ({
         const drawn = new ResizeObserver(() => {
             if (row.offsetHeight === 0) return;
             drawn.disconnect();
-            if (movedOn.current) return;
+            if (movedOn.current || isElsewhere(row)) return;
             // The message takes the buttons' place, so they are brought into view and then it is,
             // which wins where there is no room for both.
             row.scrollIntoView({ block: 'nearest' });
