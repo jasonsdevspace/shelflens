@@ -1,5 +1,5 @@
 import type { Rule } from '@jasonsdevspace/shelflens';
-import type { Catalog } from '@shelflens/catalog';
+import type { Catalog, CustomerGroup } from '@shelflens/catalog';
 import { createCompletions, createStoreEngine } from '@shelflens/search';
 
 import type { Store } from './context.js';
@@ -55,19 +55,34 @@ const engineFor = (
         : base;
 };
 
+/** The categories holding a product each group may see, with the ones above them, as the tree has them. */
+const categoriesFor = (catalog: Catalog): Store['categoriesFor'] => {
+    const listed = (group: CustomerGroup) => {
+        const filled = new Set(
+            catalog.products
+                .filter((product) => product.visibleTo.includes(group))
+                .flatMap((product) => product.categoryPath)
+        );
+        return catalog.categories.filter((category) => filled.has(category.id));
+    };
+    return { guest: listed('guest'), member: listed('member') };
+};
+
 /** What a store looks things up in, built from the catalog. */
 const lookupsFor = (catalog: Catalog) => ({
     completions: createCompletions(catalog),
     products: new Map(catalog.products.map((product) => [product.sku, product])),
     categories: new Map(catalog.categories.map((category) => [category.id, category])),
+    categoriesFor: categoriesFor(catalog),
     brands: new Map(catalog.brands.map((brand) => [brand.id, brand])),
 });
 
 /** The same lookups, taken from a store over the same catalog. */
-const lookupsOf = ({ completions, products, categories, brands }: Store) => ({
+const lookupsOf = ({ completions, products, categories, categoriesFor, brands }: Store) => ({
     completions,
     products,
     categories,
+    categoriesFor,
     brands,
 });
 

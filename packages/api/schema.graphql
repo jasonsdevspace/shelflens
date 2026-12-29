@@ -41,7 +41,8 @@ type Query {
     preview(input: SearchInput!, rules: [RuleInput!]!): SearchResult!
 
     """
-    The category tree, roots first. Each category's children follow it.
+    The category tree, roots first. Each category's children follow it. It
+    holds the categories with a product the viewer may see.
     """
     categories: [Category!]!
 

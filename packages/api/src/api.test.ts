@@ -773,6 +773,27 @@ describe('what a request may not do', () => {
         expect(Object.keys(data(response))).toEqual(['categories']);
     });
 
+    it('lists only the categories that hold a product the shopper may see', async () => {
+        const forMembers = catalog.products[0]?.categoryId;
+        const products = catalog.products.map((product) => ({
+            ...product,
+            visibleTo:
+                product.categoryId === forMembers
+                    ? (['member'] as const)
+                    : (['guest', 'member'] as const),
+        }));
+        const empty = { id: 'empty', name: 'Empty', slug: 'empty', path: ['empty'] };
+        const categories = [...catalog.categories, empty];
+        const split = createStoreApi(
+            createStore({ catalog: { ...catalog, categories, products } })
+        );
+        const listed = async (viewer: typeof guest) =>
+            data(await split.run({ query: '{ categories { id } }' }, viewer, NOW))['categories'];
+        const filled = catalog.categories.map(({ id }) => ({ id }));
+        expect(await listed(member)).toEqual(filled);
+        expect(await listed(guest)).toEqual(filled.filter(({ id }) => id !== forMembers));
+    });
+
     it('never shows a client why a resolver failed', async () => {
         const broken = createStoreApi(createStore({ catalog: { ...catalog, brands: [] } }));
         const response = await broken.run(
