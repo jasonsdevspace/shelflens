@@ -137,8 +137,11 @@ the page.
   from each of the demo's own pages but the not-found page, and never from the widget's own file. It
   sets no cookie, and starts nothing when the browser sends Global Privacy Control, the check the
   events make in `src/privacy.ts`. Every address it sends is cut back to its path, keeping only a
-  shared link's tags such as `utm_source` on the page's, and each page hands the next
-  only the site's origin, so no search phrase leaves the browser.
+  shared link's tags such as `utm_source` on the page's, and each page hands the next only the
+  site's origin, so no search phrase reaches Plausible or a page a visitor goes on to. A phrase can
+  reach GitHub, which hosts the site. It is in the page's address, beside the category, the filters
+  and the ID of an open product, so opening or reloading that page sends them all, on the store and
+  on the page for a visitor's own products. The visitor's file is never sent.
   [Decision record 18](../../docs/decisions/0018-visits-are-counted-by-path.md) has the choices.
 - **A page on how it works.** `about/index.html` is a second page in the build, static, sharing the
   store's sheet, the strip and the footer, and laid out as design-kit lays out an explainer: a

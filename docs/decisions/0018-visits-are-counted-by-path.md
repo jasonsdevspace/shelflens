@@ -58,6 +58,13 @@ for one file more. The bundle test finds the tracker in every other page and now
 not-found page's own entry. A browser test answers the built site under a made-up address, where the
 tracker runs, and finds the privacy page counted and the not-found page not.
 
+**Amended to say who can receive a search phrase.** The decision says a search phrase never leaves
+the browser. That holds for the visit counter and for the next page, the two it was written about.
+It does not hold for GitHub, which hosts the site. A search is in the page's address, so opening or
+reloading that page sends its words to GitHub's servers, on the store and on the page for a
+visitor's own products. Keeping the search out of the address was the other choice, and it would
+stop a search from being shared or gone back to. The privacy page says what is sent.
+
 ## Consequences
 
 - The demo's pages share one small script, with the visit counter and the footer's theme switch in
