@@ -308,6 +308,20 @@ describe('the response cache', () => {
         expect(cached.cache).toMatchObject({ hits: 1, misses: 3, size: 2 });
     });
 
+    it('counts an answer as just used when it arrives, however long ago it was asked for', async () => {
+        const { stub, settle } = delayed();
+        const cached = withResponseCache(stub, { maxSize: 100 });
+        const large = { data: { text: 'x'.repeat(60) } };
+        const slow = cached.run({ query: 'slow' }, guest, NOW);
+        const quick = cached.run({ query: 'quick' }, guest, NOW);
+        settle[1]?.(large);
+        await quick;
+        settle[0]?.(large);
+        await slow;
+        await cached.run({ query: 'slow' }, guest, NOW);
+        expect(cached.cache).toMatchObject({ hits: 1, misses: 2, size: 1 });
+    });
+
     it('gives back the room of an expired answer as it is asked again', async () => {
         const { stub, settle } = delayed();
         const cached = withResponseCache(stub, { maxSize: 250, maxAgeMs: 1000 });

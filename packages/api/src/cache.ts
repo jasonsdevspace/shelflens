@@ -108,6 +108,8 @@ export const createResponseCache = (
             entry.at = at;
             entry.size = size;
             kept += size;
+            // Arriving counts as a use, or the slowest answers would be the first let go.
+            touch(entries, id, entry);
             trim();
         };
         const response: Promise<StoreResponse> = api.run(request, viewer, clock).then(
