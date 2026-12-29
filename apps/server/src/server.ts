@@ -9,6 +9,7 @@ import {
     answerOf,
     BODY_LIMIT_BYTES,
     errorBody,
+    failuresIn,
     GROUP_HEADER,
     type HostAnswer,
     INTERNAL_MESSAGE,
@@ -31,7 +32,8 @@ import {
  * service worker.
  *
  * One endpoint, `/graphql`, a receiver for the storefront's events at
- * `/events`, the rules a merchandiser saves at `/rules`, and a health check.
+ * `/events`, the rules a merchandiser saves at `/rules` where the host keeps
+ * them, and a health check.
  * A persisted operation is a `GET` naming one of the storefront's operations,
  * and a full query is a `POST`, refused unless the host takes them. The
  * customer group arrives in a header, standing in for the session a real
@@ -160,6 +162,18 @@ const failed = (response: ServerResponse, requestId: string, error: unknown) => 
         body: errorBody(500, INTERNAL_MESSAGE, { requestId }),
         requestId,
     });
+};
+
+/**
+ * Logs what failed inside an answer that went out as a 200, in one entry, with each cause once
+ * however many products it met.
+ */
+const logFailures = (answer: Awaited<ReturnType<StoreApi['run']>>, requestId: string) => {
+    const found = failuresIn(answer);
+    if (found.length === 0) return;
+    const causes = new Map(found.map(({ cause }) => [String(cause), cause]));
+    const paths = found.map(({ path }) => path).join(', ');
+    console.error(`request ${requestId} failed at ${paths}`, ...causes.values());
 };
 
 /** An answer made in the API package, as the server writes it. */
@@ -533,6 +547,7 @@ export const createHandler = (options: ServerOptions): RequestHandler => {
         try {
             const at = now();
             const answer = await api.run(resolved.request, resolved.viewer, at);
+            logFailures(answer, requestId);
             send(response, {
                 status: 200,
                 body: answer,

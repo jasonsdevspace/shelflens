@@ -25,7 +25,11 @@ export const storeApi = (): Plugin => ({
         // The same host the Node server runs locally, and the service worker in
         // production: clicks folded in when a visit begins, and rules saved in this session.
         const handle = createHandler({
-            host: createLocalHost({ catalog: generateCatalog(), rules: readRulesFile(RULES_FILE) }),
+            host: createLocalHost({
+                catalog: generateCatalog(),
+                rules: readRulesFile(RULES_FILE),
+                editRules: true,
+            }),
             base,
         });
         server.middlewares.use((request, response, next) => {

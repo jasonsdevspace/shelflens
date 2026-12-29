@@ -90,3 +90,16 @@ never changes and for tests, and only its own tests used it, which left those te
 no host serves. The server now takes a host and nothing else, and reads the events from it, so its
 tests run the store the hosts run, response cache included. The local server and the dev server
 build that host the same way, through `createLocalHost` in the server package.
+
+**Amended with the example server closed by default.** The Node server answered `/rules` for anyone
+who could reach it, and it listened on every address of the computer. Someone who copied it to run a
+store would have let any visitor change what every shopper sees.
+
+- The rules are kept by the Node server only where `EDIT_RULES=true` asks for it, and `/rules`
+  answers 404 otherwise. The dev server still keeps them, since the rules panel is built against it.
+  A sign-in made for the example was the other choice, and a store would have had to replace it.
+- The server listens on this computer alone unless `HOST` names another address. Someone who reached
+  it from another computer, or in a container, now has to say so.
+- What failed inside an answer is kept beside the answer, for the server to log under the id of the
+  request. A callback passed with the request was the other choice. Requests that arrive together
+  share one answer, so only the first would have been logged. The service worker does not log them.

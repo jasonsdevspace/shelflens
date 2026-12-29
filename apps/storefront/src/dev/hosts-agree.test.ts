@@ -81,7 +81,7 @@ let brokenBase = '';
 
 /** Starts a server on a free port, and the address to reach it at. */
 const listening = async (server: typeof node): Promise<string> => {
-    await new Promise<void>((resolve) => server.listen(0, resolve));
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     const address = server.address();
     if (address === null || typeof address === 'string') throw new Error('expected a port');
     return `http://127.0.0.1:${String(address.port)}`;

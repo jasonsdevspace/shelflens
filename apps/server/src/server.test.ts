@@ -19,7 +19,7 @@ import { createRateLimit, createServer } from './server.js';
 
 /** Starts a server on a free port, and the address to reach it at. */
 const listening = async (started: Server): Promise<string> => {
-    await new Promise<void>((resolve) => started.listen(0, resolve));
+    await new Promise<void>((resolve) => started.listen(0, '127.0.0.1', resolve));
     const address = started.address();
     if (address === null || typeof address === 'string') throw new Error('expected a port');
     return `http://127.0.0.1:${address.port}`;
@@ -71,6 +71,83 @@ const post = (body: unknown, headers: Record<string, string> = {}) =>
         headers: { 'content-type': 'application/json', ...headers },
         body: typeof body === 'string' ? body : JSON.stringify(body),
     });
+
+describe('a failure inside an answer', () => {
+    /** Asks a server whose catalog names no brand, and resolves with the answers and the log. */
+    const askBroken = async (bodies: readonly unknown[]) => {
+        const host = createStoreHost({
+            // Slow to start, so requests that arrive together all wait for the one store.
+            source: () =>
+                new Promise((resolve) => {
+                    setTimeout(resolve, 50, { catalog: { ...shared, brands: [] }, rules: [] });
+                }),
+        });
+        const broken = createServer({ host, allowFullQueries: true });
+        const at = await listening(broken);
+        const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        try {
+            const answers = await Promise.all(
+                bodies.map(async (body) => {
+                    // Named as a request mid-visit, so none of them builds the store again.
+                    const response = await fetch(`${at}/graphql?v=any`, {
+                        method: 'POST',
+                        body: JSON.stringify(body),
+                    });
+                    const id = response.headers.get('x-request-id') ?? '';
+                    return { status: response.status, id, text: await response.text() };
+                })
+            );
+            const { api } = await host.current();
+            const hits = 'cache' in api && isRecord(api.cache) ? api.cache['hits'] : undefined;
+            return {
+                answers,
+                hits,
+                logged: log.mock.calls.map((entry) => entry.map(String).join('\n')),
+            };
+        } finally {
+            log.mockRestore();
+            await closed(broken);
+        }
+    };
+    const search = (rest: string) => ({
+        query: `{ search(input: { phrase: "jacket" }) { ${rest} } }`,
+    });
+
+    it('is logged once for each request, under its id, with the field and without the query', async () => {
+        const query = search('items { product { name brand { name } } }');
+        const { answers, hits, logged } = await askBroken([query, query]);
+        // The two shared one answer, which is why the reasons are kept beside it.
+        expect(hits).toBe(1);
+        expect(answers.map(({ status }) => status)).toEqual([200, 200]);
+        expect(logged).toHaveLength(2);
+        for (const { id, text } of answers) {
+            expect(text).toContain(INTERNAL_MESSAGE);
+            const entry = logged.find((line) => line.includes(id)) ?? '';
+            expect(entry).toContain('search.items.0.product.brand');
+            expect(entry).toContain('Error: ');
+            expect(entry).not.toContain('jacket');
+        }
+    });
+
+    it('is not logged where the mistake is the request’s own', async () => {
+        const { answers, logged } = await askBroken([
+            search('nothingOfTheKind'),
+            { query: '{ search(input: { phrase: "jacket", pageSize: "many" }) { total } }' },
+            { query: '{ search(input: { phrase: "jacket", facets: ["jacket"] }) { total } }' },
+            // Allowed by the checks before any field runs, since the variable has a value to fall
+            // back on, and refused as the field is asked for.
+            {
+                query: 'query($p: String = "x") { suggest(phrase: $p) { queries } }',
+                variables: { p: null },
+            },
+        ]);
+        for (const { text } of answers) {
+            expect(text).toContain('errors');
+            expect(text).not.toContain(INTERNAL_MESSAGE);
+        }
+        expect(logged).toEqual([]);
+    });
+});
 
 describe('the API over HTTP', () => {
     it('answers a query, with a request id to quote', async () => {
