@@ -143,6 +143,19 @@ li[role='group'] + li[role='group'] {
     color: var(--dk-muted);
 }
 
+/* What the box says where suggestions could not be loaded, in line with the options. */
+.searchbox-note {
+    padding: var(--dk-space-2) var(--dk-space-3);
+    text-wrap: balance;
+}
+
+/* Under recent searches it is ruled off, as the store's suggestions are. */
+.searchbox-list:not(:empty) + .searchbox-note {
+    border-top: 1px solid var(--dk-line);
+    margin-top: var(--dk-space-1);
+    padding-top: var(--dk-space-3);
+}
+
 /* Where a swatch is a card's picture, design-kit sizes it as the list draws its pictures. */
 .swatch:not(.dk-row-picture) {
     flex: none;

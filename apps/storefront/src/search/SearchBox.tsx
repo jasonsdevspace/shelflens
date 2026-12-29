@@ -25,7 +25,13 @@ import {
     useRecentSearches,
 } from './recent.js';
 import { Swatch } from './Swatch.jsx';
-import { isAskable, type Suggestion, type Suggestions, useSuggestions } from './useSuggestions.js';
+import {
+    isAskable,
+    type Suggestion,
+    type Suggestions,
+    type SuggestionState,
+    useSuggestions,
+} from './useSuggestions.js';
 
 /**
  * The search box and its popover, as one combobox.
@@ -331,7 +337,8 @@ interface Said {
     readonly open: boolean;
     readonly askable: boolean;
     readonly loading: boolean;
-    readonly error: string | undefined;
+    /** Whether suggestions could not be loaded, which has words of its own. */
+    readonly failing: boolean;
     /** How many of the shopper's own phrases are listed. */
     readonly recent: number;
     /** How many of the store's suggestions are listed. */
@@ -340,34 +347,32 @@ interface Said {
     readonly locale: string;
 }
 
-/** Said when the suggestions fail, with the way on that still works. */
 /** How long a count waits to stop changing, the wait the kit's notes give a count typed into. */
 const COUNT_SETTLE_MS = 700;
 
+/** Shown and said when the suggestions fail, with the way on that still works. */
 export const SUGGESTIONS_FAILED = 'Suggestions could not be loaded. You can still search.';
 
 /**
  * What the status line says. Only while the popover is open, so a landed search
  * is not talked over by a count the visitor did not ask for. While it is open, a
- * count of none and an error are news too. A clear is said once, whatever else
- * is true.
+ * count of none is news too, though not while suggestions fail, when the store has
+ * not answered. A clear is said once, whatever else is true.
  */
 const statusOf = ({
     notice,
     open,
     askable,
     loading,
-    error,
+    failing,
     recent,
     suggested,
     locale,
 }: Said): string => {
     if (notice) return notice;
     if (!open) return '';
-    if (!askable)
+    if (!askable || failing)
         return recent > 0 ? count(recent, 'recent search', 'recent searches', locale) : '';
-    // A failure is news before a wait is: nothing is coming.
-    if (error) return SUGGESTIONS_FAILED;
     if (loading && suggested === 0) return 'Searching';
     const recents = count(recent, 'recent search', 'recent searches', locale);
     if (suggested > 0 && recent > 0) {
@@ -378,15 +383,53 @@ const statusOf = ({
 };
 
 /**
- * Says the box's line. A clear and a failure are said at once. A count changes with each
- * keystroke, so it settles, and only the count typing ends on is heard. It is not polite, which
- * would hold it behind the two seconds a failure stays on the line, and a search that lands closes
- * the list and empties it before it is said.
+ * Says once that suggestions could not be loaded, when typing has been still for as long as a count
+ * waits, since the next key would cut the words off. The wait starts again at each letter, which
+ * the words alone would not do, since they stay the same. Answers whether they have been said, or
+ * are not to be, which a count waits for.
+ */
+const useFailureSaid = (failing: boolean, open: boolean, phrase: string): boolean => {
+    const [still, setStill] = useState<string>();
+    useEffect(() => {
+        const timer = setTimeout(() => setStill(phrase), COUNT_SETTLE_MS);
+        return () => {
+            clearTimeout(timer);
+            setStill(undefined);
+        };
+    }, [phrase]);
+    const [told, setTold] = useState<'not yet' | 'now' | 'before'>('not yet');
+    const quiet = open && still === phrase;
+    if (!failing && told !== 'not yet') setTold('not yet');
+    if (failing && quiet && told === 'not yet') setTold('now');
+    // Closed, or typed over, so the box opening again over the same failure does not repeat it.
+    if (failing && !quiet && told === 'now') setTold('before');
+    useSaid(told === 'now' ? SUGGESTIONS_FAILED : '');
+    return !failing || told === 'before';
+};
+
+/**
+ * Whether the popover shows, and whether the box says it is expanded. That is said only over a
+ * list, so a failure with nothing to choose is shown by a box that says it is closed, through each
+ * request made again as well.
+ */
+const opened = (
+    open: boolean,
+    listed: number,
+    { loading, failing }: Pick<SuggestionState, 'loading' | 'failing'>
+) => {
+    const expanded = open && (listed > 0 || (loading && !failing));
+    return { expanded, showing: expanded || (open && failing) };
+};
+
+/**
+ * Says the box's line. A clear is said at once. A count changes with each keystroke, so it
+ * settles, and only the count typing ends on is heard. It is not polite, which would hold it
+ * behind the two seconds a failure stays on the line, and a search that lands closes the list and
+ * empties it before it is said.
  */
 const useSpoken = (status: string, notice: string) => {
-    const firm = notice || (status === SUGGESTIONS_FAILED ? status : '');
-    useSaid(firm);
-    useSaid(firm ? '' : status, { settle: COUNT_SETTLE_MS });
+    useSaid(notice);
+    useSaid(notice ? '' : status, { settle: COUNT_SETTLE_MS });
 };
 
 const OptionRow = ({
@@ -542,19 +585,19 @@ export const SearchBox = ({
     const [open, setOpen] = useState(false);
     // Said once after the recent searches are cleared, ahead of the usual count.
     const [notice, setNotice] = useState('');
-    const { answered, loading, error } = useSuggestions(client, phrase);
+    const { answered, loading, failing, arrive, leave } = useSuggestions(client, phrase);
     const recent = useRecentSearches();
     const askable = isAskable(phrase);
     const { options, recentCount, storeHas } = usePopover(recent, phrase, answered);
     const [active, setActive] = useHighlight(options, phrase);
-    const expanded = open && (options.length > 0 || (askable && loading));
+    const { expanded, showing } = opened(open, options.length, { loading, failing });
     const listId = `${id}-listbox`;
     const headingId = `${id}-recent`;
     const optionId = (index: number) => `${id}-option-${index}`;
     const activeId = active >= 0 ? optionId(active) : undefined;
     const byKeys = useRef(false);
     useScrolledIntoView(activeId, byKeys, input);
-    usePlacedPopover(expanded, input, popover);
+    usePlacedPopover(showing, input, popover);
     // The list is named by the visible heading while it is the shopper's own history.
     const naming =
         recentCount > 0 && !storeHas
@@ -596,7 +639,9 @@ export const SearchBox = ({
     const leaving = (event: FocusEvent) =>
         !(event.relatedTarget instanceof Node && popover.current?.contains(event.relatedTarget));
     const closeIfLeft = (event: FocusEvent) => {
-        if (leaving(event)) close();
+        if (!leaving(event)) return;
+        close();
+        leave();
     };
 
     const clear = () => {
@@ -610,13 +655,14 @@ export const SearchBox = ({
         setActive(-1);
     };
 
+    const failureSaid = useFailureSaid(failing, open, phrase);
     const status = statusOf({
         locale,
         notice,
-        open,
+        open: open && failureSaid,
         askable,
         loading,
-        error,
+        failing,
         recent: recentCount,
         suggested: options.length - recentCount,
     });
@@ -662,12 +708,14 @@ export const SearchBox = ({
                 aria-controls={listId}
                 aria-activedescendant={expanded ? activeId : undefined}
                 onChange={(event) => {
+                    arrive();
                     setPhrase(event.target.value);
                     setNotice('');
                     setOpen(true);
                     setActive(-1);
                 }}
                 onFocus={() => {
+                    arrive();
                     setNotice('');
                     refreshRecentSearches();
                     setOpen(true);
@@ -679,7 +727,7 @@ export const SearchBox = ({
                 ref={popover}
                 className="searchbox-popover"
                 popover={TOP_LAYER ? 'manual' : undefined}
-                hidden={!expanded}
+                hidden={!showing}
             >
                 {recentCount > 0 && (
                     <RecentHead
@@ -693,7 +741,13 @@ export const SearchBox = ({
                         }}
                     />
                 )}
-                <ul id={listId} className="searchbox-list" role="listbox" {...naming}>
+                <ul
+                    id={listId}
+                    className="searchbox-list"
+                    role="listbox"
+                    hidden={!expanded}
+                    {...naming}
+                >
                     {grouped ? (
                         <>
                             <Group labelledBy={headingId}>
@@ -709,6 +763,12 @@ export const SearchBox = ({
                         options.map(renderOption)
                     )}
                 </ul>
+                {failing && (
+                    // A press on the words is not a way out of the box.
+                    <div className="searchbox-note" onMouseDown={(event) => event.preventDefault()}>
+                        <span className="dk-note">{SUGGESTIONS_FAILED}</span>
+                    </div>
+                )}
             </div>
         </div>
     );

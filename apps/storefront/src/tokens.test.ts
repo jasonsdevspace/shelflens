@@ -174,6 +174,7 @@ const WORN = [
     'dk-button-small',
     'dk-button-label',
     'dk-eyebrow',
+    'dk-note',
 ];
 
 /** The text of each rule in the kit's components whose selector names a class the box wears. */
