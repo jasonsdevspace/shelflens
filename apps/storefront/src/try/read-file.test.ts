@@ -37,6 +37,15 @@ describe('reading a visitor’s file', () => {
         );
     });
 
+    it('says a file that cannot be opened may have moved, and never that it is saved wrong', async () => {
+        const gone = () => Promise.reject(new DOMException('gone', 'NotFoundError'));
+        const file = { name: 'products.csv', size: 20, text: gone };
+        const words =
+            'This file could not be opened. Check that it has not been moved or deleted, then choose it again.';
+        await expect(readFile({ ...file, arrayBuffer: gone })).rejects.toThrow(words);
+        await expect(readFile(file)).rejects.toThrow(words);
+    });
+
     it('reads a file saved as UTF-8 whatever letters it holds, a replacement character among them', async () => {
         const file = new File(['name,price\nCaf\uFFFD Mug,1\nCafé,2\n'], 'products.csv');
         expect((await readFile(file)).rows).toEqual([

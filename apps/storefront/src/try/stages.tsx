@@ -208,6 +208,18 @@ const RowNotes = ({
         </details>
     );
 
+/**
+ * Whether the file was refused, kept once it is put right, so the products that then show are
+ * said. It is right only once every row is checked, since the refusal can come from a row further
+ * down than the first ones shown.
+ */
+const useRefusal = (ok: boolean, partial: boolean) => {
+    const [refusal, setRefusal] = useState<'none' | 'refused' | 'righted'>('none');
+    if (!ok && refusal !== 'refused') setRefusal('refused');
+    if (ok && !partial && refusal === 'refused') setRefusal('righted');
+    return refusal;
+};
+
 /** What the file holds, which column feeds what, and the way on. */
 const Review = ({
     name,
@@ -248,6 +260,7 @@ const Review = ({
         ? `Checking all ${count(table.rows.length, 'row', 'rows', DEFAULT_LOCALE)}.`
         : '';
     useSaid(result.ok ? checking : '');
+    const refusal = useRefusal(result.ok, partial);
     return (
         <section className="try-stage" aria-labelledby="try-review">
             <h1 id="try-review" ref={heading} tabIndex={-1}>
@@ -274,6 +287,8 @@ const Review = ({
                         catalog={result.catalog}
                         stock={mapping.inStock !== undefined}
                         note={note}
+                        afterRefusal={refusal !== 'none'}
+                        hold={refusal === 'refused' && partial}
                     />
                     {checking && <p className="dk-muted">{checking}</p>}
                     {partial ? null : (

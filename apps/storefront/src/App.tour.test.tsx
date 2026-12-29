@@ -2,7 +2,7 @@ import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { REPO_URL } from './app/Portfolio.jsx';
-import { NARROW } from './app/useMediaQuery.js';
+import { TOUR_SHEET } from './app/useMediaQuery.js';
 import { open } from './test/store.jsx';
 import { STOPS } from './tour/stops.js';
 
@@ -150,7 +150,7 @@ describe('the tour on a phone', () => {
         const listeners = new Set<() => void>();
         vi.stubGlobal('matchMedia', (query: string) => ({
             get matches() {
-                return query === NARROW && narrow;
+                return query === TOUR_SHEET && narrow;
             },
             media: query,
             addEventListener: (_: string, listener: () => void) => listeners.add(listener),

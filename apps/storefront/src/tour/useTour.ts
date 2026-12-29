@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 
-import { NARROW, useMediaQuery } from '../app/useMediaQuery.js';
+import { TOUR_SHEET, useMediaQuery } from '../app/useMediaQuery.js';
 import type { GuidedTour } from './guided.js';
 import { hasSeenTour, keepTourStop, keptTourStop, markTourSeen } from './seen.js';
 
@@ -23,8 +23,8 @@ export const useTour = (tour: GuidedTour | undefined) => {
     const [tourAsked, setTourAsked] = useState(false);
     // A phone's first visit offers the tour in a short bar, and opens the sheet only on Start.
     // Whether it is a phone is settled as the page opens, so turning it never swaps the two.
-    const narrow = useMediaQuery(NARROW);
-    const [onPhone] = useState(narrow);
+    const inSheet = useMediaQuery(TOUR_SHEET);
+    const [onPhone] = useState(inSheet);
     const offering = touring && !tourAsked && onPhone;
     // The Tour button opens and closes the sheet. While the bar only offers it, the sheet is closed.
     const sheetOpen = touring && !offering;

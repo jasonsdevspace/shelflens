@@ -248,7 +248,7 @@ describe.each([
         await settled();
         expect(await previewNotice()).toBeInTheDocument();
         await user.click(button('Save rule'));
-        expect(screen.queryByText(/The results have not shown a product/)).toBeNull();
+        expect(screen.queryByText(/is not the code of a product/)).toBeNull();
     });
 
     it('say in the drawer that a filter could not be applied, and keep the editor', async () => {

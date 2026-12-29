@@ -215,7 +215,7 @@ describe('on a phone', () => {
             await user.click(screen.getByRole('button', { name: 'Edit rules' }));
             return screen.getByRole('dialog', { name: 'Rules' });
         };
-        const missing = /The results have not shown a product with the SKU SL-9\./;
+        const missing = /“SL-9” is not the code of a product the results have shown\./;
 
         // A rule naming a product the results have not shown keeps saying so on a phone.
         await user.click(
