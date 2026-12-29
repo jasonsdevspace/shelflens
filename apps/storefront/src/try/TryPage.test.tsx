@@ -516,6 +516,50 @@ describe('the page for a visitor’s own catalog', () => {
         expect(window.location.search).toBe('?q=boot');
     });
 
+    it("keeps no search in the address where the browser's Back finds the products gone", async () => {
+        page();
+        await loadSample();
+        act(() => window.history.replaceState(null, '', `${BASE}?q=bag`));
+        await userEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
+        await chooser();
+        // Removed in another tab, as far as this one can tell.
+        await fetch(`${BASE}catalog`, { method: 'DELETE' });
+        act(() => window.history.back());
+        await alertSaying('Your products are no longer in this browser');
+        expect(window.location.search).toBe('');
+    });
+
+    it('keeps the review and its way back where Back was pressed as a file that is refused loads', async () => {
+        page();
+        await loadSample();
+        act(() => window.history.replaceState(null, '', `${BASE}?q=bag`));
+        await userEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
+        await chooser();
+        await userEvent.upload(
+            screen.getByLabelText('Choose a file'),
+            new File(['name,price\nBench,120\n'], 'bench.csv')
+        );
+        let refuse: (() => void) | undefined;
+        failure = failWhen(
+            'PUT',
+            `${BASE}catalog`,
+            () =>
+                new Promise((_resolve, reject) => {
+                    refuse = () => reject(new Error('the worker stopped'));
+                })
+        );
+        await userEvent.click(await screen.findByRole('button', { name: 'Search 1 product' }));
+        await waitFor(() => expect(refuse).toBeDefined());
+        act(() => window.history.back());
+        await waitFor(() => expect(window.location.search).toBe('?q=bag'));
+        act(() => refuse?.());
+        await alertSaying('The store could not be reached');
+        expect(window.location.search).toBe('');
+        await userEvent.click(screen.getByRole('button', { name: 'Back to your products' }));
+        await screen.findByText(/the 200 products you loaded/);
+        expect(window.location.search).toBe('?q=bag');
+    });
+
     it('opens a new file without the last search where Back was pressed as it loads', async () => {
         const { worker } = page();
         await loadSample();

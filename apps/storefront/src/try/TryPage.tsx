@@ -104,7 +104,8 @@ export const TryPage = ({ ready, reader, base }: TryPageProps) => {
     const choice = useRef(0);
     // Set while a load or a removal is with the worker, so a second press waits.
     const pending = useRef(false);
-    // The search the visitor left when they chose another file.
+    // The search the way back opens: the one left for another file, or the one the browser's
+    // history moved to since.
     const lastSearch = useRef('');
     // Set while products are loaded and the visitor looks at another file, so they can go back.
     const [back, setBack] = useState(false);
@@ -122,6 +123,8 @@ export const TryPage = ({ ready, reader, base }: TryPageProps) => {
     // still sees the stage before, and repeats the change. The guard goes whatever happens.
     const release = (next: Stage | undefined, beside?: () => void) => {
         try {
+            // Back can have moved to the search of a store that is not drawn after all.
+            if (next?.kind !== 'searching') clearSearch(base);
             if (next) {
                 flushSync(() => {
                     beside?.();
@@ -374,10 +377,9 @@ export const TryPage = ({ ready, reader, base }: TryPageProps) => {
         }
     };
 
-    // The browser's Back does what the button does, at the search it went back to. Any move through
-    // the history counts, since each step is a search of the products and none stands for the
-    // chooser. The search is kept even where the way back is already under way, so the last press
-    // decides it.
+    // The browser's Back does what the button does, at the search it went back to. So does any other
+    // move through the history, since no step is marked as the chooser's. The search is kept even
+    // where the way back is already under way, so the last press decides it.
     const onHistory = useEffectEvent(() => {
         lastSearch.current = window.location.search;
         void keepProducts();

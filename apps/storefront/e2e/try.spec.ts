@@ -219,7 +219,7 @@ test('loading other products clears the searches made over the last, and the sam
     expect(await kept('shelflens.recent')).toBe('["boots"]');
 });
 
-test("the browser's Back leaves the screen for another file, and Forward never parts it from the address", async ({
+test("the browser's Back leaves the screen for another file, and after Forward the screen matches the address", async ({
     page,
 }) => {
     const box = page.getByRole('combobox', { name: 'Search the store' });
