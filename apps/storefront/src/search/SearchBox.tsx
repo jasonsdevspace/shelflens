@@ -357,7 +357,10 @@ const COUNT_SETTLE_MS = 700;
  * How long typing is still before a failure is said. It is said once, and the next key cuts speech
  * off, so it waits out someone who types a letter a second, as many do by touch with a screen reader.
  */
-const FAILURE_SETTLE_MS = 2000;
+export const FAILURE_SETTLE_MS = 2000;
+
+/** How long the status line takes to put words in, which is when a failure counts as said. */
+const PUT_IN_MS = 100;
 
 /** Shown and said when the suggestions fail, with the way on that still works. */
 export const SUGGESTIONS_FAILED = 'Suggestions could not be loaded. You can still search.';
@@ -391,10 +394,23 @@ const statusOf = ({
     return recent > 0 ? recents : '0 suggestions';
 };
 
+/** Where the words of a failure are: not said, handed to the status line, on it, or said and gone. */
+type Told = 'not yet' | 'now' | 'on the line' | 'before';
+
+/** What typing, a pause or an answer makes of it. */
+const toldAfter = (told: Told, failing: boolean, quiet: boolean): Told => {
+    if (!failing) return 'not yet';
+    if (quiet) return told === 'not yet' ? 'now' : told;
+    // Closed, or typed over. Words that were on the line are not repeated when the box opens again
+    // over the same failure, and words taken back before that were never heard.
+    return told === 'now' || told === 'not yet' ? 'not yet' : 'before';
+};
+
 /**
  * Says once that suggestions could not be loaded, when typing has been still for long enough. The
- * wait starts again at each letter, which the words alone would not do, since they stay the same. Answers whether they have been said, or
- * are not to be, which a count waits for.
+ * wait starts again at each letter, which the words alone would not do, since they stay the same.
+ * Words a key takes back before the line has them were never heard, so they are said at the next
+ * pause. Answers whether they have been said, or are not to be, which a count waits for.
  */
 const useFailureSaid = (failing: boolean, open: boolean, phrase: string): boolean => {
     const [still, setStill] = useState<string>();
@@ -405,13 +421,16 @@ const useFailureSaid = (failing: boolean, open: boolean, phrase: string): boolea
             setStill(undefined);
         };
     }, [phrase]);
-    const [told, setTold] = useState<'not yet' | 'now' | 'before'>('not yet');
-    const quiet = open && still === phrase;
-    if (!failing && told !== 'not yet') setTold('not yet');
-    if (failing && quiet && told === 'not yet') setTold('now');
-    // Closed, or typed over, so the box opening again over the same failure does not repeat it.
-    if (failing && !quiet && told === 'now') setTold('before');
-    useSaid(told === 'now' ? SUGGESTIONS_FAILED : '');
+    const [told, setTold] = useState<Told>('not yet');
+    const next = toldAfter(told, failing, open && still === phrase);
+    if (next !== told) setTold(next);
+    useSaid(told === 'now' || told === 'on the line' ? SUGGESTIONS_FAILED : '');
+    // After the line's own effect, so its timer has put the words in when this one is due.
+    useEffect(() => {
+        if (told !== 'now') return undefined;
+        const timer = setTimeout(() => setTold('on the line'), PUT_IN_MS);
+        return () => clearTimeout(timer);
+    }, [told]);
     return !failing || told === 'before';
 };
 
@@ -523,12 +542,10 @@ const Group = ({
 const RecentHead = ({
     headingId,
     onClear,
-    onBlur,
     onEscape,
 }: {
     readonly headingId: string;
     readonly onClear: () => void;
-    readonly onBlur: (event: FocusEvent) => void;
     readonly onEscape: () => void;
 }) => (
     <div className="searchbox-head">
@@ -541,7 +558,6 @@ const RecentHead = ({
             aria-label="Clear recent searches"
             onMouseDown={(event) => event.preventDefault()}
             onClick={onClear}
-            onBlur={onBlur}
             onKeyDown={(event) => {
                 if (event.key !== 'Escape') return;
                 event.preventDefault();
@@ -643,7 +659,7 @@ export const SearchBox = ({
         action({ move, submit, close });
     };
 
-    /** Focus moving between the box and the popover's clear button is not leaving. */
+    /** Focus moving between the box and anything in the popover is not leaving. */
     const leaving = ({ relatedTarget }: FocusEvent) =>
         relatedTarget !== input.current &&
         !(relatedTarget instanceof Node && popover.current?.contains(relatedTarget));
@@ -737,6 +753,8 @@ export const SearchBox = ({
                 className={`searchbox-popover${failing ? ' has-note' : ''}`}
                 // A press between the options is not a way out of the box, so it keeps focus.
                 onMouseDown={(event) => event.preventDefault()}
+                // From anything in it: the clear button, or the list, which a screen reader can focus.
+                onBlur={closeIfLeft}
                 popover={TOP_LAYER ? 'manual' : undefined}
                 hidden={!showing}
             >
@@ -744,7 +762,6 @@ export const SearchBox = ({
                     <RecentHead
                         headingId={headingId}
                         onClear={clear}
-                        onBlur={closeIfLeft}
                         onEscape={() => {
                             // Focus first: focusing the box opens the popover, and the close must win.
                             input.current?.focus();

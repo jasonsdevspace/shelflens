@@ -11,7 +11,7 @@ import type { SuggestQuery } from '../generated/operations.js';
 import { endSteppedClock } from '../test/clock.js';
 import { heard, toHaveHeardOnly, toHear } from '../test/heard.js';
 import { clearRecentSearches, rememberSearch } from './recent.js';
-import { SearchBox, SearchBoxRoom, SUGGESTIONS_FAILED } from './SearchBox.jsx';
+import { FAILURE_SETTLE_MS, SearchBox, SearchBoxRoom, SUGGESTIONS_FAILED } from './SearchBox.jsx';
 import { DEBOUNCE_MS } from './useSuggestions.js';
 
 /*
@@ -681,6 +681,26 @@ describe('what this browser searched before', () => {
         expect(heard().filter((line) => line === SUGGESTIONS_FAILED)).toHaveLength(1);
     });
 
+    it('says a failure at the next pause when a key takes it back before the line has it', async () => {
+        const network = createNetwork();
+        const box = renderBox(network.client);
+        const user = setUpUser();
+        await user.type(box.input, 'bo');
+        const request = await requestFor(network, 'bo');
+        await act(async () => {
+            request.fail('the network is down');
+            await vi.advanceTimersByTimeAsync(1);
+        });
+        // Typing has been still for long enough, and the line puts words in a tenth of a second on.
+        await act(() => vi.advanceTimersByTimeAsync(FAILURE_SETTLE_MS - DEBOUNCE_MS));
+        await act(() => vi.advanceTimersByTimeAsync(50));
+        expect(heard()).toEqual([]);
+        await user.type(box.input, 'o');
+        (await askedLast(network, 'boo')).fail('the network is down');
+        await pause();
+        expect(heard()).toEqual([SUGGESTIONS_FAILED]);
+    });
+
     it.each([
         ['Shift and Tab', '{Shift>}{Tab}{/Shift}'],
         ['Escape', '{Escape}'],
@@ -705,6 +725,21 @@ describe('what this browser searched before', () => {
         (await askedLast(network, 'boo')).fail('the network is down');
         await pause();
         expect(heard().filter((line) => line === SUGGESTIONS_FAILED)).toHaveLength(1);
+    });
+
+    it('closes when focus leaves by way of the list, where a screen reader can put it', async () => {
+        rememberSearch('boots');
+        const network = createNetwork();
+        const box = renderBox(network.client);
+        const user = setUpUser();
+        await user.click(box.input);
+        const list = screen.getByRole('listbox', { name: 'Recent searches' });
+        act(() => list.focus());
+        expect(list).toHaveFocus();
+        expect(list).toBeVisible();
+        act(() => list.blur());
+        expect(box.input).toHaveAttribute('aria-expanded', 'false');
+        expect(list).not.toBeVisible();
     });
 
     it('tells nothing of a failure that lands once the box is left', async () => {
