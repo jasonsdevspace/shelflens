@@ -79,8 +79,8 @@ const VISIT_TIMEOUT_MS = 3000;
 
 /**
  * How long a first visit waits for the store before saying it did not
- * start. The slowest phone connection measured had the store ready in about
- * ten seconds, so this leaves room for one slower still.
+ * start. The slowest phone connection measured, when the catalog came whole, had the store ready in
+ * about ten seconds, so this leaves room for one slower still.
  */
 const START_TIMEOUT_MS = 30_000;
 

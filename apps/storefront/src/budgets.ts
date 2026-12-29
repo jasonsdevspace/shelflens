@@ -121,9 +121,10 @@ export const WORKER_BUDGET_BYTES = 74 * 1024;
 
 /**
  * The demo's catalog, which the store's first visit downloads and indexes in
- * the browser. Measured at 332 KB compressed when the budget was set.
+ * the browser, in its packed form. Measured at 83 KB compressed when the budget was set. Lowered
+ * from 400 KB when the catalog began to ship packed, which took it from 332 KB.
  */
-export const CATALOG_BUDGET_BYTES = 400 * 1024;
+export const CATALOG_BUDGET_BYTES = 96 * 1024;
 
 /**
  * A sentence only the golden queries hold, which the tests read and nothing

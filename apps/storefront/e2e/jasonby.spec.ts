@@ -8,6 +8,7 @@ import {
     cards,
     expect,
     type Locator,
+    PACKED_CATALOG,
     type Page,
     setTextSize,
     settle,
@@ -339,7 +340,7 @@ test("a store that does not start says so under Jasonby's name, with the way bac
     context,
 }) => {
     // The worker fetches the catalog while it installs. Refusing it fails the install.
-    await context.route('**/catalog.json', (route) => route.abort());
+    await context.route(PACKED_CATALOG, (route) => route.abort());
     await page.goto('/jasonby/?q=jacket');
     await expect(
         page.getByRole('alert').getByRole('heading', { name: 'The store could not start' })

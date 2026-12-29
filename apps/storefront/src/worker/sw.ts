@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 
 import { isRecord, type Route, routeOf, STORE_ROUTES } from '@shelflens/api';
+import { PACKED_CATALOG_FILE } from '@shelflens/catalog';
 
 import { createIndexedDbCatalogStore } from './catalog-db.js';
 import { createIndexedDbEventStore } from './event-db.js';
@@ -37,7 +38,7 @@ const api = createWorkerApi({
     ...(names.catalog
         ? { catalogs: createIndexedDbCatalogStore(names.catalog) }
         : {
-              catalogUrl: new URL('catalog.json', self.registration.scope).href,
+              catalogUrl: new URL(PACKED_CATALOG_FILE, self.registration.scope).href,
               rulesUrl: new URL('rules.json', self.registration.scope).href,
           }),
     base,

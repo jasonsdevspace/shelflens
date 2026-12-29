@@ -22,12 +22,12 @@ import {
     VERSION_HEADER,
     withContentVersion,
 } from '@shelflens/api';
-import type { Catalog } from '@shelflens/catalog';
+import { type Catalog, type PackedCatalog, unpackCatalog } from '@shelflens/catalog';
 
 import type { CatalogStore } from './catalog-db.js';
 
 export interface WorkerApiOptions {
-    /** Where the catalog JSON is served from, for a store built from a file the site ships. */
+    /** Where the packed catalog is served from, for a store built from the file the site ships. */
     readonly catalogUrl?: string;
     /** Where a visitor's own catalog is kept, for a store built from that instead. */
     readonly catalogs?: CatalogStore;
@@ -65,14 +65,20 @@ export interface AnswerStore {
     delete(request: Request): Promise<boolean>;
 }
 
+/** How long the store took to start, with what the worker did to the catalog before the build. */
+interface WorkerStartup extends Startup {
+    /** Opening the packed catalog once it is down, in milliseconds. Zero for a visitor's own. */
+    readonly openMs: number;
+}
+
 /** What the worker tells the page once it is in charge of it. */
-export interface StartedMessage extends Startup {
+export interface StartedMessage extends WorkerStartup {
     readonly type: 'shelflens:started';
 }
 
 export interface WorkerApi {
     /** Build the store now rather than on the first request, and say how long it took. */
-    warm(): Promise<Startup>;
+    warm(): Promise<WorkerStartup>;
     /** The response for an API request, or nothing for any other request. */
     handle(request: Request): Promise<Response | undefined>;
     /**
@@ -197,6 +203,9 @@ export const createWorkerApi = ({
         return inHand;
     };
 
+    /** How long opening the site's catalog took, which the store host counts as the download. */
+    let openMs = 0;
+
     /** The catalog to build from: the visitor's, when there is a store of them, or the site's. */
     const catalogNow = async (): Promise<Catalog> => {
         if (catalogs) {
@@ -207,8 +216,12 @@ export const createWorkerApi = ({
         if (catalogUrl === undefined) throw new Error('the worker was given no catalog to serve');
         // Written by the site's build from the generator, so it is not checked on every first
         // visit.
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the site's own catalog, which a test holds to the check
-        return (await fetchJson(fetchImpl, catalogUrl, 'catalog')) as Catalog;
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the site's own catalog, packed by the build, which opens it and compares it
+        const packed = (await fetchJson(fetchImpl, catalogUrl, 'catalog')) as PackedCatalog;
+        const began = performance.now();
+        const catalog = unpackCatalog(packed);
+        openMs = performance.now() - began;
+        return catalog;
     };
 
     /**
@@ -462,7 +475,8 @@ export const createWorkerApi = ({
                 // A visitor's page with nothing loaded yet has nothing to warm.
                 if (!(error instanceof NoCatalogError)) throw error;
             }
-            return host.startup();
+            const { downloadMs, buildMs } = host.startup();
+            return { downloadMs: Math.max(0, downloadMs - openMs), openMs, buildMs };
         },
         refresh: () => host.refresh(),
         handle: async (request) => {

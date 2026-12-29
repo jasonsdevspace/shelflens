@@ -5,6 +5,7 @@ export {
     type GenerateOptions,
     slugify,
 } from './generate.js';
+export { packCatalog, PACKED_CATALOG_FILE, type PackedCatalog, unpackCatalog } from './pack.js';
 export {
     type Brand,
     type Catalog,

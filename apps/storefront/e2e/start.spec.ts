@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test';
 
-import { audit, expect, setTextSize, shippedCatalog, test } from './support.js';
+import { audit, expect, PACKED_CATALOG, setTextSize, shippedCatalog, test } from './support.js';
 
 /*
  * A first visit and the page around the store: the worker taking over, the frame drawn before the script, a catalog that does not download, the pointer, and the explainer beside it.
@@ -121,7 +121,7 @@ test('the store takes over the waiting lines from its first HTML rather than dra
     const context = await browser.newContext();
     try {
         // The worker fetches the catalog while it installs, so the store waits on it.
-        await context.route('**/catalog.json', () => undefined);
+        await context.route(PACKED_CATALOG, () => undefined);
         const page = await context.newPage();
         // Every waiting line taken out of the page from its first HTML on.
         await page.addInitScript(() => {
@@ -164,7 +164,7 @@ test('a catalog that does not download ends the wait, and the store starts on a 
     context,
 }) => {
     // The worker fetches the catalog while it installs. Refusing it fails the install.
-    await context.route('**/catalog.json', (route) => route.abort());
+    await context.route(PACKED_CATALOG, (route) => route.abort());
     await page.goto('/');
     const alert = page.getByRole('alert');
     await expect(
@@ -174,7 +174,7 @@ test('a catalog that does not download ends the wait, and the store starts on a 
     await expect(page.getByText('Preparing the store.')).toBeHidden();
     await audit(page);
 
-    await context.unroute('**/catalog.json');
+    await context.unroute(PACKED_CATALOG);
     await alert.getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByRole('combobox', { name: 'Search the store' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -285,7 +285,7 @@ for (const { width, scale, path, search } of ROOMS) {
             const context = await browser.newContext({ viewport: { width, height: 900 } });
             try {
                 // The worker fetches the catalog while it installs, so the store waits on it.
-                if (stage === 'waiting') await context.route('**/catalog.json', () => undefined);
+                if (stage === 'waiting') await context.route(PACKED_CATALOG, () => undefined);
                 const page = await context.newPage();
                 await page.goto(`${baseURL ?? ''}${path}?${search}`);
                 await setTextSize(page, scale);

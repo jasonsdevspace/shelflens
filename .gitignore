@@ -4,6 +4,7 @@ dist
 .DS_Store
 *.tsbuildinfo
 apps/storefront/public/catalog.json
+apps/storefront/public/catalog.packed-*.json
 apps/storefront/public/try/sample-products.csv
 playwright-report
 test-results

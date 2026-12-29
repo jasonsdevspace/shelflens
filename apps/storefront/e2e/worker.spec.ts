@@ -1,5 +1,7 @@
+import { packCatalog, PACKED_CATALOG_FILE } from '@shelflens/catalog';
+
 import { sampleCsv } from '../src/try/sample.js';
-import { expect, type Page, test } from './support.js';
+import { expect, PACKED_CATALOG, type Page, shippedCatalog, test } from './support.js';
 
 /*
  * The worker taking charge of a page it did not load, and a new build of it taking over a page
@@ -119,13 +121,13 @@ test('a member stays one as the page reloads itself, and is a guest after a relo
         const registrations = await navigator.serviceWorker.getRegistrations();
         await Promise.all(registrations.map((registration) => registration.unregister()));
     });
-    await context.route('**/catalog.json', (route) => route.abort());
+    await context.route(PACKED_CATALOG, (route) => route.abort());
     await page.goto('about:blank');
     await page.goto('/jasonby/?q=jacket#member');
     const again = page.getByRole('button', { name: 'Try again' });
     await expect(again).toBeVisible();
     await expect(page).toHaveURL('/jasonby/?q=jacket');
-    await context.unroute('**/catalog.json');
+    await context.unroute(PACKED_CATALOG);
     await again.click();
     await expect(viewer).toHaveValue('member');
     await expect(page).toHaveURL('/jasonby/?q=jacket');
@@ -258,4 +260,20 @@ test('Try again on a page a new worker has taken over loads the page again', asy
     await again.click();
     await loaded;
     await expect(page.getByRole('heading', { level: 1 })).toContainText('results for "jacket"');
+});
+
+test('the site ships the catalog packed for its worker, and whole for a worker from before', async ({
+    page,
+    request,
+}) => {
+    const asked: string[] = [];
+    page.context().on('request', (sent) => asked.push(new URL(sent.url()).pathname));
+    await page.goto('/');
+    await expect(page.getByRole('combobox', { name: 'Search the store' })).toBeVisible();
+    expect(asked).toContain(`/${PACKED_CATALOG_FILE}`);
+    expect(asked).not.toContain('/catalog.json');
+    // A worker still in a returning visitor's browser starts again from the whole catalog, so the
+    // site goes on shipping it, and both files hold the same store.
+    const packed = await request.get(`/${PACKED_CATALOG_FILE}`);
+    expect(await packed.json()).toEqual(packCatalog(await shippedCatalog(request)));
 });
