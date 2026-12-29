@@ -257,6 +257,90 @@ describe('the response cache', () => {
         expect(cached.cache.size).toBe(0);
     });
 
+    it('keeps no more than its size, dropping the oldest, and none larger than all of it', async () => {
+        const answer = (size: number): StoreResponse => ({ data: { text: 'x'.repeat(size) } });
+        let runs = 0;
+        const sized = {
+            ...api,
+            run: ({ query }: { readonly query: string }) => {
+                runs += 1;
+                return Promise.resolve(answer(query === 'huge' ? 5000 : 900));
+            },
+        };
+        const cached = withResponseCache(sized, { maxSize: 3000 });
+        const ask = (query: string) => cached.run({ query }, guest, NOW);
+        for (const query of ['a', 'b', 'c', 'd']) await ask(query);
+        expect(cached.cache.size).toBe(3);
+        await ask('d');
+        expect(runs).toBe(4);
+        await ask('a');
+        expect(runs).toBe(5);
+
+        // One too large to keep leaves the ones kept alone.
+        await ask('huge');
+        expect(cached.cache.size).toBe(3);
+        await ask('a');
+        expect(runs).toBe(6);
+        // An answer let go gives its room back, so the cache fills to the same size again.
+        for (const query of ['e', 'f', 'g']) await ask(query);
+        expect(cached.cache.size).toBe(3);
+        cached.cache.clear();
+        for (const query of ['a', 'b', 'c', 'd']) await ask(query);
+        expect(cached.cache.size).toBe(3);
+    });
+
+    it('lets kept answers go for their size, never one still on its way', async () => {
+        const { stub, settle } = delayed();
+        const cached = withResponseCache(stub, { maxSize: 100 });
+        const large = { data: { text: 'x'.repeat(60) } };
+
+        const slow = cached.run({ query: 'slow' }, guest, NOW);
+        const first = cached.run({ query: 'first' }, guest, NOW);
+        const second = cached.run({ query: 'second' }, guest, NOW);
+        settle[1]?.(large);
+        settle[2]?.(large);
+        await Promise.all([first, second]);
+        expect(cached.cache.size).toBe(2);
+        // Asked again while the first ask is out, it waits for the same answer.
+        const again = cached.run({ query: 'slow' }, guest, NOW);
+        settle[0]?.({ data: { ok: true } });
+        expect(await again).toBe(await slow);
+        expect(cached.cache).toMatchObject({ hits: 1, misses: 3, size: 2 });
+    });
+
+    it('counts an answer as just used when it arrives, however long ago it was asked for', async () => {
+        const { stub, settle } = delayed();
+        const cached = withResponseCache(stub, { maxSize: 100 });
+        const large = { data: { text: 'x'.repeat(60) } };
+        const slow = cached.run({ query: 'slow' }, guest, NOW);
+        const quick = cached.run({ query: 'quick' }, guest, NOW);
+        settle[1]?.(large);
+        await quick;
+        settle[0]?.(large);
+        await slow;
+        await cached.run({ query: 'slow' }, guest, NOW);
+        expect(cached.cache).toMatchObject({ hits: 1, misses: 2, size: 1 });
+    });
+
+    it('gives back the room of an expired answer as it is asked again', async () => {
+        const { stub, settle } = delayed();
+        const cached = withResponseCache(stub, { maxSize: 250, maxAgeMs: 1000 });
+        const ask = async (query: string, ms: number) => {
+            const asked = cached.run({ query }, guest, at(ms));
+            settle.at(-1)?.({ data: { text: 'x'.repeat(60) } });
+            await asked;
+        };
+        for (const ms of [0, 1000, 2000, 3000]) await ask('same', ms);
+        for (const query of ['second', 'third']) await ask(query, 3000);
+        expect(cached.cache.size).toBe(3);
+    });
+
+    it('keeps no failure where the size has no limit', async () => {
+        const cached = withResponseCache(api, { maxSize: Infinity });
+        await cached.run({ query: '{ nothing }' }, guest, NOW);
+        expect(cached.cache.size).toBe(0);
+    });
+
     it('keeps a recomputed expired answer as the most recently used', async () => {
         const cached = withResponseCache(api, { maxEntries: 2, maxAgeMs: 1000 });
         const second = { query: '{ store { name } }' };
