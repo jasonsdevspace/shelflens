@@ -85,6 +85,9 @@ products are kept does not. It was split off to make room in the page, not to ma
 - A price reads only when its cell is one, by the decimal mark its column uses, and a row that
   cannot be a product is left out and named by its place in the file. A guess can be wrong, and
   the page shows it before the visitor searches.
+- The request that hands the worker a catalog tells the browser never to take it to the network, so
+  "Nothing is uploaded" holds however the page and its worker start. With no worker to answer, the
+  browser refuses the request, and the page says the store could not be reached.
 - Every change to the visitor's store runs one at a time, and a catalog the store cannot be
   built from is not kept. Loading a new catalog forgets the last one's saved rules and clicks,
   since they name its products. A file with no id column numbers its products by their place,
