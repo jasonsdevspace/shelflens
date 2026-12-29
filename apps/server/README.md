@@ -9,9 +9,9 @@ public demo never does. The customer group arrives in the `shelflens-customer-gr
 standing in for the session a real store would have. Each answer says what may be cached: `public`
 for its age under the version that answered it, varying on the group, and `no-store` otherwise. Each
 response carries an `x-request-id` to quote. A failure is logged under it, one inside an answer
-included, with the field that failed and never the query. Bodies are bounded, and each client gets a
-fixed number of requests per minute before a 429, counted in memory, which is the right trade for
-one instance and the wrong one for a fleet.
+included, with the field that failed and never the words of the search. Bodies are bounded, and each
+client gets a fixed number of requests per minute before a 429, counted in memory, which is the
+right trade for one instance and the wrong one for a fleet.
 
 ```bash
 FULL_QUERIES=true npm run api
@@ -73,13 +73,15 @@ a merchandiser use. A request that names the server's own origin is the store's 
 no leave. The server takes that origin from the request, its scheme and its host, so behind a proxy
 that rewrites the host, name it with `OWN_ORIGIN=https://shop.example`. A page on another origin may
 read the store version and the request id from each answer, so the widget there caches as the
-store's own page does. An `ORIGINS` or `OWN_ORIGIN` entry that is not an origin, or an
-`ORIGIN_PATHS` entry the store has not got, stops the server before it listens, naming the setting.
+store's own page does. An `ORIGINS` or `OWN_ORIGIN` entry that is not an origin, an `ORIGIN_PATHS`
+entry the store has not got, or `rules` among them without `EDIT_RULES=true`, stops the server
+before it listens, naming the setting.
 
 With the server running, the host page loads the widget's file from the store's own site and mounts
 the box with the server's address as the API and the store's page for searches. Build the file with
 `npm run storefront`, which writes `apps/storefront/dist/widget.js`, and host that copy. A script
-loaded from another site runs with the page's own power, and the demo's changes with every release:
+loaded from another site runs with the page's own power, and the demo's own copy changes with every
+merge.
 
 ```html
 <div id="search"></div>
@@ -92,8 +94,9 @@ loaded from another site runs with the page's own power, and the demo's changes 
 </script>
 ```
 
-The browser test in the storefront mounts it this way too, on a page served from an origin of its
-own, with this server open to that one origin.
+The browser test in the storefront mounts the box the same way, on a page served from an origin of
+its own, with this server open to that one origin. It loads the widget's file from the build under
+test, which is on another origin too.
 
 ## Before you run a store on this
 
@@ -112,11 +115,16 @@ The server is an example. It has no sign-in and knows nobody. Before shoppers us
   shopper sees. `ORIGINS` tells browsers which pages may ask. It stops nothing that is not a
   browser.
 - **Keep the rule preview for your own staff.** The stored `Preview` operation tries a set of rules
-  without saving it. Leave it out of `persisted`, or put it behind the same sign-in.
-- **Expect events that no shopper made.** `/events` takes them from anyone, and they feed the ranking
-  and the products a page suggests. Decide whose you count before you rely on either.
-- **Know what your logs hold.** A search is in the address of its request, and so is the tab's
-  random id where related products are asked for. A proxy that logs addresses keeps both.
+  without saving it. Leave it out of the `persisted` option of `createServer`, or put it behind the
+  same sign-in, and leave `FULL_QUERIES` off, since a full query can ask for a preview too.
+- **Expect events that no shopper made.** `/events` takes them from anyone, and they feed the
+  ranking and the products a page suggests. Decide whose you count before you rely on either.
+- **Know what your logs hold.** A search is in the URL of its request, and so is the tab's random id
+  where related products are asked for. A proxy that logs URLs keeps both. With full queries on, the
+  server's own log names a failed field as the query named it. It also holds any error your own
+  storage throws, whole.
+- **Say where the server listens.** It answers this computer alone. Put a proxy on the same computer
+  in front of it, or set `HOST`, before a page in a shopper's browser can reach it.
 - **Name your own origin and your proxy.** Without `OWN_ORIGIN` the server reads its origin from a
   header the client sends. Behind a proxy without `TRUST_PROXY=true`, every shopper shares one
   address and one limit.

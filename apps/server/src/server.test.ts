@@ -19,7 +19,7 @@ import { createRateLimit, createServer } from './server.js';
 
 /** Starts a server on a free port, and the address to reach it at. */
 const listening = async (started: Server): Promise<string> => {
-    await new Promise<void>((resolve) => started.listen(0, resolve));
+    await new Promise<void>((resolve) => started.listen(0, '127.0.0.1', resolve));
     const address = started.address();
     if (address === null || typeof address === 'string') throw new Error('expected a port');
     return `http://127.0.0.1:${address.port}`;
@@ -75,18 +75,21 @@ const post = (body: unknown, headers: Record<string, string> = {}) =>
 describe('a failure inside an answer', () => {
     /** Asks a server whose catalog names no brand, and resolves with the answers and the log. */
     const askBroken = async (bodies: readonly unknown[]) => {
-        const broken = createServer({
-            host: createStoreHost({
-                source: () => Promise.resolve({ catalog: { ...shared, brands: [] }, rules: [] }),
-            }),
-            allowFullQueries: true,
+        const host = createStoreHost({
+            // Slow to start, so requests that arrive together all wait for the one store.
+            source: () =>
+                new Promise((resolve) => {
+                    setTimeout(resolve, 50, { catalog: { ...shared, brands: [] }, rules: [] });
+                }),
         });
+        const broken = createServer({ host, allowFullQueries: true });
         const at = await listening(broken);
         const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
         try {
             const answers = await Promise.all(
                 bodies.map(async (body) => {
-                    const response = await fetch(`${at}/graphql`, {
+                    // Named as a request mid-visit, so none of them builds the store again.
+                    const response = await fetch(`${at}/graphql?v=any`, {
                         method: 'POST',
                         body: JSON.stringify(body),
                     });
@@ -94,7 +97,13 @@ describe('a failure inside an answer', () => {
                     return { status: response.status, id, text: await response.text() };
                 })
             );
-            return { answers, logged: log.mock.calls.map((entry) => entry.map(String).join('\n')) };
+            const { api } = await host.current();
+            const hits = 'cache' in api && isRecord(api.cache) ? api.cache['hits'] : undefined;
+            return {
+                answers,
+                hits,
+                logged: log.mock.calls.map((entry) => entry.map(String).join('\n')),
+            };
         } finally {
             log.mockRestore();
             await closed(broken);
@@ -106,7 +115,9 @@ describe('a failure inside an answer', () => {
 
     it('is logged once for each request, under its id, with the field and without the query', async () => {
         const query = search('items { product { name brand { name } } }');
-        const { answers, logged } = await askBroken([query, query]);
+        const { answers, hits, logged } = await askBroken([query, query]);
+        // The two shared one answer, which is why the reasons are kept beside it.
+        expect(hits).toBe(1);
         expect(answers.map(({ status }) => status)).toEqual([200, 200]);
         expect(logged).toHaveLength(2);
         for (const { id, text } of answers) {

@@ -17,8 +17,8 @@ type Rules = ReturnType<typeof parseRulesFile>;
  * server's alike: the one the service worker runs, with the events kept in
  * memory for as long as the process runs, so the server receives events into
  * the same store the clicks are read from. The rules can be edited only where
- * `editRules` says so, and are then kept the same way, since nobody signs in
- * to save them.
+ * `editRules` says so, since nobody signs in to save them, and are then kept
+ * in memory too.
  */
 export const createLocalHost = ({
     catalog,

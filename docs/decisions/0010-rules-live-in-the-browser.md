@@ -115,3 +115,7 @@ own. The host checks every product as a rule is saved.
   another search or a store built again.
 - In a real browser: the same flow through the service worker, the saved set outliving a reload,
   and an audit of the page with the panel open.
+
+**Amended when the Node server's rules path was closed by default.** The Node server answers the
+rules path only where `EDIT_RULES=true` asks for it, and with a 404 otherwise. The dev server still
+keeps a saved set in memory. Record 15 says why.

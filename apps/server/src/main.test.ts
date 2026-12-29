@@ -103,6 +103,7 @@ describe('starting the server', () => {
     it.each([
         ['with no settings', {}],
         ['with a HOST that is set to nothing', { HOST: '' }],
+        ['with EDIT_RULES set to false', { EDIT_RULES: 'false' }],
     ])(
         'listens on this computer alone and keeps no rules, %s',
         async (_case, settings) => {

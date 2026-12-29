@@ -15,7 +15,7 @@ import { createServer, type OriginPath, type OriginsSupport } from './server.js'
  * which are all the server runs otherwise, as the public demo runs.
  * `RULES=path` loads merchandising rules from a JSON file, validated here, and
  * `EDIT_RULES=true` lets anyone who can reach the server change them.
- * `HOST=0.0.0.0` lets other computers reach it, which none can otherwise.
+ * `HOST=0.0.0.0` lets other computers reach it. Without it only this one can.
  * `ORIGINS=https://a.example,https://b.example` lets pages on those origins
  * use the API, as the widget does on a page the store does not serve, and
  * `ORIGIN_PATHS=graphql,events` says which paths they may use. `OWN_ORIGIN`
