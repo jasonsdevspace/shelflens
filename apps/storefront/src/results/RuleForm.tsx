@@ -10,11 +10,15 @@ import {
     type KeyboardEvent,
     type ReactNode,
     type RefObject,
+    type SyntheticEvent,
+    useContext,
     useEffect,
     useId,
     useRef,
+    useState,
 } from 'react';
 
+import { Pinned } from './pinned.js';
 import {
     ACTIONS,
     type Form,
@@ -185,22 +189,37 @@ const WeightField = ({
 const Actions = ({
     message,
     onRetry,
+    movedOn,
     children,
-}: Pick<RuleFormProps, 'message' | 'onRetry'> & { readonly children: ReactNode }) => {
+}: Pick<RuleFormProps, 'message' | 'onRetry'> & {
+    /** Whether the visitor went back to a field after the press the message answers. */
+    readonly movedOn: RefObject<boolean>;
+    readonly children: ReactNode;
+}) => {
     const buttons = useRef<HTMLDivElement>(null);
+    const pinned = useContext(Pinned);
     const wrong = message?.failed === true ? message : undefined;
-    // Each failure once, and none that was there as the form was drawn, as when a tablet is turned.
     const failure = wrong && `${String(wrong.at)} ${wrong.text}`;
-    const shown = useRef(failure);
+    // A failure that was there as the form was drawn, as when a tablet is turned, was shown before.
+    const [before] = useState(failure);
     useEffect(() => {
-        if (shown.current === failure) return;
-        shown.current = failure;
-        if (failure === undefined) return;
-        // The message takes the buttons' place, so they are brought into view and then it is, which
-        // wins where there is no room for both.
-        buttons.current?.scrollIntoView({ block: 'nearest' });
-        buttons.current?.previousElementSibling?.scrollIntoView({ block: 'nearest' });
-    }, [failure]);
+        const row = buttons.current;
+        if (!row || !failure || failure === before || typeof ResizeObserver === 'undefined') return;
+        // Told once the row is drawn, which in a closed drawer is when it opens.
+        const drawn = new ResizeObserver(() => {
+            if (row.offsetHeight === 0) return;
+            drawn.disconnect();
+            if (movedOn.current) return;
+            // The message takes the buttons' place, so they are brought into view and then it is,
+            // which wins where there is no room for both.
+            row.scrollIntoView({ block: 'nearest' });
+            row.previousElementSibling?.scrollIntoView({ block: 'nearest' });
+        });
+        drawn.observe(row);
+        return () => {
+            drawn.disconnect();
+        };
+    }, [failure, before, pinned, movedOn]);
     return (
         <>
             {message && !wrong && <Callout live="status">{message.text}</Callout>}
@@ -226,9 +245,15 @@ export const RuleForm = (props: RuleFormProps) => {
     // The problems the form says, which are none until a save is tried.
     const said = tried ? problems : {};
     const adjusts = form.action === 'boost' || form.action === 'bury';
+    // A late answer never pulls the page away from a field the visitor went back to.
+    const movedOn = useRef(false);
     const submit = (event: FormEvent) => {
         event.preventDefault();
+        movedOn.current = false;
         onSave();
+    };
+    const inField = (event: SyntheticEvent) => {
+        if (!(event.target instanceof HTMLButtonElement)) movedOn.current = true;
     };
     // The press that opens a rule moves focus to its name, where the same key held down would go on
     // to save it.
@@ -236,7 +261,14 @@ export const RuleForm = (props: RuleFormProps) => {
         if (event.repeat && event.key === 'Enter') event.preventDefault();
     };
     return (
-        <form ref={fields} className="rules-form" onSubmit={submit} onKeyDown={hold}>
+        <form
+            ref={fields}
+            className="rules-form"
+            onSubmit={submit}
+            onKeyDown={hold}
+            onFocus={inField}
+            onInput={inField}
+        >
             <InputField
                 id={`${id}-name`}
                 label="Name"
@@ -302,13 +334,27 @@ export const RuleForm = (props: RuleFormProps) => {
                 <BrandField id={id} {...props} problems={said} />
             )}
             <WeightField id={id} form={form} onChange={onChange} />
-            <Actions message={props.message} onRetry={props.onRetry}>
+            <Actions
+                message={props.message}
+                movedOn={movedOn}
+                onRetry={() => {
+                    movedOn.current = false;
+                    props.onRetry();
+                }}
+            >
                 <Button type="submit" accent>
                     Save rule
                 </Button>
                 <Button onClick={onCancel}>Cancel</Button>
                 {existing && (
-                    <Button text small onClick={onRemove}>
+                    <Button
+                        text
+                        small
+                        onClick={() => {
+                            movedOn.current = false;
+                            onRemove();
+                        }}
+                    >
                         Remove rule
                     </Button>
                 )}

@@ -35,6 +35,7 @@ import { FilterChips } from './FilterChips.jsx';
 import { type Held, hold, inPlace } from './held.js';
 import { NoResults } from './NoResults.jsx';
 import { Pagination } from './Pagination.jsx';
+import { Pinned } from './pinned.js';
 import { RulesPanel } from './RulesPanel.jsx';
 import { setAsideBySort, type SetAsideRule } from './setAside.js';
 import { takeFreeFocus } from './takeFreeFocus.js';
@@ -128,7 +129,7 @@ const SideColumn = ({
             aria-label={label}
         >
             <SkipLink to={heading}>Skip to results</SkipLink>
-            {children}
+            <Pinned value={fits}>{children}</Pinned>
         </aside>
     );
 };

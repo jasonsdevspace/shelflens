@@ -182,8 +182,11 @@ export const RulesPanel = ({
             <h2 className="rules-title" tabIndex={-1} ref={title}>
                 {phrase ? `Rules for \u201c${phrase}\u201d` : 'Rules'}
             </h2>
-            {/* News of a change, which closed the form. The form says what went wrong. */}
-            {!form && message && <SetApart live="status">{message.text}</SetApart>}
+            {/* News of a change, which closed the form. The form says what went wrong, and a rule
+                given up before the answer came has nothing to try again. */}
+            {!form && message && !message.failed && (
+                <SetApart live="status">{message.text}</SetApart>
+            )}
             {failed && (
                 <LoadFailure
                     what="The rules"
@@ -213,6 +216,8 @@ export const RulesPanel = ({
                     fields={fields}
                     message={message}
                     onRetry={() => {
+                        // Reads the rules alone, where the title's button also loads the page again
+                        // if a reload was put off, since that would lose the rule being typed.
                         editor.retryForChange();
                         // The button goes with the message, and saving is the next step.
                         focusAfterDraw(

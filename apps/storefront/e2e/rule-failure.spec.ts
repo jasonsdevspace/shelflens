@@ -92,3 +92,72 @@ for (const { what, press, unread } of FAILURES) {
         });
     }
 }
+
+/** Opens the sweaters' rule at a size, with the rules answering until a test says otherwise. */
+const openRule = async (page: Page, width: number, height: number) => {
+    await holdAnswers(page, 'rules');
+    await page.setViewportSize({ width, height });
+    await page.goto('/?q=sweater&explain=1&rules=1');
+    await expect(page.locator('.results-layout')).toHaveAttribute('aria-busy', 'false');
+    const panel = await openPanel(page, width >= 1280);
+    await panel.getByRole('button', { name: /^Autumn knits/ }).click();
+    return panel;
+};
+
+test('shows the message and the button where the rules only just fit beside the results', async ({
+    page,
+}) => {
+    const panel = await openRule(page, 1280, 1400);
+    const column = page.locator('.results-side');
+    await expect(column).toHaveClass(/is-pinned/);
+    // As tall as the column and its room, so any message makes it too tall to stay in view.
+    const tall = await column.evaluate((side) => {
+        const room = parseFloat(getComputedStyle(side).scrollMarginTop) || 0;
+        return side.getBoundingClientRect().height + 2 * room;
+    });
+    await page.setViewportSize({ width: 1280, height: Math.ceil(tall) + 1 });
+    await settle(page);
+    await expect(column).toHaveClass(/is-pinned/);
+    await answers(page, 'fail');
+    const save = panel.getByRole('button', { name: 'Save rule' });
+    await save.click();
+    const message = panel.locator('form .dk-callout-danger');
+    await expect(message.getByRole('alert')).toContainText('The rules could not be saved.');
+    await expect(column).not.toHaveClass(/is-pinned/);
+    await expect.poll(() => past(message)).toEqual({ above: 0, below: 0 });
+    await expect.poll(() => past(save)).toEqual({ above: 0, below: 0 });
+});
+
+test('leaves the page where it is for a visitor who went back to a field before the answer', async ({
+    page,
+}) => {
+    const panel = await openRule(page, 390, 844);
+    await answers(page, 'wait');
+    await panel.getByRole('button', { name: 'Save rule' }).click();
+    const name = panel.getByRole('textbox', { name: 'Name', exact: true });
+    await name.fill('Autumn');
+    await settle(page);
+    const top = () => name.evaluate((field) => Math.round(field.getBoundingClientRect().top));
+    const before = await top();
+    await answers(page, 'fail');
+    await expect(panel.locator('form .dk-callout-danger').getByRole('alert')).toContainText(
+        'The rules could not be saved.'
+    );
+    await settle(page);
+    expect(await top()).toBe(before);
+});
+
+test('shows a failure that came while the drawer was closed once it opens again', async ({
+    page,
+}) => {
+    const panel = await openRule(page, 390, 844);
+    await answers(page, 'wait');
+    await panel.getByRole('button', { name: 'Save rule' }).click();
+    await panel.getByRole('button', { name: 'Show the results' }).click();
+    await expect(panel).toBeHidden();
+    await answers(page, 'fail');
+    const message = page.locator('.rules-form .dk-callout-danger');
+    await expect(message).toContainText('The rules could not be saved.');
+    await openPanel(page, false);
+    await expect.poll(() => past(message)).toEqual({ above: 0, below: 0 });
+});

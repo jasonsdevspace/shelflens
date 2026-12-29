@@ -636,6 +636,50 @@ describe('the rules panel', () => {
         ).toBeNull();
     });
 
+    it('leaves the failure under the title as it was said when the form lets go of its own', async () => {
+        const { user } = await openUnread();
+        await user.click(screen.getByRole('button', { name: 'Save rule' }));
+        const first = await alertSaying('Nothing was saved. The rules have not loaded.');
+        const form = first.closest('form');
+        if (!form) throw new Error('expected the message in the form');
+        const said = () =>
+            screen.getByText(/The rules could not be loaded/).closest('[role="alert"]');
+        // Said as the panel opened, so it is an alert, and stays one as the form speaks and stops.
+        expect(said()).not.toBeNull();
+        await user.type(screen.getByRole('textbox', { name: 'Name' }), '!');
+        expect(said()).not.toBeNull();
+        // One that came while the form spoke is not one, and does not turn into one.
+        await user.click(screen.getByRole('button', { name: 'Save rule' }));
+        await user.click(await within(form).findByRole('button', { name: 'Try again' }));
+        await alertSaying('Nothing was saved. The rules have not loaded.');
+        expect(said()).toBeNull();
+        await user.type(screen.getByRole('textbox', { name: 'Name' }), '!');
+        expect(screen.queryByText(/Nothing was saved/)).toBeNull();
+        expect(said()).toBeNull();
+    });
+
+    it('says nothing of a save refused after its rule was given up', async () => {
+        const { user } = open();
+        await user.click(await screen.findByRole('button', { name: /Featured jackets/ }));
+        let refuse = () => {};
+        vi.stubGlobal(
+            'fetch',
+            () =>
+                new Promise<Response>((resolve) => {
+                    refuse = () => {
+                        resolve(new Response('unavailable', { status: 503 }));
+                    };
+                })
+        );
+        await user.click(screen.getByRole('button', { name: 'Save rule' }));
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        await act(async () => {
+            refuse();
+            await new Promise((resolve) => setTimeout(resolve, 20));
+        });
+        expect(screen.queryByText(/could not be saved/)).toBeNull();
+    });
+
     it('lets go of a save that came during a read once the read lands', async () => {
         const { user, closePanel, reopenPanel } = open();
         await user.click(await screen.findByRole('button', { name: /Featured jackets/ }));
