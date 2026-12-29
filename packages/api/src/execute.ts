@@ -201,23 +201,29 @@ const failures = new WeakMap<StoreResponse, readonly Failure[]>();
  */
 export const failuresIn = (answer: StoreResponse): readonly Failure[] => failures.get(answer) ?? [];
 
-/** Whether the request made the mistake, by a code a resolver gave it or by never reaching one. */
-const isRequestsOwn = (error: GraphQLError): boolean =>
-    error.path === undefined || isOneOf(USER_CODES, error.extensions['code']);
+/**
+ * Whether GraphQL refused the request itself. Validation and variables are checked before any field
+ * runs, so those errors have no path. An argument is checked as its field is asked for, so that one
+ * has a path, and says where in the query the argument is. A value of ours that does not fit the
+ * schema has a path and no place in the query.
+ */
+const isRefused = ({ path, originalError }: GraphQLError): boolean =>
+    path === undefined ||
+    (originalError instanceof GraphQLError && originalError.nodes !== undefined);
+
+/** Whose mistake an error is, as the code the client is given. */
+const codeOf = (error: GraphQLError) => {
+    const own = error.extensions['code'];
+    if (isOneOf(USER_CODES, own)) return own;
+    return isRefused(error) ? 'GRAPHQL_VALIDATION_FAILED' : INTERNAL_CODE;
+};
 
 /** Keeps a user's mistakes as they are, and replaces everything else. */
 const shaped = (error: GraphQLError): StoreError => {
-    const code = error.extensions['code'];
-    const isUserError = isOneOf(USER_CODES, code);
-    // Only a resolver's failure has a path. Anything without one was found
-    // before any field ran: validation, or a variable that did not fit.
-    const fromRequest = error.path === undefined;
-    const message = isRequestsOwn(error) ? error.message : INTERNAL_MESSAGE;
+    const code = codeOf(error);
     return {
-        message,
-        extensions: {
-            code: isUserError ? code : fromRequest ? 'GRAPHQL_VALIDATION_FAILED' : INTERNAL_CODE,
-        },
+        message: code === INTERNAL_CODE ? INTERNAL_MESSAGE : error.message,
+        extensions: { code },
         ...(error.path && { path: error.path }),
     };
 };
@@ -334,7 +340,7 @@ export const createStoreApi = (
             ...(result.errors && { errors: result.errors.map(shaped) }),
             ...(context.answer.volatile && { extensions: { volatile: true } }),
         };
-        const ours = (result.errors ?? []).filter((error) => !isRequestsOwn(error));
+        const ours = (result.errors ?? []).filter((error) => codeOf(error) === INTERNAL_CODE);
         if (ours.length > 0) {
             failures.set(
                 answer,

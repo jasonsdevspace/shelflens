@@ -134,8 +134,17 @@ describe('a failure inside an answer', () => {
             search('nothingOfTheKind'),
             { query: '{ search(input: { phrase: "jacket", pageSize: "many" }) { total } }' },
             { query: '{ search(input: { phrase: "jacket", facets: ["jacket"] }) { total } }' },
+            // Allowed by the checks before any field runs, since the variable has a value to fall
+            // back on, and refused as the field is asked for.
+            {
+                query: 'query($p: String = "x") { suggest(phrase: $p) { queries } }',
+                variables: { p: null },
+            },
         ]);
-        for (const { text } of answers) expect(text).toContain('errors');
+        for (const { text } of answers) {
+            expect(text).toContain('errors');
+            expect(text).not.toContain(INTERNAL_MESSAGE);
+        }
         expect(logged).toEqual([]);
     });
 });
