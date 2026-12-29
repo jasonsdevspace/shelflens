@@ -115,9 +115,13 @@ describe('what each choice says', () => {
             'Brand no longer has a column, since Maker went to Description. Preview updated. The first product is Trail Boot, $100.';
         await toHear(line);
         expect(heard()).toEqual([line]);
+        // A change the cards do not show is not said as another preview, without the note.
+        await userEvent.click(screen.getByRole('checkbox', { name: 'Notes' }));
+        await toHaveHeardOnly([line]);
         // The next choice is a new one, so the note goes.
         await userEvent.selectOptions(screen.getByLabelText('Colors'), 'Notes');
         expect(screen.getByLabelText('Brand')).not.toHaveAccessibleDescription();
+        await toHear('Preview updated. The first product is Trail Boot, $100.');
     });
 });
 

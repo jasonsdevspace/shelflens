@@ -1,7 +1,7 @@
 import { ChoiceField, SelectField, useStatus } from '@jasonsdevspace/design-kit/react';
 import { keysOf, paysLess } from '@shelflens/api';
 import { type Catalog, categoryNames, type Product } from '@shelflens/catalog';
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { formatPriceRange } from '../format/money.js';
 import { ratingText } from '../format/rating.js';
@@ -302,10 +302,16 @@ export const Preview = ({
             ? ''
             : `${note ? `${note} ` : ''}Preview updated. The first product is ${first.name}, ${priceOf(first.price.guest, catalog)}.`;
     const say = useStatus();
-    // Said for each new preview, so the same words for a new preview are said again.
+    // Said for each new preview, so the same words for a new preview are said again, and for a note.
+    // A note let go by the next change is not one, though it leaves the words different.
+    const last = useRef<{ readonly shows: string; readonly note: string | undefined }>(undefined);
     useEffect(() => {
-        if (said !== '') say(said);
-    }, [say, shows, said]);
+        if (hold) return;
+        const before = last.current;
+        last.current = { shows, note };
+        const isNews = before?.shows !== shows || (note !== undefined && before.note !== note);
+        if (isNews && said !== '') say(said);
+    }, [say, shows, said, note, hold]);
     return (
         <>
             <h2>{`Check the first ${COUNTED[cards.length]}`}</h2>
