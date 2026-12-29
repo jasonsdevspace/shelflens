@@ -20,12 +20,12 @@ the page.
   over. A browser with JavaScript turned off sees the line that says the store needs it.
   [Decision record 16](../../docs/decisions/0016-the-first-screen-is-in-the-page.md) has the
   choices.
-- **A product has a page of its own.** Opening a product shows where it sits in the categories,
-  its brand, material and rating, its price as a range across its variants in the store's
-  currency, what a guest pays beside a member price, a table of its colors, sizes and stock, and
-  a rail of other products. The way back returns to the results with focus on the card just
-  closed, or offers the store when the visit began on the product.
-- **Explain mode.** A toggle on the results page, carried in the URL, that asks the API for the
+- **A product has a page of its own.** Opening a product shows where it sits in the categories, its
+  brand, material and rating, its price as a range across its variants in the store's currency, what
+  a guest pays beside a member price, a table of its colors, sizes and stock, and a row of related
+  products. The way back returns to the results with focus on the card just closed, or offers the
+  store when the visit began on the product.
+- **"Explain ranking".** A toggle on the results page, carried in the URL, that asks the API for the
   explanation it carries on every hit and says under each card why it ranked there: which word
   matched which term in which field, exactly, by prefix, by synonym or corrected, and which rule
   pinned, boosted or buried it. When a sort sets the merchandising aside, the page says so.
@@ -33,16 +33,15 @@ the page.
   catalog when the store is built and validated then: a rule of the wrong shape, or one that names
   a product or an attribute the store does not have, fails the build, in the worker, the Node
   server and the dev server alike. A test runs the shipped rules against the shipped catalog.
-- **The search box as a widget.** `widget.js`, built beside the page, mounts the box into an
-  element a host page hands over, inside a shadow root with its own sheet and its own React, and
-  opens its list in the browser's top layer, over anything the host stacks or clips. The host
-  says where the API and the store are, and can say what a search or a product does instead.
-  The page at `widget/` is a host with unfriendly styles, a banner, a clipping box and a React of
-  its own, to show the widget keeping its look and its place. Its prose is styled in
-  `src/widget/page.css`, and what it throws at the widget is in `src/widget/host.css`.
-  A page on another origin runs the Node server with that origin named, as the server's README
-  says, and the browser test does it from a second origin.
-  [Decision record 12](../../docs/decisions/0012-the-widget-keeps-its-own-tree.md) has the
+- **The search box as a widget.** `widget.js`, built beside the page, mounts the box into an element
+  a host page hands over, inside a shadow root with its own sheet and its own React, and opens its
+  list in the browser's top layer, over anything the host stacks or clips. The host says where the
+  API and the store are, and can say what a search or a product does instead. The page at `widget/`
+  is a host with unfriendly styles, two banners, a clipping box and a React of its own, to show the
+  widget keeping its look and its place. Its prose is styled in `src/widget/page.css`, and what it
+  throws at the widget is in `src/widget/host.css`. A page on another origin runs the Node server
+  with that origin named, as the server's README says, and the browser test does it from a second
+  origin. [Decision record 12](../../docs/decisions/0012-the-widget-keeps-its-own-tree.md) has the
   choices.
 - **Search your own products.** The page at `try/`, in `src/try`, reads a CSV or JSON file of up
   to 10,000 products in the browser, guesses which column feeds each part of a product, and shows
@@ -217,15 +216,16 @@ the page.
   [docs/benchmarks](../../docs/benchmarks/cold-visit.md).
 - **Lighthouse audits every page the demo serves.** `npm run lighthouse` runs in a CI job of its
   own, beside the browser tests, over the pages `src/bench/pages.ts` lists: the home page, a results
-  page in explain mode, a category, a product, the store as another brand with and without a search,
-  on a category and on a product, the explainer, the guide to a design of your own, the privacy
-  page, the not-found page, the widget's host page, the page for a visitor's own catalog empty and
-  with the sample loaded, and the widget's host page over that catalog. Once ready, each must score
-  a hundred for accessibility. On a first visit each must score at least ninety for performance,
-  with the largest paint inside two and a half seconds and a layout shift of no more than a tenth. A
-  first visit has no catalog loaded, so the widget's page is measured saying so, and the page with
-  the sample loaded is not measured, since it would be the empty one again. A page that misses on
-  performance is measured three times, and each figure is judged on its middle value.
+  page with "Explain ranking" on, a category, a product, the store as another brand with and without
+  a search, on a category and on a product, the explainer, the guide to a design of your own, the
+  privacy page, the not-found page, the widget's host page, the page for a visitor's own catalog
+  empty and with the sample loaded, and the widget's host page over that catalog. Once ready, each
+  must score a hundred for accessibility. On a first visit, on the phone and the connection
+  Lighthouse simulates, each must score at least ninety for performance, with the largest paint
+  inside two and a half seconds and a layout shift of no more than a tenth. A first visit has no
+  catalog loaded, so the widget's page is measured saying so, and the page with the sample loaded is
+  not measured, since it would be the empty one again. A page that misses on performance is measured
+  three times, and each figure is judged on its middle value.
 - **A real browser in CI.** `npm run e2e` builds the production page, serves it, and runs
   Playwright against it on a desktop and a phone profile with the service worker answering, with
   an axe audit of each page it reaches. Nothing is mocked.

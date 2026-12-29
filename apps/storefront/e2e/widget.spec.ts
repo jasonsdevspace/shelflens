@@ -18,7 +18,7 @@ test('keeps its look, its place over the host and its own React, and sends a sea
 
     // The host's own React keeps counting once the widget is mounted.
     await page.getByRole('button', { name: 'Count' }).click();
-    await expect(page.getByText(/own React has counted 1/)).toBeVisible();
+    await expect(page.getByText(/own code has counted 1/)).toBeVisible();
 
     // The host's rules reach its own input and list items, and not the widget's. Its
     // selectors see no input at all, since the box is in the widget's own tree.

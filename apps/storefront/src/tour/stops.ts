@@ -82,7 +82,7 @@ export const STOPS: readonly Stop[] = [
     {
         id: 'normalization',
         title: 'Café and cafe, T-shirt and tshirt, shoes and shoe',
-        body: 'This search has no accent and the catalog does. Case, accents, hyphens and plurals are folded the same way when indexing and when searching, or matches silently disappear. Explain mode shows which word matched which.',
+        body: 'This search has no accent and the catalog does. Case, accents, hyphens and plurals are folded the same way when indexing and when searching, or matches silently disappear. With "Explain ranking" on, each card says which word matched which.',
         to: { ...EMPTY_STATE, phrase: 'cafe racer', explain: true },
         focus: RESULTS,
         tests: ['packages/engine/src/normalize.test.ts', 'packages/engine/src/synonyms.test.ts'],
@@ -90,7 +90,7 @@ export const STOPS: readonly Stop[] = [
     {
         id: 'facets',
         title: 'Ticking one brand never zeroes the others',
-        body: 'Tick a brand under Filters. The other brands keep their counts, because each filter is counted as if its own choice were not there, and the brand appears as a chip under the heading. A naive count would show every other brand at zero.',
+        body: 'Tick a brand under "Brand", after "Filters" on a phone. The other brands keep their counts, because each filter is counted as if its own choice were not there, and the brand appears as a chip under the heading. A naive count would show every other brand at zero.',
         to: { ...EMPTY_STATE, phrase: 'jacket' },
         focus: BRANDS,
         tests: ['packages/engine/src/facets.test.ts'],
@@ -149,7 +149,7 @@ export const STOPS: readonly Stop[] = [
     {
         id: 'rules-editor',
         title: 'Write a rule and see it work before you save',
-        body: 'Press "Add a rule" and choose a jacket from the list under "Product". The results beside the panel pin it right away, before you save. "Save rule" builds the store again under a new version, so nothing remembered from the old one is served, and "Discard your rules" brings the store\u2019s own back.',
+        body: 'Press "Add a rule", after "Edit rules" on a phone, and choose a jacket from the list under "Product". The results pin it right away, before you save. "Save rule" builds the store again under a new version, so nothing remembered from the old one is served, and "Discard your rules" brings the store\u2019s own back.',
         to: { ...EMPTY_STATE, phrase: 'jacket', explain: true, rules: true },
         focus: '.rules',
         tests: [
