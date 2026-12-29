@@ -35,6 +35,18 @@ export const headingFor = (
     };
 };
 
+/**
+ * What the browser tab calls the results, or nothing for the whole store. A search says it is one,
+ * since a search for "boots" and the Boots category are otherwise a capital letter apart, which
+ * nobody hears. The count stays out, so a filter leaves the title alone.
+ */
+export const titleFor = (state: SearchState, categories: CategoryTree): string | undefined => {
+    const [leaf] = ancestry(categories, state.category).slice(-1);
+    const search = leaf ? `search in ${leaf.name}` : 'search';
+    const name = state.phrase ? `${state.phrase}, ${search}` : leaf?.name;
+    return name !== undefined && state.page > 1 ? `${name}, page ${String(state.page)}` : name;
+};
+
 export const ResultsHeading = ({
     id,
     heading,

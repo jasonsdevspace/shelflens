@@ -24,6 +24,7 @@ import {
 } from '../app/url.js';
 import { useHeld } from '../app/useHeld.js';
 import { NARROW, useMediaQuery } from '../app/useMediaQuery.js';
+import { useTitle } from '../app/useTitle.js';
 import type { Navigate } from '../app/useUrlState.js';
 import type { CustomerGroup, GraphQLClient } from '../client/graphql.js';
 import { useRecord } from '../events/EventsContext.jsx';
@@ -47,6 +48,7 @@ import {
     SortField,
     sortIdOf,
     storeResults,
+    titleFor,
 } from './Toolbar.jsx';
 import { useFitsOnScreen } from './useFitsOnScreen.js';
 import { type Result, useAppliedRules, useRememberedSearch, useResults } from './useResults.js';
@@ -494,6 +496,13 @@ const useAnsweredState = (state: SearchState, answered: boolean): SearchState =>
     return answered ? state : shown;
 };
 
+/** Names the browser tab for a search once it has come to something, a failure included. */
+const useResultsTitle = (name: string | undefined, loading: boolean) => {
+    const [settled, setSettled] = useState<string>();
+    if (!loading && settled !== name) setSettled(name);
+    useTitle(settled);
+};
+
 /**
  * The filters in the places held for one phrase and category, as one group of shoppers sees them,
  * and what a choice in them calls.
@@ -581,6 +590,7 @@ export const ResultsPage = ({
         draft
     );
     const failed = error !== undefined;
+    useResultsTitle(titleFor(state, categories), loading);
     // An error is the page, except with the panel open: the answer before it stays shown, the error
     // takes the place of the cards, and the panel stays with whatever is typed in it. A new phrase
     // closes the panel, but a filter, a category or a sort leaves it open, so what stays can be the
