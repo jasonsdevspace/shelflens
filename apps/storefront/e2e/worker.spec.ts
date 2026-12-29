@@ -3,6 +3,7 @@ import { packCatalog, PACKED_CATALOG_FILE } from '@shelflens/catalog';
 import { sampleCsv } from '../src/try/sample.js';
 import {
     expect,
+    keptEvents,
     type Locator,
     PACKED_CATALOG,
     type Page,
@@ -334,3 +335,67 @@ for (const [store, address] of [
         }
     });
 }
+
+/**
+ * Sends the site a form from a tab on an origin of its own, as any other site can. A form writes a
+ * field as its name, an equals sign and its value, so the body is given in the two parts around it.
+ */
+const postFromAnotherSite = async (page: Page, action: string, body: readonly [string, string]) => {
+    const other = await page.context().newPage();
+    await other.goto('http://127.0.0.1:4175/');
+    const answered = other.waitForResponse((response) => response.request().method() === 'POST');
+    await other.evaluate(
+        ([to, [name, value]]) => {
+            const form = document.createElement('form');
+            Object.assign(form, { method: 'post', enctype: 'text/plain', action: to });
+            const input = document.createElement('input');
+            Object.assign(input, { type: 'hidden', name, value });
+            form.append(input);
+            document.body.append(form);
+            // After this script is done, since the page it runs in goes with the form.
+            setTimeout(() => form.submit(), 0);
+        },
+        [action, body] as const
+    );
+    await answered;
+    await page.bringToFront();
+};
+
+for (const [store, address] of [
+    ['the store', 'http://localhost:4173/'],
+    ['the page for a visitor’s own products', 'http://localhost:4173/try/'],
+] as const) {
+    test(`a form on another site changes no saved rule, on ${store}`, async ({ page }) => {
+        await page.goto(address);
+        if (address.endsWith('try/')) {
+            // Rules are saved over products, so some are loaded first.
+            const sample = 'Try it with a sample of 200 products';
+            await page.getByRole('button', { name: sample }).click();
+            await page.getByRole('button', { name: 'Search 200 products' }).click();
+        }
+        await expect(page.getByRole('combobox', { name: 'Search the store' })).toBeVisible();
+        const rulesNow = () => page.evaluate(() => fetch('rules').then((now) => now.text()));
+        const status = await page.evaluate(async () => {
+            const lift = { attribute: { name: 'brand', value: 'Ridgeback' }, weight: 2 };
+            const body = JSON.stringify({ rules: [{ id: 'mine', boost: [lift] }] });
+            return (await fetch('rules', { method: 'POST', body })).status;
+        });
+        expect(status).toBe(204);
+        const saved = await rulesNow();
+        expect(saved).toContain('"mine"');
+
+        await postFromAnotherSite(page, `${address}rules`, ['{"rules":[],"more":"', '"}']);
+        expect(await rulesNow()).toBe(saved);
+    });
+}
+
+test('a form on another site adds no event', async ({ page }) => {
+    await page.goto('http://localhost:4173/?q=lamp');
+    const phrases = async () => (await keptEvents(page)).map(({ phrase }) => phrase);
+    await expect.poll(phrases).toEqual(['lamp']);
+    await postFromAnotherSite(page, 'http://localhost:4173/events', [
+        `[{"id":"planted","kind":"search","at":${String(Date.now())},"phrase":"a`,
+        'b"}]',
+    ]);
+    expect(await phrases()).toEqual(['lamp']);
+});
