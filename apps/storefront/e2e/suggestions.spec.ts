@@ -105,8 +105,23 @@ for (const { where, address } of [
             await expect(option).toHaveAttribute('aria-selected', 'true');
             await expect(option).toBeInViewport({ ratio: 0.5 });
         }
-        // Tab goes to the clear button and on, with no stop at the list.
+        // Tab goes to the clear button, which comes before the list.
         await search.press('Tab');
         await expect(page.getByRole('button', { name: 'Clear recent searches' })).toBeFocused();
     });
 }
+
+test('closes the suggestions when Tab leaves by way of a list that scrolls', async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 240 });
+    await page.goto('/');
+    const search = page.getByRole('combobox', { name: 'Search the store' });
+    await search.pressSequentially('jacket');
+    const popover = page.locator('.searchbox-popover');
+    await expect(page.locator('.searchbox-option').first()).toBeVisible();
+    expect(await popover.evaluate((box) => box.scrollHeight - box.clientHeight)).toBeGreaterThan(0);
+    // Some browsers stop at the list on the way out, since it scrolls, and others leave at once.
+    await search.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(popover).toBeHidden();
+    await expect(search).toHaveAttribute('aria-expanded', 'false');
+});

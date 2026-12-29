@@ -727,21 +727,6 @@ describe('what this browser searched before', () => {
         expect(heard().filter((line) => line === SUGGESTIONS_FAILED)).toHaveLength(1);
     });
 
-    it('closes when focus leaves by way of the list, where a screen reader can put it', async () => {
-        rememberSearch('boots');
-        const network = createNetwork();
-        const box = renderBox(network.client);
-        const user = setUpUser();
-        await user.click(box.input);
-        const list = screen.getByRole('listbox', { name: 'Recent searches' });
-        act(() => list.focus());
-        expect(list).toHaveFocus();
-        expect(list).toBeVisible();
-        act(() => list.blur());
-        expect(box.input).toHaveAttribute('aria-expanded', 'false');
-        expect(list).not.toBeVisible();
-    });
-
     it('tells nothing of a failure that lands once the box is left', async () => {
         const network = createNetwork();
         const box = renderBox(network.client);

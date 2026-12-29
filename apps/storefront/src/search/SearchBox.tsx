@@ -753,7 +753,7 @@ export const SearchBox = ({
                 className={`searchbox-popover${failing ? ' has-note' : ''}`}
                 // A press between the options is not a way out of the box, so it keeps focus.
                 onMouseDown={(event) => event.preventDefault()}
-                // From anything in it: the clear button, or the list, which a screen reader can focus.
+                // From the clear button, or from a list that scrolls, which some browsers stop Tab at.
                 onBlur={closeIfLeft}
                 popover={TOP_LAYER ? 'manual' : undefined}
                 hidden={!showing}
@@ -774,8 +774,6 @@ export const SearchBox = ({
                     className="searchbox-list"
                     role="listbox"
                     hidden={!expanded}
-                    // Never a stop for Tab, which some browsers make of a list that scrolls.
-                    tabIndex={-1}
                     {...naming}
                 >
                     {grouped ? (
