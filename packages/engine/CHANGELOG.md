@@ -7,6 +7,10 @@ names the package on npm and how to install that version once it is promoted.
 
 ## 0.9.1
 
+**Upgrade if you hide products from some shoppers and show them what a result says of its rules.**
+In 0.9.0 and earlier, a rule that named only hidden products was still listed, which hinted that
+they exist. If you already use `fixedFilters`, upgrading is all it takes.
+
 What a result says of its rules is read within the request's `fixedFilters`.
 
 - **Products the fixed filters leave out are taken from a rule first.** Its pins and hides of them
