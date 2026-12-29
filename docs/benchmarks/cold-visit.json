@@ -1,92 +1,154 @@
 {
     "recorded": {
-        "date": "2026-12-27",
-        "commit": "205197e",
+        "date": "2026-12-29",
+        "commit": "87d8567",
         "machine": "Apple M2 Max, 12 cores",
         "node": "v24.22.2"
     },
     "sizes": {
-        "catalog": 339948,
-        "page": 119976,
-        "worker": 70089
+        "catalog": 84599,
+        "page": 121010,
+        "worker": 70562
     },
     "runs": [
         {
-            "readyMs": 166.59999999403954,
-            "downloadMs": 40.099999994039536,
-            "buildMs": 59.6000000089407,
-            "firstSuggestionMs": 106.5
+            "readyMs": 142.80000000074506,
+            "downloadMs": 14.699999999254942,
+            "openMs": 3,
+            "buildMs": 61.099999997764826,
+            "firstSuggestionMs": 108.80000000074506
         },
         {
-            "readyMs": 158.70000000298023,
-            "downloadMs": 38.6000000089407,
-            "buildMs": 58.79999999701977,
-            "firstSuggestionMs": 107.3999999910593
+            "readyMs": 150.89999999850988,
+            "downloadMs": 14.600000001490116,
+            "openMs": 3.5,
+            "buildMs": 62,
+            "firstSuggestionMs": 109.30000000074506
         },
         {
-            "readyMs": 159.59999999403954,
-            "downloadMs": 38.599999994039536,
-            "buildMs": 60.29999999701977,
-            "firstSuggestionMs": 107.20000000298023
+            "readyMs": 140.39999999850988,
+            "downloadMs": 14.300000000745058,
+            "openMs": 3,
+            "buildMs": 61,
+            "firstSuggestionMs": 106.69999999925494
         },
         {
-            "readyMs": 158.59999999403954,
-            "downloadMs": 37.099999994039536,
-            "buildMs": 59.70000000298023,
-            "firstSuggestionMs": 106.5
+            "readyMs": 137.69999999925494,
+            "downloadMs": 14,
+            "openMs": 2.899999998509884,
+            "buildMs": 59.400000002235174,
+            "firstSuggestionMs": 106
         },
         {
-            "readyMs": 162.1000000089407,
-            "downloadMs": 38.5,
-            "buildMs": 60,
-            "firstSuggestionMs": 106.6000000089407
+            "readyMs": 138.80000000074506,
+            "downloadMs": 14.099999997764826,
+            "openMs": 3,
+            "buildMs": 60.900000002235174,
+            "firstSuggestionMs": 106.89999999850988
         }
     ],
+    "slow": {
+        "line": {
+            "kilobitsPerSecond": 1600,
+            "roundTripMs": 150
+        },
+        "runs": [
+            {
+                "readyMs": 3208.900000002235,
+                "downloadMs": 600.1000000014901,
+                "openMs": 3.5,
+                "buildMs": 65.59999999776483,
+                "firstSuggestionMs": 110.40000000223517
+            },
+            {
+                "readyMs": 3202.5,
+                "downloadMs": 599.1999999992549,
+                "openMs": 3.400000002235174,
+                "buildMs": 62.599999997764826,
+                "firstSuggestionMs": 108.19999999925494
+            },
+            {
+                "readyMs": 3195.699999999255,
+                "downloadMs": 596.8000000044703,
+                "openMs": 3.399999998509884,
+                "buildMs": 61.19999999925494,
+                "firstSuggestionMs": 109.80000000074506
+            },
+            {
+                "readyMs": 3195.699999999255,
+                "downloadMs": 594.2000000029802,
+                "openMs": 3.199999999254942,
+                "buildMs": 61.79999999701977,
+                "firstSuggestionMs": 110.40000000223517
+            },
+            {
+                "readyMs": 3197.400000002235,
+                "downloadMs": 596.6999999992549,
+                "openMs": 3.300000000745058,
+                "buildMs": 61.399999998509884,
+                "firstSuggestionMs": 109
+            },
+            {
+                "readyMs": 3192.199999999255,
+                "downloadMs": 597.8000000007451,
+                "openMs": 3.100000001490116,
+                "buildMs": 61.099999997764826,
+                "firstSuggestionMs": 108.39999999850988
+            },
+            {
+                "readyMs": 3189.5,
+                "downloadMs": 592.9000000022352,
+                "openMs": 3.099999997764826,
+                "buildMs": 61.400000002235174,
+                "firstSuggestionMs": 108.60000000149012
+            }
+        ]
+    },
     "atCap": {
         "laptop": [
             {
-                "readMs": 142.29999999701977,
-                "buildMs": 396.79999999701977,
-                "workerMs": 274.6,
-                "restMs": 33.1000000089407,
-                "answerMs": 109.90000000596046
+                "readMs": 139.29999999701977,
+                "buildMs": 390,
+                "workerMs": 270.5,
+                "restMs": 31.5,
+                "answerMs": 109.59999999776483
             },
             {
-                "readMs": 138.8999999910593,
-                "buildMs": 391.5,
-                "workerMs": 270.4,
-                "restMs": 31.799999997019768,
-                "answerMs": 109.79999999701977
+                "readMs": 139.79999999701977,
+                "buildMs": 395.19999999925494,
+                "workerMs": 273.1,
+                "restMs": 31.700000002980232,
+                "answerMs": 109.59999999776483
             },
             {
-                "readMs": 140.90000000596046,
-                "buildMs": 395.09999999403954,
-                "workerMs": 273.4,
-                "restMs": 31.400000005960464,
-                "answerMs": 109.70000000298023
+                "readMs": 140.19999999925494,
+                "buildMs": 396.19999999925494,
+                "workerMs": 273.7,
+                "restMs": 31.100000001490116,
+                "answerMs": 107.09999999776483
             }
         ],
         "phone": [
             {
-                "readMs": 544.5,
-                "buildMs": 992.7000000029802,
-                "workerMs": 271.4,
-                "restMs": 118.3999999910593,
-                "answerMs": 111.70000000298023
+                "readMs": 543.5,
+                "buildMs": 1005.3000000007451,
+                "workerMs": 282.2,
+                "restMs": 123.89999999850988,
+                "answerMs": 110
             },
             {
-                "readMs": 544.5,
-                "buildMs": 992.3999999910593,
-                "workerMs": 278.7,
-                "restMs": 117.70000000298023,
-                "answerMs": 110.40000000596046
+                "readMs": 546.5,
+                "buildMs": 1016.6999999992549,
+                "workerMs": 270.1,
+                "restMs": 124.59999999776483,
+                "answerMs": 110.80000000074506
             },
             {
-                "readMs": 547.6000000089407,
-                "buildMs": 997,
-                "workerMs": 271.2,
-                "restMs": 119.20000000298023,
-                "answerMs": 110.30000001192093
+                "readMs": 549.6000000014901,
+                "buildMs": 1012.8999999985099,
+                "workerMs": 269.7,
+                "restMs": 120.60000000149012,
+                "answerMs": 111.5
             }
         ]
     }

@@ -113,7 +113,8 @@ no longer show a store loading its products, as a real one does.
 
 - The demo's index is built in the worker from the shipped catalog on first load, which is why the
   catalog has a size budget and the index has a benchmark. The cold first visit is measured in
-  `docs/benchmarks/cold-visit.md`: on the demo catalog the worker spends about LOCAL
+  `docs/benchmarks/cold-visit.md`: on the demo catalog the worker spends about 14 ms downloading the
+  catalog and the rules, 3 ms opening the catalog and 61 ms building the store, served locally.
 - A worker is one JavaScript thread. The engine's wide queries cost about a thirtieth of a second at
   the median on a hundred thousand products and well under a millisecond's worth on the demo's two
   thousand, so the page stays responsive, but a far larger catalog would need the index built off
