@@ -8,6 +8,7 @@ import { startAnalytics } from '../analytics.js';
 import { reloadWhenSent } from '../app/reload.js';
 import { hostConfig } from '../widget/host-config.js';
 import { browserHost, controlledByWorker, OnlyOnTheBuiltSite } from '../worker/register.js';
+import { loadReader } from './load-reader.js';
 import { TryPage } from './TryPage.jsx';
 
 /**
@@ -28,11 +29,13 @@ const ready = import.meta.env.DEV
     ? Promise.reject(new OnlyOnTheBuiltSite())
     : controlledByWorker(config.scriptUrl, base, browserHost(reloadWhenSent));
 
+const reader = loadReader();
+
 // The build puts the page's first screen in its HTML, and the page hydrates it rather than drawing
 // it again, so the waiting lines in it keep their elements and their wait.
 hydrateRoot(
     root,
     <StrictMode>
-        <TryPage ready={ready} base={base} />
+        <TryPage ready={ready} reader={reader} base={base} />
     </StrictMode>
 );

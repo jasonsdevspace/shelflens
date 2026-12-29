@@ -56,6 +56,20 @@ own folder. The worker sets the catalog's version from its content, so a second
 file can never be answered from what the first one left in a cache, and the same file loaded
 again keeps its answers.
 
+**Amended when the part that reads a file began to load on its own.** The page asks for it as it
+starts, apart from its own script. A first visit's file chooser waits for it, and a visitor whose
+products are kept does not. It was split off to make room in the page, not to make the page faster:
+
+- The page went from 124.9 KB to 119.3 KB compressed, and the part is 7.4 KB. A whole visit
+  downloads about 1.8 KB more, in one more request.
+- Where the part does not load, a first visit says the store could not start. A visitor with
+  products goes on searching them. If they press "Choose another file", the page says to reload it
+  before they pick one. The part is not asked for a second time, since browsers differ on whether a
+  script that failed is fetched again.
+- Loading the store's own part on demand would have saved the page more. It was left alone, since it
+  added about 1.9 KB to the store and to the store as another brand, and put both past their
+  budgets.
+
 ## Consequences
 
 - The cap on a visitor's catalog is ten thousand products, the largest size the
@@ -122,3 +136,6 @@ again keeps its answers.
   clipping box, every request on the page's own origin and every search sent to the visitor's
   store under `try/`, Enter and a pick landing on the visitor's store, and the notice with
   nothing loaded.
+- In a real browser, the part that reads a file held back and refused. A first visit is offered a
+  file only once the page can read one, or is told the store could not start. Kept products are
+  searched without it, and choosing another file says to reload.

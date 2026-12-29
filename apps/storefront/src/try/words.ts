@@ -13,6 +13,21 @@ export const SAMPLE_BUTTON = `Try it with a sample of ${count(SAMPLE_PRODUCTS, '
  */
 export const BACK_LABEL = 'Back to your products';
 
+/** The button that loads the page again, named by the words that point to it. */
+export const RELOAD_LABEL = 'Reload the page';
+
+/**
+ * Said where the part of the page that reads a file did not load. The connection is named before
+ * the button, since kept products are still searched while it is down, and pressing the button then
+ * would lose the page.
+ */
+export const cannotRead = (back: boolean): string =>
+    `Part of this page did not load, so it cannot read a file. Check your connection, then press \u201c${RELOAD_LABEL}\u201d${
+        back
+            ? '. It opens on your products, where you can press \u201cChoose another file\u201d again.'
+            : ' and choose your file.'
+    }`;
+
 /** Said when the way back finds the products gone, as after a removal in another tab. */
 export const GONE =
     'Your products are no longer in this browser, so there is nothing to go back to.';

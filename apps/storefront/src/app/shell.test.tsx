@@ -127,7 +127,9 @@ describe('the first screen in the page', () => {
     });
 
     it("is what the page for a visitor's products draws first", () => {
-        const { container } = render(<TryPage ready={waiting} base="/try/" />);
+        const { container } = render(
+            <TryPage ready={waiting} reader={Promise.resolve(undefined)} base="/try/" />
+        );
         expect(asRead(container.innerHTML)).toBe(asRead(firstScreen('/try/index.html')));
     });
 
@@ -153,7 +155,7 @@ describe('the first screen in the page', () => {
     it("is hydrated by the page for a visitor's products, which keeps its waiting lines", async () => {
         const hydrated = await hydrate(
             firstScreen('/try/index.html'),
-            <TryPage ready={waiting} base="/try/" />
+            <TryPage ready={waiting} reader={Promise.resolve(undefined)} base="/try/" />
         );
         expect(hydrated.problems).toEqual([]);
         expect(hydrated.lines).toBe(3);
