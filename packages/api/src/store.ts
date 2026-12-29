@@ -56,34 +56,37 @@ const engineFor = (
 };
 
 /**
- * The categories holding a product each group may see, with the ones above them, as the tree has
- * them. The ones above come from the category's own path, so none is listed without its parents.
+ * The categories each group finds a product in, by the path a search reads, and the ones above
+ * them by the tree's own, since a catalog file may give the two apart.
  */
-const categoriesFor = (catalog: Catalog): Store['categoriesFor'] => {
+const categoriesFor = (
+    catalog: Catalog,
+    categories: Store['categories']
+): Store['categoriesFor'] => {
     const listed = (group: CustomerGroup) => {
         const holding = new Set(
             catalog.products
                 .filter((product) => product.visibleTo.includes(group))
-                .map((product) => product.categoryId)
+                .flatMap((product) => product.categoryPath)
         );
-        const shown = new Set(
-            catalog.categories
-                .filter((category) => holding.has(category.id))
-                .flatMap((category) => category.path)
-        );
-        return catalog.categories.filter((category) => shown.has(category.id));
+        const above = [...holding].flatMap((id) => categories.get(id)?.path ?? []);
+        const shown = new Set([...holding, ...above]);
+        return [...categories.values()].filter((category) => shown.has(category.id));
     };
     return { guest: listed('guest'), member: listed('member') };
 };
 
 /** What a store looks things up in, built from the catalog. */
-const lookupsFor = (catalog: Catalog) => ({
-    completions: createCompletions(catalog),
-    products: new Map(catalog.products.map((product) => [product.sku, product])),
-    categories: new Map(catalog.categories.map((category) => [category.id, category])),
-    categoriesFor: categoriesFor(catalog),
-    brands: new Map(catalog.brands.map((brand) => [brand.id, brand])),
-});
+const lookupsFor = (catalog: Catalog) => {
+    const categories = new Map(catalog.categories.map((category) => [category.id, category]));
+    return {
+        completions: createCompletions(catalog),
+        products: new Map(catalog.products.map((product) => [product.sku, product])),
+        categories,
+        categoriesFor: categoriesFor(catalog, categories),
+        brands: new Map(catalog.brands.map((brand) => [brand.id, brand])),
+    };
+};
 
 /** The same lookups, taken from a store over the same catalog. */
 const lookupsOf = ({ completions, products, categories, categoriesFor, brands }: Store) => ({
