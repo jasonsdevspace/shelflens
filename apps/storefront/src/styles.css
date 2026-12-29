@@ -654,8 +654,8 @@ select:not(:disabled),
     gap: var(--dk-space-3);
 }
 
-/* A product field, with the name of the product it holds below it. */
-.rules-product {
+/* A field with a line of its own below it, such as the name of the product it holds. */
+.rules-field {
     display: grid;
     gap: var(--dk-space-1);
 }

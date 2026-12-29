@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Ask } from '../app/Ask.jsx';
 import { LoadFailure } from '../app/LoadFailure.jsx';
-import { ProblemAlert } from '../app/ProblemAlert.jsx';
 import { SetApart } from '../app/SetApart.jsx';
 import { useStoreInfo } from '../app/StoreContext.jsx';
 import { type Form, formOf, fresh, type Named, summary } from './rule-form.js';
@@ -141,31 +140,6 @@ export const DiscardRules = ({
 };
 
 /**
- * What the panel says after a change it was asked for. News is said politely. A change that went
- * wrong is said at once, in its own tone, in an alert that is in the panel while a rule is open,
- * before anything is saved, and anew for each failure, so the same words a second time are heard
- * again.
- */
-const SaveLines = ({
-    message,
-    open,
-}: {
-    readonly message: RulesEditor['message'];
-    /** Whether a rule is open, which is when a save can go wrong. */
-    readonly open: boolean;
-}) => (
-    <>
-        {message && !message.failed && <SetApart live="status">{message.text}</SetApart>}
-        {open && (
-            <ProblemAlert
-                key={message?.failed === true ? message.at : 0}
-                problem={message?.failed === true ? message.text : undefined}
-            />
-        )}
-    </>
-);
-
-/**
  * The merchandiser's side of the store: the rules that apply to the current
  * search, one of them open for editing, and a draft the results beside this
  * panel preview before it is saved.
@@ -208,11 +182,14 @@ export const RulesPanel = ({
             <h2 className="rules-title" tabIndex={-1} ref={title}>
                 {phrase ? `Rules for \u201c${phrase}\u201d` : 'Rules'}
             </h2>
-            <SaveLines message={message} open={form !== undefined} />
+            {/* News of a change, which closed the form. The form says what went wrong. */}
+            {!form && message && <SetApart live="status">{message.text}</SetApart>}
             {failed && (
                 <LoadFailure
                     what="The rules"
                     reason={READ_FAILED}
+                    // Said by the form as well, beside the button that was pressed, and heard once.
+                    announce={message?.again !== true}
                     onRetry={() => {
                         title.current?.focus();
                         editor.retry();
@@ -234,6 +211,14 @@ export const RulesPanel = ({
                     brands={brands}
                     existing={rules.some((rule) => rule.id === form.id)}
                     fields={fields}
+                    message={message}
+                    onRetry={() => {
+                        editor.retryForChange();
+                        // The button goes with the message, and saving is the next step.
+                        focusAfterDraw(
+                            () => fields.current?.querySelector('[type="submit"]') ?? null
+                        );
+                    }}
                     onChange={edit}
                     onSave={editor.save}
                     onCancel={editor.close}

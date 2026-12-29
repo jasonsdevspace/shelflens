@@ -356,11 +356,13 @@ describe('the rules panel', () => {
             products: [{ sku: 'SL-7', name: 'Mud Boot' }],
         });
         await user.click(await screen.findByRole('button', { name: /all-boots/ }));
-        expect(
-            screen.getByText(
-                'This rule also applies whenever the category "boots" is chosen, whatever the search. Either way, it applies from 2024-01-01. This form does not change that.'
-            )
-        ).toBeInTheDocument();
+        const keptWords =
+            'This rule also applies whenever the category "boots" is chosen, whatever the search. Either way, it applies from 2024-01-01. This form does not change that.';
+        // Read with the searches, since both say when the rule applies, after the field's own hint.
+        expect(screen.getByText(keptWords).closest('[role="status"], [role="alert"]')).toBeNull();
+        expect(screen.getByRole('textbox', { name: 'Search words' })).toHaveAccessibleDescription(
+            `Separate alternatives with commas, like jacket, jackets ${keptWords}`
+        );
         await user.type(screen.getByRole('textbox', { name: 'Name' }), 'No boots');
         const kept = {
             id: 'all-boots',
@@ -564,17 +566,86 @@ describe('the rules panel', () => {
         await user.click(screen.getByRole('button', { name: 'Save rule' }));
         await waitFor(() =>
             expect(
-                screen.getByText(/Nothing was saved\. Press “Try again” first, to load the rules\./)
+                screen.getByText(/Nothing was saved\. The rules have not loaded\./)
             ).toBeInTheDocument()
         );
         expect(posted).toEqual([]);
-        await user.click(screen.getByRole('button', { name: 'Try again' }));
+        await user.click(
+            nth(screen.getAllByRole('button', { name: 'Try again' }), 0, 'the title’s')
+        );
         await waitFor(() => expect(screen.queryByText(/The rules could not be loaded/)).toBeNull());
-        // Nor does the line that says to press it, now that it is gone.
+        // Nor does the line beside the save, now that they are loaded.
         expect(screen.queryByText(/Nothing was saved/)).toBeNull();
         expect(screen.getByRole('combobox', { name: 'Product' })).toHaveValue('SL-2');
         await user.click(screen.getByRole('button', { name: 'Save rule' }));
         await regionSaying('status', /Rule saved/);
+    });
+
+    /** A rule of the store's, open in the panel, with its rules gone and a save tried over them. */
+    const openUnread = async () => {
+        const panel = open();
+        const { user } = panel;
+        await user.click(await screen.findByRole('button', { name: /Featured jackets/ }));
+        panel.closePanel();
+        const live = globalThis.fetch;
+        const fail = () => {
+            vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
+        };
+        fail();
+        panel.reopenPanel();
+        await alertSaying('The rules could not be loaded.');
+        return { ...panel, live, fail };
+    };
+
+    it.each(['Save rule', 'Remove rule'])(
+        'says beside "%s" that the rules have not loaded, and reads them again from there',
+        async (press) => {
+            const { user, live } = await openUnread();
+            const pressed = screen.getByRole('button', { name: press });
+            await user.click(pressed);
+            await alertSaying('Nothing was saved. The rules have not loaded.');
+            expect(pressed).toHaveFocus();
+            const form = pressed.closest('form');
+            if (!form) throw new Error('expected the button in its form');
+            // The next step, and in the form that asked rather than under the panel's title alone.
+            vi.stubGlobal('fetch', live);
+            const land = heldReads();
+            await user.click(within(form).getByRole('button', { name: 'Try again' }));
+            await regionSaying('status', 'Reading the rules.');
+            expect(screen.getByRole('button', { name: 'Save rule' })).toHaveFocus();
+            expect(screen.queryByText(/Nothing was saved/)).toBeNull();
+            land();
+            await waitFor(() => expect(screen.queryByText('Reading the rules.')).toBeNull());
+            await user.click(screen.getByRole('button', { name: 'Save rule' }));
+            await regionSaying('status', /Rule saved/);
+        }
+    );
+
+    it('says once, in the form, that a second read failed too', async () => {
+        const { user } = await openUnread();
+        await user.click(screen.getByRole('button', { name: 'Save rule' }));
+        const first = await alertSaying('Nothing was saved. The rules have not loaded.');
+        const form = first.closest('form');
+        if (!form) throw new Error('expected the message in the form');
+        await user.click(within(form).getByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(screen.getAllByRole('alert')).not.toContain(first));
+        await alertSaying('Nothing was saved. The rules have not loaded.');
+        // The panel shows its own failure as well, and leaves the saying to the form.
+        expect(
+            screen.getByText(/The rules could not be loaded/).closest('[role="alert"]')
+        ).toBeNull();
+    });
+
+    it('lets go of a save that came during a read once the read lands', async () => {
+        const { user, closePanel, reopenPanel } = open();
+        await user.click(await screen.findByRole('button', { name: /Featured jackets/ }));
+        closePanel();
+        const land = heldReads();
+        reopenPanel();
+        await user.click(screen.getByRole('button', { name: 'Save rule' }));
+        await alertSaying('The rules are being read again. Try again in a moment.');
+        land();
+        await waitFor(() => expect(screen.queryByText(/being read again/)).toBeNull());
     });
 
     it('adds back a removed rule whose product the page never showed', async () => {
