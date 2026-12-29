@@ -1,7 +1,14 @@
 import { packCatalog, PACKED_CATALOG_FILE } from '@shelflens/catalog';
 
 import { sampleCsv } from '../src/try/sample.js';
-import { expect, PACKED_CATALOG, type Page, shippedCatalog, test } from './support.js';
+import {
+    expect,
+    type Locator,
+    PACKED_CATALOG,
+    type Page,
+    shippedCatalog,
+    test,
+} from './support.js';
 
 /*
  * The worker taking charge of a page it did not load, and a new build of it taking over a page
@@ -29,6 +36,23 @@ const takeOver = async (page: Page, script?: string, scope?: string) => {
     });
     await nextWorker(page, script, scope);
     await expect(page.locator('html')).toHaveAttribute('data-taken-over', 'yes');
+};
+
+/**
+ * Types in the search box, and waits for the suggestions for what it then holds. A request that
+ * reaches the old worker just as the browser stops it for the next one starts the old one again,
+ * and the next then waits until the old one is idle.
+ */
+const typeAndSettle = async (page: Page, search: Locator, typed: string) => {
+    const answered: string[] = [];
+    page.on('requestfinished', (request) => {
+        answered.push(new URL(request.url()).searchParams.get('variables') ?? '');
+    });
+    await search.pressSequentially(typed);
+    const words = await search.inputValue();
+    await expect
+        .poll(() => answered.some((of) => of.startsWith(`{"phrase":"${words}","limit"`)))
+        .toBe(true);
 };
 
 /** Counts the times the page loads from here on. */
@@ -140,7 +164,7 @@ for (const path of ['/', '/jasonby/'])
         await page.goto(path);
         const search = page.getByRole('combobox', { name: 'Search the store' });
         await expect(search).toBeVisible();
-        await search.pressSequentially('waterproof ja');
+        await typeAndSettle(page, search, 'waterproof ja');
         const seen = countLoads(page);
         await takeOver(page);
         // Emptying the box, leaving it and another category are not the end of typing.
@@ -171,7 +195,7 @@ test('a product picked with words typed lands the reload a new worker asked for'
     await page.goto('/');
     const search = page.getByRole('combobox', { name: 'Search the store' });
     await expect(search).toBeVisible();
-    await search.pressSequentially('jacket');
+    await typeAndSettle(page, search, 'jacket');
     await takeOver(page);
     const loaded = page.waitForEvent('load');
     await page.getByRole('listbox', { name: 'Suggestions' }).getByRole('option').last().click();
@@ -186,7 +210,7 @@ test('the search already shown, sent again, lands the reload a new worker asked 
     const search = page.getByRole('combobox', { name: 'Search the store' });
     await expect(search).toHaveValue('jacket');
     await search.press('End');
-    await search.pressSequentially('s');
+    await typeAndSettle(page, search, 's');
     await takeOver(page);
     await search.press('Backspace');
     const loaded = page.waitForEvent('load');
