@@ -56,19 +56,19 @@ works](https://jasonsdevspace.com/shelflens/about/).
    Choose "Member" under "Shopping as" at the top of the page. It appears, marked as members only,
    and back on the results every price that dropped says it is a member price, with one line saying
    what the switch changed on the page. A cache keyed on the query alone would serve a member's
-   answer to the next guest, and a test proves it does. Beneath any product is a rail, the most
-   rated in its category until you have viewed a second product, then what you viewed, under a
-   heading that says which it is.
+   answer to the next guest, and a test proves it does. Beneath any product is a row of related
+   products, the most rated in its category until you have viewed a second product, then what you
+   viewed, under a heading that says which it is.
 3. **[The jacket search with "Explain ranking"
    on](https://jasonsdevspace.com/shelflens/?q=jacket&explain=1).** Two jackets are pinned first by
    a rule, and every card says which word matched which term in which field and what the rule did.
    Sort by price and the pins are set aside, and the page names the rule with a "Sort by relevance"
    button beside it.
 4. **[The rules panel on the jacket
-   search](https://jasonsdevspace.com/shelflens/?q=jacket&explain=1&rules=1).** Press "Add a rule"
-   and choose a jacket from the list under "Product". The results beside the panel pin it right
-   away, before you save. "Save rule" builds the store again under a new version, and the store's
-   own rules are one press away on every page while yours are in effect.
+   search](https://jasonsdevspace.com/shelflens/?q=jacket&explain=1&rules=1).** Press "Add a rule",
+   after "Edit rules" on a phone, and choose a jacket from the list under "Product". The results pin
+   it right away, before you save. "Save rule" builds the store again under a new version, and the
+   store's own rules are one press away on every page while yours are in effect.
 5. **[The jacket search](https://jasonsdevspace.com/shelflens/?q=jacket).** Tick a brand. The other
    brands keep their counts, because each filter's counts leave out that filter's own ticks.
    Everything you did is in the address bar, so copy it or share it, and untick the brand then press
@@ -82,9 +82,10 @@ works](https://jasonsdevspace.com/shelflens/about/).
    earlier visits opened it, and the pinned ones stay first. The nudge is capped and folds in when a
    visit begins, never mid-page.
 8. **[A page that is not the store's](https://jasonsdevspace.com/shelflens/widget/).** Open the
-   search box on it. That page styles every list item, button and input, stacks a banner over
-   everything, clips the box the widget sits in, and runs a React of its own. The widget keeps its
-   look, opens its list over the banner, and sends a search to the store.
+   search box on it. That page styles every list item, button and input, stacks two banners over
+   everything, cuts off what spills out of the box the widget sits in, and runs code of its own. The
+   widget keeps its look, opens its list over the banner in its way, and sends a search to the
+   store.
 9. **[The page for your own products](https://jasonsdevspace.com/shelflens/try/).** Choose a file of
    your own products, or press "Try it with a sample of 200 products". The page guesses which column
    is the name, the price and each filter, and you can correct any guess. Then the same storefront
@@ -139,7 +140,7 @@ version, the tour's stops name them, and the table links each test file.
 | What shoppers click rises a bounded amount, never past a pin, never out of a bury, and only when a visit begins                                              | [`signals.test.ts`](packages/engine/src/signals.test.ts), [`api.test.ts`](packages/api/src/api.test.ts), [`handle.test.ts`](apps/storefront/src/worker/handle.test.ts), [`ProductCard.test.tsx`](apps/storefront/src/results/ProductCard.test.tsx)   |
 | A search that finds nothing still shows a page: the phrase without a word, a spelling, an offer to clear filters, then the most clicked                      | [`recover.test.ts`](packages/engine/src/recover.test.ts), [`api.test.ts`](packages/api/src/api.test.ts), [`App.results.test.tsx`](apps/storefront/src/App.results.test.tsx)                                                                          |
 | A product with variants shows a range, in the store's currency and locale                                                                                    | [`money.test.ts`](apps/storefront/src/format/money.test.ts), [`variants.test.ts`](apps/storefront/src/product/variants.test.ts)                                                                                                                      |
-| The rail beside a product is never the product itself, and says which of it was viewed together and which is the category's most rated                       | [`recommend.test.ts`](packages/api/src/recommend.test.ts), [`App.product.test.tsx`](apps/storefront/src/App.product.test.tsx)                                                                                                                        |
+| The row of related products under a product never holds the product itself, and says which were viewed together and which are the category's most rated      | [`recommend.test.ts`](packages/api/src/recommend.test.ts), [`App.product.test.tsx`](apps/storefront/src/App.product.test.tsx)                                                                                                                        |
 | Telemetry never blocks the page, counts a twice delivered batch once, carries nothing personal, and stops under Global Privacy Control                       | [`collector.test.ts`](apps/storefront/src/events/collector.test.ts), [`events.test.ts`](packages/api/src/events.test.ts)                                                                                                                             |
 | A malformed request is a validation error with a code, never a 500                                                                                           | [`api.test.ts`](packages/api/src/api.test.ts), [`http.test.ts`](packages/api/src/http.test.ts)                                                                                                                                                       |
 | The widget keeps its look under a host page's CSS, opens its list over the host's z-index and out of its clipping, and leaves the host's own React counting  | [`widget.test.tsx`](apps/storefront/src/widget/widget.test.tsx), [`widget.spec.ts`](apps/storefront/e2e/widget.spec.ts)                                                                                                                              |
@@ -190,9 +191,10 @@ runs in a real browser on a desktop and a phone profile with an accessibility au
 reaches, and every control's edge, focus ring and caret are held to the design in both themes.
 Lighthouse must score a hundred for accessibility on every page listed in
 [`pages.ts`](apps/storefront/src/bench/pages.ts), the results over a visitor's own catalog included.
-On a first visit every page but those results must also score at least ninety for performance, with
-the largest paint inside two and a half seconds and a layout shift of no more than a tenth. A first
-visit to their address has no catalog and finds the page that asks for one.
+On a first visit, on the phone and the connection Lighthouse simulates, every page but those results
+must also score at least ninety for performance, with the largest paint inside two and a half
+seconds and a layout shift of no more than a tenth. A first visit to their address has no catalog
+and finds the page that asks for one.
 
 ## How the parts fit
 
@@ -238,9 +240,9 @@ The libraries are in `packages/`, and what runs, the demo and the server, is in 
 - [`@shelflens/server`](apps/server) is the same API over HTTP, for local runs and anything that
   cannot host a service worker.
 - [`@shelflens/storefront`](apps/storefront) is the demo, with a typed GraphQL client of its own,
-  the popover, the results page, explain mode, the no-results page, the product page with its rail,
-  the tour, a page on how it works in plain words, the collector that sends what the shopper did,
-  and the service worker that is the API in the browser and keeps those events.
+  the popover, the results page, "Explain ranking", the no-results page, the product page with its
+  related products, the tour, a page on how it works in plain words, the collector that sends what
+  the shopper did, and the service worker that is the API in the browser and keeps those events.
 
 ## Decisions
 
@@ -414,7 +416,7 @@ Most unit tests sit in the folder of the code they test.
         - `client/` holds the GraphQL client, its memory, the latest-request helper, and the rules
           and catalog clients.
         - `search/` holds the popover.
-        - `results/` holds facets, sort, pages, explain mode, nothing and the rules panel.
+        - `results/` holds facets, sort, pages, "Explain ranking", nothing and the rules panel.
         - `product/` holds the product page.
         - `format/` holds money and counts in the store's locale.
         - `events/` holds the collector.

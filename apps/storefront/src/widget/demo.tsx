@@ -31,7 +31,7 @@ const Counter = () => {
             <button type="button" onClick={() => setCount(count + 1)}>
                 Count
             </button>
-            <span aria-live="polite">This page&rsquo;s own React has counted {count}</span>
+            <span aria-live="polite">This page&rsquo;s own code has counted {count}</span>
         </div>
     );
 };

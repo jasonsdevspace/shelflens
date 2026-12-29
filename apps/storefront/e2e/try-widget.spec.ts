@@ -50,7 +50,7 @@ test('searches the visitor’s own products from a store’s page, over its bann
     const search = page.getByRole('combobox', { name: 'Search the store' });
     await expect(search).toBeVisible();
     await page.getByRole('button', { name: 'Count' }).click();
-    await expect(page.getByText(/own React has counted 1/)).toBeVisible();
+    await expect(page.getByText(/own code has counted 1/)).toBeVisible();
 
     await page.mouse.move(0, 0);
     // Every bench in the file, and only those, since the demo's catalog has none.
