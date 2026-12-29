@@ -87,23 +87,25 @@ seconds before the reload. Pressing search again on a file the store did not tak
 again, and the file has to be chosen again. Rules being typed do not hold the reload, so they are
 lost with it, as they were. The two pages with the embedded search still reload at once.
 
-**Amended when the catalog began to ship packed.** On a slow phone connection most of a first visit
-was the catalog coming down, 332 KB compressed. The site now ships it in a shorter form of 83 KB,
-which the worker opens into the same catalog before it builds the store. A variant is written as its
-place among its product's colors and sizes, what can be worked out is left out, and each field's
-values are written together, since they are alike and compress well. Over a slowed connection a first
-visit can search after about 3.2 seconds, where it took 4.5, and opening the file takes the worker
-about 3 ms.
+**Amended when the catalog began to ship packed.** Over a slowed phone connection a first visit
+could search after about 4.5 seconds, and about 1.9 seconds of that went on downloading the catalog
+and the rules. The catalog was 332 KB compressed. The site now ships it in a shorter form of 83 KB,
+which the worker opens into the same catalog before it builds the store. The short form leaves out
+what can be worked out, such as each variant's code, color and size, and writes each field's values
+together, since they are alike and compress well. The same visit can now search after about 3.2
+seconds, and opening the file takes the worker about 3 ms.
 
-- **The store is the same.** The build opens the file it has just written and refuses one that does
-  not come back as it was, and nothing past the worker's download knows of the short form.
+- **The store is the same.** The build opens the short form before it writes it, and refuses a
+  catalog that does not come back as it was. Nothing past the worker's download knows of the short
+  form.
 - **The name carries the layout.** The file is `catalog.packed-1.json`, and a new layout takes a new
   name, since a browser may keep an older copy for ten minutes and a new worker could not read it.
 - **`catalog.json` goes on being shipped.** A worker from before, still in a returning visitor's
   browser, starts again from it. It costs a visit nothing, and it is the copy a person can read.
 
-The short form is harder to read in a browser's network panel, and it holds only a catalog whose
-products come in every one of their colors and sizes. A catalog without that needs another layout.
+The short form is harder to read in a browser's network panel. It holds only a catalog whose
+products come in every one of their colors and sizes, with a size at one price in every color. A
+catalog without that needs another layout.
 
 Two other ways were set aside. Keeping a product to a row is simpler, and came to 122 KB. Making the
 catalog in the worker from its seed would download about 3 KB and need no file, but the demo would

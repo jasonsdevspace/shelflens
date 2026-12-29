@@ -164,10 +164,10 @@ version, the tour's stops name them, and the table links each test file.
   100 ms for the typing to pause, and the slowest suggestion on the demo catalog takes well under
   the 50 ms left, as [the popover benchmark](docs/benchmarks/popover.md) records.
 - **The cold first visit.** With nothing cached, the page is ready to search in about 140 ms served
-  locally, with the worker spending 17 ms downloading and opening the catalog and 61 ms building the
-  store. Over a simulated slow phone connection it takes about 3.2 seconds. Compressed as a server
-  sends them, the catalog is 83 KB, the page's scripts 118 KB and the worker 69 KB, as
-  [the cold visit benchmark](docs/benchmarks/cold-visit.md) records.
+  locally, with the worker spending 17 ms downloading the catalog and the rules and opening the
+  catalog, and 61 ms building the store. Over a simulated slow phone connection it takes about 3.2
+  seconds. Compressed as a server sends them, the catalog is 83 KB, the page's scripts 118 KB and
+  the worker 69 KB, as [the cold visit benchmark](docs/benchmarks/cold-visit.md) records.
 
 **Budgets and audits, in CI.** Compressed, each of these is held to a budget, or CI fails.
 

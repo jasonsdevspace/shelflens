@@ -3,13 +3,13 @@ import { createServer, request, type ServerResponse } from 'node:http';
 /**
  * A slow line in front of the served build, for a measurement of what a visitor waits for.
  *
- * A browser's own slowing reaches what the page asks for and not what its worker does, and the
+ * A browser's own slowing reaches what the page asks for and not what its worker asks for, and the
  * catalog is the worker's. So the slowing sits in front of the server, where both go through it:
  * one line that every answer shares, and a round trip before each answer starts. A connection's
  * first answer waits two more, as setting up a secure connection takes.
  */
 
-/** Lighthouse's slow phone connection. */
+/** Close to Lighthouse's slow phone connection, which is 1638 kilobits a second. */
 export const SLOW_LINE = { kilobitsPerSecond: 1600, roundTripMs: 150 } as const;
 
 /** What the line sends at a time, a few packets, so answers sharing it take turns. */

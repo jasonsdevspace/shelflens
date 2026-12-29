@@ -13,9 +13,9 @@ import type { Catalog, PriceRange, Product, Variant } from './types.js';
  * - **What can be worked out is left out.** That is the brand's name, the category's path and the
  *   price ranges.
  *
- * The file is named for this layout, `catalog.packed-1.json`, and nothing in it says which it is.
- * Change the layout and change the name with it, so a worker is never handed an older copy the
- * browser kept.
+ * The file is named for this layout, `catalog.packed-1.json`, and nothing inside it says which
+ * layout it has. Change the layout and change the name with it, so a worker is never handed a layout
+ * it cannot read from a copy the browser kept.
  */
 
 /** The name the site ships the file under, which changes whenever the layout does. */
@@ -26,7 +26,7 @@ type Prices = number | readonly number[];
 
 /** What the short form writes for a product. */
 interface PackedProduct extends Omit<Product, 'brand' | 'categoryPath' | 'variants' | 'price'> {
-    /** A 1 for each variant in stock and a 0 for each that is not, the sizes of each color in turn. */
+    /** A 1 for each variant in stock and a 0 for each that is not, color by color. */
     readonly stock: string;
     readonly prices: Prices;
     readonly memberPrices: Prices;

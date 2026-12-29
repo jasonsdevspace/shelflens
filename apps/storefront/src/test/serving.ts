@@ -2,9 +2,9 @@ import { type Catalog, packCatalog } from '@shelflens/catalog';
 import { vi } from 'vitest';
 
 /**
- * A `fetch` that serves the catalog, packed as the site ships it, and, when asked for `rules.json`, the
- * rules. For the tests that run the worker's handler over a generated
- * catalog, in the worker's own tests and the page's.
+ * A `fetch` that serves the catalog, packed as the site ships it, and the rules when asked for
+ * `rules.json`. For the tests that run the worker's handler over a generated catalog, in the
+ * worker's own tests and the page's.
  */
 
 /** The URL a fetch was asked for, as text. */

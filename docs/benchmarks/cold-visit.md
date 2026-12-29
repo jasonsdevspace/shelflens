@@ -3,9 +3,10 @@
 Run `npm run bench:cold` to reproduce it. The raw results are in [cold-visit.json](cold-visit.json).
 
 A first visit with nothing cached: the page downloads, registers the worker, the worker
-downloads the catalog and the rules and builds the store, claims the page, and the shopper can
-search. Each run is a fresh browser context against the production build served locally, so the
-numbers leave out the network and show what the browser itself has to do.
+downloads the catalog and the rules, opens the catalog and builds the store, claims the page, and
+the shopper can search. Each run is a fresh browser context against the production build. In this
+first table it is served locally, so the numbers leave out the network and show what the browser
+itself has to do.
 
 | Recorded   | Commit    | Machine                | Node     |
 | ---------- | --------- | ---------------------- | -------- |
@@ -35,10 +36,10 @@ added the wait until the harness next looked.
 
 ## Over a slow phone connection
 
-The same visit with 1.6 Mbps shared by everything that comes down, a round trip of
-150 ms before each answer, and the page's processor slowed 4 times. A browser's own slowing
-does not reach what a worker downloads, so the slow line sits in front of the server, and the
-worker's processor is not slowed.
+The same visit over a line of 1.6 Mbps, shared by everything that comes down. Each answer waits a
+round trip of 150 ms first, and the first on a connection waits two more. The page's processor is
+slowed 4 times. A browser's own slowing does not reach what a worker downloads, so the slow line
+sits in front of the server, and the worker's processor is not slowed.
 
 | Run    | Ready to search | Catalog and rules downloaded | Catalog opened | Store built | First suggestion |
 | ------ | --------------- | ---------------------------- | -------------- | ----------- | ---------------- |
@@ -53,19 +54,19 @@ worker's processor is not slowed.
 
 ### What packing the catalog changed
 
-Until 2026-12-28 the worker downloaded the catalog whole, 332 KB compressed. The last build that did
-so, `38bf89e`, and the one that packs it were then visited in turn on the same laptop, over this
-line, seven times each. These are the medians, with the range of the runs:
+Until 2026-12-28 the worker downloaded the catalog whole, 332 KB compressed. A build that did so, at
+`38bf89e`, and the same build with the catalog packed were then visited in turn on the same laptop,
+over this line, seven times each. These are the medians, with the range of the runs:
 
 | Catalog | Ready to search        | Catalog and rules downloaded | Catalog opened | Store built      |
 | ------- | ---------------------- | ---------------------------- | -------------- | ---------------- |
 | Whole   | 4512 ms (4504 to 4535) | 1921 ms (1911 to 1931)       | none           | 62 ms (61 to 63) |
 | Packed  | 3195 ms (3186 to 3206) | 596 ms (593 to 603)          | 3 ms (3 to 4)  | 63 ms (61 to 65) |
 
-The runs behind the first column, in milliseconds, were 4517, 4504, 4510, 4530, 4535, 4512 and 4512
+The runs behind "Ready to search", in milliseconds, were 4517, 4504, 4510, 4530, 4535, 4512 and 4512
 with the catalog whole, and 3194, 3193, 3195, 3206, 3206, 3196 and 3186 with it packed.
 
-The live site's host compresses a little less than this server does, so the sizes there are larger.
+The live site's host compresses less than this server does, and sent the whole catalog as 355 KB.
 None of this was measured on a real phone.
 
 ## A visitor's catalog at the cap
