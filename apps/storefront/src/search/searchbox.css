@@ -86,7 +86,7 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 0 var(--dk-space-1);
+    gap: 0 var(--dk-space-3);
     padding: 0 var(--dk-space-3);
 }
 
@@ -100,6 +100,17 @@
 
 .searchbox-head > .dk-button {
     flex: none;
+}
+
+/*
+ * On the narrowest phone at a large text size the heading's capitals sit closer, and so does the
+ * button, so the two share a row in a wide font as well.
+ */
+@media (max-width: 12rem) {
+    .searchbox-head {
+        --dk-tracking-caps: 0em;
+        column-gap: var(--dk-space-1);
+    }
 }
 
 .searchbox-group-title {
