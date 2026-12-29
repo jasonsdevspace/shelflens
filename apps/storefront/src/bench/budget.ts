@@ -1,6 +1,7 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
+import { isRecord } from '@shelflens/api';
 import { PACKED_CATALOG_FILE } from '@shelflens/catalog';
 
 import { budgetSummary, kb, sayError, writeSummary } from '../../../../scripts/summary.mjs';
@@ -10,6 +11,7 @@ import {
     FIXTURE_PROBE,
     JASONBY_BUDGET_BYTES,
     JASONBY_FONT_BUDGET_BYTES,
+    READER_BUDGET_BYTES,
     SCHEMA_PROBE,
     TRY_BUDGET_BYTES,
     WIDGET_BUDGET_BYTES,
@@ -23,7 +25,8 @@ import {
  *
  * Runs after `npm run storefront`. A page is the scripts its HTML loads or
  * preloads, which is what it needs before it can answer. A chunk it imports
- * later, on demand, is not part of it, and its stylesheets are measured by
+ * later, on demand, is not part of it. The one there is, which reads a visitor's
+ * file, has a budget of its own. A page's stylesheets are measured by
  * Lighthouse with the page. The widget is the one file a host page loads, the
  * service worker the one file the browser installs, and the catalog the file
  * the store's first visit indexes. Each is compressed as a server sends it, but for
@@ -85,6 +88,34 @@ const fontsOf = (page: string): readonly string[] => [
     ),
 ];
 
+/** The modules that only reading a file needs, which the page for a visitor's catalog leaves out. */
+const READER_MODULES = [
+    'csv.ts',
+    'json.ts',
+    'mapping.ts',
+    'MappingEditor.tsx',
+    'read-file.ts',
+    'Review.tsx',
+    'to-catalog.ts',
+    'values.ts',
+];
+
+/** The built scripts that hold a module of the part that reads a file, by their source maps. */
+const holding = (module: string): readonly string[] =>
+    readdirSync(new URL('assets/', DIST))
+        .filter((name) => name.endsWith('.js.map'))
+        .filter((name) => {
+            const map: unknown = JSON.parse(readFileSync(new URL(`assets/${name}`, DIST), 'utf8'));
+            return (
+                isRecord(map) &&
+                Array.isArray(map['sources']) &&
+                map['sources'].some((source) => String(source).endsWith(`/src/try/${module}`))
+            );
+        })
+        .map((name) => `assets/${name.replace(/\.map$/, '')}`);
+
+const readerHeldBy = READER_MODULES.map((module) => ({ module, files: holding(module) }));
+
 /**
  * The ground Jasonby's page sets, as the build writes it in the sheet that page loads and the store
  * does not, so a change to the look needs none here. Nothing where that sheet sets none.
@@ -108,6 +139,11 @@ const SHIPPED: readonly {
         what: 'the page for a visitor’s catalog',
         files: scriptsOf('try/index.html'),
         budget: TRY_BUDGET_BYTES,
+    },
+    {
+        what: 'the part of that page that reads a file',
+        files: [...new Set(readerHeldBy.flatMap(({ files }) => files))],
+        budget: READER_BUDGET_BYTES,
     },
     {
         what: 'Jasonby’s page',
@@ -152,6 +188,14 @@ for (const { what, files, budget, graphql, asIs } of SHIPPED) {
         budget,
         problems: failures.slice(before).map((failure) => failure.replace(`${what} `, '')),
     });
+}
+// A module the page took back would leave the part smaller, and might fit the page's own budget.
+const tryScripts = scriptsOf('try/index.html');
+for (const { module, files } of readerHeldBy) {
+    if (files.length === 0) failures.push(`no built script holds ${module}, which reads a file`);
+    for (const file of files.filter((held) => tryScripts.includes(held))) {
+        failures.push(`the page for a visitor’s catalog carries ${module} in ${file}`);
+    }
 }
 if (JASONBY_GROUND === undefined) {
     failures.push('Jasonby’s page loads no sheet of its own that sets its ground');

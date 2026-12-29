@@ -4,7 +4,7 @@ import {
     createMemoryRuleStore,
     PERSISTED_OPERATIONS,
 } from '@shelflens/api';
-import { act, configure, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -17,6 +17,7 @@ import { StoreDidNotStart, WorkerUnsupported } from '../worker/register.js';
 import { parseCsv } from './csv.js';
 import { CATALOG_FILE_BYTES_CAP } from './limits.js';
 import { guessMapping } from './mapping.js';
+import { type Reader, reader } from './reader.js';
 import { SAMPLE_FILE, sampleCsv } from './sample.js';
 import { toCatalog } from './to-catalog.js';
 import { TryPage } from './TryPage.jsx';
@@ -39,11 +40,14 @@ configure({ asyncUtilTimeout: 5000 });
 
 const BASE = '/try/';
 
+/** The part that reads a file, there from the start. */
+const READER = Promise.resolve<Reader | undefined>(reader);
+
 type Failure = (request: Request) => Promise<Response> | undefined;
 let failure: Failure | undefined;
 let sample: () => Promise<Response>;
 
-const page = () => {
+const page = (part = READER) => {
     const rules = createMemoryRuleStore();
     const worker = createWorkerApi({
         catalogs: createMemoryCatalogStore(),
@@ -61,7 +65,7 @@ const page = () => {
         if (new URL(request.url).pathname.endsWith(SAMPLE_FILE)) return sample();
         return (await worker.handle(request)) ?? new Response('not found', { status: 404 });
     });
-    render(<TryPage ready={Promise.resolve()} base={BASE} />);
+    render(<TryPage ready={Promise.resolve()} reader={part} base={BASE} />);
     return { rules, worker };
 };
 
@@ -1201,11 +1205,114 @@ describe('while the store is built', () => {
     });
 });
 
+describe('a page whose part that reads a file does not load', () => {
+    const MISSING = Promise.resolve(undefined);
+    const RELOAD = 'Check your connection, then press “Reload the page”';
+
+    /** Opens the page over the sample as an earlier visit kept it, with the part as given. */
+    const returning = async (part: Promise<Reader | undefined>) => {
+        const { worker } = page();
+        await loadSample();
+        cleanup();
+        vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+            const address = new URL(
+                String(input instanceof Request ? input.url : input),
+                window.location.href
+            );
+            return (
+                (await worker.handle(new Request(address, init))) ??
+                new Response('not found', { status: 404 })
+            );
+        });
+        render(<TryPage ready={Promise.resolve()} reader={part} base={BASE} />);
+        await screen.findByText(/the 200 products you loaded/);
+    };
+
+    it('says the store could not start on a first visit', async () => {
+        page(MISSING);
+        const alert = await screen.findByRole('alert');
+        expect(alert).toHaveTextContent('The store could not start');
+        expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    });
+
+    it('says so before a file is picked, with the way back to the products', async () => {
+        await returning(MISSING);
+        await userEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
+        const title = await chooser();
+        await waitFor(() => expect(title).toHaveFocus());
+        await alertSaying(
+            `${RELOAD}. It opens on your products, where you can press “Choose another file” again.`
+        );
+        expect(screen.queryByLabelText('Choose a file')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /sample/ })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Reload the page' })).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Back to your products' }));
+        await screen.findByText(/the 200 products you loaded/);
+    });
+
+    it('offers no way back once the products are removed', async () => {
+        await returning(MISSING);
+        await userEvent.click(screen.getByRole('button', { name: 'Remove your products' }));
+        await chooser();
+        // In one alert, so the words that something went wrong do not cut off the removal.
+        await alertSaying(
+            'Your products were removed from this browser. Part of this page did not load'
+        );
+        await alertSaying(`${RELOAD} and choose your file.`);
+        expect(heard()).not.toContain('Your products were removed');
+        expect(screen.queryByRole('button', { name: 'Back to your products' })).toBeNull();
+    });
+
+    it('names no way to choose a file it does not offer, where the sample failed as well', async () => {
+        let settle: (part: undefined) => void = () => undefined;
+        await returning(
+            new Promise((resolve) => {
+                settle = resolve;
+            })
+        );
+        vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')));
+        await userEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
+        await userEvent.click(await screen.findByRole('button', { name: /^Try it with a sample/ }));
+        await alertSaying('The sample could not be loaded');
+        await act(async () => {
+            settle(undefined);
+            await Promise.resolve();
+        });
+        await alertSaying(RELOAD);
+        expect(screen.getByRole('alert')).not.toHaveTextContent(/sample/);
+    });
+
+    it('says so on the heading when it fails with a file already chosen', async () => {
+        let settle: (part: undefined) => void = () => undefined;
+        await returning(
+            new Promise((resolve) => {
+                settle = resolve;
+            })
+        );
+        await userEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
+        await chooser();
+        await userEvent.upload(
+            screen.getByLabelText('Choose a file'),
+            new File([sampleCsv()], 'mine.csv', { type: 'text/csv' })
+        );
+        await shownAndSaid('Reading mine.csv.');
+        await act(async () => {
+            settle(undefined);
+            await Promise.resolve();
+        });
+        await alertSaying(RELOAD);
+        const title = await chooser();
+        await waitFor(() => expect(title).toHaveFocus());
+        expect(screen.queryByText('Reading mine.csv.', { selector: 'p.dk-muted' })).toBeNull();
+    });
+});
+
 describe('a store that does not start', () => {
     it('offers to try again when it did not start this time', async () => {
         render(
             <TryPage
                 ready={Promise.reject(new StoreDidNotStart('the store took too long'))}
+                reader={READER}
                 base={BASE}
             />
         );
@@ -1218,7 +1325,13 @@ describe('a store that does not start', () => {
     });
 
     it('says to open a regular window in a browser that cannot run it', async () => {
-        render(<TryPage ready={Promise.reject(new WorkerUnsupported('refused'))} base={BASE} />);
+        render(
+            <TryPage
+                ready={Promise.reject(new WorkerUnsupported('refused'))}
+                reader={READER}
+                base={BASE}
+            />
+        );
         const alert = await screen.findByRole('alert');
         expect(alert).toHaveTextContent('Open this page in a regular, non-private window.');
         expect(within(alert).queryByRole('button')).not.toBeInTheDocument();

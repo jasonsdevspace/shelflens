@@ -180,6 +180,45 @@ test('removing the products removes the searches made over them, and none made i
     await expect(other.getByRole('option', { name: 'bag' })).toHaveCount(0);
 });
 
+test('loading other products clears the searches made over the last, and the same file keeps them', async ({
+    page,
+}) => {
+    const kept = (key: string) => page.evaluate((name) => localStorage.getItem(name), key);
+    const box = page.getByRole('combobox', { name: 'Search the store' });
+    const searched = page.getByRole('option', { name: 'bag', exact: true });
+    await page.goto('./');
+    await page.evaluate(() => localStorage.setItem('shelflens.recent', '["boots"]'));
+    await loadSample(page);
+    await box.fill('bag');
+    await box.press('Enter');
+    await expect.poll(() => kept('shelflens.try.recent')).toContain('bag');
+
+    await page.getByRole('button', { name: 'Choose another file' }).click();
+    await page.getByLabel('Choose a file').setInputFiles(SAMPLE);
+    await page.getByRole('button', { name: 'Search 200 products' }).click();
+    await expect(page.getByText('the 200 products you loaded')).toBeVisible();
+    await box.focus();
+    await expect(searched).toBeVisible();
+
+    // The first of the sample's products, as a file of their own.
+    const few = readFileSync(SAMPLE, 'utf8').split('\n').slice(0, 6).join('\n');
+    await page.getByRole('button', { name: 'Choose another file' }).click();
+    await page
+        .getByLabel('Choose a file')
+        .setInputFiles({ name: 'few.csv', mimeType: 'text/csv', buffer: Buffer.from(few) });
+    await page.getByRole('button', { name: 'Search 5 products' }).click();
+    await expect(page.getByText('the 5 products you loaded')).toBeVisible();
+    for (const address of ['try/', 'try/widget/']) {
+        await page.goto(address);
+        await box.click();
+        await expect(box).toBeFocused();
+        await expect(page.getByRole('button', { name: 'Clear recent searches' })).toHaveCount(0);
+        await expect(searched).toHaveCount(0);
+    }
+    expect(await kept('shelflens.try.recent')).toBeNull();
+    expect(await kept('shelflens.recent')).toBe('["boots"]');
+});
+
 test('searches left from products no longer here are gone once the page opens', async ({
     page,
 }) => {

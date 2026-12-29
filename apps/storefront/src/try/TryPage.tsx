@@ -12,11 +12,11 @@ import { clearRecentSearches } from '../search/recent.js';
 import { startFailure } from '../worker/register.js';
 import { CatalogBar } from './CatalogBar.jsx';
 import type { Table } from './csv.js';
-import { guessMapping, type Mapping } from './mapping.js';
-import { type FileLike, readFile } from './read-file.js';
+import type { Mapping } from './mapping.js';
+import type { FileLike } from './read-file.js';
+import type { Reader } from './reader.js';
 import { SAMPLE_FILE } from './sample.js';
 import { BeforeStore, type Stage } from './stages.jsx';
-import { toCatalog } from './to-catalog.js';
 import { useOtherTab } from './useOtherTab.js';
 import { errorOf, GONE, SAMPLE_BUTTON, searchLabel } from './words.js';
 
@@ -34,6 +34,8 @@ import { errorOf, GONE, SAMPLE_BUTTON, searchLabel } from './words.js';
 export interface TryPageProps {
     /** Resolves once this page's own worker controls it. */
     readonly ready: Promise<void>;
+    /** The part that reads a file, or nothing where it could not be loaded. It never rejects. */
+    readonly reader: Promise<Reader | undefined>;
     /** Where this page's API is, under its own path. */
     readonly base: string;
 }
@@ -61,25 +63,26 @@ const QUICK_ROWS = 1000;
 const CATCH_UP_MS = 300;
 
 /**
- * Whether loading a catalog of this version would discard rules the visitor
- * saved, as the worker decides it: there are saved rules, and the products
- * loaded, if any, are not these. The same file again keeps its rules. Read
- * before the store is built, so the page can ask first, and an answer that
- * cannot be read asks nothing, since the worker refuses on its own.
+ * What loading a catalog of this version takes the place of: whether it is other products than
+ * those loaded, if any, and whether it would discard rules the visitor saved, as the worker decides
+ * it. The same file again keeps its rules and the searches made over it. Read before the store is
+ * built, so the page can ask first. Where it cannot be read the page asks nothing, since the worker
+ * refuses on its own, and takes the products for others.
  */
-const wouldDiscardRules = async (
+const whatItReplaces = async (
     base: string,
     catalogUrl: string,
     version: string
-): Promise<boolean> => {
+): Promise<{ readonly others: boolean; readonly rules: boolean }> => {
     try {
         const [saved, loaded] = await Promise.all([
             readRules(`${base}rules`),
             readLoaded(catalogUrl),
         ]);
-        return saved?.edited === true && saved.rules.length > 0 && loaded?.version !== version;
+        const others = loaded?.version !== version;
+        return { others, rules: others && saved?.edited === true && saved.rules.length > 0 };
     } catch {
-        return false;
+        return { others: true, rules: false };
     }
 };
 
@@ -95,7 +98,7 @@ const clearSearch = (base: string) => window.history.replaceState(null, '', base
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-export const TryPage = ({ ready, base }: TryPageProps) => {
+export const TryPage = ({ ready, reader, base }: TryPageProps) => {
     const [stage, setStage] = useState<Stage>({ kind: 'starting' });
     // Counts the files asked for, so one read slowly never replaces one picked after it.
     const choice = useRef(0);
@@ -109,6 +112,8 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
     // then until products are searched, a new build's reload waits, through a refused file, the words
     // that say why, and the choice of another.
     const [choosing, setChoosing] = useState(false);
+    // Set once the part that reads a file is known not to be coming.
+    const [unable, setUnable] = useState(false);
     const holding = choosing && stage.kind !== 'searching';
     useEffect(() => holdFile(holding), [holding]);
     const catalogUrl = `${base}catalog`;
@@ -130,8 +135,17 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
 
     useEffect(() => {
         let live = true;
+        void reader.then((part) => {
+            if (live) setUnable(!part);
+        });
         ready
             .then(() => readLoaded(catalogUrl))
+            // Only a visit with no products waits for the part that reads a file, so its chooser
+            // can always read one.
+            .then(async (loaded) => {
+                if (!loaded && !(await reader)) throw new Error('the file reader did not load');
+                return loaded;
+            })
             .then(
                 (loaded) => {
                     // Searches over products no longer here, as where a tab closed mid removal.
@@ -151,24 +165,38 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
         return () => {
             live = false;
         };
-    }, [ready, catalogUrl]);
+    }, [ready, reader, catalogUrl]);
 
-    const onFile = useCallback(async (file: FileLike) => {
-        choice.current += 1;
-        const mine = choice.current;
-        setChoosing(true);
-        setStage({ kind: 'reading', name: file.name });
-        try {
-            const table = await readFile(file);
-            const mapping = guessMapping(table);
-            const result = toCatalog(table, mapping);
-            if (mine === choice.current) {
-                setStage({ kind: 'review', name: file.name, table, mapping, result });
+    const onFile = useCallback(
+        async (file: FileLike) => {
+            choice.current += 1;
+            const mine = choice.current;
+            setChoosing(true);
+            setStage({ kind: 'reading', name: file.name });
+            const part = await reader;
+            // Without it the chooser says so. A later choice is read in this one's place.
+            if (!part || mine !== choice.current) return;
+            try {
+                const table = await part.readFile(file);
+                const mapping = part.guessMapping(table);
+                const result = part.toCatalog(table, mapping);
+                if (mine === choice.current) {
+                    setStage({
+                        kind: 'review',
+                        reader: part,
+                        name: file.name,
+                        table,
+                        mapping,
+                        result,
+                    });
+                }
+            } catch (error) {
+                if (mine === choice.current)
+                    setStage({ kind: 'choose', problem: messageOf(error) });
             }
-        } catch (error) {
-            if (mine === choice.current) setStage({ kind: 'choose', problem: messageOf(error) });
-        }
-    }, []);
+        },
+        [reader]
+    );
 
     const searching = stage.kind === 'searching' ? stage.loaded.version : undefined;
     const otherTab = (loaded: Loaded | undefined) => {
@@ -195,7 +223,7 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
     // listeners start in the same commit as the chooser, so a file dropped the moment it appears
     // is read rather than opened.
     const takesFile =
-        stage.kind === 'choose' || stage.kind === 'reading' || stage.kind === 'review';
+        !unable && (stage.kind === 'choose' || stage.kind === 'reading' || stage.kind === 'review');
     useLayoutEffect(() => {
         const hold = (event: DragEvent) => event.preventDefault();
         const dropped = (event: DragEvent) => {
@@ -224,6 +252,7 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
         } catch (error) {
             setStage({
                 kind: 'choose',
+                ofSample: true,
                 problem: `The sample could not be loaded (${messageOf(error)}). Press \u201c${SAMPLE_BUTTON}\u201d again, or download the sample and choose it as a file.`,
             });
         }
@@ -238,7 +267,9 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
         // this page is open, so a second try starts again on the new one.
         if (stage.refused && reloadIfPutOff()) return;
         const { replacing: _replacing, ...current } = stage;
-        const whole = current.partial ? toCatalog(current.table, current.mapping) : current.result;
+        const whole = current.partial
+            ? current.reader.toCatalog(current.table, current.mapping)
+            : current.result;
         const review = { ...current, result: whole, partial: false };
         if (!whole.ok) {
             setStage(review);
@@ -254,11 +285,10 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
         try {
             // Asked before the store is built, so the page never says it is building and then
             // asks. The worker still refuses on its own, in case the rules changed meanwhile.
-            const ask =
-                !discardRules && (await wouldDiscardRules(base, catalogUrl, catalog.version));
+            const replaces = await whatItReplaces(base, catalogUrl, catalog.version);
             // A file chosen or dropped while the rules were read is the visitor's latest choice.
             if (mine !== choice.current) return;
-            if (ask) {
+            if (replaces.rules && !discardRules) {
                 next = { ...asking, replacing: true };
                 return;
             }
@@ -278,8 +308,10 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
                 next = { ...review, refused: true, problem: await errorOf(response, retry) };
                 return;
             }
-            // The products the visitor could have gone back to are replaced now.
+            // The products the visitor could have gone back to are replaced now, and the searches
+            // made over them go with them. The store's are kept apart.
             setBack(false);
+            if (replaces.others) clearRecentSearches();
             const loaded = await readLoaded(catalogUrl);
             clearSearch(base);
             next = loaded
@@ -385,7 +417,10 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
         if (stage.kind !== 'review') return;
         const { problem: _last, note: _said, refused: _before, ...review } = stage;
         const quick = stage.table.rows.length <= QUICK_ROWS;
-        const result = toCatalog(quick ? stage.table : firstRows(stage.table), mapping);
+        const result = stage.reader.toCatalog(
+            quick ? stage.table : firstRows(stage.table),
+            mapping
+        );
         setStage({ ...review, mapping, result, partial: !quick, ...(note && { note }) });
     };
 
@@ -396,7 +431,7 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
                 current.kind === 'review' && current.mapping === stage.mapping
                     ? {
                           ...current,
-                          result: toCatalog(current.table, current.mapping),
+                          result: current.reader.toCatalog(current.table, current.mapping),
                           partial: false,
                       }
                     : current
@@ -466,6 +501,7 @@ export const TryPage = ({ ready, base }: TryPageProps) => {
             ) : (
                 <BeforeStore
                     stage={stage}
+                    unable={unable}
                     onPicking={() => setChoosing(true)}
                     onFile={(file) => void onFile(file)}
                     onSample={() => void onSample()}

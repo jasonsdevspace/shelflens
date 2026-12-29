@@ -230,11 +230,13 @@ the page.
   Playwright against it on a desktop and a phone profile with the service worker answering, with
   an axe audit of each page it reaches. Nothing is mocked.
 - **Budgets.** `src/budgets.ts` holds each download's budget, compressed: the page under 120 KB, the
-  page for a visitor's own catalog under 125 KB, the store as another brand under 117 KB, the font
-  of its headings under 12 KB as it is, the widget under 84 KB, the service worker under 74 KB and
-  the packed catalog under 96 KB. `npm run budget` measures what the build ships and fails past any
-  of them. It and a test that bundles each entry both fail on anything from GraphQL in a page or the
-  widget, on a test fixture in a script, and on the schema's descriptions in the worker.
+  page for a visitor's own catalog under 121 KB, the part of it that reads a file under 8.5 KB, the
+  store as another brand under 117 KB, the font of its headings under 12 KB as it is, the widget
+  under 84 KB, the service worker under 74 KB and the packed catalog under 96 KB. `npm run budget`
+  measures what the build ships and fails past any of them, or where the page for a visitor's own
+  catalog carries a module that only reading a file needs. It and a test that bundles each entry
+  both fail on anything from GraphQL in a page or the widget, on a test fixture in a script, and on
+  the schema's descriptions in the worker.
   `npm run budget` also refuses those descriptions in every other file it measures, a fixture in the
   catalog, and a color of the second brand's in the stylesheets of the store and of the page for a
   visitor's own catalog. The API package holds its browser bundle under 90 KB.
