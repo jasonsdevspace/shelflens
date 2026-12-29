@@ -301,6 +301,11 @@ export interface SearchResult {
     /** The sort actually applied, after any scoped sort fell back. */
     readonly sort: readonly SortClause[];
     readonly facets: readonly Facet[];
+    /**
+     * What the rules did, read within the request's `fixedFilters`: a product
+     * they leave out is taken from each rule first, and a rule left with
+     * nothing is in no list.
+     */
     readonly rules: {
         readonly applied: readonly string[];
         /**
