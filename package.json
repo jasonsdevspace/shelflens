@@ -27,7 +27,7 @@
         "lighthouse": "npm run storefront && tsx apps/storefront/src/bench/lighthouse.ts",
         "api": "npm run build && node apps/server/dist/main.js",
         "dev": "npm run build && npm run dev --workspace=@shelflens/storefront",
-        "storefront": "npm run build && npm run catalog -- --compact --out apps/storefront/public/catalog.json && npm run sample --workspace=@shelflens/storefront && npm run bundle --workspace=@shelflens/storefront",
+        "storefront": "npm run build && npm run catalog -- --compact --out apps/storefront/public/catalog.json --packed apps/storefront/public && npm run sample --workspace=@shelflens/storefront && npm run bundle --workspace=@shelflens/storefront",
         "codegen": "graphql-codegen --config packages/api/codegen.mjs && node packages/api/scripts/inline-schema.mjs && node packages/api/scripts/persist-operations.mjs && prettier --write packages/api/src/generated apps/storefront/src/generated",
         "prose": "check-prose",
         "node-check": "check-node",

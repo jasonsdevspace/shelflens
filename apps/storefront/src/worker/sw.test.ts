@@ -1,7 +1,7 @@
 // @vitest-environment node
 import 'fake-indexeddb/auto';
 
-import { generateCatalog } from '@shelflens/catalog';
+import { generateCatalog, packCatalog, PACKED_CATALOG_FILE } from '@shelflens/catalog';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { CLAIM_MESSAGE, VISIT_MESSAGE, VISITED_MESSAGE } from './register.js';
@@ -46,8 +46,8 @@ beforeAll(async () => {
     // nothing else.
     const files = new Map<string, unknown>([
         [
-            'https://example.test/shelflens/catalog.json',
-            generateCatalog({ seed: 42, products: 50 }),
+            `https://example.test/shelflens/${PACKED_CATALOG_FILE}`,
+            packCatalog(generateCatalog({ seed: 42, products: 50 })),
         ],
         ['https://example.test/shelflens/rules.json', { rules: [] }],
     ]);

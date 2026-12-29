@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
+import { PACKED_CATALOG_FILE } from '@shelflens/catalog';
+
 import { budgetSummary, kb, sayError, writeSummary } from '../../../../scripts/summary.mjs';
 import {
     BUDGET_BYTES,
@@ -120,7 +122,7 @@ const SHIPPED: readonly {
     },
     { what: 'the widget', files: ['widget.js'], budget: WIDGET_BUDGET_BYTES },
     { what: 'the service worker', files: ['sw.js'], budget: WORKER_BUDGET_BYTES, graphql: true },
-    { what: 'the catalog', files: ['catalog.json'], budget: CATALOG_BUDGET_BYTES },
+    { what: 'the catalog', files: [PACKED_CATALOG_FILE], budget: CATALOG_BUDGET_BYTES },
 ];
 
 const failures: string[] = [];

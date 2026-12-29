@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 import { chromium, type Page } from '@playwright/test';
+import { PACKED_CATALOG_FILE } from '@shelflens/catalog';
 
 import { formatCount } from '../format/count.js';
 import { DEFAULT_LOCALE } from '../format/locale.js';
@@ -13,6 +14,7 @@ import type { StartedMessage } from '../worker/handle.js';
 import { startPreview } from './preview.js';
 import { megabytes, type Recorded, recorded, recordedTable } from './record.js';
 import { PHONE_SLOWDOWN } from './sizes.js';
+import { SLOW_LINE, startSlowLine } from './slow-line.js';
 
 /**
  * Measures a cold first visit to the built demo, as a shopper has it.
@@ -21,9 +23,12 @@ import { PHONE_SLOWDOWN } from './sizes.js';
  *
  * Each run is a fresh browser context: no worker, no cache, no catalog.
  * It records when the page was ready to search, how long the worker spent
- * downloading the catalog and building the store, and how long the first
- * suggestion took after typing. Writes the raw results as JSON and a
- * readable report beside them.
+ * downloading the catalog, opening it and building the store, and how long
+ * the first suggestion took after typing. Writes the raw results as JSON and
+ * a readable report beside them.
+ *
+ * Then the same visit over a slow phone connection, with the page's
+ * processor slowed, where most of the wait is what comes down.
  *
  * Then the same for a visitor's own catalog at the cap: a file of that
  * many products loaded at try/ as a visitor loads it, timed from picking
@@ -35,13 +40,16 @@ import { PHONE_SLOWDOWN } from './sizes.js';
  */
 
 const PORT = 4175;
+const SLOW_PORT = 4177;
 const RUNS = Number(process.env['RUNS'] ?? 5);
+const SLOW_RUNS = Number(process.env['SLOW_RUNS'] ?? 7);
 const CAP_RUNS = Number(process.env['CAP_RUNS'] ?? 3);
 const OUT = 'docs/benchmarks/cold-visit';
 
 interface Run {
     readonly readyMs: number;
     readonly downloadMs: number;
+    readonly openMs: number;
     readonly buildMs: number;
     readonly firstSuggestionMs: number;
 }
@@ -138,10 +146,18 @@ const firstSuggestion = async (page: Page, phrase: string): Promise<Required<Sea
     return { ready, rested, typed, suggested };
 };
 
-const visit = async (origin: string): Promise<Run> => {
+/** Slows the page's processor, as Lighthouse slows it for a phone. Its worker is not slowed. */
+const slowProcessor = async (page: Page, slowdown: number) => {
+    if (slowdown === 1) return;
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: slowdown });
+};
+
+const visit = async (origin: string, slowdown = 1): Promise<Run> => {
     const browser = await chromium.launch();
     const context = await browser.newContext();
     const page = await context.newPage();
+    await slowProcessor(page, slowdown);
     // Listen for the worker before the page registers it, so the message is not missed.
     await page.addInitScript(() => {
         const marks: Marks = {};
@@ -159,12 +175,15 @@ const visit = async (origin: string): Promise<Run> => {
                 data.type === 'shelflens:started' &&
                 'downloadMs' in data &&
                 typeof data.downloadMs === 'number' &&
+                'openMs' in data &&
+                typeof data.openMs === 'number' &&
                 'buildMs' in data &&
                 typeof data.buildMs === 'number'
             ) {
                 marks.started = {
                     type: data.type,
                     downloadMs: data.downloadMs,
+                    openMs: data.openMs,
                     buildMs: data.buildMs,
                 };
             }
@@ -183,6 +202,7 @@ const visit = async (origin: string): Promise<Run> => {
     return {
         readyMs: ready,
         downloadMs: started.downloadMs,
+        openMs: started.openMs,
         buildMs: started.buildMs,
         firstSuggestionMs: suggested - typed,
     };
@@ -247,10 +267,7 @@ const capVisit = async (origin: string, file: string, slowdown: number): Promise
     try {
         const context = await browser.newContext();
         const page = await context.newPage();
-        if (slowdown > 1) {
-            const cdp = await context.newCDPSession(page);
-            await cdp.send('Emulation.setCPUThrottlingRate', { rate: slowdown });
-        }
+        await slowProcessor(page, slowdown);
         await page.addInitScript(markCapSteps);
         await page.addInitScript(markSearch);
         await page.goto(`${origin}/try/`);
@@ -296,6 +313,18 @@ const median = (values: readonly number[]): number => {
 const ms = (value: number): string => `${value.toFixed(0)} ms`;
 const kb = (bytes: number): string => `${(bytes / 1024).toFixed(0)} KB`;
 
+/** A table of visits, with the middle of each column under them. */
+const visitTable = (runs: readonly Run[]): string => {
+    const row = (name: string, of: (step: (run: Run) => number) => number) =>
+        `| ${name} | ${ms(of((r) => r.readyMs))} | ${ms(of((r) => r.downloadMs))} | ${ms(of((r) => r.openMs))} | ${ms(of((r) => r.buildMs))} | ${ms(of((r) => r.firstSuggestionMs))} |`;
+    return [
+        '| Run | Ready to search | Catalog and rules downloaded | Catalog opened | Store built | First suggestion |',
+        '| --- | --------------- | ---------------------------- | -------------- | ----------- | ---------------- |',
+        ...runs.map((run, i) => row(String(i + 1), (step) => step(run))),
+        row('Median', (step) => median(runs.map(step))),
+    ].join('\n');
+};
+
 const report = (
     runs: readonly Run[],
     sizes: { catalog: number; page: number; worker: number },
@@ -317,22 +346,42 @@ What a first visit downloads, each as a server sends it:
 | -------------- | ----------- | ------------- |
 | ${kb(sizes.catalog)} | ${kb(sizes.page)} | ${kb(sizes.worker)} |
 
-| Run | Ready to search | Catalog and rules downloaded | Store built | First suggestion |
-| --- | --------------- | ---------------------------- | ----------- | ---------------- |
-${runs
-    .map(
-        (run, i) =>
-            `| ${i + 1} | ${ms(run.readyMs)} | ${ms(run.downloadMs)} | ${ms(run.buildMs)} | ${ms(run.firstSuggestionMs)} |`
-    )
-    .join('\n')}
-| Median | ${ms(median(runs.map((r) => r.readyMs)))} | ${ms(median(runs.map((r) => r.downloadMs)))} | ${ms(median(runs.map((r) => r.buildMs)))} | ${ms(median(runs.map((r) => r.firstSuggestionMs)))} |
+${visitTable(runs)}
 
 "Ready to search" is measured from the start of navigation to the search box appearing, which
-happens once the worker has claimed the page. The worker reports its own two timings. The first
+happens once the worker has claimed the page. The worker reports its own three timings. The first
 suggestion is measured from typing to the first suggestion appearing, and includes the popover's
 pause for the typing to stop. The page marks each of these moments itself, and the typing starts
 once the first results are drawn. Records before 2026-12-20 timed both from outside the page, which
 added the wait until the harness next looked.
+`;
+
+const slowReport = (runs: readonly Run[]): string => `
+## Over a slow phone connection
+
+The same visit with ${SLOW_LINE.kilobitsPerSecond / 1000} Mbps shared by everything that comes down, a round trip of
+${SLOW_LINE.roundTripMs} ms before each answer, and the page's processor slowed ${PHONE_SLOWDOWN} times. A browser's own slowing
+does not reach what a worker downloads, so the slow line sits in front of the server, and the
+worker's processor is not slowed.
+
+${visitTable(runs)}
+
+### What packing the catalog changed
+
+Until 2026-12-28 the worker downloaded the catalog whole, 332 KB compressed. The last build that did
+so, \`38bf89e\`, and the one that packs it were then visited in turn on the same laptop, over this
+line, seven times each. These are the medians, with the range of the runs:
+
+| Catalog | Ready to search | Catalog and rules downloaded | Catalog opened | Store built |
+| ------- | --------------- | ---------------------------- | -------------- | ----------- |
+| Whole | 4512 ms (4504 to 4535) | 1921 ms (1911 to 1931) | none | 62 ms (61 to 63) |
+| Packed | 3195 ms (3186 to 3206) | 596 ms (593 to 603) | 3 ms (3 to 4) | 63 ms (61 to 65) |
+
+The runs behind the first column, in milliseconds, were 4517, 4504, 4510, 4530, 4535, 4512 and 4512
+with the catalog whole, and 3194, 3193, 3195, 3206, 3206, 3196 and 3186 with it packed.
+
+The live site's host compresses a little less than this server does, so the sizes there are larger.
+None of this was measured on a real phone.
 `;
 
 /**
@@ -429,6 +478,15 @@ const main = async () => {
     try {
         const runs: Run[] = [];
         for (let i = 0; i < RUNS; i += 1) runs.push(await visit(preview.origin));
+        const slow: Run[] = [];
+        const line = await startSlowLine(preview.origin, SLOW_PORT);
+        try {
+            for (let i = 0; i < SLOW_RUNS; i += 1) {
+                slow.push(await visit(line.origin, PHONE_SLOWDOWN));
+            }
+        } finally {
+            line.stop();
+        }
         const dist = 'apps/storefront/dist';
         // The store's page is every script its HTML loads, entry and preloads, since the
         // build splits what the pages share into chunks of their own.
@@ -437,7 +495,7 @@ const main = async () => {
             (match) => match[1] ?? ''
         );
         const sizes = {
-            catalog: gzipped(`${dist}/catalog.json`),
+            catalog: gzipped(`${dist}/${PACKED_CATALOG_FILE}`),
             page: [...new Set(scripts)].reduce(
                 (sum, script) => sum + gzipped(`${dist}/${script}`),
                 0
@@ -458,10 +516,13 @@ const main = async () => {
             rmSync(folder, { recursive: true, force: true });
         }
         const run = recorded();
-        const text = report(runs, sizes, run) + capReport(atCap.laptop, atCap.phone, fileBytes);
+        const text =
+            report(runs, sizes, run) +
+            slowReport(slow) +
+            capReport(atCap.laptop, atCap.phone, fileBytes);
         writeFileSync(
             `${OUT}.json`,
-            `${JSON.stringify({ recorded: run, sizes, runs, atCap }, null, 2)}\n`
+            `${JSON.stringify({ recorded: run, sizes, runs, slow: { line: SLOW_LINE, runs: slow }, atCap }, null, 2)}\n`
         );
         writeFileSync(`${OUT}.md`, text);
         console.log(text);

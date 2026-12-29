@@ -12,7 +12,7 @@ import {
     type StoreEvent,
     VERSION_HEADER,
 } from '@shelflens/api';
-import { type Catalog, generateCatalog } from '@shelflens/catalog';
+import { type Catalog, generateCatalog, packCatalog } from '@shelflens/catalog';
 import { describe, expect, it, vi } from 'vitest';
 
 import { listAt, textAt } from '../test/answer.js';
@@ -111,7 +111,7 @@ const suggested = async (response: Response | undefined) =>
 describe('the worker for a visitor’s own catalog', () => {
     it('has nothing to search until a catalog is loaded, and warms without one', async () => {
         const api = visitorApi();
-        await expect(api.warm()).resolves.toEqual({ downloadMs: 0, buildMs: 0 });
+        await expect(api.warm()).resolves.toEqual({ downloadMs: 0, openMs: 0, buildMs: 0 });
         const answer = await api.handle(get({ op: STORE }));
         expect(answer?.status).toBe(404);
         expect((await api.handle(catalogRequest('GET')))?.status).toBe(404);
@@ -340,7 +340,9 @@ describe('the worker for a visitor’s own catalog', () => {
             catalogUrl: 'catalog.json',
             base: BASE,
             fetch: () =>
-                Promise.resolve(new Response(JSON.stringify(generateCatalog({ products: 20 })))),
+                Promise.resolve(
+                    new Response(JSON.stringify(packCatalog(generateCatalog({ products: 20 }))))
+                ),
         });
         expect(await demo.handle(catalogRequest('PUT', LAMPS))).toBeUndefined();
     });

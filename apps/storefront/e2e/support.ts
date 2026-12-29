@@ -7,7 +7,7 @@ import {
     test as base,
 } from '@playwright/test';
 import { parseCatalogFile, parseEventBatch, type StoreEvent } from '@shelflens/api';
-import type { Catalog } from '@shelflens/catalog';
+import { type Catalog, PACKED_CATALOG_FILE } from '@shelflens/catalog';
 
 import { DEFAULT_DB_NAME } from '../src/worker/event-db.js';
 
@@ -135,6 +135,9 @@ export const keptEvents = async (page: Page): Promise<StoreEvent[]> => {
         return event;
     });
 };
+
+/** The file the worker downloads the catalog in, for a test to hold or refuse. */
+export const PACKED_CATALOG = `**/${PACKED_CATALOG_FILE}`;
 
 /**
  * The catalog the demo ships, read from the built site as a page reads it, and checked as the

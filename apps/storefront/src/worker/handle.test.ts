@@ -10,7 +10,7 @@ import {
     PERSISTED_OPERATIONS,
     VERSION_HEADER,
 } from '@shelflens/api';
-import { generateCatalog } from '@shelflens/catalog';
+import { generateCatalog, packCatalog } from '@shelflens/catalog';
 import { describe, expect, it, vi } from 'vitest';
 
 import { at, listAt, textAt } from '../test/answer.js';
@@ -166,7 +166,7 @@ describe('the API inside the worker', () => {
             .fn<typeof fetch>()
             .mockResolvedValueOnce(new Response('gone', { status: 404 }))
             .mockResolvedValueOnce(
-                new Response(JSON.stringify(catalog), {
+                new Response(JSON.stringify(packCatalog(catalog)), {
                     status: 200,
                     headers: { 'content-type': 'application/json' },
                 })
@@ -332,6 +332,7 @@ describe('the answers the worker keeps', () => {
         const api = withStore(store);
         const startup = await api.warm();
         expect(startup.downloadMs).toBeGreaterThanOrEqual(0);
+        expect(startup.openMs).toBeGreaterThan(0);
         expect(startup.buildMs).toBeGreaterThan(0);
         expect(has(old)).toBe(false);
         expect(has(url)).toBe(true);
