@@ -91,9 +91,9 @@ lost with it, as they were. The two pages with the embedded search still reload 
 was the catalog coming down, 332 KB compressed. The site now ships it in a shorter form of 83 KB,
 which the worker opens into the same catalog before it builds the store. A variant is written as its
 place among its product's colors and sizes, what can be worked out is left out, and each field's
-values are written together, since they are alike and compress well.
-Over a slowed connection a first visit can search after about 3.2 seconds, where it took 4.5, and
-opening the file takes the worker about 3 ms.
+values are written together, since they are alike and compress well. Over a slowed connection a first
+visit can search after about 3.2 seconds, where it took 4.5, and opening the file takes the worker
+about 3 ms.
 
 - **The store is the same.** The build opens the file it has just written and refuses one that does
   not come back as it was, and nothing past the worker's download knows of the short form.

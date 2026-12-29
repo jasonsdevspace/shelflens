@@ -66,7 +66,7 @@ export interface AnswerStore {
 }
 
 /** How long the store took to start, with what the worker did to the catalog before the build. */
-export interface WorkerStartup extends Startup {
+interface WorkerStartup extends Startup {
     /** Opening the packed catalog once it is down, in milliseconds. Zero for a visitor's own. */
     readonly openMs: number;
 }
