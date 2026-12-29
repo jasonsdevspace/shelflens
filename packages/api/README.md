@@ -39,7 +39,7 @@ answer it over `@shelflens/search`.
   [Decision record 15](../../docs/decisions/0015-one-store-host-for-every-transport.md).
 - **Requests have limits.** Depth and width are checked at validation. A client's own mistake
   comes back with a message and a code. A resolver's failure comes back as one fixed message
-  with a path, never the reason.
+  with a path, never the reason. `failuresIn` gives a host the reasons, to log.
 - **Nothing from Node.** The schema is inlined into a generated module, lint refuses a Node import,
   and a test bundles the package for a browser under a size budget, because the demo runs it in a
   service worker. The worker's build leaves the schema's descriptions out, and this package keeps

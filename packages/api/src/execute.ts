@@ -183,6 +183,28 @@ export interface StoreApi {
 /** What a client is told when a resolver fails for a reason that is ours. */
 export const INTERNAL_MESSAGE = 'Something went wrong on our side.';
 
+/** A field that failed for a reason that is ours: its place in the answer, and what was thrown. */
+export interface Failure {
+    readonly path: string;
+    readonly cause: unknown;
+}
+
+const failures = new WeakMap<StoreResponse, readonly Failure[]>();
+
+/**
+ * Why fields of an answer failed, for the host to log under the id of the request. The client is
+ * told none of it. It is kept beside the answer because requests that arrive together can share
+ * one, and each is logged as its own. A copy of an answer has none.
+ *
+ * The cause is what a resolver threw and never the GraphQL error around it, which holds the query
+ * and with it the visitor's words. A resolver keeps them out of what it throws.
+ */
+export const failuresIn = (answer: StoreResponse): readonly Failure[] => failures.get(answer) ?? [];
+
+/** Whether the request made the mistake, by a code a resolver gave it or by never reaching one. */
+const isRequestsOwn = (error: GraphQLError): boolean =>
+    error.path === undefined || isOneOf(USER_CODES, error.extensions['code']);
+
 /** Keeps a user's mistakes as they are, and replaces everything else. */
 const shaped = (error: GraphQLError): StoreError => {
     const code = error.extensions['code'];
@@ -190,7 +212,7 @@ const shaped = (error: GraphQLError): StoreError => {
     // Only a resolver's failure has a path. Anything without one was found
     // before any field ran: validation, or a variable that did not fit.
     const fromRequest = error.path === undefined;
-    const message = isUserError || fromRequest ? error.message : INTERNAL_MESSAGE;
+    const message = isRequestsOwn(error) ? error.message : INTERNAL_MESSAGE;
     return {
         message,
         extensions: {
@@ -307,11 +329,22 @@ export const createStoreApi = (
             variableValues: request.variables ?? {},
             operationName: request.operationName ?? null,
         });
-        return {
+        const answer: StoreResponse = {
             ...(result.data !== undefined && { data: result.data }),
             ...(result.errors && { errors: result.errors.map(shaped) }),
             ...(context.answer.volatile && { extensions: { volatile: true } }),
         };
+        const ours = (result.errors ?? []).filter((error) => !isRequestsOwn(error));
+        if (ours.length > 0) {
+            failures.set(
+                answer,
+                ours.map((error) => ({
+                    path: (error.path ?? []).join('.'),
+                    cause: error.originalError ?? error.message,
+                }))
+            );
+        }
+        return answer;
     };
 
     return { schema, version: store.version, run };

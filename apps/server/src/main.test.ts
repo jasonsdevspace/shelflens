@@ -46,14 +46,19 @@ const rulesFile = (name: string, json: unknown): string => {
 
 interface Run {
     readonly listened: boolean;
+    readonly stdout: string;
     readonly stderr: string;
 }
 
 /**
  * Runs the server from its source under the given settings, stopping it once it says it is
- * listening, and whether it listened and what it wrote to stderr.
+ * listening and `ask` has had its answers from the address it named, and whether it listened and
+ * what it wrote.
  */
-const run = (settings: Record<string, string>): Promise<Run> =>
+const run = (
+    settings: Record<string, string>,
+    ask: (address: string) => Promise<void> = () => Promise.resolve()
+): Promise<Run> =>
     new Promise((resolve, reject) => {
         const child = spawn(
             process.execPath,
@@ -66,9 +71,12 @@ const run = (settings: Record<string, string>): Promise<Run> =>
         let listened = false;
         child.stdout.on('data', (chunk: Buffer) => {
             stdout += chunk.toString('utf8');
-            if (!listened && stdout.includes('listening on')) {
+            const at = /listening on (\S+),/.exec(stdout)?.[1];
+            if (!listened && at !== undefined) {
                 listened = true;
-                child.kill();
+                ask(`http://${at}`)
+                    .catch(reject)
+                    .finally(() => child.kill());
             }
         });
         child.stderr.on('data', (chunk: Buffer) => {
@@ -77,11 +85,67 @@ const run = (settings: Record<string, string>): Promise<Run> =>
         child.on('error', reject);
         child.on('close', () => {
             children.delete(child);
-            resolve({ listened, stderr });
+            resolve({ listened, stdout, stderr });
         });
     });
 
+/** What a page on the given origin is told when it asks for the rules or the events. */
+const statusOf = async (address: string, path: string, origin?: string) => {
+    const response = await fetch(`${address}/${path}`, {
+        method: path === 'events' ? 'POST' : 'GET',
+        ...(path === 'events' && { body: '[]' }),
+        ...(origin !== undefined && { headers: { origin } }),
+    });
+    return response.status;
+};
+
 describe('starting the server', () => {
+    it.each([
+        ['with no settings', {}],
+        ['with a HOST that is set to nothing', { HOST: '' }],
+    ])(
+        'listens on this computer alone and keeps no rules, %s',
+        async (_case, settings) => {
+            const answers: number[] = [];
+            const started = await run(settings, async (address) => {
+                answers.push(await statusOf(address, 'rules'), await statusOf(address, 'health'));
+            });
+            expect(started.stdout).toMatch(/^listening on 127\.0\.0\.1:\d+,/);
+            expect(started.stdout).not.toContain('open to');
+            expect(answers).toEqual([404, 200]);
+        },
+        30_000
+    );
+
+    it('listens on the address it is given, and takes rules once told to', async () => {
+        const answers: number[] = [];
+        const started = await run({ HOST: '0.0.0.0', EDIT_RULES: 'true' }, async (address) => {
+            answers.push(await statusOf(address, 'rules'));
+        });
+        expect(started.stdout).toMatch(/^listening on 0\.0\.0\.0:\d+,/);
+        expect(answers).toEqual([200]);
+    }, 30_000);
+
+    it('takes the store’s own origin on its own, and opens to no other', async () => {
+        const answers: number[] = [];
+        const started = await run({ OWN_ORIGIN: 'https://shop.example' }, async (address) => {
+            answers.push(
+                await statusOf(address, 'events', 'https://shop.example'),
+                await statusOf(address, 'events', 'https://other.example')
+            );
+        });
+        expect(started.stdout).not.toContain('open to');
+        expect(answers).toEqual([204, 403]);
+    }, 30_000);
+
+    it('stops before it listens when other origins may use the rules and none are kept', async () => {
+        const started = await run({ ORIGINS: 'https://a.example', ORIGIN_PATHS: 'rules' });
+        expect(started.listened).toBe(false);
+        expect(started.stderr).toContain(
+            'ORIGIN_PATHS holds rules, which EDIT_RULES=true turns on'
+        );
+    }, 30_000);
+
     it('listens when the rules file and the origin settings are each what they claim', async () => {
         const started = await run({
             RULES: rulesFile('none.json', { rules: [] }),

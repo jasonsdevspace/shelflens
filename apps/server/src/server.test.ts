@@ -72,6 +72,63 @@ const post = (body: unknown, headers: Record<string, string> = {}) =>
         body: typeof body === 'string' ? body : JSON.stringify(body),
     });
 
+describe('a failure inside an answer', () => {
+    /** Asks a server whose catalog names no brand, and resolves with the answers and the log. */
+    const askBroken = async (bodies: readonly unknown[]) => {
+        const broken = createServer({
+            host: createStoreHost({
+                source: () => Promise.resolve({ catalog: { ...shared, brands: [] }, rules: [] }),
+            }),
+            allowFullQueries: true,
+        });
+        const at = await listening(broken);
+        const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        try {
+            const answers = await Promise.all(
+                bodies.map(async (body) => {
+                    const response = await fetch(`${at}/graphql`, {
+                        method: 'POST',
+                        body: JSON.stringify(body),
+                    });
+                    const id = response.headers.get('x-request-id') ?? '';
+                    return { status: response.status, id, text: await response.text() };
+                })
+            );
+            return { answers, logged: log.mock.calls.map((entry) => entry.map(String).join('\n')) };
+        } finally {
+            log.mockRestore();
+            await closed(broken);
+        }
+    };
+    const search = (rest: string) => ({
+        query: `{ search(input: { phrase: "jacket" }) { ${rest} } }`,
+    });
+
+    it('is logged once for each request, under its id, with the field and without the query', async () => {
+        const query = search('items { product { name brand { name } } }');
+        const { answers, logged } = await askBroken([query, query]);
+        expect(answers.map(({ status }) => status)).toEqual([200, 200]);
+        expect(logged).toHaveLength(2);
+        for (const { id, text } of answers) {
+            expect(text).toContain(INTERNAL_MESSAGE);
+            const entry = logged.find((line) => line.includes(id)) ?? '';
+            expect(entry).toContain('search.items.0.product.brand');
+            expect(entry).toContain('Error: ');
+            expect(entry).not.toContain('jacket');
+        }
+    });
+
+    it('is not logged where the mistake is the request’s own', async () => {
+        const { answers, logged } = await askBroken([
+            search('nothingOfTheKind'),
+            { query: '{ search(input: { phrase: "jacket", pageSize: "many" }) { total } }' },
+            { query: '{ search(input: { phrase: "jacket", facets: ["jacket"] }) { total } }' },
+        ]);
+        for (const { text } of answers) expect(text).toContain('errors');
+        expect(logged).toEqual([]);
+    });
+});
+
 describe('the API over HTTP', () => {
     it('answers a query, with a request id to quote', async () => {
         const response = await post({ query: '{ store { name viewer { group } } }' });

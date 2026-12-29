@@ -19,7 +19,7 @@ export {
     SKU_LIMIT,
     type StoreEvent,
 } from './events.js';
-export { createStoreApi, INTERNAL_MESSAGE, type StoreApi } from './execute.js';
+export { createStoreApi, failuresIn, INTERNAL_MESSAGE, type StoreApi } from './execute.js';
 export { fingerprint } from './fingerprint.js';
 export { PERSISTED_OPERATIONS } from './generated/persisted.js';
 export { isList, isRecord, keysOf } from './guards.js';
