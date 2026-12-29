@@ -1254,9 +1254,32 @@ describe('a page whose part that reads a file does not load', () => {
         await returning(MISSING);
         await userEvent.click(screen.getByRole('button', { name: 'Remove your products' }));
         await chooser();
+        // In one alert, so the words that something went wrong do not cut off the removal.
+        await alertSaying(
+            'Your products were removed from this browser. Part of this page did not load'
+        );
         await alertSaying(`${RELOAD} and choose your file.`);
-        await shownAndSaid('Your products were removed from this browser.');
+        expect(heard()).not.toContain('Your products were removed');
         expect(screen.queryByRole('button', { name: 'Back to your products' })).toBeNull();
+    });
+
+    it('names no way to choose a file it does not offer, where the sample failed as well', async () => {
+        let settle: (part: undefined) => void = () => undefined;
+        await returning(
+            new Promise((resolve) => {
+                settle = resolve;
+            })
+        );
+        vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')));
+        await userEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
+        await userEvent.click(await screen.findByRole('button', { name: /^Try it with a sample/ }));
+        await alertSaying('The sample could not be loaded');
+        await act(async () => {
+            settle(undefined);
+            await Promise.resolve();
+        });
+        await alertSaying(RELOAD);
+        expect(screen.getByRole('alert')).not.toHaveTextContent(/sample/);
     });
 
     it('says so on the heading when it fails with a file already chosen', async () => {

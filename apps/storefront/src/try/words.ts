@@ -17,8 +17,9 @@ export const BACK_LABEL = 'Back to your products';
 export const RELOAD_LABEL = 'Reload the page';
 
 /**
- * Said where the part of the page that reads a file did not load. The connection comes first, since
- * the store goes on answering without one and the page does not load without one.
+ * Said where the part of the page that reads a file did not load. The connection is named before
+ * the button, since kept products are still searched while it is down, and pressing the button then
+ * would lose the page.
  */
 export const cannotRead = (back: boolean): string =>
     `Part of this page did not load, so it cannot read a file. Check your connection, then press \u201c${RELOAD_LABEL}\u201d${

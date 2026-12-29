@@ -93,3 +93,19 @@ test('kept products are searched without the part that reads a file, and another
     await page.getByRole('button', { name: 'Choose another file' }).click();
     await expect(page.getByLabel('Choose a file')).toBeAttached();
 });
+
+test('focus goes to the heading where the ways to choose a file go from under it', async ({
+    page,
+}) => {
+    await keepSample(page);
+    const reader = await holdReader(page);
+    await page.reload();
+    await page.getByRole('button', { name: 'Choose another file' }).click();
+    await expect(heading(page)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(page.getByLabel('Choose a file')).toBeFocused();
+    reader.answer('fail');
+    await expect(page.getByRole('alert')).toContainText('it cannot read a file');
+    await expect(heading(page)).toBeFocused();
+});

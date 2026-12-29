@@ -251,6 +251,7 @@ export const TryPage = ({ ready, reader, base }: TryPageProps) => {
         } catch (error) {
             setStage({
                 kind: 'choose',
+                ofSample: true,
                 problem: `The sample could not be loaded (${messageOf(error)}). Press \u201c${SAMPLE_BUTTON}\u201d again, or download the sample and choose it as a file.`,
             });
         }

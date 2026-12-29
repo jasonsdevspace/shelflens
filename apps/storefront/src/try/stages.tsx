@@ -1,4 +1,4 @@
-import { Button, useArrivalFocus, useSaid } from '@jasonsdevspace/design-kit/react';
+import { Button, useArrivalFocus, useKeptFocus, useSaid } from '@jasonsdevspace/design-kit/react';
 import { type ChangeEvent, type DragEvent, useRef, useState } from 'react';
 
 import { PageTop } from '../app/PageTop.jsx';
@@ -32,6 +32,8 @@ export type Stage =
     | {
           readonly kind: 'choose';
           readonly problem?: string;
+          /** Whether the problem is the sample's, whose words name the ways to choose a file. */
+          readonly ofSample?: boolean;
           /** Said once the visitor's products were removed, so the removal is not silent. */
           readonly notice?: string;
       }
@@ -88,8 +90,8 @@ const Building = ({ products }: { readonly products: number }) => {
 
 /**
  * Where a file is chosen, dropped, or the sample is taken. Where the part that reads a file did not
- * load, it says so and offers nothing to choose one by, so nobody finds a file only to be told it
- * cannot be read.
+ * load, it says so and offers nothing to choose one by, so nobody goes looking for a file the page
+ * cannot read. What was just done is said in the same alert, so neither cuts the other off.
  */
 const Chooser = ({
     unable,
@@ -116,11 +118,13 @@ const Chooser = ({
     readonly onSample: () => void;
     readonly onBack: () => void;
 }) => {
-    // A file chosen before that part failed leaves its button behind, so the heading takes focus.
+    // Where that part fails after a file is chosen, the button the visitor pressed is gone, so the
+    // heading takes focus, as it does from any control here that goes the same way.
+    const kept = useKeptFocus<HTMLElement>('try-choose');
     const heading = useArrivalFocus<HTMLHeadingElement>(
         `${unable ? 'unable' : 'choose'} ${problem ?? ''}`
     );
-    useSaid(notice ?? '');
+    useSaid(unable ? '' : (notice ?? ''));
     useSaid(reading && !unable ? `Reading ${reading}.` : '');
     const [over, setOver] = useState(false);
     // A drag that crosses the zone's words or its button leaves the zone on the way, so each entry
@@ -134,16 +138,15 @@ const Chooser = ({
     };
     if (unable) {
         return (
-            <section className="try-stage" aria-labelledby="try-choose">
+            <section className="try-stage" aria-labelledby="try-choose" ref={kept}>
                 <h1 id="try-choose" ref={heading} tabIndex={-1}>
                     Search your own products
                 </h1>
                 <ProblemAlert
-                    problem={[problem, cannotRead(back === true)]
+                    problem={[notice, problem, cannotRead(back === true)]
                         .filter((line) => line !== undefined)
                         .join(' ')}
                 />
-                {notice !== undefined && <p className="dk-muted">{notice}</p>}
                 <div className="dk-actions">
                     <Button accent onClick={reloadPage}>
                         {RELOAD_LABEL}
@@ -154,7 +157,7 @@ const Chooser = ({
         );
     }
     return (
-        <section className="try-stage" aria-labelledby="try-choose">
+        <section className="try-stage" aria-labelledby="try-choose" ref={kept}>
             <h1 id="try-choose" ref={heading} tabIndex={-1}>
                 Search your own products
             </h1>
@@ -266,7 +269,11 @@ export const BeforeStore = ({
                 <Chooser
                     unable={unable}
                     reading={stage.kind === 'reading' ? stage.name : undefined}
-                    problem={stage.kind === 'choose' ? stage.problem : undefined}
+                    problem={
+                        stage.kind === 'choose' && !(unable && stage.ofSample)
+                            ? stage.problem
+                            : undefined
+                    }
                     notice={stage.kind === 'choose' ? stage.notice : undefined}
                     back={back}
                     onPicking={onPicking}
