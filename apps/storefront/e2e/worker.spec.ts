@@ -206,11 +206,14 @@ test('a product picked with words typed lands the reload a new worker asked for'
 test('the search already shown, sent again, lands the reload a new worker asked for', async ({
     page,
 }) => {
+    // The page records the search it opens with a while after, which reaches the old worker too.
+    const recorded = page.waitForEvent('requestfinished', (sent) => sent.url().endsWith('/events'));
     await page.goto('/?q=jacket');
     const search = page.getByRole('combobox', { name: 'Search the store' });
     await expect(search).toHaveValue('jacket');
     await search.press('End');
     await typeAndSettle(page, search, 's');
+    await recorded;
     await takeOver(page);
     await search.press('Backspace');
     const loaded = page.waitForEvent('load');
