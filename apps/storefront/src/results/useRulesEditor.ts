@@ -85,14 +85,16 @@ const NOT_SAVED = 'The rules could not be saved. Try again.';
 const NOT_READ = 'Nothing was saved. The rules have not loaded.';
 const NOT_YET = 'The rules are being read again. Try again in a moment.';
 const READING = 'Reading the rules.';
+const NOW_READ = 'The rules have loaded. Nothing was saved yet, so try again.';
 
 /**
  * The words of what came of a change. Where rules not read stopped it, they come from how the read
  * stands now, so the line never outlives its cause.
  */
-const lineOf = (said: Said | undefined, unread: boolean): Line | undefined => {
+const lineOf = (said: Said | undefined, editable: boolean, unread: boolean): Line | undefined => {
     if (!said) return undefined;
     if (said.text !== undefined) return { ...said, text: said.text, again: false };
+    if (editable) return { ...said, text: NOW_READ, failed: false, again: false };
     if (unread) return { ...said, text: NOT_READ, failed: true, again: true };
     return { ...said, text: said.failed ? NOT_YET : READING, again: false };
 };
@@ -180,10 +182,8 @@ const useLoadedRules = (rulesUrl: string, storeRevision: number, enabled: boolea
 const useSaid = (editable: boolean, unread: boolean) => {
     const [said, setSaid] = useState<Said>();
     const lines = useRef(0);
-    // The rules are read, so nothing waits for them.
-    if (said && said.text === undefined && editable) setSaid(undefined);
     return {
-        line: lineOf(said, unread),
+        line: lineOf(said, editable, unread),
         put: (text: string | undefined, failed: boolean) => {
             lines.current += 1;
             setSaid({ text, failed, at: lines.current });

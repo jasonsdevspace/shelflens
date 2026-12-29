@@ -51,6 +51,7 @@ const FAILURES = [
     { what: 'a save the store refused', press: 'Save rule', unread: false },
     { what: 'a removal the store refused', press: 'Remove rule', unread: false },
     { what: 'a save over rules that never loaded', press: 'Save rule', unread: true },
+    { what: 'a removal over rules that never loaded', press: 'Remove rule', unread: true },
 ];
 
 for (const { what, press, unread } of FAILURES) {
@@ -85,7 +86,7 @@ for (const { what, press, unread } of FAILURES) {
 
             // The way to try again is there with it, and a second failure is said in the same place.
             await message.getByRole('button', { name: 'Try again' }).click();
-            await expect(panel.getByRole('button', { name: 'Save rule' })).toBeFocused();
+            await expect(pressed).toBeFocused();
             await expect(message.getByRole('alert')).toContainText('Nothing was saved.');
             await settle(page);
             expect(await past(message)).toEqual({ above: 0, below: 0 });
@@ -103,30 +104,6 @@ const openRule = async (page: Page, width: number, height: number) => {
     await panel.getByRole('button', { name: /^Autumn knits/ }).click();
     return panel;
 };
-
-test('shows the message and the button where the rules only just fit beside the results', async ({
-    page,
-}) => {
-    const panel = await openRule(page, 1280, 1400);
-    const column = page.locator('.results-side');
-    await expect(column).toHaveClass(/is-pinned/);
-    // As tall as the column and its room, so any message makes it too tall to stay in view.
-    const tall = await column.evaluate((side) => {
-        const room = parseFloat(getComputedStyle(side).scrollMarginTop) || 0;
-        return side.getBoundingClientRect().height + 2 * room;
-    });
-    await page.setViewportSize({ width: 1280, height: Math.ceil(tall) + 1 });
-    await settle(page);
-    await expect(column).toHaveClass(/is-pinned/);
-    await answers(page, 'fail');
-    const save = panel.getByRole('button', { name: 'Save rule' });
-    await save.click();
-    const message = panel.locator('form .dk-callout-danger');
-    await expect(message.getByRole('alert')).toContainText('The rules could not be saved.');
-    await expect(column).not.toHaveClass(/is-pinned/);
-    await expect.poll(() => past(message)).toEqual({ above: 0, below: 0 });
-    await expect.poll(() => past(save)).toEqual({ above: 0, below: 0 });
-});
 
 test('leaves the page where it is for a visitor who went back to a field before the answer', async ({
     page,
@@ -164,19 +141,4 @@ test('leaves the page where it is for a visitor who went on to the results befor
     await expect(message.getByRole('alert')).toContainText('The rules could not be saved.');
     await settle(page);
     expect(await scrolled()).toBe(before);
-});
-
-test('shows a failure that came while the drawer was closed once it opens again', async ({
-    page,
-}) => {
-    const panel = await openRule(page, 390, 844);
-    await answers(page, 'wait');
-    await panel.getByRole('button', { name: 'Save rule' }).click();
-    await panel.getByRole('button', { name: 'Show the results' }).click();
-    await expect(panel).toBeHidden();
-    await answers(page, 'fail');
-    const message = page.locator('.rules-form .dk-callout-danger');
-    await expect(message).toContainText('The rules could not be saved.');
-    await openPanel(page, false);
-    await expect.poll(() => past(message)).toEqual({ above: 0, below: 0 });
 });

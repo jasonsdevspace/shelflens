@@ -612,12 +612,19 @@ describe('the rules panel', () => {
             const land = heldReads();
             await user.click(within(form).getByRole('button', { name: 'Try again' }));
             await regionSaying('status', 'Reading the rules.');
-            expect(screen.getByRole('button', { name: 'Save rule' })).toHaveFocus();
+            // On the button that was pressed, so the next press is the change that was asked for.
+            expect(pressed).toHaveFocus();
             expect(screen.queryByText(/Nothing was saved/)).toBeNull();
             land();
-            await waitFor(() => expect(screen.queryByText('Reading the rules.')).toBeNull());
-            await user.click(screen.getByRole('button', { name: 'Save rule' }));
-            await regionSaying('status', /Rule saved/);
+            await regionSaying(
+                'status',
+                'The rules have loaded. Nothing was saved yet, so try again.'
+            );
+            expect(screen.queryByText('Reading the rules.')).toBeNull();
+            expect(pressed).toHaveFocus();
+            await user.keyboard('{Enter}');
+            await regionSaying('status', press === 'Save rule' ? /Rule saved/ : /Rule removed/);
+            expect(screen.queryByText(/Nothing was saved/)).toBeNull();
         }
     );
 
@@ -680,7 +687,7 @@ describe('the rules panel', () => {
         expect(screen.queryByText(/could not be saved/)).toBeNull();
     });
 
-    it('lets go of a save that came during a read once the read lands', async () => {
+    it('says a save that came during a read was not made, once the read lands', async () => {
         const { user, closePanel, reopenPanel } = open();
         await user.click(await screen.findByRole('button', { name: /Featured jackets/ }));
         closePanel();
@@ -689,7 +696,11 @@ describe('the rules panel', () => {
         await user.click(screen.getByRole('button', { name: 'Save rule' }));
         await alertSaying('The rules are being read again. Try again in a moment.');
         land();
-        await waitFor(() => expect(screen.queryByText(/being read again/)).toBeNull());
+        await regionSaying('status', 'The rules have loaded. Nothing was saved yet, so try again.');
+        expect(screen.queryByText(/being read again/)).toBeNull();
+        // Until the visitor goes on with the rule.
+        await user.type(screen.getByRole('textbox', { name: 'Name' }), '!');
+        expect(screen.queryByText(/Nothing was saved/)).toBeNull();
     });
 
     it('adds back a removed rule whose product the page never showed', async () => {

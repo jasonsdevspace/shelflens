@@ -10,15 +10,11 @@ import {
     type KeyboardEvent,
     type ReactNode,
     type RefObject,
-    type SyntheticEvent,
-    useContext,
     useEffect,
     useId,
     useRef,
-    useState,
 } from 'react';
 
-import { Pinned } from './pinned.js';
 import {
     ACTIONS,
     type Form,
@@ -62,8 +58,8 @@ export interface RuleFormProps {
     readonly fields: RefObject<HTMLFormElement | null>;
     /** What came of the last save or removal, said beside the buttons. */
     readonly message: RulesEditor['message'];
-    /** Reads the rules again, where they stopped a save. */
-    readonly onRetry: () => void;
+    /** Reads the rules again, where they stopped a change, asked for with this button if not a save. */
+    readonly onRetry: (pressed: HTMLElement | undefined) => void;
     readonly onChange: (next: Form) => void;
     readonly onSave: () => void;
     readonly onCancel: () => void;
@@ -182,11 +178,13 @@ const WeightField = ({
     );
 };
 
-/** Whether focus is on something outside the panel or the drawer that holds this part. */
-const isElsewhere = (part: HTMLElement): boolean => {
-    const at = document.activeElement;
-    return at !== null && at !== document.body && !part.closest('dialog, aside')?.contains(at);
-};
+/** The last press of a button that changes the rules. */
+interface Press {
+    /** The button, or nothing for a save, which Enter in a field asks for as well. */
+    readonly button: HTMLElement | undefined;
+    /** What had focus then, which in Safari is not the button. */
+    readonly focus: Element | null;
+}
 
 /**
  * The form's buttons, under what came of the last press of one. The alert is in the form before
@@ -195,37 +193,31 @@ const isElsewhere = (part: HTMLElement): boolean => {
 const Actions = ({
     message,
     onRetry,
-    movedOn,
+    press,
     children,
-}: Pick<RuleFormProps, 'message' | 'onRetry'> & {
-    /** Whether the visitor went back to a field after the press the message answers. */
-    readonly movedOn: RefObject<boolean>;
+}: Pick<RuleFormProps, 'message'> & {
+    readonly onRetry: () => void;
+    /** What the message answers. A form drawn again, as when a tablet is turned, has none. */
+    readonly press: RefObject<Press | undefined>;
     readonly children: ReactNode;
 }) => {
     const buttons = useRef<HTMLDivElement>(null);
-    const pinned = useContext(Pinned);
     const wrong = message?.failed === true ? message : undefined;
     const failure = wrong && `${String(wrong.at)} ${wrong.text}`;
-    // A failure that was there as the form was drawn, as when a tablet is turned, was shown before.
-    const [before] = useState(failure);
     useEffect(() => {
         const row = buttons.current;
-        if (!row || !failure || failure === before || typeof ResizeObserver === 'undefined') return;
-        // Told once the row is drawn, which in a closed drawer is when it opens.
-        const drawn = new ResizeObserver(() => {
-            if (row.offsetHeight === 0) return;
-            drawn.disconnect();
-            if (movedOn.current || isElsewhere(row)) return;
-            // The message takes the buttons' place, so they are brought into view and then it is,
-            // which wins where there is no room for both.
-            row.scrollIntoView({ block: 'nearest' });
-            row.previousElementSibling?.scrollIntoView({ block: 'nearest' });
-        });
-        drawn.observe(row);
-        return () => {
-            drawn.disconnect();
-        };
-    }, [failure, before, pinned, movedOn]);
+        const from = press.current;
+        if (!row || !failure || !from) return;
+        // A late answer never pulls the page away from a visitor who went on to something else. A
+        // read can fail before focus has gone on from "Try again", which left with the last message.
+        const at = document.activeElement;
+        const left = at === document.body && from.focus?.isConnected === false;
+        if (at !== from.focus && !left && !row.contains(at)) return;
+        // The message takes the buttons' place, so they are brought into view and then it is, which
+        // wins where there is no room for both.
+        row.scrollIntoView({ block: 'nearest' });
+        row.previousElementSibling?.scrollIntoView({ block: 'nearest' });
+    }, [failure, press]);
     return (
         <>
             {message && !wrong && <Callout live="status">{message.text}</Callout>}
@@ -251,15 +243,14 @@ export const RuleForm = (props: RuleFormProps) => {
     // The problems the form says, which are none until a save is tried.
     const said = tried ? problems : {};
     const adjusts = form.action === 'boost' || form.action === 'bury';
-    // A late answer never pulls the page away from a field the visitor went back to.
-    const movedOn = useRef(false);
+    const press = useRef<Press>(undefined);
+    const pressed = (button?: HTMLElement) => {
+        press.current = { button, focus: document.activeElement };
+    };
     const submit = (event: FormEvent) => {
         event.preventDefault();
-        movedOn.current = false;
+        pressed();
         onSave();
-    };
-    const inField = (event: SyntheticEvent) => {
-        if (!(event.target instanceof HTMLButtonElement)) movedOn.current = true;
     };
     // The press that opens a rule moves focus to its name, where the same key held down would go on
     // to save it.
@@ -267,14 +258,7 @@ export const RuleForm = (props: RuleFormProps) => {
         if (event.repeat && event.key === 'Enter') event.preventDefault();
     };
     return (
-        <form
-            ref={fields}
-            className="rules-form"
-            onSubmit={submit}
-            onKeyDown={hold}
-            onFocus={inField}
-            onInput={inField}
-        >
+        <form ref={fields} className="rules-form" onSubmit={submit} onKeyDown={hold}>
             <InputField
                 id={`${id}-name`}
                 label="Name"
@@ -342,10 +326,11 @@ export const RuleForm = (props: RuleFormProps) => {
             <WeightField id={id} form={form} onChange={onChange} />
             <Actions
                 message={props.message}
-                movedOn={movedOn}
+                press={press}
                 onRetry={() => {
-                    movedOn.current = false;
-                    props.onRetry();
+                    const button = press.current?.button;
+                    pressed(button);
+                    props.onRetry(button);
                 }}
             >
                 <Button type="submit" accent>
@@ -356,8 +341,8 @@ export const RuleForm = (props: RuleFormProps) => {
                     <Button
                         text
                         small
-                        onClick={() => {
-                            movedOn.current = false;
+                        onClick={(event) => {
+                            pressed(event.currentTarget);
                             onRemove();
                         }}
                     >

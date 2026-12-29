@@ -215,13 +215,18 @@ export const RulesPanel = ({
                     existing={rules.some((rule) => rule.id === form.id)}
                     fields={fields}
                     message={message}
-                    onRetry={() => {
+                    onRetry={(pressed) => {
                         // Reads the rules alone, where the title's button also loads the page again
                         // if a reload was put off, since that would lose the rule being typed.
                         editor.retryForChange();
-                        // The button goes with the message, and saving is the next step.
+                        // The button goes with the message, and the next step is the change it stopped.
+                        // It is under the message, which is what has to stay in view if the read fails.
                         focusAfterDraw(
-                            () => fields.current?.querySelector('[type="submit"]') ?? null
+                            () =>
+                                pressed?.isConnected
+                                    ? pressed
+                                    : (fields.current?.querySelector('[type="submit"]') ?? null),
+                            { preventScroll: true }
                         );
                     }}
                     onChange={edit}
