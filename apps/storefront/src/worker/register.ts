@@ -192,7 +192,7 @@ export const isOwnController = (
     controller: Pick<PageWorker, 'scriptURL'> | null,
     scriptUrl: string,
     pageUrl: string = globalThis.location.href
-): boolean => controller !== null && new URL(scriptUrl, pageUrl).href === controller.scriptURL;
+): boolean => new URL(scriptUrl, pageUrl).href === controller?.scriptURL;
 
 export const controlledByWorker = async (
     scriptUrl: string,
